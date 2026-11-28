@@ -1323,3 +1323,77 @@ Lessons:
 
 **How earlier lessons worked.** "Break the rule and watch it fail" was applied to the exclusion
 too: a test that only checks absence passes until something puts the thing there.
+
+## Films fix: Revoke API key dialog gives the requests in the last 24 hours
+
+The journey films found the Revoke dialog without "N requests in the last 24 hours", which
+L2-069 AC1 asks for. Journey 7's design said journey 21 would add it, and journey 21 never did.
+The row already carries `requests_24h`, so the dialog reads it from the client it is opened
+with: "<product> made 3,402 requests in the last 24 hours; …". The mocks said "The widget made",
+a noun no product name gives, so they now use the product name.
+
+What slowed it: nothing; the acceptance test's fixture had `requests_24h: 0`, so the old body
+passed it and no figure was ever asserted.
+
+Lessons:
+- **A "later journey adds it" note needs a test that fails until it does.** A deferred clause
+  in one design is invisible to the journey that should close it.
+- **Give a fixture a value only the right field can produce.** 3,402 cannot come from anything
+  but `requests_24h`; 0 could come from nothing at all.
+
+**How earlier lessons worked.** "A new field on a DTO means grepping every fixture" (journey 21)
+was the right search in reverse: the field was there, and the screen that should read it was not.
+
+## Films fix: Sign in shows the state its address names, after Back too
+
+After "Sign out" and then Back, the guard sends the browser to `/sign-in?return=/settings`, with
+no `state`, but the card still said "You’re signed out". The router reuses the Sign in page when
+only the query changes, and the page read its state through a getter on
+`route.snapshot`: the snapshot is current, but a zoneless view re-renders only when a signal it
+reads changes, so the old notice stayed. The state and reference are now signals set from
+`queryParamMap`, released with the page. L2-041 AC4 now says what Back shows, and the design
+says why the query is read again.
+
+What slowed it: nothing; the e2e test reproduced it at once (`.alert` count 1, expected 0, with
+the address already lacking `state`).
+
+Lessons:
+- **A getter in a zoneless template is a snapshot, whatever it reads.** Anything a route can
+  change while the component stays (query, params) must reach the view through a signal.
+- **Back onto the same route is a reuse, not a new page.** Test Back after any flow that ends on
+  a page the guard can also send you to.
+
+**How earlier lessons worked.** "Prove absence by exact keys" became `toHaveCount(0)` on the
+notice together with `state` being null in the address, so the test says which state is shown
+and why.
+
+## Films fix: Articles beside its panel at 1024 px
+
+At 1024 px with an article open, titles broke inside words ("Sharpens" as "Shar / pens") and
+Status fell off the table's edge. Two causes:
+- `overflow-wrap: anywhere` on the title and its line lets a word break anywhere, so the table's
+  automatic layout counts each word as a letter wide and gives the title column almost nothing.
+  `break-word` breaks a word only when it cannot fit, and the column keeps its longest word.
+- The design system hides `table__optional` columns and shows `table__context` while the panel
+  is open between 1024 and 1535 px, but the library's table had neither. Its selector
+  (`.app__main--split .table__optional`) cannot cross the component's encapsulation, so the
+  table takes a `split` input (`table--split`) and a column an `optional` flag.
+
+At exactly 1024 px the mock itself is wider than its wrapper by 42 px; the app is now 23 px
+wider (a "Needs review" badge), so the wrapper scrolls, as the design system allows, until about
+1045 px. Making it fit at 1024 would need a design change (one density only, per the table page),
+so it is left for a decision.
+
+What slowed it: the first test asserted that nothing overflows at 1024 px, which the mock does
+not meet either. Measuring the mock with the same script settled what "as the mock says" means.
+
+Lessons:
+- **Measure the mock with the test's own check before asserting a layout.** It shows whether the
+  test asks for more than the design does.
+- **`overflow-wrap: anywhere` changes a table's column widths, not only its wrapping.** Use
+  `break-word` in a table cell; `anywhere` is for blocks whose width is fixed.
+- **A design-system rule written against an ancestor class needs an input in an encapsulated
+  component.** Read each such selector when building the component.
+
+**How earlier lessons worked.** "Check screens against the richest mock and every input value"
+(AGENTS.md) would have caught this in journey 11: the 1024 px split was never shot.

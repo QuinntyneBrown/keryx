@@ -84,7 +84,9 @@ EF Core.
   shell and Settings. It holds the profile (`name`, `initials`, `role`) in memory only; `clear()`
   drops it. Nothing is written to `localStorage`, `sessionStorage` or the URL (L2-039).
 - **`SignInPage`** — routed page with the states `default`, `busy`, `error`, `session-expired` and
-  `signed-out`, chosen from the query string (mocks `pages/sign-in/*.html`). "Sign in" shows its
+  `signed-out`, chosen from the query string and read again on each new query, because the page
+  stays on screen when only the query changes, as on Back after sign-out (mocks
+  `pages/sign-in/*.html`). "Sign in" shows its
   busy state and sets `window.location` to the sign-in URL from `SessionApi.signInUrl(returnPath)`.
   The error state shows a generic message and "Reference req_…" from the `ref` query value.
 - **`ForbiddenPage`** — Access denied screen (`pages/forbidden/default.html`), with no

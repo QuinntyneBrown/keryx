@@ -8,7 +8,7 @@
       text="The admin is for Keryx staff. You sign in with your organisation account; Keryx never sees or stores your password."
     >
       <kx-brand slot="brand" />
-      @if (state === 'error') {
+      @if (state() === 'error') {
         <kx-alert
           slot="notice"
           tone="danger"
@@ -18,13 +18,13 @@
           <p>
             Nothing was changed. Try again; if it keeps failing, send this reference to whoever runs
             Keryx.
-            @if (reference) {
+            @if (reference(); as reference) {
               <span class="mono">Reference {{ reference }}</span>
             }
           </p>
         </kx-alert>
       }
-      @if (state === 'session-expired') {
+      @if (state() === 'session-expired') {
         <kx-alert slot="notice" tone="neutral" announcement="status" title="Your session ended">
           <p>
             Sign in again to return to the screen you were using. Everything you had saved is still
@@ -32,7 +32,7 @@
           </p>
         </kx-alert>
       }
-      @if (state === 'signed-out') {
+      @if (state() === 'signed-out') {
         <kx-alert slot="notice" tone="success" announcement="status" title="You’re signed out">
           <p>On a shared computer, close this tab as well.</p>
         </kx-alert>
@@ -42,9 +42,9 @@
         {{
           busy()
             ? 'Redirecting…'
-            : state === 'error'
+            : state() === 'error'
               ? 'Try again'
-              : state === 'session-expired'
+              : state() === 'session-expired'
                 ? 'Sign in again'
                 : 'Sign in'
         }}
