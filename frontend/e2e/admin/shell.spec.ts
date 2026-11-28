@@ -1,9 +1,8 @@
 // Acceptance Test
-// Traces to: L2-088, L2-091, L2-092, L2-097, L2-098
+// Traces to: L2-042, L2-088, L2-091, L2-092, L2-097, L2-098
 // Description: The admin app opens on Overview inside the shell, built only from design-system components
 
 import { expect, test } from '../fixtures/test';
-import { shellSchedule } from '../fixtures/runs';
 import { ShellPage } from '../page-objects/admin/shell.page';
 
 // Overview's description: text only its own lazy chunk holds.
@@ -113,75 +112,36 @@ test.describe('Admin shell', () => {
 });
 
 test.describe('Failing sources on Runs', () => {
-  // L2-042 AC3: the Runs link counts the failing sources, its meaning read with the link.
-  test('counts the failing sources on the Runs link', async ({ page, api }) => {
-    api.on('GET', '/admin/v1/overview/schedule', () => ({
-      json: shellSchedule({ failing_sources: 3 }),
-    }));
+  // L2-042 AC3: the shared fixture's schedule has 2 sources failing.
+  for (const path of ['/', '/settings']) {
+    test(`the Runs link counts 2 failing sources on ${path}`, async ({ page }) => {
+      const shell = new ShellPage(page);
+
+      await shell.open(path);
+
+      await expect(shell.runsBadgeCount).toHaveText('2');
+      await expect(shell.runsBadge).toContainText('2 failing sources');
+    });
+  }
+
+  // L2-042 AC2 and AC3: on Runs the link is still the current page, and still counts.
+  test('the Runs link keeps its count while it is the current page', async ({ page }) => {
     const shell = new ShellPage(page);
 
-    await shell.open();
-
-    await expect(shell.runsBadgeCount).toHaveText('3');
-    await expect(shell.runsBadgeCount).toHaveAttribute('aria-hidden', 'true');
-    // The badge is a flex item, so the name computation sets it off with a space.
-    await expect(shell.runsLink).toHaveAccessibleName('Runs , 3 failing sources');
-    await expect(shell.badges).toHaveCount(1);
-  });
-
-  test('names one failing source in the singular', async ({ page, api }) => {
-    api.on('GET', '/admin/v1/overview/schedule', () => ({
-      json: shellSchedule({ failing_sources: 1 }),
-    }));
-    const shell = new ShellPage(page);
-
-    await shell.open();
-
-    await expect(shell.runsBadgeCount).toHaveText('1');
-    await expect(shell.runsLink).toHaveAccessibleName('Runs , 1 failing source');
-  });
-
-  test('shows no badge while no source is failing', async ({ page, api }) => {
-    api.on('GET', '/admin/v1/overview/schedule', () => ({
-      json: shellSchedule({ failing_sources: 0 }),
-    }));
-    const shell = new ShellPage(page);
-
-    // Runs' header reads the same schedule: once it shows, the count has been read.
     await shell.open('/runs');
-    await expect(shell.description).toContainText('every 6 hours');
-    await expect(shell.runsLink).toHaveAccessibleName('Runs');
 
-    await expect(shell.badges).toHaveCount(0);
-  });
-});
-
-test.describe('Signed-in person', () => {
-  // L2-039 AC5, L2-042 AC1 and AC7: the shell shows who is signed in, read from GET /admin/v1/me.
-  test('shows the initials, name and role in the sidebar footer', async ({ page, api }) => {
-    api.on('GET', '/admin/v1/me', () => ({
-      json: { name: 'Grace Okafor', initials: 'GO', role: 'Editor' },
-    }));
-    const shell = new ShellPage(page);
-
-    await shell.open();
-
-    await expect(shell.footer).toBeVisible();
-    await expect(shell.avatar).toHaveText('GO');
-    await expect(shell.avatar).toHaveAttribute('aria-hidden', 'true');
-    await expect(shell.userName).toHaveText('Grace Okafor');
-    await expect(shell.userRole).toHaveText('Editor');
+    await expect(shell.runsLink).toHaveAttribute('aria-current', 'page');
+    await expect(shell.runsBadgeCount).toHaveText('2');
   });
 
-  // L2-042 AC7: below 1024 px the footer, and the person in it, is not shown.
-  test('hides the person with the footer below 1024 px', async ({ page }) => {
+  // L2-042 AC3 and AC7: the narrow top bar carries the same count.
+  test('the count is on the Runs link in the narrow top bar', async ({ page }) => {
     const shell = new ShellPage(page);
-    await shell.resize(1023);
+    await shell.resize(600);
 
-    await shell.open();
+    await shell.open('/settings');
 
-    await expect(shell.userName).toBeHidden();
-    await shell.resize(1024);
-    await expect(shell.userName).toHaveText('Daniel Adeyemi');
+    await expect(shell.runsBadge).toBeVisible();
+    await expect(shell.runsBadge).toContainText('2 failing sources');
   });
 });

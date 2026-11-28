@@ -12,6 +12,7 @@ import {
   Toast,
   ToastRegion,
 } from '@kx/components';
+import { failingSourcesLabel } from '@kx/domain';
 import { NotifierStore } from '../notifier/notifier-store';
 import { CollectionWatcher } from '../schedule/collection-watcher';
 import { ScheduleStore } from '../schedule/schedule-store';
@@ -45,10 +46,9 @@ export default class AppShell {
   private readonly schedule = inject(ScheduleStore).schedule;
   /** The sources failing, counted on the Runs link while any are (L2-042 AC3). */
   protected readonly failing = computed(() => this.schedule()?.failing_sources ?? 0);
-  protected readonly failingLabel = computed(() => {
-    const failing = this.failing();
-    return `${failing} failing ${failing === 1 ? 'source' : 'sources'}`;
-  });
+  protected readonly failingLabel = computed(
+    () => failingSourcesLabel(this.failing()) ?? undefined,
+  );
   /** The path shown, without its query or fragment; it marks the current navigation link. */
   private readonly path = signal(this.pathOf(this.router.url));
 
