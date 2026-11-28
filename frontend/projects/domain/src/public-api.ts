@@ -174,3 +174,4 @@ export {
   type MetricChange,
   type MetricDirection,
 } from './dashboards/metric-words';
+export { emptyEventCard, formatEventStart, linkHost } from './dashboards/event-words';

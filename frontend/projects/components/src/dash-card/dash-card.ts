@@ -1,6 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { booleanAttribute, Component, computed, input } from '@angular/core';
 import type { CardSize } from '@kx/api';
+import { Badge } from '../badge/badge';
+import { Cluster } from '../cluster/cluster';
 import { Icon } from '../icon/icon';
 import { Skeleton } from '../skeleton/skeleton';
 import type { DashCardBody } from './dash-card-body';
@@ -15,7 +17,7 @@ const LINE_WIDTHS = [80, 60, 80, 40, 60] as const;
  */
 @Component({
   selector: 'kx-dash-card',
-  imports: [Icon, NgTemplateOutlet, Skeleton],
+  imports: [Badge, Cluster, Icon, NgTemplateOutlet, Skeleton],
   templateUrl: './dash-card.html',
   styleUrl: './dash-card.scss',
 })

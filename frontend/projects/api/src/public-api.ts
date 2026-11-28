@@ -73,6 +73,8 @@ export {
 export {
   DASHBOARDS_API,
   type CardData,
+  type CardEvent,
+  type LatestEventCardData,
   type CardMetric,
   type MetricCardData,
   type CardSize,

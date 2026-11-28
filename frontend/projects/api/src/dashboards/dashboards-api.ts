@@ -74,8 +74,34 @@ export interface MetricCardData extends CardDataBase {
   metric: CardMetric;
 }
 
+/**
+ * The event a latest-event card shows (L2-102 AC2): its facts in its own zone, the names of its
+ * region, category and organization, and where and when Keryx first saw it. Every string came from
+ * a source and is shown as text.
+ */
+export interface CardEvent {
+  id: string;
+  title: string;
+  starts_at: string;
+  ends_at: string | null;
+  time_zone: string;
+  place: string;
+  region: string;
+  category: string | null;
+  organization: string | null;
+  source_name: string;
+  source_url: string;
+  first_seen_at: string;
+}
+
+/** A latest-event card's data: its event, or `null` with the state `empty`. */
+export interface LatestEventCardData extends CardDataBase {
+  type: 'latest_event';
+  event: CardEvent | null;
+}
+
 /** One card's data, by its type (L2-106). */
-export type CardData = MetricCardData;
+export type CardData = MetricCardData | LatestEventCardData;
 
 /**
  * Dashboards in the admin API (L2-100, L2-108). Every call takes the screen's `AbortSignal`; a

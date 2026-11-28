@@ -29,6 +29,7 @@ export type IconName =
   | 'trend-up'
   | 'trend-down'
   | 'trend-flat'
+  | 'map-pin'
   | 'runs'
   | 'circle'
   | 'loader'

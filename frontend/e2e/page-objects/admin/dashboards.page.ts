@@ -92,6 +92,20 @@ export class DashboardsPage {
     return this.card(title).locator('.dash-card__change');
   }
 
+  /** A latest-event card's parts. */
+  eventCard(title: string) {
+    const card = this.card(title);
+    return {
+      category: card.locator('.dash-card__body .cluster .badge'),
+      region: card.locator('.dash-card__body .cluster .dash-card__meta'),
+      title: card.locator('.dash-card__event-title'),
+      facts: card.locator('.dash-card__fact dd'),
+      organization: card.locator('.dash-card__foot .text-caption'),
+      firstSeen: card.locator('.dash-card__foot .dash-card__meta'),
+      link: card.locator('.dash-card__foot a.dash-card__link'),
+    };
+  }
+
   /** How many columns the bento lays its cards in. */
   columns(): Promise<number> {
     return this.bento.evaluate(

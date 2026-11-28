@@ -161,9 +161,40 @@ export function metricData(
   };
 }
 
+/** The mocks' next event: the Harbourfront prayer walk, tomorrow at 7:00 AM in Toronto. */
+export function cardEvent(fields: Record<string, unknown> = {}) {
+  return {
+    id: 'evt_h4rb0urfr0nt',
+    title: 'Harbourfront Prayer Walk: Advent at the Lake',
+    starts_at: '2026-11-29T12:00:00Z',
+    ends_at: '2026-11-29T13:30:00Z',
+    time_zone: 'America/Toronto',
+    place: 'Harbourfront Centre, 235 Queens Quay W, Toronto',
+    region: 'Toronto',
+    category: 'Events',
+    organization: 'Harbourfront Prayer Walk',
+    source_name: 'Harbourfront Prayer Walk',
+    source_url: 'https://harbourfrontprayerwalk.ca/advent',
+    first_seen_at: '2026-11-23T17:02:00Z',
+    ...fields,
+  };
+}
+
+/** A latest-event card's data: the event, or none (`null`) and the state `empty`. */
+export function eventData(cardId: string, event: Record<string, unknown> | null = cardEvent()) {
+  return {
+    card_id: cardId,
+    type: 'latest_event',
+    state: event ? 'ready' : 'empty',
+    read_at: DASHBOARDS_NOW.toISOString(),
+    event,
+  };
+}
+
 /** The data of the default dashboard's cards, by card id: the mocks' numbers. */
 export function defaultCardData(): Record<string, unknown> {
   return {
+    crd_n3xt3v3nt001: eventData('crd_n3xt3v3nt001'),
     crd_n3wart1cl002: metricData('crd_n3wart1cl002', 'new_articles', 59, 47, '24h'),
     crd_r3v13wcnt003: metricData('crd_r3v13wcnt003', 'needs_review', 6, null, null),
     crd_upc0m1ng3008: metricData('crd_upc0m1ng3008', 'upcoming_events', 23, 19, '30d'),

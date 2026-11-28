@@ -5,7 +5,7 @@ import { cardTitle } from '@kx/domain';
 
 /** A type's view module: it turns the card's data into the body the card draws. */
 interface CardView {
-  view(data: CardData): DashCardBody;
+  view(data: CardData, now: Date, card: DashboardCard): DashCardBody;
 }
 
 /**
@@ -14,6 +14,7 @@ interface CardView {
  */
 const VIEWS: Partial<Record<CardType, () => Promise<CardView>>> = {
   metric: () => import('../cards/metric'),
+  latest_event: () => import('../cards/latest-event'),
 };
 
 /**
@@ -59,7 +60,7 @@ export class CardHost implements OnInit {
         module(),
         this.api.cardData(this.dashboardId(), this.card().id, signal),
       ]);
-      if (!signal.aborted) this.shown.set(view.view(data));
+      if (!signal.aborted) this.shown.set(view.view(data, new Date(), this.card()));
     } catch {
       // A card's failure is its own state, which arrives with the card states.
     }
