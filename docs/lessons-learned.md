@@ -1133,3 +1133,23 @@ Lessons:
   `HostMeasurements` helper. It was needed again the same day.
 - "A presence check proves the exporter is wired": each meter's `AddMeter` has a mutant that a
   by-name export check kills.
+
+## Fix: run records the films found wrong (runs backend)
+
+Defects the journey films found in what a run records, each one slice, test first:
+- the publish stage's `published` counted every article added or updated, held and hidden ones
+  too, so a run with 0 new articles read "19 new articles available at /v1/articles"; it now
+  counts the articles the run made newly served there.
+
+What slowed it:
+- The design said what the code did ("the articles added or updated"), so neither looked wrong
+  alone; only the mock's words beside the New articles tile said what the number means.
+
+Lessons:
+- **Name a count by what its reader is told.** "N new articles available at /v1/articles" is a
+  claim about the consumer API, so the count is computed from the API's own rule (published and
+  titled, before and after), not from the stage's row actions.
+
+**How earlier lessons worked.**
+- "Work expected scores from the weights in the test" (journey 6) gave published, held and
+  hidden items from one fixture with no guessing.
