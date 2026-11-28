@@ -42,3 +42,19 @@ export function emptyEventsList(
     text: 'Events show here as Keryx collects them from its sources.',
   };
 }
+
+/** A latest-articles card's empty title, by its status. */
+const EMPTY_ARTICLES: Readonly<Record<string, string>> = {
+  any: 'No articles yet',
+  needs_review: 'No articles need review',
+  published: 'No published articles yet',
+  hidden: 'No hidden articles',
+};
+
+/** What a latest-articles card with nothing to show says, by its status (L2-106 AC4). */
+export function emptyArticlesList(status: string): { title: string; text: string } {
+  return {
+    title: EMPTY_ARTICLES[status] ?? EMPTY_ARTICLES['any'],
+    text: 'Articles show here as Keryx collects them from its sources.',
+  };
+}

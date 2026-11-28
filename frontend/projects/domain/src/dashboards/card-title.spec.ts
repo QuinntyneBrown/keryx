@@ -18,6 +18,10 @@ describe('cardTitle', () => {
     ['run_status', {}, 'Collection'],
     ['live_feed', { show: 'all' }, 'Live collection'],
     ['source_health', { count: 5 }, 'Failing sources'],
+    ['latest_articles', { count: 5, status: 'any' }, 'Latest articles'],
+    ['latest_articles', { status: 'needs_review' }, 'Latest articles · Needs review'],
+    ['latest_articles', { status: 'published' }, 'Latest articles · Published'],
+    ['latest_articles', { status: 'hidden' }, 'Latest articles · Hidden'],
   ] as const)('%s %j reads %s', (type, settings, title) => {
     expect(cardTitle({ type, title: null, settings })).toBe(title);
   });

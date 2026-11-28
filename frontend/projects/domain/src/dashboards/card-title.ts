@@ -14,6 +14,13 @@ const METRIC_NAMES: Readonly<Record<string, string>> = {
 /** The metrics counted now, which take no window. */
 const COUNTS_NOW = new Set(['needs_review', 'failing_sources']);
 
+/** A latest-articles card's one status, as its title names it; `any` names none. */
+const ARTICLE_STATUSES: Readonly<Record<string, string>> = {
+  needs_review: 'Needs review',
+  published: 'Published',
+  hidden: 'Hidden',
+};
+
 /** A window or range as a title reads it. */
 const SPANS: Readonly<Record<string, string>> = {
   '24h': '24 hours',
@@ -50,9 +57,10 @@ export function cardTitle(card: TitledCard): string {
       return 'Live collection';
     case 'source_health':
       return 'Failing sources';
-    // Their made titles are settled by journey 27; until then each reads its catalogue name.
-    case 'latest_articles':
-      return 'Latest articles';
+    case 'latest_articles': {
+      const status = ARTICLE_STATUSES[setting('status')];
+      return status ? `Latest articles · ${status}` : 'Latest articles';
+    }
     case 'source_feed':
       return 'Source feed';
   }

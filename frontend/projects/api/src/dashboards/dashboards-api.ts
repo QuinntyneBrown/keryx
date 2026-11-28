@@ -117,8 +117,29 @@ export interface EventsListCardData extends CardDataBase {
   region: string | null;
 }
 
+/**
+ * One article of a latest-articles card: its title (`null` when the source gave none), its
+ * organization's and region's names, its status, when it was listed and its link.
+ */
+export interface CardArticle {
+  id: string;
+  title: string | null;
+  organization: string | null;
+  region: string;
+  status: 'published' | 'needs_review' | 'hidden';
+  listed_at: string;
+  url: string;
+}
+
+/** A latest-articles card's data: its articles newest first. */
+export interface LatestArticlesCardData extends CardDataBase {
+  type: 'latest_articles';
+  articles: readonly CardArticle[];
+}
+
 /** One card's data, by its type (L2-106). */
-export type CardData = MetricCardData | LatestEventCardData | EventsListCardData;
+export type CardData =
+  MetricCardData | LatestEventCardData | EventsListCardData | LatestArticlesCardData;
 
 /**
  * Dashboards in the admin API (L2-100, L2-108). Every call takes the screen's `AbortSignal`; a

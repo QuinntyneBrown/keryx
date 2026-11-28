@@ -269,6 +269,121 @@ export function eventsListData(
   };
 }
 
+/** "Sunday checks" (pages/dashboards/lists.html): the list cards the default dashboard lacks. */
+export function listCards(): FixtureCard[] {
+  return [
+    {
+      id: 'crd_l4t3st4rt001',
+      type: 'latest_articles',
+      title: null,
+      settings: { category: 'any', count: 5, region: 'any', status: 'any' },
+      size: 'tall',
+    },
+    {
+      id: 'crd_r3v13w4rt003',
+      type: 'latest_articles',
+      title: null,
+      settings: { category: 'any', count: 5, region: 'any', status: 'needs_review' },
+      size: 'wide',
+    },
+  ];
+}
+
+/** One article of a latest-articles card, listed 44 minutes before the fixture's now. */
+export function cardArticle(fields: Record<string, unknown> = {}) {
+  return {
+    id: 'art_gr4c3b4rb3l1',
+    title: 'Grace Barbell Club opens Saturday morning lifting for beginners',
+    organization: 'Grace Barbell Club',
+    region: 'Toronto',
+    status: 'published',
+    listed_at: '2026-11-28T14:02:00Z',
+    url: 'https://gracebarbell.ca/news/saturday',
+    ...fields,
+  };
+}
+
+/** The mock's five newest articles, one of each status. */
+export function latestArticles() {
+  return [
+    cardArticle({
+      id: 'art_p4st0rs100k',
+      title: 'Toronto youth pastors challenge congregations to 100 km in March',
+      organization: null,
+      status: 'needs_review',
+      listed_at: '2026-11-28T14:34:00Z',
+      url: 'https://news.example.org/100km',
+    }),
+    cardArticle(),
+    cardArticle({
+      id: 'art_f41thfu1fu3',
+      title: 'Faithful Fuel: a dietitian on fasting and training in Advent',
+      organization: 'Faithful Fuel Nutrition',
+      region: 'Mississauga',
+      listed_at: '2026-11-28T12:46:00Z',
+      url: 'https://faithfulfuel.ca/advent',
+    }),
+    cardArticle({
+      id: 'art_c0v3n4ntr1d',
+      title: 'Covenant Cycling Collective plans a spring charity ride',
+      organization: 'Covenant Cycling Collective',
+      region: 'Oakville',
+      status: 'hidden',
+      listed_at: '2026-11-28T09:46:00Z',
+      url: 'https://covenantcycling.ca/spring',
+    }),
+    cardArticle({
+      id: 'art_t3mp13f1tb2',
+      title: 'Temple Fit adds a second women’s bootcamp in Markham',
+      organization: 'Temple Fit',
+      region: 'Markham',
+      listed_at: '2026-11-27T13:00:00Z',
+      url: 'https://templefit.ca/bootcamp',
+    }),
+  ];
+}
+
+/** A latest-articles card's data: its articles (none, and the state `empty`). */
+export function latestArticlesData(
+  cardId: string,
+  articles: Record<string, unknown>[] = latestArticles(),
+) {
+  return {
+    card_id: cardId,
+    type: 'latest_articles',
+    state: articles.length ? 'ready' : 'empty',
+    read_at: DASHBOARDS_NOW.toISOString(),
+    articles,
+  };
+}
+
+/** The data of "Sunday checks"' cards, by card id. */
+export function listCardData(): Record<string, unknown> {
+  return {
+    crd_l4t3st4rt001: latestArticlesData('crd_l4t3st4rt001'),
+    crd_r3v13w4rt003: latestArticlesData('crd_r3v13w4rt003', []),
+  };
+}
+
+/**
+ * Answers "Sunday checks", the person's second dashboard, holding the list cards, with its cards'
+ * data from `data` (by default the mock's).
+ */
+export function answerListCards(
+  api: ApiHandlers,
+  data: Record<string, unknown> = listCardData(),
+): void {
+  answerDashboards(api);
+  const cards = listCards();
+  api.on('GET', `/admin/v1/dashboards/${SUNDAY_CHECKS_ID}`, () => ({
+    json: dashboard({ id: SUNDAY_CHECKS_ID, name: 'Sunday checks', is_default: false, cards }),
+  }));
+  api.on('GET', CARD_DATA, (request) => {
+    const card = cardIdOf(request.url());
+    return { json: data[card] ?? defaultCardData()[card] };
+  });
+}
+
 /** The data of the default dashboard's cards, by card id: the mocks' numbers. */
 export function defaultCardData(): Record<string, unknown> {
   return {

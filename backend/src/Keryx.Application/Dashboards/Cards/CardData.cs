@@ -10,6 +10,7 @@ namespace Keryx.Application.Dashboards.Cards;
 [JsonDerivedType(typeof(MetricCardDataDto))]
 [JsonDerivedType(typeof(LatestEventCardDataDto))]
 [JsonDerivedType(typeof(EventsListCardDataDto))]
+[JsonDerivedType(typeof(LatestArticlesCardDataDto))]
 public abstract record CardDataDto(string CardId, string Type, string State, DateTimeOffset ReadAt);
 
 /// <summary>A metric's name and count, the count of the window before and the window, both null for a count now.</summary>
@@ -26,6 +27,10 @@ public sealed record LatestEventCardDataDto(string CardId, string State, DateTim
 /// <summary>An events-list card's data: its events soonest first, empty with the state <c>empty</c>, and its one region's name or null.</summary>
 public sealed record EventsListCardDataDto(string CardId, string State, DateTimeOffset ReadAt, IReadOnlyList<CardListEventDto> Events, string? Region)
     : CardDataDto(CardId, "events_list", State, ReadAt);
+
+/// <summary>A latest-articles card's data: its articles newest first, empty with the state <c>empty</c>.</summary>
+public sealed record LatestArticlesCardDataDto(string CardId, string State, DateTimeOffset ReadAt, IReadOnlyList<CardArticleDto> Articles)
+    : CardDataDto(CardId, "latest_articles", State, ReadAt);
 
 /// <summary>Reads the data of one card type. A type with no reader yet answers card_type_unavailable (ADR 0021).</summary>
 internal interface ICardDataReader

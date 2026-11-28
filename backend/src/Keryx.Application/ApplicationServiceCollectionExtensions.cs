@@ -40,6 +40,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<Dashboards.Cards.ICardDataReader, Dashboards.Cards.MetricReader>();
         services.AddScoped<Dashboards.Cards.ICardDataReader, Dashboards.Cards.LatestEventReader>();
         services.AddScoped<Dashboards.Cards.ICardDataReader, Dashboards.Cards.EventsListReader>();
+        services.AddScoped<Dashboards.Cards.ICardDataReader, Dashboards.Cards.LatestArticlesReader>();
         return services;
     }
 }

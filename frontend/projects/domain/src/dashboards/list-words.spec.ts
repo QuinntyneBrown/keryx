@@ -1,4 +1,4 @@
-import { emptyEventsList, formatListStart } from '../public-api';
+import { emptyArticlesList, emptyEventsList, formatListStart } from '../public-api';
 
 const ZONE = 'America/Toronto';
 const NOW = new Date('2026-11-28T14:46:00Z'); // Saturday 9:46 AM in Toronto
@@ -35,6 +35,21 @@ describe('emptyEventsList', () => {
     expect(emptyEventsList(range, region)).toEqual({
       title,
       text: 'Events show here as Keryx collects them from its sources.',
+    });
+  });
+});
+
+// What a latest-articles card with nothing to show says, by its status (decision 22).
+describe('emptyArticlesList', () => {
+  it.each([
+    ['any', 'No articles yet'],
+    ['needs_review', 'No articles need review'],
+    ['published', 'No published articles yet'],
+    ['hidden', 'No hidden articles'],
+  ] as const)('%s reads %s', (status, title) => {
+    expect(emptyArticlesList(status)).toEqual({
+      title,
+      text: 'Articles show here as Keryx collects them from its sources.',
     });
   });
 });
