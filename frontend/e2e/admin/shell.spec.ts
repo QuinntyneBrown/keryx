@@ -3,6 +3,7 @@
 // Description: The admin app opens on Overview inside the shell, built only from design-system components
 
 import { expect, test } from '../fixtures/test';
+import { shellSchedule } from '../fixtures/runs';
 import { ShellPage } from '../page-objects/admin/shell.page';
 
 // Overview's description: text only its own lazy chunk holds.
@@ -33,7 +34,8 @@ test.describe('Admin shell', () => {
       await expect(shell.navigation.getByRole('link')).toHaveText([
         'Overview',
         'Articles',
-        'Runs',
+        // The fixture's 2 failing sources: the badge's digit, then its hidden meaning.
+        'Runs2, 2 failing sources',
         'Sources',
         'API',
         'Settings',
@@ -107,6 +109,50 @@ test.describe('Admin shell', () => {
     await expect(shell.headings).toHaveText('Overview');
     expect(shell.path()).toBe('/');
     expect(await shell.documentWasKept()).toBe(true);
+  });
+});
+
+test.describe('Failing sources on Runs', () => {
+  // L2-042 AC3: the Runs link counts the failing sources, its meaning read with the link.
+  test('counts the failing sources on the Runs link', async ({ page, api }) => {
+    api.on('GET', '/admin/v1/overview/schedule', () => ({
+      json: shellSchedule({ failing_sources: 3 }),
+    }));
+    const shell = new ShellPage(page);
+
+    await shell.open();
+
+    await expect(shell.runsBadgeCount).toHaveText('3');
+    await expect(shell.runsBadgeCount).toHaveAttribute('aria-hidden', 'true');
+    // The badge is a flex item, so the name computation sets it off with a space.
+    await expect(shell.runsLink).toHaveAccessibleName('Runs , 3 failing sources');
+    await expect(shell.badges).toHaveCount(1);
+  });
+
+  test('names one failing source in the singular', async ({ page, api }) => {
+    api.on('GET', '/admin/v1/overview/schedule', () => ({
+      json: shellSchedule({ failing_sources: 1 }),
+    }));
+    const shell = new ShellPage(page);
+
+    await shell.open();
+
+    await expect(shell.runsBadgeCount).toHaveText('1');
+    await expect(shell.runsLink).toHaveAccessibleName('Runs , 1 failing source');
+  });
+
+  test('shows no badge while no source is failing', async ({ page, api }) => {
+    api.on('GET', '/admin/v1/overview/schedule', () => ({
+      json: shellSchedule({ failing_sources: 0 }),
+    }));
+    const shell = new ShellPage(page);
+
+    // Runs' header reads the same schedule: once it shows, the count has been read.
+    await shell.open('/runs');
+    await expect(shell.description).toContainText('every 6 hours');
+    await expect(shell.runsLink).toHaveAccessibleName('Runs');
+
+    await expect(shell.badges).toHaveCount(0);
   });
 });
 

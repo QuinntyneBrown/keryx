@@ -51,7 +51,10 @@ Keryx database, a relational database (PostgreSQL, [ADR 0001](../../../adr/0001-
   (`idle`, `invalid`, `saving`, `saved`, `failed`, `conflict`) and `newValues` (chips added
   since the last save). It validates the draft with `settingsValidation` before sending; it
   sends one `PUT` per save; it keeps every entry on failure; it shows the saved confirmation
-  for 8 seconds or until the next edit, and releases that timer on destroy.
+  for 8 seconds or until the next edit, and releases that timer on destroy. A save whose
+  answer changes `interval_hours` asks the shell's `ScheduleStore` to `refresh()`, so the shell,
+  Overview and Runs read the new interval and next collection in the same visit (`L2-071` AC9);
+  a save that keeps the interval asks nothing more.
 - **`unsavedChangesGuard`** — `CanDeactivateFn` on the Settings route. When the store is dirty
   it asks the staff member to confirm leaving; choosing to stay cancels the navigation and
   loses nothing. The in-app confirmation is the "Leave without saving?" dialog

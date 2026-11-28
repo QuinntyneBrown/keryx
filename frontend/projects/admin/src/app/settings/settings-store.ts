@@ -10,6 +10,7 @@ import {
   type SettingsDraft,
   type SettingsError,
 } from '@kx/domain';
+import { ScheduleStore } from '../schedule/schedule-store';
 
 export type SettingsState =
   | { status: 'loading' }
@@ -45,6 +46,7 @@ export const SAVED_FOR_MS = 8_000;
 @Injectable()
 export class SettingsStore {
   private readonly api = inject(SETTINGS_API);
+  private readonly schedule = inject(ScheduleStore);
   private controller: AbortController | null = null;
   private readonly current = signal<SettingsState>({ status: 'loading' });
   private readonly entries = signal<SettingsDraft | null>(null);
@@ -151,6 +153,8 @@ export class SettingsStore {
         controller.signal,
       );
       if (controller.signal.aborted) return true;
+      // The shell, Overview and Runs show the schedule: a new interval is read for them now.
+      if (saved.interval_hours !== state.saved.interval_hours) this.schedule.refresh();
       this.current.set({ status: 'ready', saved });
       this.entries.set(draftOf(saved));
       this.guardUnload();
