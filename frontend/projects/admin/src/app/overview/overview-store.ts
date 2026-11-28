@@ -16,6 +16,7 @@ import {
   type OpenIssuePage,
   type OverviewStatus,
   type Region,
+  type RunDetail,
   type RunSummary,
 } from '@kx/api';
 import { CollectionWatcher } from '../schedule/collection-watcher';
@@ -88,18 +89,40 @@ export class OverviewStore {
     return null;
   });
 
-  /** No source and no run exist: the empty state stands in for the screen (L2-046 AC2). */
+  /**
+   * No run exists, so nothing has been collected: the empty state stands in for the screen
+   * (L2-046 AC2), whether or not a source does.
+   */
   readonly isEmpty = computed(() => {
     const status = this.status();
-    return status.state === 'ready' && !status.data.has_sources && !status.data.has_runs;
+    return status.state === 'ready' && !status.data.has_runs;
   });
 
   constructor() {
     const clock = setInterval(() => this.now.set(new Date()), CLOCK_MS);
-    inject(DestroyRef).onDestroy(() => {
+    const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => {
       clearInterval(clock);
       this.controller.abort();
       this.skeleton.cancel();
+    });
+    // The run in progress advances as the watcher reads it, without reading the status again
+    // (L2-043 AC3); its end reads the status again (L2-043 AC6).
+    this.watcher.onRead((run) => this.advance(run), destroyRef);
+  }
+
+  /** The card's run in progress takes the counts of its latest read; any other run is ignored. */
+  private advance(run: RunDetail): void {
+    const status = this.status();
+    const current = status.state === 'ready' ? status.data.current_run : null;
+    if (status.state !== 'ready' || !current || current.id !== run.id) return;
+    const { added, sources_ok, sources_checked, sources_total } = run;
+    this.status.set({
+      state: 'ready',
+      data: {
+        ...status.data,
+        current_run: { ...current, added, sources_ok, sources_checked, sources_total },
+      },
     });
   }
 

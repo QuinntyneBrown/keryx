@@ -1,0 +1,98 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "bars": 4,
+      "lines": [
+        "Christian Fitness asks Keryx for articles with its own key, and is served only what is published."
+      ]
+    },
+    {
+      "id": "flow",
+      "bars": 4,
+      "lines": [
+        "Six sites, one run: thirteen published. Christian Fitness reads them at the articles endpoint, which the API's own document describes."
+      ]
+    },
+    {
+      "id": "pages",
+      "bars": 5,
+      "lines": [
+        "Three at a time, newest first. Each page hands back a cursor; five pages hold all thirteen, none twice, and the last cursor is null."
+      ]
+    },
+    {
+      "id": "filters",
+      "bars": 4,
+      "lines": [
+        "Filters narrow the list: Toronto, four. Races and challenges, four. One organisation, three. Both filters together, two."
+      ]
+    },
+    {
+      "id": "article",
+      "bars": 5,
+      "lines": [
+        "One article adds its tags, its event, and every source that reported it: two here, one record. Its link is the source's own page."
+      ]
+    },
+    {
+      "id": "cache",
+      "bars": 6,
+      "lines": [
+        {
+          "text": "Each answer carries a tag, a private minute of cache, and its limit: six hundred a minute. Send the tag back: three oh four, no body, cursor or not. Asked, it compresses five kilobytes to two.",
+          "caption": "Each answer carries a tag, a private minute of cache, and its limit: 600 a minute. Send the tag back: 304, no body, cursor or not. Asked, it compresses five kilobytes to two."
+        }
+      ]
+    },
+    {
+      "id": "refused",
+      "bars": 6,
+      "lines": [
+        "A wrong request gets a reason and a code to branch on: no key, a limit of five hundred, a made up cursor, and a key without the articles scope."
+      ]
+    },
+    {
+      "id": "served",
+      "bars": 4,
+      "lines": [
+        "Staff see thirteen published. An article held for review, or hidden, is simply not found."
+      ]
+    },
+    {
+      "id": "proof",
+      "bars": 4,
+      "lines": [
+        "What the tests prove: every page, every filter, every refusal."
+      ]
+    },
+    {
+      "id": "close",
+      "bars": 14,
+      "lines": [
+        {
+          "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+          "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world."
+        },
+        "It is an API first, with no public website:",
+        {
+          "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+          "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish,"
+        },
+        "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+      ]
+    }
+  ]
+}

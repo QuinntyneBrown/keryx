@@ -14,17 +14,18 @@ describe('NavLink', () => {
     expect(render({ href: '/runs' }).link.hasAttribute('aria-current')).toBe(false);
   });
 
-  // L2-042 AC3: a badge only when something needs attention, named in words.
+  // L2-042 AC3: a badge only when something needs attention, its meaning in hidden words.
   it.each([
-    [2, '2 failing sources', '2'],
-    [0, '0 failing sources', null],
-    [undefined, undefined, null],
-  ])('given a count of %s, shows badge %s', (count, countLabel, shown) => {
+    [2, '2 failing sources', '2', ', 2 failing sources'],
+    [0, '0 failing sources', null, null],
+    [undefined, undefined, null, null],
+  ])('given a count of %s, shows badge %s', (count, countLabel, shown, hidden) => {
     const { link } = render({ href: '/runs', count, countLabel });
     const badge = link.querySelector('.nav-link__badge');
 
-    expect(badge?.textContent ?? null).toBe(shown);
-    if (badge) expect(badge.getAttribute('aria-label')).toBe(countLabel);
+    expect(badge?.querySelector('[aria-hidden="true"]')?.textContent ?? null).toBe(shown);
+    expect(badge?.querySelector('.visually-hidden')?.textContent ?? null).toBe(hidden);
+    expect(badge?.hasAttribute('aria-label') ?? false).toBe(false);
   });
 
   it('emits navigate on a plain click and leaves a modified click to the browser', () => {

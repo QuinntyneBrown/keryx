@@ -66,20 +66,25 @@ the `IDeduplicator` contract.
   - `new_record` otherwise.
   The 14-day window is measured on the collection time (every article has one; a publish time
   may be missing), inclusive: an article collected exactly 14 days before the run starts is
-  compared. Only the article's own source changes its facts; an item merged into another
-  article and collected again is `unchanged`, and its provenance entry keeps the item's own
-  link.
+  compared. Only the article's own item (its source, at its link) changes its facts; an item
+  merged into another article and collected again is `unchanged`, whether another source or the
+  same source at another link published it, and its provenance entry keeps the item's own link.
 - **`DeduplicateStage`** — counts `added`, `updated`, `unchanged`, `duplicates` and `rejected`
   from the match results; an unchanged item counts as neither added nor updated.
 - **`StoreStage`** and **`PublishStage`** — stage and apply the changes. `ArticleIngestion`
   matches and counts each source's items as they are read and writes one `StagedArticle` row per
   item (`add`, `update` or `seen`); `ArticlePublication` applies the run's rows to the live
-  articles in one save and deletes them, and its `published` count is the articles added or
-  updated. An item's link is matched against the articles held and the rows this run already
-  staged, so one story from two sources in the same run is one article. A new record gets a
-  `PublicId` and one provenance entry; a matched record keeps its id and `first_seen_at`, its
-  provenance entry for that source gets `last_seen_at` set to the run's start time, and a merge
-  adds a provenance entry for the second source.
+  articles in one save and deletes them, and its `published` count is the articles the run made
+  newly available at `/v1/articles` (Runs reads it as "47 new articles available at
+  /v1/articles", `L2-057` AC2): an article added as `published`, or one an update brought into
+  the API. An article held or hidden, and one the API already served before the run, are not
+  counted, so a run over unchanged sources publishes 0. An item's link is matched against the
+  articles held and the rows this run already staged, so one story from two sources in the same
+  run is one article. A new record gets a `PublicId` and one provenance entry; a matched record
+  keeps its id and `first_seen_at`, its provenance entry for that source and link gets
+  `last_seen_at` set to the run's start time, and a merge adds a provenance entry for the new
+  source or the new link (an alike headline the same source published at another address), so
+  the next run knows that item by its identity and counts it `unchanged`, not a duplicate.
 - **`Provenance`** — domain entity with `RecordKind`, `RecordId`, `SourceId`, a snapshot of
   `SourceName`, `Url`, `FirstSeenAt` and `LastSeenAt`. The snapshot keeps the source's name and
   URL readable after the source is removed: removing a source sets the entry's `SourceId` to

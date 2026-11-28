@@ -132,11 +132,17 @@ export default class Articles {
 
   protected readonly columns: TableColumn[] = [
     { key: 'article', label: 'Article', primary: true },
-    { key: 'category', label: 'Category', wide: true, muted: true },
-    { key: 'region', label: 'Region', wide: true, muted: true },
+    { key: 'category', label: 'Category', wide: true, muted: true, optional: true },
+    { key: 'region', label: 'Region', wide: true, muted: true, optional: true },
     { key: 'relevance', label: 'Relevance', wide: true },
     { key: 'status', label: 'Status', wide: true },
   ];
+
+  /**
+   * The open article's panel sits beside the table (from 1024 px); below 1536 px Category and
+   * Region then move under the title (docs/design-system/components/table.html).
+   */
+  protected readonly split = computed(() => !this.narrow() && this.panel().length > 0);
 
   /** Whether the panel takes focus when it shows: it does when a person opened it. */
   protected readonly focusPanel = signal(false);

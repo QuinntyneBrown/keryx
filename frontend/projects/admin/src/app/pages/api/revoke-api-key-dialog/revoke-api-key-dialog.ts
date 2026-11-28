@@ -2,6 +2,7 @@ import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { API_CLIENTS_API, ApiProblem, type ApiClientDto } from '@kx/api';
 import { Alert, Btn, Dialog } from '@kx/components';
+import { requestsLabel } from '@kx/domain';
 
 export const REVOKE_API_KEY_TITLE_ID = 'revoke-api-key-title';
 export const REVOKE_API_KEY_DESCRIPTION_ID = 'revoke-api-key-description';
@@ -27,6 +28,8 @@ export class RevokeApiKeyDialog {
   protected readonly client = inject<ApiClientDto>(DIALOG_DATA);
   protected readonly titleId = REVOKE_API_KEY_TITLE_ID;
   protected readonly descriptionId = REVOKE_API_KEY_DESCRIPTION_ID;
+  /** "3,402 requests": what the key was used for in the last 24 hours (L2-069 AC1). */
+  protected readonly requests = requestsLabel(this.client.requests_24h);
   /** A request is in flight: nothing closes the dialog and one request is sent (L2-069 AC3). */
   protected readonly busy = signal(false);
   /** The last request failed; the key is still active (L2-069 AC4). */

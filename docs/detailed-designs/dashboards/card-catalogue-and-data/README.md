@@ -5,7 +5,7 @@
 A card on a Keryx dashboard shows one kind of Keryx's own data: the next event, upcoming events,
 a number, the latest articles, the collection run, the live collection, one source's newest items
 or the failing sources. Staff choose what a card shows from a fixed catalogue and narrow it with
-settings from fixed lists of values. They never write a query (decision 17 of
+settings from fixed lists of values. They never write a query (decision 18 of
 [L2.md](../../../specs/L2.md)): the server reads a card's saved settings and returns only what
 staff may already see on other screens. Events are shown to staff here for the first time.
 
@@ -248,7 +248,7 @@ level-1 (L1) requirement, cited by identifier. Their acceptance criteria are in
 ### System context
 
 Staff read their cards in Keryx. Every card shows data Keryx already holds; a card never
-fetches from a source (decision 18 of L2.md).
+fetches from a source (decision 19 of L2.md).
 
 ![C4 system context for card data](diagrams/c4-context.png)
 

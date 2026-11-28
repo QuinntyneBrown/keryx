@@ -32,6 +32,7 @@
         "failed",
         "loading",
         "empty",
+        "no-run",
         "error",
         "partial"
       ],

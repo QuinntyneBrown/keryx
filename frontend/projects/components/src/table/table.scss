@@ -78,6 +78,13 @@
   color: var(--color-fg-muted);
 }
 
+// Beside a detail panel, until the extra-large width, optional columns give way to the rest.
+@media (min-width: 64rem) and (max-width: 95.99rem) {
+  .table--split .table__optional {
+    display: none;
+  }
+}
+
 .table__row--revoked {
   color: var(--color-fg-subtle);
 }

@@ -1,0 +1,82 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:06.745
+When sources fail, staff fetch only those again, into the same run.
+
+00:00:10.324 --> 00:00:15.735
+A run over nine sources: six answered, three did not. St. Brendan's feed was not
+
+00:00:15.735 --> 00:00:21.281
+found, Harvest Hoops was unavailable three times, and Lakeshore's robots file asks
+
+00:00:21.281 --> 00:00:22.798
+Keryx to stay out.
+
+00:00:25.809 --> 00:00:31.315
+Two of the sites come back. Staff press Retry failed sources: one request, accepted,
+
+00:00:31.315 --> 00:00:33.122
+with the same run's id.
+
+00:00:38.714 --> 00:00:43.912
+The sites received two requests: one feed each from the two that came back. The six
+
+00:00:43.912 --> 00:00:49.047
+healthy sources, nothing. Lakeshore, nothing either: its robots file is kept for a
+
+00:00:49.047 --> 00:00:49.597
+day.
+
+00:00:54.199 --> 00:00:59.230
+When it ends, two of three recovered, and Lakeshore is still blocked. Eight sources
+
+00:00:59.230 --> 00:01:02.864
+OK, one failed; the Runs badge drops from three to one.
+
+00:01:07.104 --> 00:01:11.336
+Still one run, with no new one made. The two recovered issues are closed;
+
+00:01:11.336 --> 00:01:12.970
+Lakeshore's stays open.
+
+00:01:17.428 --> 00:01:22.937
+A run where every source answered offers no retry. Asked anyway, the API answers
+
+00:01:22.937 --> 00:01:24.408
+nothing to retry.
+
+00:01:27.751 --> 00:01:32.790
+On a phone the run stands alone, its retry in reach; from ten twenty four, the list
+
+00:01:32.790 --> 00:01:34.001
+sits beside it.
+
+00:01:38.075 --> 00:01:42.671
+What the tests prove: only the failed sources, into the same run, and nothing when
+
+00:01:42.671 --> 00:01:43.812
+nothing failed.
+
+00:01:48.399 --> 00:01:53.536
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:53.536 --> 00:01:59.146
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:59.146 --> 00:02:00.595
+around the world.
+
+00:02:00.940 --> 00:02:04.192
+It is an API first, with no public website:
+
+00:02:04.537 --> 00:02:09.584
+background workers search daily and add or update records, other products (such as
+
+00:02:09.584 --> 00:02:13.208
+Christian Fitness) call the API for what they publish,
+
+00:02:13.553 --> 00:02:18.973
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:18.973 --> 00:02:20.478
+run minor queries.

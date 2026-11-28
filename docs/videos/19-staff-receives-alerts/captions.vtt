@@ -1,0 +1,73 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:06.899
+When something breaks, Keryx doesn't wait to be checked. It e-mails staff.
+
+00:00:10.324 --> 00:00:15.870
+In Settings, under Alerts, Miriam types her address and saves. A source alerts after
+
+00:00:15.870 --> 00:00:17.358
+three failed runs.
+
+00:00:20.647 --> 00:00:25.892
+Nine sources, three runs, and three sites fail every time. The first two runs send
+
+00:00:25.892 --> 00:00:29.710
+nothing. The third sends one e-mail per failing source.
+
+00:00:33.552 --> 00:00:38.081
+Plain text, to the alert address: the source, the reason, the streak, and a link to
+
+00:00:38.081 --> 00:00:38.818
+the run.
+
+00:00:43.876 --> 00:00:49.471
+Now the database drops a run's connection. The run fails, its unfinished stages read
+
+00:00:49.471 --> 00:00:54.434
+not run, and one e-mail says so. None again about the failing sources.
+
+00:00:59.361 --> 00:01:03.977
+Then the worker is stopped in the middle of a run, and started again. It records
+
+00:01:03.977 --> 00:01:06.931
+that run as interrupted, and e-mails that too.
+
+00:01:12.266 --> 00:01:17.470
+At eight each morning, Toronto time, comes a digest. With the stage clock moved to
+
+00:01:17.470 --> 00:01:22.212
+just before eight: two articles need review, their titles, and a link.
+
+00:01:27.751 --> 00:01:30.779
+The Alerts section, from a phone to a wide screen.
+
+00:01:38.075 --> 00:01:43.308
+What the tests prove: one e-mail per streak, one per failed run, and a digest only
+
+00:01:43.308 --> 00:01:44.820
+when articles wait.
+
+00:01:48.399 --> 00:01:53.536
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:53.536 --> 00:01:59.146
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:59.146 --> 00:02:00.595
+around the world.
+
+00:02:00.940 --> 00:02:04.192
+It is an API first, with no public website:
+
+00:02:04.537 --> 00:02:09.584
+background workers search daily and add or update records, other products (such as
+
+00:02:09.584 --> 00:02:13.208
+Christian Fitness) call the API for what they publish,
+
+00:02:13.553 --> 00:02:18.973
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:18.973 --> 00:02:20.478
+run minor queries.

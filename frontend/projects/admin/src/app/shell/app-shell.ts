@@ -43,21 +43,18 @@ export default class AppShell {
   protected readonly notifier = inject(NotifierStore);
   /** The signed-in person, read by the staff guard before the shell matched. */
   protected readonly staff = inject(CURRENT_STAFF).profile;
+  private readonly schedule = inject(ScheduleStore).schedule;
+  /** The sources failing, counted on the Runs link while any are (L2-042 AC3). */
+  protected readonly failing = computed(() => this.schedule()?.failing_sources ?? 0);
+  protected readonly failingLabel = computed(
+    () => failingSourcesLabel(this.failing()) ?? undefined,
+  );
   /** The path shown, without its query or fragment; it marks the current navigation link. */
   private readonly path = signal(this.pathOf(this.router.url));
 
-  private readonly schedule = inject(ScheduleStore);
-  /** The sources whose last fetch failed, counted on the Runs link (L2-042 AC3). */
-  protected readonly failingSources = computed(
-    () => this.schedule.schedule()?.failing_sources ?? 0,
-  );
-  protected readonly failingSourcesLabel = computed(
-    () => failingSourcesLabel(this.failingSources()) ?? undefined,
-  );
-
   constructor() {
     // The schedule is read on any screen, so the shell learns when a scheduled run begins.
-    this.schedule.load();
+    inject(ScheduleStore).load();
     const navigations = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) this.path.set(this.pathOf(event.urlAfterRedirects));
     });

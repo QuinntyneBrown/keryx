@@ -57,9 +57,11 @@ The pipeline runs in the Keryx Worker. Every fetch and rule sits behind a contra
   retried up to 3 attempts in total by the fetcher itself, 1 then 2 seconds apart or as
   `Retry-After` says (fetch-respectfully-and-safely), so the stage adds no retry of its own. Any
   exception from one source is caught in that source's task, recorded as a failed source with
-  reason `refused` and an issue, and never propagates; the other
-  sources continue. The stage reports `sources_checked` as each source finishes, and its summary
-  gives `sources_ok` and `sources_failed`; it is `done_with_warnings` when any source failed.
+  reason `refused` and an issue, and never propagates; the other sources continue. The stage
+  reports `sources_checked`, and the run's `sources_ok` or `sources_failed`, as each source
+  finishes (`Run.SourceChecked`; a retry keeps the counts it started from until it merges), and
+  its summary gives `sources_ok` and `sources_failed`; it is `done_with_warnings` when any source
+  failed.
 - **`ParseStage`** — turns each fetched document into bounded `ParsedItem` values through
   `IFeedParser` (`RssFeedParser`, `HtmlPageParser`); its summary gives the items parsed.
 - **`ClassifyStage`** — scores and sets publication status for each item; its summary gives

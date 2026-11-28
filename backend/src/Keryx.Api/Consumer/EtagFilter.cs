@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using Keryx.Application.Consumer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Options;
@@ -12,10 +13,12 @@ namespace Keryx.Api.Consumer;
 /// SHA-256 of its JSON body, and <c>Cache-Control: private, max-age=60</c>; when the request's
 /// <c>If-None-Match</c> holds that ETag (compared weakly, as RFC 9110 says) or <c>*</c>, the
 /// answer is <c>304</c> with no body. Because the ETag hashes the content itself, any change gives
-/// a new one. A failure carries neither header. A <c>304</c> still runs the query: it saves the
-/// product's bandwidth, not Keryx's work.
+/// a new one. A page's next cursor is protected afresh on every read, so a page is hashed with
+/// the position its cursor holds rather than the cursor's string: the same page keeps its ETag.
+/// A failure carries neither header. A <c>304</c> still runs the query: it saves the product's
+/// bandwidth, not Keryx's work.
 /// </summary>
-public sealed class EtagFilter(IOptions<JsonOptions> json) : IAsyncResultFilter
+public sealed class EtagFilter(IOptions<JsonOptions> json, ICursorCodec cursors) : IAsyncResultFilter
 {
     public const string CacheControl = "private, max-age=60";
 
@@ -31,7 +34,9 @@ public sealed class EtagFilter(IOptions<JsonOptions> json) : IAsyncResultFilter
             return;
         }
 
-        var body = JsonSerializer.SerializeToUtf8Bytes(value, value.GetType(), json.Value.JsonSerializerOptions);
+        var body = value is ICursorPage { NextCursor: { } cursor } page
+            ? JsonSerializer.SerializeToUtf8Bytes(new { page.Data, Next = cursors.Decode(cursor) ?? (object)cursor }, json.Value.JsonSerializerOptions)
+            : JsonSerializer.SerializeToUtf8Bytes(value, value.GetType(), json.Value.JsonSerializerOptions);
         var etag = new EntityTagHeaderValue($"\"{Convert.ToBase64String(SHA256.HashData(body))[..43].Replace('+', '-').Replace('/', '_')}\"");
         var headers = context.HttpContext.Response.GetTypedHeaders();
         headers.ETag = etag;

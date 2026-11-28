@@ -48,8 +48,11 @@ Keryx database, a relational database (PostgreSQL, [ADR 0001](../../../adr/0001-
   `detailStatus` (`loading`, `ready`, `empty`, `no-results`, `error`). While the selected run
   is `running` it shows each read `CollectionWatcher` (Page states, dialogs and notifications
   design) makes of it: the watcher is the only poll of the run in progress, on any screen, so
-  the run is read by one poll at a time, no more often than every 3 seconds. The store reports
-  each detail it reads to the watcher, so a run's end is learned by either. Its listeners and
+  the run is read by one poll at a time, no more often than every 3 seconds. Every detail read,
+  its own or the watcher's, also replaces that run's row in the list, so a row listed before the
+  worker had counted the run's sources ("0 of 0 sources checked") reads what the detail beside
+  it reads without the list being read again. The store reports each detail it reads to the
+  watcher, so a run's end is learned by either. Its listeners and
   in-flight requests end with its `DestroyRef`. On the end of a run the page reads the list
   again.
 - **`RunDetail`** — presentation composite in the `admin` app with no design-system
@@ -267,7 +270,9 @@ keeps only the latest response. Polling stops when the run ends or when the page
 
 As built (journey 15): `CollectionWatcher` sets one timer of `FOLLOW_MS` (3000 ms) after each
 answer, so a read is never sent sooner than 3 seconds after the last answer and never while one
-is out, and `RunsStore` shows the reads of the run chosen. Leaving Runs leaves the watcher's
+is out, and `RunsStore` shows the reads of the run chosen in its detail, and of the run in
+progress in its row whichever run is chosen (L2-058 AC1: "the counts advance as the server
+reports progress"). Leaving Runs leaves the watcher's
 poll alone; a read whose run is no longer `running` sets no timer.
 
 ![Sequence diagram for following a running run](diagrams/sequence-follow-running-run.png)

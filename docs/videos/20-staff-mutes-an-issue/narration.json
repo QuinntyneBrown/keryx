@@ -1,0 +1,95 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "bars": 4,
+      "lines": [
+        "A problem Keryx already knows about can be muted, with Undo one press away."
+      ]
+    },
+    {
+      "id": "issues",
+      "bars": 4,
+      "lines": [
+        "The first run over nine sources finds four issues. Lakeshore's site asks robots to stay out: a known state."
+      ]
+    },
+    {
+      "id": "mute",
+      "bars": 5,
+      "lines": [
+        "Mute marks it muted, and a notice says it no longer raises alerts, with Undo. Open issues go from four to three."
+      ]
+    },
+    {
+      "id": "undo",
+      "bars": 4,
+      "lines": [
+        "Undo opens it again, four open. Staff mute it once more, and leave it."
+      ]
+    },
+    {
+      "id": "attention",
+      "bars": 5,
+      "lines": [
+        "On Overview, Needs attention drops Lakeshore: three open, not four. The Runs badge stays at three: it counts failing sources, not issues."
+      ]
+    },
+    {
+      "id": "quiet",
+      "bars": 6,
+      "lines": [
+        "Two more runs. The muted issue keeps counting, three runs in a row. Two alert e-mails go out, for the other failing sources. None for Lakeshore."
+      ]
+    },
+    {
+      "id": "unmute",
+      "bars": 5,
+      "lines": [
+        "A mute has no timer: it holds until staff unmute it. Unmuted, it is open again, and the next run alerts on it."
+      ]
+    },
+    {
+      "id": "over",
+      "bars": 5,
+      "lines": [
+        "When St. Brendan's recovers, its issue is over, and the Runs badge drops to two. Asked to mute that issue, the API says: issue closed."
+      ]
+    },
+    {
+      "id": "proof",
+      "bars": 4,
+      "lines": [
+        "What the tests prove: muted, still listed, and silent. And an issue that is over stays over."
+      ]
+    },
+    {
+      "id": "close",
+      "bars": 14,
+      "lines": [
+        {
+          "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+          "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world."
+        },
+        "It is an API first, with no public website:",
+        {
+          "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+          "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish,"
+        },
+        "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+      ]
+    }
+  ]
+}

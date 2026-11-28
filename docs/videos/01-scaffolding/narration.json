@@ -1,0 +1,101 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "bars": 4,
+      "lines": [
+        "Before any news, Keryx needs its parts, running and checked."
+      ]
+    },
+    {
+      "id": "parts",
+      "bars": 5,
+      "lines": [
+        "Five parts, one database: the admin app calls the API, the worker collects, and only the command line changes the schema."
+      ]
+    },
+    {
+      "id": "migrate",
+      "bars": 5,
+      "lines": [
+        "On a new database, migrate applies twenty five migrations. Seed adds fourteen regions, six categories, the settings and one source."
+      ]
+    },
+    {
+      "id": "again",
+      "bars": 4,
+      "lines": [
+        "Run them again: nothing added, nothing applied, every count the same."
+      ]
+    },
+    {
+      "id": "health",
+      "bars": 5,
+      "lines": [
+        "Live and ready answer one word, healthy, with no credential. The API and the worker both log that the database is ready."
+      ]
+    },
+    {
+      "id": "locked",
+      "bars": 5,
+      "lines": [
+        {
+          "text": "Everything else needs a credential: the articles endpoint without a key answers four oh one, and so does the admin API, signed out.",
+          "caption": "Everything else needs a credential: the articles endpoint without a key answers 401, and so does the admin API, signed out."
+        }
+      ]
+    },
+    {
+      "id": "alive",
+      "bars": 5,
+      "lines": [
+        "Signed in, Overview says nothing has been collected yet, until the first run, on schedule or by Run now. Sources lists the seeded news query."
+      ]
+    },
+    {
+      "id": "ci",
+      "bars": 5,
+      "lines": [
+        {
+          "text": "Every push and pull request runs C I: lint, format check, build, the critical browser paths, and the backend's acceptance tests.",
+          "caption": "Every push and pull request runs CI: lint, format check, build, the critical browser paths, and the backend's acceptance tests."
+        }
+      ]
+    },
+    {
+      "id": "proof",
+      "bars": 4,
+      "lines": [
+        "What the tests prove: migrate and seed, run again, change nothing, and ready tells the truth."
+      ]
+    },
+    {
+      "id": "close",
+      "bars": 14,
+      "lines": [
+        {
+          "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+          "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world."
+        },
+        "It is an API first, with no public website:",
+        {
+          "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+          "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish,"
+        },
+        "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+      ]
+    }
+  ]
+}

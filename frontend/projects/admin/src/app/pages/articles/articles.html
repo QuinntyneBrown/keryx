@@ -1,4 +1,4 @@
-<div class="articles">
+<div [attr.class]="split() ? 'articles articles--split' : 'articles'">
   <div class="articles__content">
     <kx-page-header
       title="Articles"
@@ -82,6 +82,7 @@
           @if (!loaded && store.slow()) {
             <p class="visually-hidden" role="status">Loading articles…</p>
             <kx-table
+              [split]="split()"
               caption="Articles, newest first"
               [columns]="columns"
               [rows]="skeletonRows"
@@ -108,6 +109,7 @@
           } @else if (loaded; as page) {
             <kx-table
               #table
+              [split]="split()"
               caption="Articles, newest first"
               [columns]="columns"
               [rows]="rows()"
@@ -130,6 +132,9 @@
                   >{{ row.title }}</a
                 >
                 <span class="articles__sub table__sub">{{ row.sub }}</span>
+                <span class="articles__sub articles__context table__sub table__context">{{
+                  row.place
+                }}</span>
                 <span class="articles__stacked table__stacked until-lg"
                   ><kx-badge dot [tone]="row.tone ?? 'neutral'">{{ row.status }}</kx-badge
                   ><span class="text-caption">{{ row.place }}</span></span

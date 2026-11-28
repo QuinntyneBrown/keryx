@@ -270,7 +270,7 @@
     <section class="ds-section" id="responsive"><h2><a href="#responsive">Responsive behaviour</a></h2>
       <ul>
         <li>Below 1024 px only the primary column and the actions column remain (<code>.from-lg</code> hides the rest); status and context move into <code>.table__stacked</code> under the title (<code>.until-lg</code>). The table uses a fixed layout so long titles wrap instead of pushing it wide.</li>
-        <li>From 1024 px all columns show. With the detail panel open, between 1024 and 1535 px, <code>.table__optional</code> columns hide and <code>.table__context</code> shows them as a line under the title.</li>
+        <li>From 1024 px all columns show. With the detail panel open, between 1024 and 1535 px, <code>.table__optional</code> columns hide and <code>.table__context</code> shows them as a line under the title. In the components library the table cannot see the frame's <code>.app__main--split</code>, so its <code>split</code> input marks the table <code>.table--split</code> instead, and a column is optional by its <code>optional</code> flag.</li>
         <li>If a table still cannot fit, <code>.table-wrap</code> scrolls it horizontally; the page never scrolls sideways.</li>
         <li>While a row menu is open the wrapper is <code>.table-wrap--open</code> so the menu is not clipped.</li>
       </ul>

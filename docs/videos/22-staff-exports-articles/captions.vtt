@@ -1,0 +1,64 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:05.492
+What the list shows, staff can take away as a file.
+
+00:00:10.324 --> 00:00:15.490
+First, narrow the list: the Published tab, then Toronto. Five articles are left.
+
+00:00:20.647 --> 00:00:26.558
+Export CSV says the export started, names the file for today in Toronto, and counts
+
+00:00:26.558 --> 00:00:27.570
+five rows.
+
+00:00:33.552 --> 00:00:38.814
+The browser saves what the server streamed: a header of ten columns, then five rows,
+
+00:00:38.814 --> 00:00:42.684
+the same five the list shows, all published, all Toronto.
+
+00:00:49.038 --> 00:00:53.366
+Clear the filters and export again: nineteen rows, every status.
+
+00:00:59.361 --> 00:01:04.658
+A site's title is untrusted. This one is a spreadsheet formula. The screen shows it
+
+00:01:04.658 --> 00:01:08.660
+as text; the file puts a quote in front, so it never runs.
+
+00:01:14.847 --> 00:01:20.084
+An export stops at fifty thousand rows. Past that, the API refuses it, and the
+
+00:01:20.084 --> 00:01:23.069
+screen asks staff to narrow the filters.
+
+00:01:27.751 --> 00:01:31.930
+On a phone, Export CSV sits above the filters, in reach.
+
+00:01:38.075 --> 00:01:42.812
+What the tests prove: the same rows as the list, guarded cells, and the bound.
+
+00:01:48.399 --> 00:01:53.536
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:53.536 --> 00:01:59.146
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:59.146 --> 00:02:00.595
+around the world.
+
+00:02:00.940 --> 00:02:04.192
+It is an API first, with no public website:
+
+00:02:04.537 --> 00:02:09.584
+background workers search daily and add or update records, other products (such as
+
+00:02:09.584 --> 00:02:13.208
+Christian Fitness) call the API for what they publish,
+
+00:02:13.553 --> 00:02:18.973
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:18.973 --> 00:02:20.478
+run minor queries.

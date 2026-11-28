@@ -37,6 +37,30 @@ test.describe('Settings › Account', () => {
     },
   );
 
+  // L2-041 AC4: Back after sign-out returns to Sign in, which shows the state its address names.
+  test('Back after sign-out shows the plain Sign in screen, not the signed-out notice', async ({
+    page,
+    api,
+  }) => {
+    api.on('GET', '/admin/v1/auth/antiforgery', () => ({ json: { request_token: 'tok_1' } }));
+    api.on('POST', '/admin/v1/auth/sign-out', () => ({ status: 204 }));
+    const settings = new SettingsPage(page);
+    const signIn = new SignInPage(page);
+    await settings.open();
+    await settings.signOut.click();
+    await expect(signIn.notice).toContainText('You’re signed out');
+    api.on('GET', '/admin/v1/me', () => ({ status: 401 }));
+
+    await page.goBack();
+
+    await expect.poll(() => settings.search().get('return')).toBe('/settings');
+    expect(settings.path()).toBe('/sign-in');
+    expect(settings.search().get('state')).toBeNull();
+    await expect(signIn.heading).toHaveText('Sign in to Keryx');
+    await expect(signIn.notice).toHaveCount(0);
+    await expect(signIn.button).toHaveAccessibleName('Sign in');
+  });
+
   test('keeps the person signed in and says so when sign-out fails', async ({ page, api }) => {
     api.on('GET', '/admin/v1/auth/antiforgery', () => ({ json: { request_token: 'tok_1' } }));
     let attempts = 0;

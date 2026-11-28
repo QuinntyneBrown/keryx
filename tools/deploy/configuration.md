@@ -20,7 +20,7 @@ committed.
 | `Keryx__Oidc__StaffClaim` | Value required in the signed identity provider token’s `roles` claim to authorize staff operations. | `KeryxStaff` | No | API |
 | `Keryx__Oidc__ClientSecret` | Confidential client credential when required by the provider. | Unset. | Yes | API |
 | `Keryx__RateLimits__ClientPermitsPerMinute` | Requests a product's API client may send to `/v1` in a minute; the next is `429` with `Retry-After`. Each API instance counts on its own, so n instances allow up to n times this. Positive integer. | 600 | No | API |
-| `Keryx__RateLimits__UnauthenticatedPermitsPerMinute` | Requests with no valid API key one address may send to `/v1` in a minute. The address is the connection's: behind a proxy, configure forwarded headers for it, or every caller shares the proxy's address. Positive integer. | 60 | No | API |
+| `Keryx__RateLimits__UnauthenticatedPermitsPerMinute` | Requests with no valid API key one address may send to `/v1` in a minute. The address is the connection's: behind a proxy, set `ASPNETCORE_FORWARDEDHEADERS_ENABLED`, or every caller shares the proxy's address. Positive integer. | 60 | No | API |
 | `Keryx__Api__PublicBaseUrl` | The consumer API's public address, ending in `/v1`, such as `https://api.keryx.ca/v1`. The API screen shows it to staff, who give it to the products that call the API. | Required: an absolute `http(s)` address ending in `/v1`. | No | API |
 | `Keryx__Fetch__UserAgentContactUrl` | An `https` page saying what Keryx's collector is and how to reach its operator. Every request to a source names it in its `User-Agent`, as `Keryx/<version> (+<url>)`. | Required. | No | API, worker |
 | `Keryx__Mail__Host` | The mail service alerts and the daily digest are sent through, for example `smtp.example.com`. | Unset: no e-mail is sent, and the worker logs that once at start. | No | Worker |
@@ -29,6 +29,7 @@ committed.
 | `Keryx__Mail__Password` | Its password. Never logged or traced. | Unset. | Yes | Worker |
 | `Keryx__Mail__From` | The address alerts are sent from, for example `keryx@example.com`. | Required once `Keryx__Mail__Host` is set. | No | Worker |
 | `Keryx__AdminApp__Origin` | The admin app's origin, for example `https://admin.keryx.ca`. Alert e-mails link only here. | Required once `Keryx__Mail__Host` is set. | No | Worker |
+| `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | Set to `true` when a proxy terminates TLS in front of the API. The API then takes each request's scheme and its caller's address from the proxy's `X-Forwarded-Proto` and `X-Forwarded-For` headers (see [HTTPS and proxies](#https-and-proxies)). It believes those headers from any sender, so set it only where the API is reachable through the proxy alone. | Unset: the API believes only the connection it sees. | No | API |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Where traces, metrics and logs are sent: the address of an OpenTelemetry (OTLP) collector, for example `http://collector:4317`. | Unset: nothing is exported, and the process runs the same. | No | API, worker |
 | `OTEL_EXPORTER_OTLP_PROTOCOL` | How they are sent: `grpc` or `http/protobuf`. | `grpc` | No | API, worker |
 | `OTEL_SERVICE_NAME` | The service name every trace, metric and log carries. | `keryx-api` for the API, `keryx-worker` for the worker. | No | API, worker |
@@ -41,6 +42,19 @@ collector's credential.
 A span carries the route template, the method, the status and an error's type, and nothing
 else: no path, query string, header or body. The request logs of ASP.NET Core, which print
 full URLs, are not written or exported.
+
+## HTTPS and proxies
+
+The admin app and its `/admin/v1` routes are served from one HTTPS origin, and the API must see
+each admin request as HTTPS. Its session and antiforgery cookies are `Secure`, and it refuses to
+issue or check an antiforgery token for a request that arrived as plain HTTP: the token request
+and every state-changing admin request are then answered `500`, and the log names an
+`InvalidOperationException` and nothing more. Reading still works, so the admin app opens and
+then fails on the first save.
+
+Either the API listens on HTTPS itself, or a proxy terminates TLS in front of it, sends
+`X-Forwarded-Proto: https` and `X-Forwarded-For`, and `ASPNETCORE_FORWARDEDHEADERS_ENABLED` is
+`true`. The same setting gives the rate limits each caller's own address.
 
 ## A required setting that is missing
 

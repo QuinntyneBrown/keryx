@@ -1,0 +1,45 @@
+@startuml
+title UML sequence behaviour — Read a calendar source in a run
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+box "Backend — Keryx Application" #ECFDF3
+  participant "CollectionPipeline" as pipeline
+  participant "ArticleIngestion" as ingestion
+end box
+box "Backend — Keryx Infrastructure" #FFF4E5
+  participant "HttpSourceFetcher" as fetcher
+  participant "FeedParser" as feed
+  participant "CalendarParser" as parser
+end box
+
+pipeline -> fetcher : FetchAsync(kind Ical, address)
+fetcher -> fetcher : robots, host slot, timeout, safe address (L2-021 to L2-024)
+alt Content-Type is not text/calendar
+  fetcher --> pipeline : Failed(invalid_content)
+else text/calendar, at most 5 MB
+  fetcher --> pipeline : Fetched(content)
+end
+pipeline -> feed : Parse(Ical, content)
+feed -> parser : Parse(content)
+parser -> parser : Unfold lines (leading space or tab continues the line)
+alt no BEGIN:VCALENDAR first, unpaired BEGIN/END, or nesting deeper than 8
+  parser --> pipeline : null, so the source fails invalid_content
+else a calendar
+  loop each VEVENT directly inside VCALENDAR (VTIMEZONE, VALARM and others skipped)
+    parser -> parser : Read DTSTART, DTEND (TZID by IANA zone, Z as UTC, else floating)
+    alt no start, cancelled, or ended at the clock's now
+      parser -> parser : Skip, not counted
+    else URL missing or not http(s)
+      parser -> parser : Count under rejected
+    else
+      parser -> parser : Unescape and bound SUMMARY, DESCRIPTION, LOCATION
+    end
+  end
+  parser -> parser : Keep the 200 that start soonest
+  parser --> pipeline : ParsedFeed(items with ItemEvent, rejected)
+end
+pipeline -> ingestion : StageAsync(items) — scoring, identity, events as for any item
+@enduml

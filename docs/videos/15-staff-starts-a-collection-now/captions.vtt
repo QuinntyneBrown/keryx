@@ -1,0 +1,76 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:06.834
+Staff can start a collection whenever they want, and follow it as it runs.
+
+00:00:10.324 --> 00:00:15.822
+Run now sends one request. The API answers two oh two, with the run's id and nine
+
+00:00:15.822 --> 00:00:19.855
+sources to check. A notice says the collection started.
+
+00:00:23.228 --> 00:00:28.177
+On Runs, the run is read again every three seconds. Its row, stages and tiles
+
+00:00:28.177 --> 00:00:32.655
+advance together: eight of nine checked, five fine, three failed.
+
+00:00:36.133 --> 00:00:41.239
+Overview's card follows the same reads: zero of nine, then eight of nine, its bar
+
+00:00:41.239 --> 00:00:42.295
+almost full.
+
+00:00:46.457 --> 00:00:51.474
+One kitchen's feed never answers. Keryx waits thirty seconds, three times, then
+
+00:00:51.474 --> 00:00:52.981
+records a time-out.
+
+00:00:56.780 --> 00:01:02.192
+A second window still offers Run now. Pressed, the API refuses: run in progress,
+
+00:01:02.192 --> 00:01:06.213
+with that run's id. The window shows the run, no error.
+
+00:01:07.104 --> 00:01:12.159
+After one minute forty-three, the run ends with issues: sixteen new articles, five
+
+00:01:12.159 --> 00:01:15.479
+sources fine, four failed, one of them timed out.
+
+00:01:17.428 --> 00:01:22.769
+Overview names the same run, the API records its trigger, manual, and the Runs link
+
+00:01:22.769 --> 00:01:24.871
+counts four failing sources.
+
+00:01:27.751 --> 00:01:31.458
+While it runs, the screen follows it from a phone to a desktop.
+
+00:01:38.075 --> 00:01:42.392
+What the tests prove: one run at a time, even when two starts collide.
+
+00:01:48.399 --> 00:01:53.536
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:53.536 --> 00:01:59.146
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:59.146 --> 00:02:00.595
+around the world.
+
+00:02:00.940 --> 00:02:04.192
+It is an API first, with no public website:
+
+00:02:04.537 --> 00:02:09.584
+background workers search daily and add or update records, other products (such as
+
+00:02:09.584 --> 00:02:13.208
+Christian Fitness) call the API for what they publish,
+
+00:02:13.553 --> 00:02:18.973
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:18.973 --> 00:02:20.478
+run minor queries.

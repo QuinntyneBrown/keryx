@@ -1,0 +1,90 @@
+@startuml
+' --- shared skin header ---
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+' --------------------------
+title Class structure — Read calendar sources
+
+enum SourceKind {
+  Rss
+  Ical
+  Website
+  Instagram
+  Eventbrite
+  NewsQuery
+}
+
+interface IFeedParser {
+  +ParsedFeed? Parse(SourceKind kind, string content, Uri address)
+}
+
+class FeedParser {
+  -CalendarParser calendar
+  +ParsedFeed? Parse(SourceKind kind, string content, Uri address)
+}
+
+class CalendarParser {
+  +const int MaxDepth = 8
+  -TimeProvider time
+  +ParsedFeed? Parse(string content, Uri calendar)
+  +{static} string Decode(byte[] octets, int length, Encoding encoding)
+  -IEnumerable<string> Unfold(string content)
+  -string Unescape(string text)
+  -CalendarTime? TimeOf(property)
+}
+
+class CalendarTime <<record struct>> {
+  +DateTime Value
+  +bool Zoned
+  +bool AllDay
+  +string Text()
+  +DateTimeOffset LatestInstant()
+}
+
+class ParsedFeed <<record>> {
+  +IReadOnlyList<FeedItem> Items
+  +int Rejected
+}
+
+class FeedItem <<record>> {
+  +string Title
+  +Uri Link
+  +string Summary
+  +DateTimeOffset? PublishedAt
+  +ItemEvent? Event
+  +string? Key
+}
+
+class ItemEvent <<record>> {
+  +string Start
+  +string End
+  +string Place
+}
+
+class HttpSourceFetcher {
+  -ExpectedTypes: Ical -> text/calendar
+}
+
+class ArticleIngestion
+class EventTime <<value object>> {
+  +{static} EventTime? From(string published, string zone)
+}
+
+IFeedParser <|.. FeedParser
+FeedParser --> CalendarParser : kind Ical
+CalendarParser ..> CalendarTime
+CalendarParser --> ParsedFeed
+ParsedFeed *-- FeedItem
+FeedItem *-- ItemEvent
+ArticleIngestion ..> ItemEvent : reads, unchanged
+ArticleIngestion ..> EventTime
+HttpSourceFetcher ..> SourceKind
+@enduml

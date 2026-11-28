@@ -154,6 +154,7 @@ export class ArticlesPage {
     return {
       title: row.locator('.table__title'),
       sub: row.locator('.table__sub').first(),
+      context: row.locator('.table__context'),
       category: row.locator('td').nth(1),
       region: row.locator('td').nth(2),
       relevance: row.locator('td.from-lg .meter__value'),
@@ -179,6 +180,45 @@ export class ArticlesPage {
 
   query(): URLSearchParams {
     return new URL(this.page.url()).searchParams;
+  }
+
+  /** The column headings shown now, in order. */
+  async visibleColumns(): Promise<string[]> {
+    return this.columns.evaluateAll((heads) =>
+      heads.filter((th) => th.getClientRects().length > 0).map((th) => th.textContent!.trim()),
+    );
+  }
+
+  /** The words of an element's text that the layout splits across lines. */
+  async brokenWords(text: Locator): Promise<string[]> {
+    return text.evaluate((element) => {
+      const node = element.firstChild!;
+      const content = node.textContent!;
+      const broken: string[] = [];
+      for (const match of content.matchAll(/\S+/g)) {
+        const range = document.createRange();
+        range.setStart(node, match.index);
+        range.setEnd(node, match.index + match[0].length);
+        const tops = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top)));
+        if (tops.size > 1) broken.push(match[0]);
+      }
+      return broken;
+    });
+  }
+
+  /** How far the page reaches past the viewport's width, in pixels (0 when it fits). */
+  async pageOverflow(): Promise<number> {
+    return this.page.evaluate(() =>
+      Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    );
+  }
+
+  /** How far the table reaches past its wrapper's visible width, in pixels (0 when it fits). */
+  async tableOverflow(): Promise<number> {
+    return this.table.evaluate((table) => {
+      const wrap = table.parentElement!;
+      return Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+    });
   }
 
   /** Clicks a panel action twice in one task, faster than the screen can disable it. */

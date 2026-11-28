@@ -1,0 +1,95 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "bars": 4,
+      "lines": [
+        "Every run is kept. Staff open Runs, its link counting three failing sources, to read what each run did."
+      ]
+    },
+    {
+      "id": "list",
+      "bars": 5,
+      "lines": [
+        "Runs lists each collection, newest first: when it started, what was new, how long it took, started by hand, and three sources failed."
+      ]
+    },
+    {
+      "id": "detail",
+      "bars": 5,
+      "lines": [
+        "The newest opens beside the list: completed with issues, in fourteen seconds. Four tiles: nothing new, none skipped, six sources answered, three failed."
+      ]
+    },
+    {
+      "id": "pipeline",
+      "bars": 5,
+      "lines": [
+        "Then the six stages, each with its word, time and summary: six of nine fetched, fifteen relevant, two held, one rejected, none newly published."
+      ]
+    },
+    {
+      "id": "issues",
+      "bars": 6,
+      "lines": [
+        "Issues in this run: a feed that's gone, a site that blocks Keryx, one that refused, two items held. Muting and editing are journeys of their own."
+      ]
+    },
+    {
+      "id": "address",
+      "bars": 5,
+      "lines": [
+        "With problems keeps the two runs that had one. Choose the failed one: the address names it, and opening it anew shows it."
+      ]
+    },
+    {
+      "id": "api",
+      "bars": 4,
+      "lines": [
+        "The admin runs endpoint serves the same run: failed, interrupted, every stage not run, every count a number."
+      ]
+    },
+    {
+      "id": "widths",
+      "bars": 4,
+      "lines": [
+        "On a phone, the run stands alone, with a way back to the list."
+      ]
+    },
+    {
+      "id": "proof",
+      "bars": 4,
+      "lines": [
+        "What the tests prove: newest runs first, every count a number, a run cut short, and a run the address names."
+      ]
+    },
+    {
+      "id": "close",
+      "bars": 14,
+      "lines": [
+        {
+          "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+          "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world."
+        },
+        "It is an API first, with no public website:",
+        {
+          "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+          "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish,"
+        },
+        "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+      ]
+    }
+  ]
+}

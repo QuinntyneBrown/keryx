@@ -76,10 +76,8 @@ export class RunsPage {
     this.toastText = this.toast.locator('.toast__text');
     this.toastAction = this.toast.locator('.toast__action');
     this.description = main.locator('.page-header__description');
-    // Its accessible name carries the failing-source count ("Runs 2 failing sources").
-    this.navLink = page
-      .getByRole('navigation', { name: 'Primary' })
-      .locator('a.nav-link[href="/runs"]');
+    // Its name carries the failing-source count ("Runs, 2 failing sources"): found by its target.
+    this.navLink = page.getByRole('navigation', { name: 'Primary' }).locator('a[href="/runs"]');
     this.overviewLink = page.getByRole('link', { name: 'Overview', exact: true });
     this.history = main.getByRole('region', { name: 'Run history' });
     this.runs = this.history.locator('a.run-item');

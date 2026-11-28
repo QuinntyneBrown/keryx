@@ -20,7 +20,15 @@ function followRun(api: ApiHandlers, answers: Record<string, unknown>[]): () => 
   const latest = () => answers[Math.max(0, Math.min(reads, answers.length) - 1)];
   api.on('GET', '/admin/v1/runs', () => ({
     json: {
-      items: [{ ...RUNNING_RUN, outcome: latest()['outcome'] }, ...RUN_HISTORY.slice(0, 13)],
+      items: [
+        {
+          ...RUNNING_RUN,
+          outcome: latest()['outcome'],
+          sources_checked: latest()['sources_checked'],
+          sources_total: latest()['sources_total'],
+        },
+        ...RUN_HISTORY.slice(0, 13),
+      ],
       total: 15,
       page: 1,
       page_size: 14,
@@ -85,6 +93,66 @@ test.describe('Following a running run', () => {
     expect(waited).toBeLessThanOrEqual(3500);
     await expect(runs.stepDetails.first()).toHaveText('52 of 64 sources checked');
     expect(await untilNextRead(page, reads)).toBeGreaterThanOrEqual(3000);
+  });
+
+  // The list was read before the worker had counted the run's sources; only the watcher's reads
+  // know them since, and the run's row follows them without the list being read again.
+  test('advances the running run’s row with each read of it', async ({ page, api }) => {
+    const reads = followRun(api, [
+      runningDetail({ sources_ok: 0, sources_checked: 0, sources_total: 0 }),
+      runningDetail({ sources_ok: 8, sources_checked: 8, sources_total: 9 }),
+    ]);
+    const runs = new RunsPage(page);
+    await runs.open();
+    await expect(runs.runMetas.first()).toHaveText(
+      '0 of 0 sources checked · 1m 32s so far · manual',
+    );
+
+    await untilNextRead(page, reads);
+
+    await expect(runs.stepDetails.first()).toHaveText('8 of 9 sources checked');
+    await expect(runs.runMetas.first()).toHaveText(
+      '8 of 9 sources checked · 1m 32s so far · manual',
+    );
+  });
+
+  // The worker counted the run's sources between the list's answer and the detail's. The
+  // watcher's reads fail, so only Runs' own read of the detail can have given the row its counts.
+  test('gives the running run’s row the counts of its detail read', async ({ page, api }) => {
+    followRun(api, [runningDetail({ sources_ok: 0, sources_checked: 0, sources_total: 0 })]);
+    let reads = 0;
+    api.on('GET', '/admin/v1/runs/run_2419', () =>
+      ++reads === 1
+        ? { json: runningDetail({ sources_ok: 8, sources_checked: 8, sources_total: 9 }) }
+        : { status: 500, json: { title: 'Server error' } },
+    );
+    const runs = new RunsPage(page);
+    await runs.open();
+
+    await expect(runs.stepDetails.first()).toHaveText('8 of 9 sources checked');
+    await expect(runs.runMetas.first()).toHaveText(
+      '8 of 9 sources checked · 1m 32s so far · manual',
+    );
+  });
+
+  // The row follows the run in progress even while another run is chosen.
+  test('advances the running run’s row while another run is chosen', async ({ page, api }) => {
+    const reads = followRun(api, [
+      runningDetail(),
+      runningDetail({ sources_ok: 52, sources_checked: 52 }),
+    ]);
+    const runs = new RunsPage(page);
+    await runs.open();
+    await expect(runs.stepDetails.first()).toHaveText('38 of 64 sources checked');
+    await runs.runs.nth(1).click();
+    await expect(runs.detailHeading).toHaveText('Today, 6:00 AM');
+
+    await untilNextRead(page, reads);
+
+    await expect(runs.runMetas.first()).toHaveText(
+      '52 of 64 sources checked · 1m 32s so far · manual',
+    );
+    await expect(runs.detailHeading).toHaveText('Today, 6:00 AM');
   });
 
   test('stops reading once the run has ended', async ({ page, api }) => {

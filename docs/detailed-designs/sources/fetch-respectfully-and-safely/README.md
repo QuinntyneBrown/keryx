@@ -63,12 +63,18 @@ handler or stage opens its own connection.
   means the site is not fetched in this run, with reason `refused` (5xx) or `timeout`. A `4xx`
   `robots.txt` allows everything. A `Crawl-delay` is returned to the caller, capped at 30
   seconds. The cache is per process: the API and the Worker each read `robots.txt` once a day.
-  The `robots.txt` request is not spaced from the fetch that needed it.
+  The `robots.txt` request is an outbound read like any other: it is sent at least 1 second
+  after the last exchange with its host ended, and the fetch that needed it waits its spacing
+  after the `robots.txt` answer (L2-022 AC1).
 - **`HostRateLimiter`** — keeps at most 1 request in flight per host and at least 1 second
-  between successive requests to it, or the `Crawl-delay` when longer. It admits at most 8 hosts
-  concurrently. It waits on `TimeProvider`, so tests advance `FakeTimeProvider` and never sleep.
-  The limiter is per process; an API test fetch and a Worker run are not coordinated, which at
-  worst adds one request to a host in a second.
+  between successive requests to it, or the `Crawl-delay` when longer. The gap is counted from
+  when the last exchange with the host ended (its answer read, or its failure or timeout), not
+  from when that request was sent, as `Crawl-delay` is commonly read: time spent opening a
+  connection (TCP and TLS) or waiting for an answer never shortens it, so the next request,
+  which reuses the open connection, still arrives at least a second after the last. It admits
+  at most 8 hosts concurrently. It waits on `TimeProvider`, so tests advance `FakeTimeProvider`
+  and never sleep. The limiter is per process; an API test fetch and a Worker run are not
+  coordinated, which at worst adds one request to a host in a second.
 - **Back-off and retry** — a source is attempted up to 3 times in total (L2-008). After `429` or
   `503` with `Retry-After`, the next attempt waits at least that long, capped at 60 seconds, and
   exponentially longer on each further attempt. Without `Retry-After` the waits are 1 then 2
@@ -83,7 +89,7 @@ handler or stage opens its own connection.
   source's kind expects, and does not parse an unexpected type. It reads the decompressed stream
   and stops at 5 MB of expanded content. Both cases fail with `invalid_content`. The accepted types are:
   `rss` `application/rss+xml`, `application/atom+xml`, `application/rdf+xml`, `application/xml`,
-  `text/xml`; `website` `text/html`, `application/xhtml+xml`; `instagram` and `eventbrite`
+  `text/xml`; `ical` `text/calendar`; `website` `text/html`, `application/xhtml+xml`; `instagram` and `eventbrite`
   `application/json`. A response with no `Content-Type` is not parsed.
 - **`RssFeedParser` and `HtmlPageParser`** (`IFeedParser`) — parse with
   `DtdProcessing.Prohibit` and no `XmlResolver`, so no DTD is processed and no entity is resolved.

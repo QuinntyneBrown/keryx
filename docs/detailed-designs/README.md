@@ -18,6 +18,7 @@ The catalogue of places Keryx collects from, and the rules for fetching them.
 | [Edit and remove a source](sources/edit-and-remove-source/README.md) | `L2-003`, `L2-065` |
 | [List sources with their health](sources/list-sources-with-health/README.md) | `L2-004`, `L2-062`, `L2-066` |
 | [Fetch respectfully and safely](sources/fetch-respectfully-and-safely/README.md) | `L2-021`, `L2-022`, `L2-023`, `L2-024` |
+| [Read calendar sources](sources/read-calendar-sources/README.md) | `L2-099`, `L2-001`, `L2-023` |
 
 ## Collection
 

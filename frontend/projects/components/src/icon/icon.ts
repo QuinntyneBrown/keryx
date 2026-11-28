@@ -18,6 +18,7 @@ export type IconName =
   | 'globe'
   | 'instagram'
   | 'calendar'
+  | 'calendar-days'
   | 'search'
   | 'close'
   | 'key'

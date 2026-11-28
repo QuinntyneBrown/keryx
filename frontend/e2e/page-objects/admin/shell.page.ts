@@ -18,9 +18,11 @@ export class ShellPage {
   readonly wordmark: Locator;
   readonly tag: Locator;
   readonly navigation: Locator;
-  /** The Runs link and the count of failing sources on it. */
+  /** The Runs link, its count badge, the badge's visible digit, and any badge in the navigation. */
   readonly runsLink: Locator;
   readonly runsBadge: Locator;
+  readonly runsBadgeCount: Locator;
+  readonly badges: Locator;
   readonly headings: Locator;
   readonly description: Locator;
   /** The card's icon disc and action row, which take no room while nothing is in them. */
@@ -46,6 +48,8 @@ export class ShellPage {
     this.navigation = page.getByRole('navigation');
     this.runsLink = this.navigation.locator('a.nav-link[href="/runs"]');
     this.runsBadge = this.runsLink.locator('.nav-link__badge');
+    this.runsBadgeCount = this.runsBadge.locator('[aria-hidden="true"]');
+    this.badges = this.navigation.locator('.nav-link__badge');
     this.headings = page.locator('h1');
     this.description = this.main.locator('.page-header__description');
     this.footer = this.sidebar.locator('.sidebar__foot');

@@ -31,7 +31,7 @@ action. A staff member who opens the screen with no dashboard is given "My dashb
 default layout of nine cards, on that first visit; reading the list creates it once and never
 twice ([ADR 0020](../../../adr/0020-reading-the-dashboards-list-creates-the-default-dashboard.md)).
 
-Dashboards are personal (decision 16 of [L2.md](../../../specs/L2.md)). No staff member can
+Dashboards are personal (decision 17 of [L2.md](../../../specs/L2.md)). No staff member can
 read, change or learn of another's dashboard: an id that is not the caller's answers exactly as
 an id that does not exist, `404` `dashboard_not_found`. Sharing is not in this version.
 

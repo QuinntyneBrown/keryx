@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
 using Keryx.Api.Tests.Session;
 using static Keryx.Api.Tests.Consumer.ConsumerApi;
 
@@ -57,6 +59,35 @@ public sealed class ConditionalGetTests
         Assert.Empty(await second.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
         Assert.Equal(etag, second.Headers.ETag?.Tag);
         AssertPrivateFor60Seconds(second);
+    }
+
+    // L2-032 AC2 on a page that has a next page: its next_cursor is protected afresh on each
+    // read, but it holds the same position, so the page has not changed.
+    [Theory]
+    [InlineData("/v1/articles?limit=1")]
+    [InlineData("/v1/events?limit=1")]
+    [InlineData("/v1/organizations?limit=1")]
+    [InlineData("/v1/sources?limit=1")]
+    public async Task Given_an_unchanged_page_with_a_next_cursor_When_its_ETag_is_sent_in_If_None_Match_Then_304_with_the_same_ETag(string path)
+    {
+        using var factory = new ApiFactory();
+        await StaffClient.SeedAsync(factory);
+        await CollectAsync(factory, Feed, "Redeemed Run Club", "toronto",
+            new Item("Running apple", "https://redeemedrun.ca/n/apple", Day, EventStart: "2026-12-01T09:00:00-05:00", EventPlace: "High Park"),
+            new Item("Running birch", "https://redeemedrun.ca/n/birch", Day.AddHours(-1), EventStart: "2026-12-03T09:00:00-05:00", EventPlace: "Christie Pits"));
+        await CollectAsync(factory, "https://lifepointfit.ca/feed", "LifePoint Fitness", "mississauga",
+            new Item("Running ember", "https://lifepointfit.ca/n/ember", Day.AddHours(-2), EventStart: "2026-12-02T18:00:00-05:00", EventPlace: "Port Credit"));
+        using var client = Client(factory, await KeyAsync(factory, "articles:read", "events:read", "sources:read"));
+        var uri = new Uri(path, UriKind.Relative);
+        using var first = await client.GetAsync(uri, TestContext.Current.CancellationToken);
+        var page = await first.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        Assert.Equal(JsonValueKind.String, page.GetProperty("next_cursor").ValueKind);
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+        request.Headers.IfNoneMatch.Add(first.Headers.ETag!);
+        using var second = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal((HttpStatusCode.NotModified, first.Headers.ETag!.Tag), (second.StatusCode, second.Headers.ETag?.Tag));
     }
 
     [Fact]

@@ -31,8 +31,8 @@ entity.
   "Mute" (ghost, small) and "Edit source". While its request is pending, the Mute button is busy.
 - **`RunsStore`** — screen store provided on `RunsPage`. `muteIssue(issue)` sends one request
   and changes nothing on screen until the server answers.
-  - On `200`, it marks the issue muted and asks the shell's `ScheduleStore` to refresh, so
-    Overview's open count and the navigation badge no longer count it. It then asks `Notifier`
+  - On `200`, it marks the issue muted, so Overview's open count no longer counts it once it
+    reads the issues again. It then asks `Notifier`
     for a success toast titled "Issue muted" with "“Timed out after 30s” no longer raises alerts
     for Covenant Cycling Collective." and the action "Undo".
   - "Undo" calls `unmuteIssue(issue)`, which sends the unmute request and marks the issue open
@@ -46,10 +46,10 @@ entity.
   returned 404"). An issue carries no numeric fields (`L2-020`), so the title is by kind alone ("Feed returned
   404", "Source timed out"), as Overview and Runs already show it; the source name comes from
   the issue's subject. Both are rendered as text.
-- **`ScheduleStore`** — the app-wide shell state (L2-089). `refresh()` re-reads the open issue
-  count that Overview and the navigation badge show. The shell shows no Runs badge, and its count is of failing sources, which a mute does not
-  change; Overview reads the open issues again on each visit. So a mute asks nothing of
-  `ScheduleStore`.
+- **`ScheduleStore`** — the app-wide shell state (L2-089). The Runs badge it feeds counts
+  failing sources (L2-042 AC3), which a mute does not change; Overview reads the open issues
+  again on each visit. So a mute asks nothing of `ScheduleStore`, and L2-060 AC1 says the badge
+  is not changed by a mute.
 - **`Btn`**, **`Toast`** — presentation components in the `components` library.
 - **`RunsApi`** / **`RUNS_API`** — `muteIssue(id)` and `unmuteIssue(id)`, implemented by
   `HttpRunsApi` and bound in `app.config.ts`.

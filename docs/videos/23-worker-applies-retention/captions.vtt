@@ -1,0 +1,70 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:06.950
+Keryx keeps what it collects as long as staff decide, and not a night longer.
+
+00:00:10.324 --> 00:00:15.240
+Three sources, one collection: nine articles, collected on November twenty-eighth,
+
+00:00:15.240 --> 00:00:16.859
+and one run on record.
+
+00:00:23.228 --> 00:00:28.398
+On Settings, under Storage: keep articles for one month, not twenty-four. Save, and
+
+00:00:28.398 --> 00:00:30.940
+the worker reads it on its next run.
+
+00:00:36.133 --> 00:00:40.923
+Then the stage's clock moves to January seventh, four minutes before three in the
+
+00:00:40.923 --> 00:00:45.477
+morning. The feeds have new stories, and the worker's schedule collects four.
+
+00:00:45.477 --> 00:00:47.078
+Thirteen articles now.
+
+00:00:51.618 --> 00:00:56.801
+At three, with nobody asking, the worker runs retention, and records it: worker
+
+00:00:56.801 --> 00:01:02.116
+retention, on schedule, succeeded, eighteen deleted. Nine articles, three events,
+
+00:01:02.116 --> 00:01:04.253
+one run, five audit entries.
+
+00:01:07.104 --> 00:01:12.103
+Articles shows the four new ones; the nine from November are gone. Runs keeps the
+
+00:01:12.103 --> 00:01:15.181
+new collection, and the old run is not found.
+
+00:01:20.009 --> 00:01:23.992
+What the tests prove: the cutoff, what goes with an article, and the nightly
+
+00:01:23.992 --> 00:01:24.764
+schedule.
+
+00:01:30.332 --> 00:01:35.469
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:35.469 --> 00:01:41.079
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:41.079 --> 00:01:42.528
+around the world.
+
+00:01:42.874 --> 00:01:46.125
+It is an API first, with no public website:
+
+00:01:46.471 --> 00:01:51.518
+background workers search daily and add or update records, other products (such as
+
+00:01:51.518 --> 00:01:55.141
+Christian Fitness) call the API for what they publish,
+
+00:01:55.487 --> 00:02:00.907
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:00.907 --> 00:02:02.411
+run minor queries.

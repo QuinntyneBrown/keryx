@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Keryx.Api.Errors;
 using Keryx.Application.Consumer;
+using Keryx.Application.Sources;
 using Keryx.Domain.Catalogue;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
@@ -43,6 +44,21 @@ internal static class ConsumerOpenApi
                     },
                 };
                 document.Security = [new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference(Scheme, document)] = [] }];
+                return Task.CompletedTask;
+            });
+            // A source's kind may gain values, as `ical` did; a product reads an unknown one as another kind (L2-099 AC9, ADR 0022).
+            options.AddSchemaTransformer((schema, context, _) =>
+            {
+                if (context.JsonTypeInfo.Type == typeof(PublicSourceDto) && schema.Properties is { } properties)
+                {
+                    properties["kind"] = new OpenApiSchema
+                    {
+                        Type = JsonSchemaType.String,
+                        Enum = [.. SourceWords.Kinds.Select(kind => (JsonNode)JsonValue.Create(kind))],
+                        Description = "How Keryx reads the source. This list may grow: read a kind you do not know as another kind, never as an error.",
+                    };
+                }
+
                 return Task.CompletedTask;
             });
             options.AddOperationTransformer((operation, context, _) =>

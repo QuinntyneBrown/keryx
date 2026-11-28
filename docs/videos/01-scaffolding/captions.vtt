@@ -1,0 +1,73 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:06.127
+Before any news, Keryx needs its parts, running and checked.
+
+00:00:10.324 --> 00:00:15.894
+Five parts, one database: the admin app calls the API, the worker collects, and only
+
+00:00:15.894 --> 00:00:18.581
+the command line changes the schema.
+
+00:00:23.228 --> 00:00:28.257
+On a new database, migrate applies twenty five migrations. Seed adds fourteen
+
+00:00:28.257 --> 00:00:32.018
+regions, six categories, the settings and one source.
+
+00:00:36.133 --> 00:00:40.313
+Run them again: nothing added, nothing applied, every count the same.
+
+00:00:46.457 --> 00:00:51.942
+Live and ready answer one word, healthy, with no credential. The API and the worker
+
+00:00:51.942 --> 00:00:54.621
+both log that the database is ready.
+
+00:00:59.361 --> 00:01:05.054
+Everything else needs a credential: the articles endpoint without a key answers 401,
+
+00:01:05.054 --> 00:01:07.929
+and so does the admin API, signed out.
+
+00:01:12.266 --> 00:01:17.469
+Signed in, Overview says nothing has been collected yet, until the first run, on
+
+00:01:17.469 --> 00:01:21.671
+schedule or by Run now. Sources lists the seeded news query.
+
+00:01:25.170 --> 00:01:30.629
+Every push and pull request runs CI: lint, format check, build, the critical browser
+
+00:01:30.629 --> 00:01:33.658
+paths, and the backend's acceptance tests.
+
+00:01:38.075 --> 00:01:42.612
+What the tests prove: migrate and seed, run again, change nothing, and ready tells
+
+00:01:42.612 --> 00:01:43.465
+the truth.
+
+00:01:48.399 --> 00:01:53.536
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:53.536 --> 00:01:59.146
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:59.146 --> 00:02:00.595
+around the world.
+
+00:02:00.940 --> 00:02:04.192
+It is an API first, with no public website:
+
+00:02:04.537 --> 00:02:09.584
+background workers search daily and add or update records, other products (such as
+
+00:02:09.584 --> 00:02:13.208
+Christian Fitness) call the API for what they publish,
+
+00:02:13.553 --> 00:02:18.973
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:18.973 --> 00:02:20.478
+run minor queries.

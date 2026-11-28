@@ -124,7 +124,7 @@
     <section class="ds-section" id="overview"><h2><a href="#overview">Overview</a></h2>
       <p>The source cell is the primary cell of the Sources table. It carries the provenance of everything that source produced: who publishes it and where exactly Keryx reads it.</p>
       <ul>
-        <li>The tile's icon is the source type: RSS, website, Instagram, Eventbrite, news query.</li>
+        <li>The tile's icon is the source type: RSS, website, Instagram, Eventbrite, iCalendar (<code>calendar-days</code>), news query.</li>
         <li>Name on the first line, address in mono on the second; both truncate.</li>
       </ul>
     </section>
@@ -141,7 +141,7 @@
     <section class="ds-section" id="variants"><h2><a href="#variants">Variants</a></h2>
       <div class="ds-example">
         <div class="ds-example__canvas ds-example__canvas--block"><div class="stack ds-w"><div class="source"><span class="source__icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg></span><div class="source__text"><span class="table__title truncate">Redeemed Run Club Toronto</span><span class="table__sub table__sub--mono truncate"><span class="visually-hidden">RSS: </span>redeemedrun.ca/feed</span></div></div><div class="source"><span class="source__icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span><div class="source__text"><span class="table__title truncate">Covenant Cycling Collective</span><span class="table__sub table__sub--mono truncate"><span class="visually-hidden">Website: </span>covenantcycling.ca/events</span></div></div><div class="source"><span class="source__icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></span><div class="source__text"><span class="table__title truncate">Temple Fit Markham</span><span class="table__sub table__sub--mono truncate"><span class="visually-hidden">Instagram: </span>@templefitmarkham</span></div></div><div class="source"><span class="source__icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span><div class="source__text"><span class="table__title truncate">Harbourfront Prayer Walk</span><span class="table__sub table__sub--mono truncate"><span class="visually-hidden">Eventbrite: </span>eventbrite.ca/o/harbourfront-prayer-walk</span></div></div><div class="source"><span class="source__icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><div class="source__text"><span class="table__title truncate">Toronto church fitness</span><span class="table__sub table__sub--mono truncate"><span class="visually-hidden">News query: </span>news query</span></div></div></div></div>
-        <div class="ds-example__caption"><span>The five source types</span></div>
+        <div class="ds-example__caption"><span>Five of the six source types</span></div>
         <details class="ds-example__code"><summary>HTML</summary><pre><code>&lt;div class="stack ds-w"&gt;
 &lt;div class="source"&gt;
 &lt;span class="source__icon"&gt;

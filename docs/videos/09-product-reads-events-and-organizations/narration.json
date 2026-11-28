@@ -1,0 +1,33 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    { "id": "hook", "bars": 4, "lines": ["Another product asks Keryx what is coming up, and who is behind it."] },
+    { "id": "flow", "bars": 4, "lines": [{ "text": "There is no screen for this. Christian Fitness sends its key to the A P I, and reads three lists.", "caption": "There is no screen for this. Christian Fitness sends its key to the API, and reads three lists." }] },
+    { "id": "events", "bars": 6, "lines": [{ "text": "The events list holds only what is still to come, soonest first: the youth clinic, the Redeemer 5K, then Ride for Refuge. Each with its start in U T C, its zone, its place and organization.", "caption": "The events list holds only what is still to come, soonest first: the youth clinic, the Redeemer 5K, then Ride for Refuge. Each with its start in UTC, its zone, its place and organization." }] },
+    { "id": "published", "bars": 4, "lines": [{ "text": "The club's feed says eight in the morning, Toronto time. Keryx serves thirteen hundred U T C.", "caption": "The club's feed says eight in the morning, Toronto time. Keryx serves 13:00 UTC." }] },
+    { "id": "filters", "bars": 7, "lines": ["A product can narrow the list. A range of dates leaves only the 5K. Oakville, or Covenant Cycling's id, leaves its two events. And a fun run held three days ago is stored, and readable by its id, but never listed as coming up."] },
+    { "id": "organizations", "bars": 5, "lines": ["Organizations come once each, by name, with a kind read from the name: a club, a gym, a church. A name with none of those words is other."] },
+    { "id": "sources", "bars": 4, "lines": ["Sources come with four fields only: never their health, their address, or a query's words."] },
+    { "id": "scope", "bars": 4, "lines": ["A key that may read only articles is refused here, and told which scope it lacks."] },
+    { "id": "proof", "bars": 4, "lines": ["What the tests prove: upcoming events only, four public fields, and a scope for each list."] },
+    { "id": "close", "bars": 14, "lines": [
+      { "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+        "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world." },
+      "It is an API first, with no public website:",
+      { "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+        "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish," },
+      "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+    ] }
+  ]
+}

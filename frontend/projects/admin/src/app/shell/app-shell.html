@@ -18,12 +18,12 @@
     <kx-nav-link
       href="/runs"
       [current]="isCurrent('/runs')"
-      [count]="failingSources()"
-      [countLabel]="failingSourcesLabel()"
+      [count]="failing()"
+      [countLabel]="failingLabel()"
       (navigate)="navigate($event)"
     >
-      <kx-icon slot="icon" name="runs" size="sm" />Runs
-    </kx-nav-link>
+      <kx-icon slot="icon" name="runs" size="sm" />Runs</kx-nav-link
+    >
     <kx-nav-link href="/sources" [current]="isCurrent('/sources')" (navigate)="navigate($event)">
       <kx-icon slot="icon" name="rss" size="sm" />Sources
     </kx-nav-link>

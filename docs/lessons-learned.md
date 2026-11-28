@@ -1134,6 +1134,397 @@ Lessons:
 - "A presence check proves the exporter is wired": each meter's `AddMeter` has a mutant that a
   by-name export check kills.
 
+## First run against PostgreSQL
+
+Not a journey. It was the first time the API, the worker and the admin app ran together against
+a real database, a real OpenID Connect handshake and a browser. One slice came of it: every
+stored time is UTC.
+
+What it found:
+- **The schedule had never run.** A slot is computed in Toronto time, and PostgreSQL refuses a
+  `timestamp with time zone` of any offset but UTC. The worker's first look at the schedule
+  failed and was retried every minute. "Run now" with no lease wrote the same slot, a feed item
+  dated in its own offset would have failed the run's store, and a product asking
+  `/v1/articles?since=…-05:00` was answered 500. All 1,004 tests were green: InMemory keeps and
+  compares whatever offset it is given. The store-records design had said from the start that
+  "a value converter stores every `DateTimeOffset` as UTC", and no slice had built it.
+- The feed helper wrote every `pubDate` in GMT (`:R`), so no test had ever fed an offset.
+- The main checkout's `node_modules` was older than `package.json` (no `@angular/cdk`): every
+  journey ran `npm ci` in its own worktree, and nobody had built from `main`.
+- The API refuses to issue an antiforgery token over plain HTTP, so behind a plain proxy the
+  admin app opened and every save answered 500. `tools/deploy/` now says what the API needs
+  (HTTPS, or `ASPNETCORE_FORWARDEDHEADERS_ENABLED` behind a proxy that terminates TLS).
+- A staff session ended when the API was started from another folder. Data Protection names its
+  keys by the content root unless told otherwise, and no key store is configured: the
+  authenticate-api-clients design still reads `<TO SUPPLY>`. Left open, as it needs a decision.
+
+Lessons:
+- **InMemory is not the database.** It checks no offset, no length and no constraint, and it
+  never translates a query. Before a journey that writes merges, run `migrate`, `seed`, the
+  worker's first minute and one request per new endpoint against PostgreSQL.
+- **A rule a design gives to one place needs a test that fails without that place.** Read back
+  what was stored with a context that never saw it written (`TestStore.Open`) and assert it.
+- **A filter's offset cannot be proven in InMemory.** The converter also converts a parameter
+  compared with a column, and only the real database showed the 500 and its cure.
+- **A local run needs three stand-ins the repository does not hold**: a database, an identity
+  provider and a proxy that puts the app and `/admin/v1` on one origin.
+
+**How earlier lessons worked.**
+- "Recording local time survived until each entry was asserted to have offset zero" (journey
+  24) was the shape of the lease tests.
+- "A test fixed to one machine's zone hides a rule" (journey 5): the feed item is dated
+  `+01:00`, which is neither UTC nor the zone of the machine that found the bug.
+
+## Fix: Overview defects the journey films found
+
+The films of every journey, recorded against the real running system, found three Overview
+defects that the specs had passed over. Each was one slice.
+
+### Slice 1: the status card follows a running run (L2-043 AC3)
+
+A window left on Overview read "0 of 0 sources checked" for the whole run while
+`GET /admin/v1/runs/{id}` answered 8 of 9. `OverviewStore` subscribed to the watcher's end
+(`onEnd`) but never to its reads (`onRead`), so the card showed the run as the status first served
+it. The existing spec opened Overview on a running run and checked the first answer only; nothing
+advanced the clock to a second read. The store now takes the counts of each read into its
+`current_run`, without reading the status again, and its subscription ends with the screen.
+
+What slowed it: the design said the store polled the run itself, which the code had stopped doing
+when the watcher became the only reader (journey 15); the design was corrected with the fix.
+
+Lessons:
+- **A live screen needs a test that moves time.** "Counts update without reloading" is proven
+  only by a spec that advances the clock to the next read and checks the new counts, and that
+  counts the status requests to show the update came from the read.
+- **When a shared poller hands out its reads, every screen that shows the polled thing subscribes
+  to them.** Runs did; Overview only listened for the end.
+
+How earlier lessons worked: "One poller by construction beats two that pause each other"
+(journey 15) decided the fix: take the watcher's reads rather than add a second poll of the
+status.
+
+### Slice 2: nothing collected before the first run (L2-046 AC2, L2-045 AC4)
+
+A fresh install has its seeded news query source and no run. L2-046 AC2 asked for "Nothing has
+been collected yet" only when no source *and* no run existed, so the install showed an empty
+Latest articles, "View all 0" and "Nothing needs attention / Every source responded in the last
+run.", a claim about a run that never happened. A spec even asserted that a source with no run
+"is not empty", with seven articles served, a state the system cannot reach: articles come only
+from runs. The empty state now stands whenever no run exists, its last sentence naming the next
+step (the first source, or the first run); and while the first run is in progress, the all-clear
+reads "No run has finished yet." The requirement, the design and a new `no-run.html` mock say so.
+
+What slowed it: the mock check's `--write` needs Python 3.10 or later (`write_text(newline=)`);
+the system `python3` is older. Use `/opt/homebrew/bin/python3.12`.
+
+Lessons:
+- **A fixture must be reachable.** Before a spec asserts a state, check that the system can be in
+  it: "a source, no run, seven articles" passed for months and hid the fresh install's state.
+- **Seed data is part of the first state.** An empty state keyed on "no source" never shows once
+  a source is seeded; key it on what the screen reports on (here, runs).
+- **Copy that names a past event needs that event.** "In the last run" is shown only when the
+  status serves a last run.
+
+How earlier lessons worked: "Honest red" held: both new specs failed first for the expected
+reason ("Every source responded in the last run." received; the empty state not found).
+
+### Slice 3: the run chart and `@defer` (L2-088 AC4)
+
+The films noted the run chart is not in a `@defer` block, as L2-088 AC4 asked. Measured again
+against `main`: wrapping it raises the initial total from 253.65 kB to 261.94 kB, past the 260 kB
+error budget, to move about 1 kB out of Overview's lazy chunk; the build fails. The Overview
+design had already decided not to defer it (journey 9), but AGENTS.md asks for an ADR for a
+departure and there was none, and the requirement, the shell design and a sequence diagram still
+said it was deferred. ADR 0015 records the decision; L2-088 AC4 no longer names the chart, and
+the designs and diagram agree. No code changed.
+
+Lessons:
+- **A departure lives in an ADR, not only in a design.** A decision recorded in one design while
+  the requirement and two other documents still say the opposite reads as a defect to the next
+  reader. Correct the requirement and record the reason where AGENTS.md says to look.
+- **Measure before adopting a reported fix.** The first `@defer` still costs 8.3 kB of `main`
+  whatever it defers; the numbers decide, and they go in the ADR.
+
+How earlier lessons worked: "Read the initial total after each new Angular API" and "Diff
+`--stats-json` inputs against a base build" (journeys 9 and 11) settled it in two builds.
+
+## Fix: API and HTTP defects found by the journey films
+
+The films ran against the real system and found three defects in this group. Each one is a
+slice with its own commit.
+
+### robots.txt is spaced like any other request (L2-022 AC1)
+
+On every host, the feed request went out 16 to 53 ms after `GET /robots.txt`. The requirement
+says "successive requests are at least 1 second apart", but the design had made robots.txt
+part of "the fetch that needed it" and left it unspaced. The design was corrected, not the
+requirement: robots.txt now waits on the host's spacing and records its send time, so the read
+that follows waits a second after it.
+
+What slowed it:
+- Every fetcher test now meets a 1-second spacing timer on a fresh host. The existing tests got
+  one helper (`StepPastSpacingAsync`) that waits for that timer and advances the clock; no test
+  was weakened.
+
+Lessons:
+- **A design's exception to a requirement's rule needs the requirement's words.** "Belongs to
+  the fetch" sounded reasonable but the criterion counts requests to a host, not fetches.
+- **A fake clock makes a missing wait visible.** The red was "No timer due in 00:00:01; created:
+  [00:00:30, ...]": the fetcher never waited at all.
+
+Left over: redirect hops are still not spaced from one another (the design says so). Spacing a
+hop inside the attempt's timeout would make a 30-second Crawl-delay time out a same-host
+redirect; that needs its own decision.
+
+**How earlier lessons worked.** "Await an event with a timeout naming what did arrive" made the
+red explain itself in one line.
+
+### An unchanged page with a next cursor answers 304 (L2-032 AC2)
+
+`GET /v1/articles?limit=3` answered `200` with a new ETag to its own ETag. The ETag hashed the
+body, and the body's `next_cursor` is protected by Data Protection, which encrypts afresh on
+every call. Single articles and last pages, which have no cursor, did answer `304`.
+
+Two fixes were weighed. A deterministic cursor would have changed the cursor's format, and the
+cursors products already hold would have needed a second decoder. Instead the ETag of a page
+(`ICursorPage`) hashes its items with the position its cursor holds. The contract and the
+cursor are unchanged, and the cursor a product cached with the page holds the same position.
+
+What slowed it: nothing much. One theory over the four paged `/v1` lists (articles, events,
+organizations, sources) failed on all four with `(OK, new ETag)` before the change.
+
+Lessons:
+- **A validator must hash what the content means, not bytes that vary by design.** Anything
+  encrypted, signed with a nonce or timestamped in a body breaks a content hash.
+- **Test caching on a page that has a next page.** The earlier test read a single-page list, so
+  the cursor never appeared.
+
+**How earlier lessons worked.** "Check a change Christian Fitness would notice": choosing the
+ETag over the cursor kept the change invisible to a product.
+
+### A consumer body over 1 KB is compressed (L2-086 AC5)
+
+`GET /v1/articles` with `Accept-Encoding: gzip, br` came back uncompressed: the design described
+response compression, but no middleware had been added. It is now ASP.NET Core's, with Brotli
+then gzip, for JSON and ProblemDetails, enabled for HTTPS, and on `/v1` only.
+
+The BREACH decision is recorded in the design: consumer bodies hold no secret, while admin
+bodies can (the anti-forgery token, a newly issued API key), so the admin API is never
+compressed. A test proves it, and it failed when compression was applied to every path.
+
+What slowed it: nothing. The test client does not decompress, so the tests read the encoded
+bytes and decompress them themselves, checking that the body really is over 1 KB.
+
+Lessons:
+- **A design that describes a behaviour is not proof that it was built.** Read the code for each
+  bullet a slice relies on; this one had no test, so nothing showed that it was missing.
+- **A test's precondition is part of its proof.** The "over 1 KB" case asserts the body's size,
+  so a smaller seed cannot pass by accident.
+
+**How earlier lessons worked.** "Break the rule and watch it fail" was applied to the exclusion
+too: a test that only checks absence passes until something puts the thing there.
+
+## Films fix: Revoke API key dialog gives the requests in the last 24 hours
+
+The journey films found the Revoke dialog without "N requests in the last 24 hours", which
+L2-069 AC1 asks for. Journey 7's design said journey 21 would add it, and journey 21 never did.
+The row already carries `requests_24h`, so the dialog reads it from the client it is opened
+with: "<product> made 3,402 requests in the last 24 hours; …". The mocks said "The widget made",
+a noun no product name gives, so they now use the product name.
+
+What slowed it: nothing; the acceptance test's fixture had `requests_24h: 0`, so the old body
+passed it and no figure was ever asserted.
+
+Lessons:
+- **A "later journey adds it" note needs a test that fails until it does.** A deferred clause
+  in one design is invisible to the journey that should close it.
+- **Give a fixture a value only the right field can produce.** 3,402 cannot come from anything
+  but `requests_24h`; 0 could come from nothing at all.
+
+**How earlier lessons worked.** "A new field on a DTO means grepping every fixture" (journey 21)
+was the right search in reverse: the field was there, and the screen that should read it was not.
+
+## Films fix: Sign in shows the state its address names, after Back too
+
+After "Sign out" and then Back, the guard sends the browser to `/sign-in?return=/settings`, with
+no `state`, but the card still said "You’re signed out". The router reuses the Sign in page when
+only the query changes, and the page read its state through a getter on
+`route.snapshot`: the snapshot is current, but a zoneless view re-renders only when a signal it
+reads changes, so the old notice stayed. The state and reference are now signals set from
+`queryParamMap`, released with the page. L2-041 AC4 now says what Back shows, and the design
+says why the query is read again.
+
+What slowed it: nothing; the e2e test reproduced it at once (`.alert` count 1, expected 0, with
+the address already lacking `state`).
+
+Lessons:
+- **A getter in a zoneless template is a snapshot, whatever it reads.** Anything a route can
+  change while the component stays (query, params) must reach the view through a signal.
+- **Back onto the same route is a reuse, not a new page.** Test Back after any flow that ends on
+  a page the guard can also send you to.
+
+**How earlier lessons worked.** "Prove absence by exact keys" became `toHaveCount(0)` on the
+notice together with `state` being null in the address, so the test says which state is shown
+and why.
+
+## Films fix: Articles beside its panel at 1024 px
+
+At 1024 px with an article open, titles broke inside words ("Sharpens" as "Shar / pens") and
+Status fell off the table's edge. Two causes:
+- `overflow-wrap: anywhere` on the title and its line lets a word break anywhere, so the table's
+  automatic layout counts each word as a letter wide and gives the title column almost nothing.
+  `break-word` breaks a word only when it cannot fit, and the column keeps its longest word.
+- The design system hides `table__optional` columns and shows `table__context` while the panel
+  is open between 1024 and 1535 px, but the library's table had neither. Its selector
+  (`.app__main--split .table__optional`) cannot cross the component's encapsulation, so the
+  table takes a `split` input (`table--split`) and a column an `optional` flag.
+
+At exactly 1024 px the mock itself is wider than its wrapper by 42 px; the app is now 23 px
+wider (a "Needs review" badge), so the wrapper scrolls, as the design system allows, until about
+1045 px. Making it fit at 1024 would need a design change (one density only, per the table page),
+so it is left for a decision.
+
+What slowed it: the first test asserted that nothing overflows at 1024 px, which the mock does
+not meet either. Measuring the mock with the same script settled what "as the mock says" means.
+
+Lessons:
+- **Measure the mock with the test's own check before asserting a layout.** It shows whether the
+  test asks for more than the design does.
+- **`overflow-wrap: anywhere` changes a table's column widths, not only its wrapping.** Use
+  `break-word` in a table cell; `anywhere` is for blocks whose width is fixed.
+- **A design-system rule written against an ancestor class needs an input in an encapsulated
+  component.** Read each such selector when building the component.
+
+**How earlier lessons worked.** "Check screens against the richest mock and every input value"
+(AGENTS.md) would have caught this in journey 11: the 1024 px split was never shot.
+
+## Fix: Runs screen defects found by the journey films
+
+Four slices, each from a defect the films recorded against the real system:
+- the running run's row on Runs follows every read of the run (L2-058 AC1);
+- the Runs navigation link counts the failing sources (L2-042 AC3);
+- a settings save that changes the interval reads the schedule again (new L2-071 AC9);
+- a collection's end reads the schedule again, so the badge's count is current (admin shell
+  design).
+
+The elapsed times moving only on the shell's 30-second clock were left as they are: no
+requirement says how often "running for" advances.
+
+What slowed it:
+- Prettier run over `docs/` rewrote whole Markdown tables and emphasis in a design and in
+  `L2.md`. The first commit carried that churn and had to be amended. `format:check` covers
+  `frontend/` only; docs are edited by hand.
+- The first mutant against the row's own-read path survived. `page.clock.install` lets time
+  run, so the watcher's 3-second read filled the row within the assertion's timeout.
+- The badge made the Runs link's name "Runs , 2 failing sources", which broke two page objects
+  that found links by name or by `hasText` ("Sources" matched "failing sources").
+
+Lessons:
+- **Make the other path fail when proving one of two.** To prove that Runs' own detail read
+  fills the row, the watcher's later reads answer 500; only then did the mutant die.
+- **Find navigation links by their target, not their words.** A count in a link's name changes
+  what `exact` and `hasText` match; `a.nav-link[href="/sources"]` does not.
+- **A flex item is set off by a space in the accessible name.** The badge's hidden ", 2 failing
+  sources" reads "Runs , 2 failing sources", which screen readers speak the same; the test pins
+  the computed name rather than hiding it behind a pattern.
+- **A requirement can contradict another's design.** L2-060 AC1 said a mute changes the
+  navigation badge; L2-042 AC3 and the backend count failing sources, which a mute does not
+  change. The requirement was corrected, not the code bent to it.
+
+**How earlier lessons worked.**
+- "An absence needs a barrier": the "no schedule read after a save that keeps the interval"
+  check counts only after Runs' list has answered, and an always-refresh mutant failed it.
+- "Make each fixture one consistent world": the follow helper serves the list's counts from the
+  same answer as the detail, so the row's test cannot pass on a list that disagrees.
+- "Read the initial total after each new Angular API": no new API was used; `main` stayed at
+  253.65 kB through all four slices.
+
+## Fix: run records the films found wrong (runs backend)
+
+Defects the journey films found in what a run records, each one slice, test first:
+- the publish stage's `published` counted every article added or updated, held and hidden ones
+  too, so a run with 0 new articles read "19 new articles available at /v1/articles"; it now
+  counts the articles the run made newly served there;
+- a run that failed by throwing, or was interrupted, kept its stages `running` under a Failed
+  badge; `Run.Fail` now records each unfinished stage `not_run`;
+- a run in progress served `sources_ok` and `sources_failed` as 0 until it ended; they now count
+  each source as it finishes;
+- an alike headline the same source republished at a new link merged, but its link was never put
+  in provenance (one entry per source), so every later run counted it a duplicate again; an
+  entry is now per source and link, and only the article's own item changes its facts;
+- a run recovered as `interrupted` is `failed`, but sent no failed-run alert: the recovery never
+  published the notification the other two ways of failing publish.
+
+What slowed it:
+- The design said what the code did ("the articles added or updated"), so neither looked wrong
+  alone; only the mock's words beside the New articles tile said what the number means.
+- A thrown run has no failed stage on purpose: the alert's "failed before it finished" depends on
+  it. Marking the running stages `failed` would have looked better on Runs and made the e-mail
+  name a stage that did nothing wrong (the parser broke while fetch was "running").
+- A run's progress could not be read mid-run in a test: the fake fetcher answered at once. A held
+  source (`FakeSourceFetcher.Hold`) and a save hook (`SaveFault.Switch.AfterSave`) let the test
+  await "2 sources checked" reaching the store, with no sleep and no poll.
+- Counting live broke the Overview test that a failed run reads Sources OK 0: it had held only
+  because a failed run's counts were never written. L2-043 AC4 says so in words, so failing now
+  clears the source counts on purpose.
+- Recording the second link alone would have swapped one defect for a worse one: the item then
+  matched by identity as the article's own source, so each run "updated" the article to whichever
+  item came last. The mutant that drops the link check shows it (`updated` 1 on the rerun).
+- The interrupted alert was a reading of words: L2-077 AC4 says "when a run's outcome is
+  `failed`", not "when a run fails while running", so the recovery is a third place an outcome
+  becomes `failed` and alerts must follow it.
+
+Lessons:
+- **Name a count by what its reader is told.** "N new articles available at /v1/articles" is a
+  claim about the consumer API, so the count is computed from the API's own rule (published and
+  titled, before and after), not from the stage's row actions.
+- **Every way a run ends closes its stages.** `Finish`, `FailStage` and `Fail` are three exits;
+  only two of them recorded the stages. When a record has a lifecycle, test each exit's end state,
+  not only its outcome.
+- **A value that is right by accident becomes wrong when its neighbour changes.** Check which
+  tests pass only because a field was never written before writing it earlier.
+- **Test the case table's missing row.** The merge tests covered two sources; the same source at
+  two links was the row nobody wrote. When a rule keys on a pair (source, link), test each half
+  changing alone.
+- **Find every writer of an outcome before trusting a rule that reads it.** `grep` for the
+  outcome's setter (`Fail`, `FailStage`, `Finish`) and check each caller publishes what the
+  readers of that outcome expect.
+
+**How earlier lessons worked.**
+- "Work expected scores from the weights in the test" (journey 6) gave published, held and
+  hidden items from one fixture with no guessing.
+- "An absence needs a barrier" and "await an event with a timeout naming what did arrive"
+  (journeys 15 and 1) shaped the progress test: it waits on the save that reached 2 sources
+  checked and, if none does, names the last count saved.
+- "A mutant killed by a test that cannot pass proves nothing" (journey 25): each mutant (no link
+  check, no count reset) was run after its test went green, and each failed it.
+
+### The second is counted from the end of the last exchange (L2-022 AC1)
+
+After robots.txt was spaced, stand-in sites that timestamped arrivals still saw the feed 0.903 to
+1.001 s after `GET /robots.txt`, most under a second, on eight hosts in two recordings. The
+fetcher stamped the host's time when it was about to send, so the first request's connection
+set-up (TCP and TLS) and its answer came out of the gap, and the next request, on the open
+connection, arrived early. The spacing now counts from when the last exchange with the host
+ended (its answer read, or its failure or timeout), as `Crawl-delay` is commonly read. The
+requirement's words ("successive requests are at least 1 second apart") were right; the design
+now says where the second is counted from.
+
+What slowed it: the earlier test's fake handler answered in zero time on the fake clock, so
+"sent" and "ended" were the same instant and it could not tell them apart. The new tests give
+robots.txt, then a feed, an answer that takes 0.5 s on `FakeTimeProvider`. Retries and
+Crawl-delay needed no change: a back-off already starts when the attempt ends.
+
+Lessons:
+- **A rule about time between events needs a fake with a duration.** A zero-latency fake makes
+  "from the start" and "from the end" the same, so a test on it proves neither.
+- **Measure at the receiver.** The film's stand-in sites saw what the fetcher's own clock could
+  not: arrival times include the connection.
+
+**How earlier lessons worked.** "Break the rule and watch it fail": removing either end-stamp
+(after robots.txt, after an attempt) failed its own test with "No timer due in 00:00:01;
+created: [..., 00:00:00.5000000]", so each stamp has a test.
+
 ## Issue 5: The Runs link counts failing sources
 
 One slice, frontend only. `NavLink` already took a count and its accessible name, and the shell's
@@ -1159,6 +1550,77 @@ Lessons:
 **How earlier lessons worked.**
 - "A new default in a shared flow means running the whole suite" found the three Runs specs in
   one run.
+
+## Calendar sources (L2-099)
+
+Real church calendars publish iCalendar, not the RSS event module events were first read from, so
+Keryx collected no real dated event. A calendar is now a source of kind `ical`
+([ADR 0022](adr/0022-calendars-are-a-source-kind-of-their-own.md)). The backend slice adds the
+kind, a bounded parser of Keryx's own, and the `/v1/sources` kind list in OpenAPI.
+
+What slowed it:
+- **A time zone's rules moved under the test.** A case expected Vancouver at UTC−8 in December;
+  the platform's tz data has British Columbia on permanent UTC−7. Expected offsets came from
+  memory, not from the data the code reads.
+- **Two expected values not worked from the fixture.** Links are served in canonical form, so a
+  calendar's `…/park/` is served as `…/park`; and `event_id` is on an article's detail, not on
+  the list.
+- **The real example asks not to be indexed.** Little Trinity's calendar is answered with
+  `X-Robots-Tag: noindex, nofollow`, so under L2-080 AC4 it stores nothing. Fetching the real
+  source once, headers and all, before promising a result found this before the report did.
+
+Lessons:
+- **Read a real sample of a format before writing its parser.** The Little Trinity export showed
+  `VTIMEZONE` blocks with `DTSTART` lines, `TZID=UTC`, all-day dates, events with no
+  `LOCATION`, folded lines, and a `DTSTAMP` that changes on every export. Each became a test row.
+- **Never read a field the exporter rewrites on every export as a fact.** `DTSTAMP` would have
+  made every rerun an update; `CREATED` is stable.
+- **A rule that needs a zone the parser does not have can be made conservative.** A floating time
+  has ended only once it has ended at UTC−12, so the parser needs no region and never drops an
+  event that is still on somewhere.
+- **In a test, pick zones by rules the test can state.** Use a zone whose offset in that season is
+  not in question, or work the expected value from `TimeZoneInfo`.
+
+The admin slice offers "iCalendar" as the fifth Type choice and as a kind chip, with its own
+`calendar-days` icon. The mocks (21 states holding the chips, 5 holding the Type choices) and
+the iconography page changed first. iCalendar goes after Eventbrite in both lists, so the
+keyboard order and the positions existing specs rely on stay the same. The fifth card wraps
+onto its own row in the four-column choice grid; the design system's grid was left alone.
+The initial total is unchanged at 253.65 kB raw (+0.09 kB transferred for the new icon case).
+
+**How earlier lessons worked.**
+- "A test that never failed proves nothing": the acceptance test was red twice for the expected
+  reasons (`400` for an unknown kind, then 0 added), and 13 mutants of the parser and its wiring
+  were each killed by a named test.
+- "Run `dotnet format --verify-no-changes` with the Release build before every push" was run
+  before the commit and passed first time.
+
+**Calendar sources, follow-up slices.** The coordinator found a real calendar Keryx may read
+(ChurchSuite), which asked four questions of the slice.
+
+- *robots.txt `Allow` and `*` (L2-021 AC6).* ChurchSuite's `Disallow: /` with
+  `Allow: /ical/*.ics*` was already read correctly: the new test passed at once. It was proved
+  by breaking the rule three ways (no `Allow`, a literal `*`, first match instead of longest),
+  each failing it. Lesson: **a "verify it works" request still gets a test, and a test that
+  passes at once gets its mutants before it is trusted.**
+- *A fold inside a character (L2-099 AC3).* RFC 5545 folds at octets, and ChurchSuite splits a
+  no-break space (`C2` | CRLF space | `A0`). Decoding first turned it into two `U+FFFD`; the
+  fetcher now unfolds a calendar's octets before decoding. Lesson: **when a format is defined
+  on octets, do its octet-level steps before decoding text.** The red came from the real fetcher,
+  not the string-based parser tests, which never see the bytes.
+- *Events with no page (L2-099 AC5).* ChurchSuite's 850 events carry a `UID` and no `URL`, so the
+  first rule rejected all of them. Each is now linked to the calendar it came from, with its
+  `UID` as the fragment; the fragment keeps every link distinct, so identity by link is identity
+  by `UID` without touching canonicalization or the schema. Lesson: **when a record has no
+  page of its own, link it to the page it was read from and tell it apart there, rather than
+  inventing a page or dropping the fact.** A fixture event about "gentle fitness" was held for
+  review in `global`, so its fixture was given the words the test is not about, not the rule.
+- *A test fetch of a `noindex` source (L2-002 AC5).* The fetcher marks such a response and
+  leaves its body unread; the test fetch then parsed the empty body and reported
+  `invalid_content`, a reason L2-002 AC2 keeps for errors and L2-023 for content of the wrong
+  type or size. It now reports the source reachable with nothing found, as a run treats it.
+  Lesson: **when a flag means "do not read the body", every reader of the result must check
+  it, not only the one that set it.**
 
 ## Journey 26: Staff opens their dashboard
 

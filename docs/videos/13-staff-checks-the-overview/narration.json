@@ -1,0 +1,102 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "bars": 4,
+      "lines": [
+        "Overview tells staff how the runs went, and when the next one is."
+      ]
+    },
+    {
+      "id": "fresh",
+      "bars": 4,
+      "lines": [
+        "Before the first run, nothing has been collected yet. The seeded source is there, so it says: press Run now to start it."
+      ]
+    },
+    {
+      "id": "running",
+      "bars": 5,
+      "lines": [
+        "During the first run, the card follows it: one of five sources checked, then four of five, with no reload. No run has finished yet."
+      ]
+    },
+    {
+      "id": "clear",
+      "bars": 4,
+      "lines": [
+        "Five runs later, every source answered: five of five, and nothing needs attention."
+      ]
+    },
+    {
+      "id": "card",
+      "bars": 5,
+      "lines": [
+        "Then three sites in trouble join. The last run: completed with three failing sources. Six new articles, six of nine sources, next run at noon."
+      ]
+    },
+    {
+      "id": "chart",
+      "bars": 4,
+      "lines": [
+        "One bar for each run, oldest first: fourteen new, then two, five, one, three, and six for the run with problems."
+      ]
+    },
+    {
+      "id": "latest",
+      "bars": 4,
+      "lines": [
+        "Latest articles: the seven newest of any status. The three held ones are marked Review."
+      ]
+    },
+    {
+      "id": "attention",
+      "bars": 4,
+      "lines": [
+        "Needs attention: four open, errors first, then the held stories. The Runs link counts three failing sources."
+      ]
+    },
+    {
+      "id": "widths",
+      "bars": 4,
+      "lines": [
+        "On a phone, the three stats keep one row, and the lists stack."
+      ]
+    },
+    {
+      "id": "proof",
+      "bars": 4,
+      "lines": [
+        "What the tests prove: the first run in progress, the card following it, and errors before warnings."
+      ]
+    },
+    {
+      "id": "close",
+      "bars": 14,
+      "lines": [
+        {
+          "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+          "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world."
+        },
+        "It is an API first, with no public website:",
+        {
+          "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+          "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish,"
+        },
+        "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+      ]
+    }
+  ]
+}

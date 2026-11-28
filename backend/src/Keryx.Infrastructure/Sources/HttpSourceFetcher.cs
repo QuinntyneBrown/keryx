@@ -16,8 +16,11 @@ namespace Keryx.Infrastructure.Sources;
 /// attempt the source's timeout from the injected clock; makes three attempts at most, backing
 /// off 1 then 2 seconds, or longer when the host says Retry-After (up to 60); follows at most 5
 /// redirects itself, never from https to http and never to a host that is not public; and reads
-/// at most 5 MB of a response whose type the source's kind expects. robots.txt and the hops of a
-/// redirect belong to the fetch that needed them and are not spaced from it.
+/// at most 5 MB of a response whose type the source's kind expects. robots.txt is spaced like
+/// any other request to its host; the hops of a redirect belong to the fetch that needed them
+/// and are not spaced from it. The spacing counts from when the last exchange with the host
+/// ended (its answer read, or its failure), so time spent connecting or answering never eats
+/// into it.
 /// </summary>
 public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
 {
@@ -33,6 +36,7 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
     private static readonly Dictionary<SourceKind, string[]> ExpectedTypes = new Dictionary<SourceKind, string[]>
     {
         [SourceKind.Rss] = ["application/rss+xml", "application/atom+xml", "application/rdf+xml", "application/xml", "text/xml"],
+        [SourceKind.Ical] = ["text/calendar"],
         [SourceKind.Website] = ["text/html", "application/xhtml+xml"],
         [SourceKind.Instagram] = ["application/json"],
         [SourceKind.Eventbrite] = ["application/json"],
@@ -46,7 +50,7 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
     private readonly ProductInfoHeaderValue _contact;
     private readonly SemaphoreSlim _hosts = new(8, 8);
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _hostGates = new(StringComparer.OrdinalIgnoreCase);
-    private readonly ConcurrentDictionary<string, DateTimeOffset> _lastSent = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, DateTimeOffset> _lastEnded = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, (RobotsRules Rules, DateTimeOffset FetchedAt)> _robots = new(StringComparer.OrdinalIgnoreCase);
 
     public HttpSourceFetcher(SourceSockets sockets, IHostResolver resolver, TimeProvider time, IOptions<FetchOptions> options)
@@ -199,6 +203,12 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
         {
             return (SourceFetchResult.Failed(FetchFailureReason.Refused), true, null);
         }
+        finally
+        {
+            // A redirect may have moved to another host; both hosts were last spoken to now.
+            Ended(request.Address.IdnHost);
+            Ended(address.IdnHost);
+        }
     }
 
     private async Task<(SourceFetchResult, bool, TimeSpan?)> ReadAsync(SourceKind kind, HttpResponseMessage response, CancellationToken cancellationToken)
@@ -229,7 +239,7 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
             return (SourceFetchResult.Fetched(string.Empty, type) with { NoIndex = true }, false, null);
         }
 
-        var content = await ReadBoundedAsync(response.Content, cancellationToken).ConfigureAwait(false);
+        var content = await ReadBoundedAsync(response.Content, kind == SourceKind.Ical, cancellationToken).ConfigureAwait(false);
         return content is null
             ? (SourceFetchResult.Failed(FetchFailureReason.InvalidContent), false, null)
             : (SourceFetchResult.Fetched(content, type), false, null);
@@ -245,8 +255,11 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
             .Select(directive => directive.StartsWith("keryx:", StringComparison.OrdinalIgnoreCase) ? directive["keryx:".Length..].Trim() : directive)
             .Any(directive => directive.Equals("noindex", StringComparison.OrdinalIgnoreCase) || directive.Equals("none", StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>The body as text, or null past 5 MB; decompressed bytes are what is counted.</summary>
-    private static async Task<string?> ReadBoundedAsync(HttpContent content, CancellationToken cancellationToken)
+    /// <summary>
+    /// The body as text, or null past 5 MB; decompressed bytes are what is counted. A calendar is
+    /// unfolded as octets before it is decoded (L2-099 AC3).
+    /// </summary>
+    private static async Task<string?> ReadBoundedAsync(HttpContent content, bool calendar, CancellationToken cancellationToken)
     {
         var stream = await content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
         await using (stream.ConfigureAwait(false))
@@ -275,7 +288,9 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
                 encoding = Encoding.UTF8;
             }
 
-            return encoding.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
+            return calendar
+                ? CalendarParser.Decode(buffer.GetBuffer(), (int)buffer.Length, encoding)
+                : encoding.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
         }
     }
 
@@ -294,6 +309,8 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
             return (null, FetchFailureReason.UnsafeAddress);
         }
 
+        // robots.txt is a request to the host like any other, so it is spaced too (L2-022 AC1).
+        await SpaceAsync(address.IdnHost, null, cancellationToken).ConfigureAwait(false);
         using var deadline = new CancellationTokenSource(timeout, _time);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
         RobotsRules rules;
@@ -311,7 +328,7 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
 
             // No robots.txt (4xx) allows everything; a redirect is not followed and allows it too.
             rules = response.IsSuccessStatusCode
-                ? RobotsRules.Parse(await ReadBoundedAsync(response.Content, linked.Token).ConfigureAwait(false) ?? string.Empty, Agent)
+                ? RobotsRules.Parse(await ReadBoundedAsync(response.Content, calendar: false, linked.Token).ConfigureAwait(false) ?? string.Empty, Agent)
                 : RobotsRules.AllowAll;
         }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
@@ -326,15 +343,20 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
         {
             return (null, FetchFailureReason.Refused);
         }
+        finally
+        {
+            Ended(address.IdnHost);
+        }
 
         _robots[origin] = (rules, now);
         return (rules, null);
     }
 
+    /// <summary>Waits until the spacing has passed since the last exchange with the host ended.</summary>
     private async Task SpaceAsync(string host, TimeSpan? crawlDelay, CancellationToken cancellationToken)
     {
         var spacing = crawlDelay is { } delay && delay > Spacing ? delay : Spacing;
-        if (_lastSent.TryGetValue(host, out var last))
+        if (_lastEnded.TryGetValue(host, out var last))
         {
             var wait = last + spacing - _time.GetUtcNow();
             if (wait > TimeSpan.Zero)
@@ -342,9 +364,13 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
                 await Task.Delay(wait, _time, cancellationToken).ConfigureAwait(false);
             }
         }
-
-        _lastSent[host] = _time.GetUtcNow();
     }
+
+    /// <summary>
+    /// Records that an exchange with the host has ended (answered, failed or timed out): the next
+    /// request to it is spaced from now (L2-022 AC1).
+    /// </summary>
+    private void Ended(string host) => _lastEnded[host] = _time.GetUtcNow();
 
     private static bool IsRedirect(HttpStatusCode status) =>
         status is HttpStatusCode.MovedPermanently or HttpStatusCode.Found or HttpStatusCode.SeeOther

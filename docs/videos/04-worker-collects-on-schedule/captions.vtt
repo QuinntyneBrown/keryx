@@ -1,0 +1,76 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:07.376
+Nobody presses Run now. At the next slot, the worker collects every source by
+
+00:00:07.376 --> 00:00:08.112
+itself.
+
+00:00:10.324 --> 00:00:15.451
+Runs start on a grid from midnight in Toronto: every one, three, six or twelve
+
+00:00:15.451 --> 00:00:19.234
+hours, or once a day. At six hours, the next is noon.
+
+00:00:23.228 --> 00:00:28.035
+To film it without waiting, the stage's clock jumps to thirty seconds before noon.
+
+00:00:28.035 --> 00:00:29.742
+Nothing else is changed.
+
+00:00:36.133 --> 00:00:41.268
+At noon a run starts on its own, its trigger the schedule. Five seconds later, it is
+
+00:00:41.268 --> 00:00:41.874
+done.
+
+00:00:49.038 --> 00:00:54.586
+Six stages, in order. Six of nine sources fetched. Nineteen items parsed. Fourteen
+
+00:00:54.586 --> 00:01:00.066
+relevant, two held, three off topic. One duplicate merged, one rejected. Eighteen
+
+00:01:00.066 --> 00:01:03.072
+new articles stored, thirteen published.
+
+00:01:07.104 --> 00:01:11.904
+Each site is asked for its robots file first, by a client that names itself.
+
+00:01:11.904 --> 00:01:17.210
+Requests to a site come a second apart. A failing feed is tried again, one, then two
+
+00:01:17.210 --> 00:01:18.394
+seconds later.
+
+00:01:22.590 --> 00:01:28.061
+Three sites fail and the run goes on: not found, blocked by robots, refused three
+
+00:01:28.061 --> 00:01:33.156
+times. The intranet address was refused when added, and got no request.
+
+00:01:38.075 --> 00:01:42.996
+What the tests prove: one run per slot, failures kept apart, robots obeyed.
+
+00:01:48.399 --> 00:01:53.536
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:53.536 --> 00:01:59.146
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:59.146 --> 00:02:00.595
+around the world.
+
+00:02:00.940 --> 00:02:04.192
+It is an API first, with no public website:
+
+00:02:04.537 --> 00:02:09.584
+background workers search daily and add or update records, other products (such as
+
+00:02:09.584 --> 00:02:13.208
+Christian Fitness) call the API for what they publish,
+
+00:02:13.553 --> 00:02:18.973
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:18.973 --> 00:02:20.478
+run minor queries.

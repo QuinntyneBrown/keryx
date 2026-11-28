@@ -1,0 +1,79 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:07.285
+Christian Fitness asks Keryx for articles with its own key, and is served only what
+
+00:00:07.285 --> 00:00:08.322
+is published.
+
+00:00:10.324 --> 00:00:15.888
+Six sites, one run: thirteen published. Christian Fitness reads them at the articles
+
+00:00:15.888 --> 00:00:19.434
+endpoint, which the API's own document describes.
+
+00:00:20.647 --> 00:00:25.982
+Three at a time, newest first. Each page hands back a cursor; five pages hold all
+
+00:00:25.982 --> 00:00:29.575
+thirteen, none twice, and the last cursor is null.
+
+00:00:33.552 --> 00:00:38.594
+Filters narrow the list: Toronto, four. Races and challenges, four. One
+
+00:00:38.594 --> 00:00:42.302
+organisation, three. Both filters together, two.
+
+00:00:43.876 --> 00:00:49.186
+One article adds its tags, its event, and every source that reported it: two here,
+
+00:00:49.186 --> 00:00:52.465
+one record. Its link is the source's own page.
+
+00:00:56.780 --> 00:01:02.515
+Each answer carries a tag, a private minute of cache, and its limit: 600 a minute.
+
+00:01:02.515 --> 00:01:08.319
+Send the tag back: 304, no body, cursor or not. Asked, it compresses five kilobytes
+
+00:01:08.319 --> 00:01:09.109
+to two.
+
+00:01:12.266 --> 00:01:17.201
+A wrong request gets a reason and a code to branch on: no key, a limit of five
+
+00:01:17.201 --> 00:01:21.550
+hundred, a made up cursor, and a key without the articles scope.
+
+00:01:27.751 --> 00:01:32.868
+Staff see thirteen published. An article held for review, or hidden, is simply not
+
+00:01:32.868 --> 00:01:33.542
+found.
+
+00:01:38.075 --> 00:01:42.180
+What the tests prove: every page, every filter, every refusal.
+
+00:01:48.399 --> 00:01:53.536
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:53.536 --> 00:01:59.146
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:59.146 --> 00:02:00.595
+around the world.
+
+00:02:00.940 --> 00:02:04.192
+It is an API first, with no public website:
+
+00:02:04.537 --> 00:02:09.584
+background workers search daily and add or update records, other products (such as
+
+00:02:09.584 --> 00:02:13.208
+Christian Fitness) call the API for what they publish,
+
+00:02:13.553 --> 00:02:18.973
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:18.973 --> 00:02:20.478
+run minor queries.

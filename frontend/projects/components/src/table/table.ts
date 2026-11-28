@@ -1,5 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, inject, input, type TemplateRef } from '@angular/core';
+import {
+  booleanAttribute,
+  Component,
+  ElementRef,
+  inject,
+  input,
+  type TemplateRef,
+} from '@angular/core';
 
 /** A column of a `kx-table`. */
 export interface TableColumn {
@@ -16,6 +23,11 @@ export interface TableColumn {
   wide?: boolean;
   /** Kept on one line, such as a time. */
   nowrap?: boolean;
+  /**
+   * Hidden while a detail panel sits beside the table between 1024 and 1535 px (`split`); the
+   * primary cell then shows its value in a context line.
+   */
+  optional?: boolean;
   /** The fixed-width last column of row actions. */
   actions?: boolean;
   /** The actions column fits a word, such as "Revoke", rather than an icon. */
@@ -47,6 +59,11 @@ export class Table {
   readonly rowKey = input.required<(row: unknown) => string>();
   /** A row's state shown as a modifier (`table__row--revoked`); its words say it too. */
   readonly rowModifier = input<(row: unknown) => string | null>(() => null);
+  /**
+   * A detail panel sits beside the table (the frame's `app__main--split`): between 1024 and
+   * 1535 px its `optional` columns hide so the rest fit.
+   */
+  readonly split = input(false, { transform: booleanAttribute });
 
   /**
    * The template that fills each column's cells, by column key; each gets its row as `let-row`.
@@ -84,6 +101,7 @@ export class Table {
       cell && column.nowrap ? 'table__nowrap' : '',
       column.numeric ? 'num' : '',
       column.wide ? 'from-lg' : '',
+      column.optional ? 'table__optional' : '',
       !cell && column.actions ? 'table__col-actions' : '',
       !cell && column.actionsWide ? 'table__col-actions table__col-actions--wide' : '',
     ].filter(Boolean);

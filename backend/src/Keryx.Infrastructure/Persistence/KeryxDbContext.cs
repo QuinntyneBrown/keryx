@@ -48,6 +48,13 @@ public sealed class KeryxDbContext(DbContextOptions<KeryxDbContext> options) : D
 
     public DbSet<Keryx.Domain.Audit.AuditEntry> AuditEntries => Set<Keryx.Domain.Audit.AuditEntry>();
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(configurationBuilder);
+        // One rule for every time in the model, so no writer has to remember it.
+        configurationBuilder.Properties<DateTimeOffset>().HaveConversion<UtcTimeConverter>();
+    }
+
     public DbSet<Keryx.Domain.Dashboards.Dashboard> Dashboards => Set<Keryx.Domain.Dashboards.Dashboard>();
 
     public DbSet<Keryx.Domain.Dashboards.DashboardCard> DashboardCards => Set<Keryx.Domain.Dashboards.DashboardCard>();

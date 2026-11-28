@@ -8,7 +8,7 @@ Accepted, 28 November 2026 (journey 26 built the catalogue and its validation). 
 
 L2-102 gives eight card types, each narrowed by its own settings drawn from fixed lists of
 values: `events_list` takes a range, a count, a region, a category and a status; `run_status`
-takes none; `source_feed` takes a source and a count. Decision 17 of L2.md rules out any query
+takes none; `source_feed` takes a source and a count. Decision 18 of L2.md rules out any query
 builder or free filter: the server reads a card's saved settings, and a card shows only what
 staff may already see elsewhere.
 

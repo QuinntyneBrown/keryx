@@ -36,7 +36,7 @@ db --> ctx : Current rows
 ctx --> handler : Page
 handler --> controller : PageDto
 controller --> etag : 200 ObjectResult
-etag -> etag : Serialize with API JSON options; ETag = strong hash of body
+etag -> etag : Serialize with API JSON options; a page with next_cursor\nis serialized with its cursor's position instead; ETag = strong hash
 alt If-None-Match matches current ETag (nothing changed)
   etag --> comp : Apply L2-032 304, ETag, Cache-Control private, max-age=60, no body
   comp --> product : 304 Not Modified

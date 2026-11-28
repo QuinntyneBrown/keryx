@@ -51,6 +51,7 @@ else rss or website (NewsSearchClient takes the same path for news_query)
     fetcher -> robots : CheckAsync(path)
     robots -> robots : Use cached robots.txt if fetched under 24 h ago (L2-021)
     opt cache missing or stale
+      robots -> robots : Delay on TimeProvider until 1 s since the last exchange with the host ended (L2-022)
       robots -> host : GET /robots.txt through the same safe path
       host --> robots : robots.txt or error
     end
@@ -64,7 +65,7 @@ else rss or website (NewsSearchClient takes the same path for news_query)
       robots --> fetcher : Allowed with Crawl-delay
       fetcher -> limiter : AcquireAsync(host, Crawl-delay capped at 30 s)
       limiter -> limiter : Wait for host slot, at most 8 hosts, 1 in flight per host (L2-022)
-      limiter -> limiter : Delay on TimeProvider until spacing of 1 s or Crawl-delay passes
+      limiter -> limiter : Delay on TimeProvider until 1 s or Crawl-delay has passed since the last exchange ended
       limiter --> fetcher : Slot
       fetcher -> ua : GET with If-None-Match / If-Modified-Since when known (L2-022)
       ua -> ua : Set User-Agent Keryx/version (+contact URL) (L2-021)
@@ -76,7 +77,7 @@ else rss or website (NewsSearchClient takes the same path for news_query)
         host --> fetcher : Response headers and body stream
         fetcher --> stage : Bounded content (see read-and-parse)
       end
-      fetcher -> limiter : Release slot
+      fetcher -> limiter : Release slot and record when the exchange ended
     end
   end
 end

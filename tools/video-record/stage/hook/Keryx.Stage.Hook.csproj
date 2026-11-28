@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The recording stage's startup hook (tools/video-record/README.md). It is loaded into the
+       unchanged API and worker through DOTNET_STARTUP_HOOKS, only by tools/video-record/stage,
+       and only when KERYX_STAGE names a stage folder. It is never part of a release. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Keryx.Stage.Hook</AssemblyName>
+    <RootNamespace>Keryx.Stage.Hook</RootNamespace>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <!-- ServicePointManager is the one seam MailKit reads without a change to the product. -->
+    <NoWarn>$(NoWarn);SYSLIB0014</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.15" />
+    <!-- Compiled against the product's own assemblies, which the API and the worker already hold. -->
+    <ProjectReference Include="../../../../backend/src/Keryx.Infrastructure/Keryx.Infrastructure.csproj" Private="false" />
+  </ItemGroup>
+</Project>

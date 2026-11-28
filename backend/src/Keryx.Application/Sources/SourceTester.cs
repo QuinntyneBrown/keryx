@@ -67,12 +67,13 @@ public sealed class SourceTester(
             return SourceTestResult.Unreachable(fetched.Failure ?? FetchFailureReason.Refused);
         }
 
-        if (fetched.NotModified)
+        // A source that asks not to be indexed answered without an error; nothing of it may be read (L2-080 AC4).
+        if (fetched.NotModified || fetched.NoIndex)
         {
             return new SourceTestResult(true, null, 0, 0);
         }
 
-        var feed = parser.Parse(kind, fetched.Content);
+        var feed = parser.Parse(kind, fetched.Content, address);
         if (feed is null)
         {
             return SourceTestResult.Unreachable(FetchFailureReason.InvalidContent);

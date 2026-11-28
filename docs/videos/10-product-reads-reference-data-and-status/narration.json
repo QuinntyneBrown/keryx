@@ -1,0 +1,31 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    { "id": "hook", "bars": 4, "lines": ["Another product asks Keryx what it holds, and how fresh it is."] },
+    { "id": "before", "bars": 5, "lines": ["With a new key, before anything is collected, status says no run yet: no time, no status, zero articles, and the next run at noon."] },
+    { "id": "lists", "bars": 6, "lines": ["After one collection over nine sites, categories lists six, each with its published count. Regions lists fourteen, Toronto first and global last, each with its time zone."] },
+    { "id": "filter", "bars": 5, "lines": ["Those slugs are a product's filters: Toronto, with races and challenges, gives two articles. Staff pick the same names in Articles, and see the same two."] },
+    { "id": "status", "bars": 6, "lines": ["Status now: completed with issues, at the run's start, with thirteen published articles, and not a word about which sources failed. Its next run, at noon, is the one Overview shows."] },
+    { "id": "nokey", "bars": 4, "lines": ["Any valid key reads all three, even a key for events alone. With no key: four oh one, invalid API key."] },
+    { "id": "proof", "bars": 4, "lines": ["What the tests prove: the lists in order, a status that names nothing, and no key, no answer."] },
+    { "id": "close", "bars": 14, "lines": [
+      { "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+        "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world." },
+      "It is an API first, with no public website:",
+      { "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+        "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish," },
+      "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+    ] }
+  ]
+}

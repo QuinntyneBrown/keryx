@@ -78,8 +78,9 @@ database, and out through the regions endpoint.
   time in the spring gap takes the standard offset, which moves it forward by the gap; one in the
   autumn overlap is its first occurrence, as the collection schedule reads the clock.
 - **`EventFactory`** — domain service that builds an `Event` from a parsed item with a start
-  time and a place. A feed publishes them through the RSS 1.0 event module (`ev:startdate`,
-  `ev:enddate`, `ev:location`); an item with a start and no place, or a start that cannot be
+  time and a place. A calendar source publishes them as iCalendar events (`DTSTART`, `DTEND`,
+  `LOCATION`; [Read calendar sources](../../sources/read-calendar-sources/README.md)), and a
+  feed through the RSS 1.0 event module (`ev:startdate`, `ev:enddate`, `ev:location`); an item with a start and no place, or a start that cannot be
   read, is an article only. In the publish stage an item's event is the event already linked to
   its article, else an event of the same organization within an hour at the same place
   (`EventMatch`, L2-010 AC4), else a new event. The event's start, end and place are part of the

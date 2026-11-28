@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:07.183
+Staff sign in with their organisation's account. Anyone else is turned away.
+
+00:00:10.324 --> 00:00:16.103
+Signed out, every admin screen opens Sign in, and the admin API answers four oh one.
+
+00:00:20.647 --> 00:00:26.172
+Sign in hands the browser to the identity provider, with a state, a nonce and a code
+
+00:00:26.172 --> 00:00:30.681
+challenge. On this stage, a stand-in offers two invented people.
+
+00:00:36.133 --> 00:00:41.372
+Miriam Okafor is on the staff list, so she lands on Overview, her name and role in
+
+00:00:41.372 --> 00:00:45.377
+the sidebar. Her session is one cookie no script can read.
+
+00:00:51.618 --> 00:00:56.244
+A link to Runs, opened signed out, waits through sign-in and lands on Runs.
+
+00:01:01.942 --> 00:01:07.420
+Daniel Reyes is not on the list. The API answers four oh three, not staff, and the
+
+00:01:07.420 --> 00:01:10.660
+app shows Access denied, with no navigation.
+
+00:01:14.847 --> 00:01:20.173
+Sign out, in Settings under Account, ends the session on the server. The admin API
+
+00:01:20.173 --> 00:01:23.720
+answers four oh one, and Back shows plain Sign in.
+
+00:01:27.751 --> 00:01:32.373
+From a phone to a desktop, Sign in is the same card, its button in reach.
+
+00:01:38.075 --> 00:01:42.800
+What the tests prove: the challenge, the cookie, the refusal, and the hour a session
+
+00:01:42.800 --> 00:01:43.831
+may sit idle.
+
+00:01:48.399 --> 00:01:53.536
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:53.536 --> 00:01:59.146
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:59.146 --> 00:02:00.595
+around the world.
+
+00:02:00.940 --> 00:02:04.192
+It is an API first, with no public website:
+
+00:02:04.537 --> 00:02:09.584
+background workers search daily and add or update records, other products (such as
+
+00:02:09.584 --> 00:02:13.208
+Christian Fitness) call the API for what they publish,
+
+00:02:13.553 --> 00:02:18.973
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:18.973 --> 00:02:20.478
+run minor queries.

@@ -57,10 +57,11 @@ The slice runs from the routed Overview page to four admin read endpoints.
   `errorCode` and `reference`. `load()` sends the four requests in parallel. A 300 ms timer sets
   `showSkeleton` only when no answer has arrived by then; the main region then carries
   `aria-busy="true"`. `retry(section)` repeats one request. `isEmpty` is true when the status
-  reports no source and no run. While `current_run` is set, it polls `RUNS_API.getRun(id)` no
-  more often than every 3 seconds, keeps only the latest response and stops when the outcome is
-  no longer `running` or the page is destroyed. When the run ends it reloads `status` and
-  `chart` and passes the final run to `CollectionWatcher`.
+  reports no run, whether or not a source exists: with no run nothing has been collected. It hands the status's `current_run` to `CollectionWatcher`,
+  the one reader of the run in progress, and subscribes to its reads (`onRead`) and its end
+  (`onEnd`) until the screen is destroyed: each read replaces the current run's `added`,
+  `sources_ok`, `sources_checked` and `sources_total`, so only the latest progress is held and
+  the status is not read again; the end reloads `status` and `chart`.
 - **`CollectionWatcher`** — app-wide watcher owned by the Page states, dialogs and notifications
   design. It raises the outcome notification of `L2-076` once per run.
 - **`ScheduleStore`** — the shell's schedule state (Admin shell design). The Next run stat
@@ -91,9 +92,9 @@ The slice runs from the routed Overview page to four admin read endpoints.
   beside the caption as the small `section-head` link (`L2-044` AC4, AC5; built in journey 14).
   At 360 px a bar's column is narrower than 44 px; "All runs" is the full-size way to the same
   runs (ADR 0011). The loading card's caption line is as tall as that link, so nothing shifts.
-- **Not deferred.** The run chart is not in a `@defer` block although `L2-088` AC4 names it:
-  measured, the first `@defer` in the app raises the initial total from 254.19 kB to 262.75 kB,
-  past the 255 kB budget of AC1, to defer about 1 kB of Overview's own lazy chunk. It costs more
+- **Not deferred.** The run chart is not in a `@defer` block (ADR 0015, `L2-088` AC4): measured
+  again, the first `@defer` in the app raises the initial total from 253.65 kB to 261.94 kB, past
+  the 260 kB error budget of AC1, to defer about 1 kB of Overview's own lazy chunk. It costs more
   than it saves, as the Review articles design found for the detail panel.
 - **`SectionHead`** (`section-head`, element `section-head__link`) — section title with "View
   all 18,432", "All runs" or the open count ("3 open").
@@ -106,7 +107,8 @@ The slice runs from the routed Overview page to four admin read endpoints.
   12:02 PM").
 - **`Empty`** (`empty`, modifiers `--card`, `--compact`, `--error`, `--success`) — the empty
   state, the section error ("Latest articles didn't load", "Try again"), the page error, and
-  "Nothing needs attention" / "Every source responded in the last run.".
+  "Nothing needs attention" / "Every source responded in the last run." ("No run has finished
+  yet." while the first run is in progress, `L2-045` AC4).
 - **`Skeleton`** (`skeleton`) — placeholders in the shape of the final layout; no animation when
   reduced motion is preferred.
 - **`Badge`**, **`Btn`**, **`Card`**, **`Progress`** — shared blocks reused as in the mocks.
@@ -170,10 +172,10 @@ in (`run_id`).
 "Current run", "Collecting news now…" and "Started 9:46 AM · 38 of 64 sources checked", with a
 spinner in place of the icon and a progress bar named "Sources checked" whose value is the
 sources checked and whose maximum is all of them; Sources OK counts only those that answered.
-Following the run live (polling `GET /admin/v1/runs/{id}`, the card returning to "Last run" when
-it ends, `L2-043` AC6, and the outcome notifications of `L2-076`) and the disabled "Collecting…"
-in place of "Run now" arrive with journey 15, "Staff starts a collection now", whose run they
-follow. Until then the card shows the run as it stood when Overview was read.
+The card follows the run live: each read `CollectionWatcher` makes of `GET /admin/v1/runs/{id}`
+(at most every 3 seconds) updates its New articles, Sources OK, meta line and progress bar
+without reading the status again, and when the run ends the card returns to "Last run"
+(`L2-043` AC6) with the outcome notification of `L2-076`.
 
 **Loading** (`L2-046` AC1) — when the first answers take over 300 ms, each section still loading
 shows skeletons drawn by its own component (`StatusCard`, `Stats`, `List` and `IssueCard` each
@@ -185,6 +187,13 @@ replaces it, and the stats follow the shapes of the real ones (a small value wit
 Next run). Nothing shifts from SM to XL; at XS the run headline and meta line wrap onto a second
 line, which no skeleton can foresee without the text, so the lists below move down by those
 lines. A section's slow Try again keeps its own busy button and does not mark the page loading.
+
+**Empty** (`L2-046` AC2) — when the status reports no run, "Nothing has been collected yet" with
+"Add a source" and "Review the schedule" stands in for the card, articles and issues. Its text
+says Keryx checks every source every 6 hours, Toronto time, and lists what it finds here, then
+"Add the first source to get started." with no source (`empty.html`), or "The first run starts on
+schedule, or press Run now to start it." with one (`no-run.html`): a fresh install has the seeded
+news query source and no run, and must not claim a last run that never happened.
 
 **Section errors** (`L2-045` AC5) — a section that fails shows its error in its place with a
 "Try again" that repeats its request alone, busy meanwhile, while the others stay shown. Only
@@ -263,9 +272,9 @@ shows the empty state, the page error, a section error, or the full Overview.
 
 ### Behaviour — follow a running collection
 
-While a run is in progress, the store polls it at most every 3 seconds and keeps only the latest
-progress. When it ends, the card returns to "Last run" and `CollectionWatcher` reports the
-outcome once.
+While a run is in progress, `CollectionWatcher` reads it at most every 3 seconds and hands each
+read to the store, which keeps only the latest progress. When it ends, the store reads the status
+and chart again, the card returns to "Last run" and the watcher reports the outcome once.
 
 ![Sequence diagram for following a running collection](diagrams/sequence-follow-running-run.png)
 

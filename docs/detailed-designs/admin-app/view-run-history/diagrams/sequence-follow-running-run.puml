@@ -34,7 +34,7 @@ end box
 actor -> page : Open Runs while run_2419 is in progress
 store -> client : getRun(run_2419), once, as for any run chosen
 store -> watcher : observed(RunDto) — the watcher follows run_2419 (it tracked it from the list)
-store -> watcher : onRead(show the chosen run), released by DestroyRef
+store -> watcher : onRead(show the run's row, and the chosen run), released by DestroyRef
 page --> actor : run_2419 first as "Running"; "Run now" is a disabled "Collecting…" (L2-058)
 loop while outcome is running, 3 s after each answer (L2-058 criterion 2)
   watcher -> client : getRun(run_2419) — the only poll of the run, on any screen
@@ -45,8 +45,8 @@ loop while outcome is running, 3 s after each answer (L2-058 criterion 2)
   geth --> controller : RunDto(outcome = running, sources_checked, sources_total)
   controller --> client : 200 RunDto
   client --> watcher : RunDto
-  watcher -> store : onRead(RunDto); shown while run_2419 is the run chosen
-  store --> page : Stages done, running or not run; counts advance
+  watcher -> store : onRead(RunDto); its row always, its detail while run_2419 is chosen
+  store --> page : Row and stages: done, running or not run; counts advance
 end
 alt the run ends
   watcher -> watcher : No further read; active run cleared, "Run now" returns

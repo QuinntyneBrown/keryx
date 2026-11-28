@@ -4,7 +4,14 @@
 // errors first, side by side from 1024 px.
 
 import { expect, test } from '../fixtures/test';
-import { issuePage, latestPage, OPEN_ISSUES, OVERVIEW_NOW } from '../fixtures/overview';
+import {
+  issuePage,
+  latestPage,
+  OPEN_ISSUES,
+  OVERVIEW_NOW,
+  overviewRun,
+  overviewStatus,
+} from '../fixtures/overview';
 import { COUNTS, REGIONS, articlePage } from '../fixtures/articles';
 import { ArticlesPage } from '../page-objects/admin/articles.page';
 import { OverviewPage } from '../page-objects/admin/overview.page';
@@ -113,6 +120,35 @@ test.describe('Overview lists', () => {
     );
     await expect(overview.issueCards).toHaveCount(0);
     await expect(overview.openCount).toHaveCount(0);
+  });
+
+  // L2-045 AC4: during the first run no run has finished, so none can be said to have responded.
+  test('reads all clear without a last run while the first run is in progress', async ({
+    page,
+    api,
+  }) => {
+    api.on('GET', '/admin/v1/overview/status', () => ({
+      json: overviewStatus({
+        last_run: null,
+        current_run: overviewRun({
+          id: 'run_0001',
+          finished_at: null,
+          duration_ms: null,
+          outcome: 'running',
+          added: 0,
+          sources_ok: 0,
+          sources_checked: 0,
+          sources_total: 1,
+        }),
+      }),
+    }));
+    api.on('GET', '/admin/v1/issues', () => ({ json: issuePage([]) }));
+    const overview = new OverviewPage(page);
+
+    await overview.open();
+
+    await expect(overview.allClear.locator('.empty__title')).toHaveText('Nothing needs attention');
+    await expect(overview.allClear.locator('.empty__text')).toHaveText('No run has finished yet.');
   });
 
   // L2-045 AC2: the count is every open issue, though at most 5 are shown.

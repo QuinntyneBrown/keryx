@@ -10,6 +10,7 @@ using Keryx.Infrastructure.Telemetry;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.ResponseCompression;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 
@@ -96,12 +97,23 @@ public static class ApiHost
                 "Rate limits must be positive.").ValidateOnStart();
         builder.Services.AddSingleton<ClientRateLimiter>();
         builder.Services.AddSingleton<EtagFilter>();
+        // L2-086 AC5: a consumer body over 1 KB is compressed when the client accepts it, Brotli
+        // first. Only /v1 is compressed: its bodies hold no secret, while an admin body can hold
+        // an anti-forgery token or a new API key beside what a request reflects (BREACH).
+        builder.Services.AddResponseCompression(options =>
+        {
+            options.EnableForHttps = true;
+            options.Providers.Add<BrotliCompressionProvider>();
+            options.Providers.Add<GzipCompressionProvider>();
+            options.MimeTypes = ["application/json", "application/problem+json"];
+        });
         builder.Services.AddConsumerOpenApi();
         builder.Services.AddAdminOpenApi();
         builder.Services.ConfigureHttpJsonOptions(options =>
             options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower);
 
         var app = builder.Build();
+        app.UseWhen(context => context.Request.Path.StartsWithSegments("/v1"), consumer => consumer.UseResponseCompression());
         app.Use(async (context, next) =>
         {
             if (context.Request.Path.StartsWithSegments("/admin/v1"))

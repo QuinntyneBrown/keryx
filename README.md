@@ -107,6 +107,8 @@ dotnet run --project src/Keryx.Worker
 To start the Angular development server, run `npm start` from `frontend/`. For live staff
 sign-in, serve the app and its `/admin/v1/` API routes under the same HTTPS origin and
 register the callback URL ending in `/admin/v1/auth/callback` with the identity provider.
+The API must see those requests as HTTPS, or every save answers `500`: see
+[HTTPS and proxies](tools/deploy/configuration.md#https-and-proxies).
 
 ## Documentation
 
