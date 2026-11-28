@@ -1438,3 +1438,63 @@ Lessons:
   same answer as the detail, so the row's test cannot pass on a list that disagrees.
 - "Read the initial total after each new Angular API": no new API was used; `main` stayed at
   253.65 kB through all four slices.
+
+## Fix: run records the films found wrong (runs backend)
+
+Defects the journey films found in what a run records, each one slice, test first:
+- the publish stage's `published` counted every article added or updated, held and hidden ones
+  too, so a run with 0 new articles read "19 new articles available at /v1/articles"; it now
+  counts the articles the run made newly served there;
+- a run that failed by throwing, or was interrupted, kept its stages `running` under a Failed
+  badge; `Run.Fail` now records each unfinished stage `not_run`;
+- a run in progress served `sources_ok` and `sources_failed` as 0 until it ended; they now count
+  each source as it finishes;
+- an alike headline the same source republished at a new link merged, but its link was never put
+  in provenance (one entry per source), so every later run counted it a duplicate again; an
+  entry is now per source and link, and only the article's own item changes its facts;
+- a run recovered as `interrupted` is `failed`, but sent no failed-run alert: the recovery never
+  published the notification the other two ways of failing publish.
+
+What slowed it:
+- The design said what the code did ("the articles added or updated"), so neither looked wrong
+  alone; only the mock's words beside the New articles tile said what the number means.
+- A thrown run has no failed stage on purpose: the alert's "failed before it finished" depends on
+  it. Marking the running stages `failed` would have looked better on Runs and made the e-mail
+  name a stage that did nothing wrong (the parser broke while fetch was "running").
+- A run's progress could not be read mid-run in a test: the fake fetcher answered at once. A held
+  source (`FakeSourceFetcher.Hold`) and a save hook (`SaveFault.Switch.AfterSave`) let the test
+  await "2 sources checked" reaching the store, with no sleep and no poll.
+- Counting live broke the Overview test that a failed run reads Sources OK 0: it had held only
+  because a failed run's counts were never written. L2-043 AC4 says so in words, so failing now
+  clears the source counts on purpose.
+- Recording the second link alone would have swapped one defect for a worse one: the item then
+  matched by identity as the article's own source, so each run "updated" the article to whichever
+  item came last. The mutant that drops the link check shows it (`updated` 1 on the rerun).
+- The interrupted alert was a reading of words: L2-077 AC4 says "when a run's outcome is
+  `failed`", not "when a run fails while running", so the recovery is a third place an outcome
+  becomes `failed` and alerts must follow it.
+
+Lessons:
+- **Name a count by what its reader is told.** "N new articles available at /v1/articles" is a
+  claim about the consumer API, so the count is computed from the API's own rule (published and
+  titled, before and after), not from the stage's row actions.
+- **Every way a run ends closes its stages.** `Finish`, `FailStage` and `Fail` are three exits;
+  only two of them recorded the stages. When a record has a lifecycle, test each exit's end state,
+  not only its outcome.
+- **A value that is right by accident becomes wrong when its neighbour changes.** Check which
+  tests pass only because a field was never written before writing it earlier.
+- **Test the case table's missing row.** The merge tests covered two sources; the same source at
+  two links was the row nobody wrote. When a rule keys on a pair (source, link), test each half
+  changing alone.
+- **Find every writer of an outcome before trusting a rule that reads it.** `grep` for the
+  outcome's setter (`Fail`, `FailStage`, `Finish`) and check each caller publishes what the
+  readers of that outcome expect.
+
+**How earlier lessons worked.**
+- "Work expected scores from the weights in the test" (journey 6) gave published, held and
+  hidden items from one fixture with no guessing.
+- "An absence needs a barrier" and "await an event with a timeout naming what did arrive"
+  (journeys 15 and 1) shaped the progress test: it waits on the save that reached 2 sources
+  checked and, if none does, names the last count saved.
+- "A mutant killed by a test that cannot pass proves nothing" (journey 25): each mutant (no link
+  check, no count reset) was run after its test went green, and each failed it.

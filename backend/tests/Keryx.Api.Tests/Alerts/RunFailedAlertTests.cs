@@ -2,9 +2,12 @@ using Keryx.Api.Tests.Fakes;
 using Keryx.Api.Tests.Session;
 using Keryx.Application.Abstractions;
 using Keryx.Application.Alerts;
+using Keryx.Application.Collection;
 using Keryx.Application.Sources;
+using Keryx.Domain.Collection;
 using Keryx.Domain.Sources;
 using Keryx.Infrastructure.Persistence;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -17,7 +20,8 @@ namespace Keryx.Api.Tests.Alerts;
 // Traces to: L2-077 AC4, AC6
 // Description: With "When a whole run fails" on, a collection run whose outcome is failed sends
 // one plain-text e-mail naming the run, the stage that failed and a generic reason, with its
-// reference when it has one; with the switch off, none is sent. Each test has its own store.
+// reference when it has one; a run a stop interrupted is failed too, and sends one when the
+// worker recovers it. With the switch off, none is sent. Each test has its own store.
 public sealed class RunFailedAlertTests
 {
     private const string Address = "https://redeemedrun.ca/feed";
@@ -71,6 +75,45 @@ public sealed class RunFailedAlertTests
             "Change alerts in Settings: https://admin.keryx.test/settings\n"), Assert.Single(factory.Mail.Sent));
         // The exception's own message, with its internal address, is never sent.
         Assert.DoesNotContain("10.0.0.7", factory.Mail.Sent.Single().PlainTextBody, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Given_the_switch_is_on_When_the_worker_recovers_a_run_a_stop_interrupted_Then_one_e_mail_names_the_run_and_the_reason()
+    {
+        using var factory = new ApiFactory();
+        await ArrangeAsync(factory);
+        string runId;
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            // The worker stopped while the run was executing.
+            var db = scope.ServiceProvider.GetRequiredService<KeryxDbContext>();
+            var run = Run.Start(RunWorker.Collection, RunTrigger.Schedule, factory.Time.GetUtcNow());
+            run.BeginExecution(1);
+            db.Runs.Add(run);
+            var lease = RunLease.For(RunWorker.Collection, factory.Time.GetUtcNow());
+            lease.Claim(run.PublicId);
+            db.RunLeases.Add(lease);
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+            runId = run.PublicId;
+        }
+
+        factory.Time.Advance(TimeSpan.FromMinutes(5));
+
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<ISender>().Send(new RecoverInterruptedRuns(RunWorker.Collection), TestContext.Current.CancellationToken);
+        }
+
+        Assert.Equal(new MailMessage(
+            Alerting.Address,
+            "Keryx: a collection run failed",
+            "The collection run that started Fri 27 Nov, 10:00 AM failed before it finished.\n" +
+            "\n" +
+            "Reason: interrupted\n" +
+            "\n" +
+            $"See the run: https://admin.keryx.test/runs?run={runId}\n" +
+            "\n" +
+            "Change alerts in Settings: https://admin.keryx.test/settings\n"), Assert.Single(factory.Mail.Sent));
     }
 
     [Fact]

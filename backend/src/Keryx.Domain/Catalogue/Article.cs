@@ -175,10 +175,14 @@ public sealed class Article
         return true;
     }
 
-    /// <summary>The source was seen publishing it again: its entry's last-seen time moves, or a new source gets an entry.</summary>
+    /// <summary>
+    /// A source was seen publishing it at <paramref name="url"/>: that entry's last-seen time moves,
+    /// or a new source or a new address of the same source (an alike headline merged into it) gets
+    /// an entry, so the item is known by its own identity next time (L2-009, L2-011 AC1).
+    /// </summary>
     public void Seen(long sourceId, string sourceName, string url, DateTimeOffset seenAt)
     {
-        var entry = _provenance.FirstOrDefault(candidate => candidate.SourceId == sourceId);
+        var entry = _provenance.FirstOrDefault(candidate => candidate.SourceId == sourceId && candidate.Url == url);
         if (entry is null)
         {
             _provenance.Add(new Provenance(sourceId, sourceName, url, seenAt));

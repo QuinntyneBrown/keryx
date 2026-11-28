@@ -94,8 +94,9 @@ public sealed class ArticleIngestion(IAppDbContext db)
             .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         if (known is not null)
         {
-            // Only the article's own source changes its facts; a merged item seen again is unchanged.
-            if (known.SourceId == source.Id && known.Fingerprint != facts.Fingerprint)
+            // Only the article's own item changes its facts; a merged item seen again, from another
+            // source or from the same source at another address, is unchanged.
+            if (known.SourceId == source.Id && known.Url == facts.Url && known.Fingerprint != facts.Fingerprint)
             {
                 counts.Updated++;
                 return (StagedAction.Update, null);
@@ -181,6 +182,8 @@ public sealed class ArticlePublication(IAppDbContext db)
             .ToDictionaryAsync(article => article.Url, StringComparer.Ordinal, cancellationToken).ConfigureAwait(false);
         var organizations = await OrganizationsAsync(run, staged, cancellationToken).ConfigureAwait(false);
         var events = new List<EventRecord>();
+        // Whether the API served each article this run touched before the run (L2-057 AC2).
+        var servedBefore = new Dictionary<Article, bool>(ReferenceEqualityComparer.Instance);
         foreach (var row in staged)
         {
             if (!articles.TryGetValue(row.TargetUrl ?? row.Url, out var article))
@@ -188,9 +191,11 @@ public sealed class ArticlePublication(IAppDbContext db)
                 article = Article.Collect(row.Facts, organizations.GetValueOrDefault(row.SourceId), row.SourceId, row.SourceName, run.StartedAt);
                 articles[row.Url] = article;
                 db.Articles.Add(article);
+                servedBefore.TryAdd(article, false);
             }
             else
             {
+                servedBefore.TryAdd(article, Served(article));
                 if (row.Action == StagedAction.Update)
                 {
                     article.Apply(row.Facts);
@@ -207,8 +212,11 @@ public sealed class ArticlePublication(IAppDbContext db)
 
         db.StagedArticles.RemoveRange(staged);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return staged.Count(row => row.Action != StagedAction.Seen);
+        return servedBefore.Count(entry => !entry.Value && Served(entry.Key));
     }
+
+    /// <summary>Whether /v1/articles serves the article, as <c>ServedRecordFilters.ServedArticles</c> decides.</summary>
+    private static bool Served(Article article) => article.Status == PublicationStatus.Published && article.Title != null;
 
     /// <summary>
     /// An item's event: the event already linked to its article (the same item collected again),

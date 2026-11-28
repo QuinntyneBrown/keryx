@@ -161,7 +161,7 @@ public sealed class OverviewStatusTests
         run.BeginExecution(total);
         for (var i = 0; i < checkedSoFar; i++)
         {
-            run.SourceChecked();
+            run.SourceChecked(succeeded: true);
         }
 
         return run;
