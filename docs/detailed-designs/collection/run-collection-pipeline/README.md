@@ -70,7 +70,8 @@ The pipeline runs in the Keryx Worker. Every fetch and rule sits behind a contra
 - **`DeduplicateStage`** — matches each item by identity and merges duplicates through
   `IDeduplicator`; its summary gives `duplicates` and `rejected`.
 - **`StoreStage`** — writes `StagedArticle` rows, one save per source (a source has at most 200
-  items, so a source is the batch). When a save cannot reach the database the stage fails with
+  items, so a source is the batch). Each row carries `StagedAt`, the time it was staged, which
+  the Dashboards live feed reads while the run is in progress (Live cards design, `L2-107`). When a save cannot reach the database the stage fails with
   the reason "The records of this run could not be saved.", the reader stops reading sources,
   the run's staged rows are discarded and `publish` is `not_run`.
 - **`PublishStage`** — applies the run's staged records to the live `Article`, `Event`,

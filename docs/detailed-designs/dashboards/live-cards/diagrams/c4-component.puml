@@ -1,0 +1,33 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Live cards
+
+Person(staff, "Staff member", "Watches, pauses, scrolls, switches tabs")
+Container_Boundary(spa, "Keryx Admin") {
+  Component(host, "CardHost", "Admin component", "Visibility from its IntersectionObserver; pause control")
+  Component(sched, "LiveCardScheduler", "Service on the routed component", "Timers per card; visibilitychange; run-end re-reads")
+  Component(watcher, "CollectionWatcher", "Service on the shell", "Follows the run every 3 s; reports reads and the end")
+  Component(pool, "CardDataPool", "Service on the routed component", "At most 6 in flight")
+  Component(announcer, "FeedAnnouncer", "Service on the routed component", "One polite summary per 30 s")
+  Component(domain, "mergeFeed, newItemsSummary, announceDue", "Domain library", "Pure rules")
+  Component(contract, "DASHBOARDS_API, RUNS_API", "API library", "cardData, get run")
+}
+Container_Boundary(api, "Keryx API") {
+  Component(ctrl, "AdminDashboardCardsController, AdminRunsController", "Controllers, Staff policy", "Card data; run detail")
+  Component(reader, "LiveFeedReader, RunStatusReader, MetricReader", "ICardDataReader", "Bounded reads")
+  ComponentDb(db, "Keryx database", "EF Core", "StagedArticles, Articles, Events, Runs")
+}
+Rel(staff, host, "Pauses or resumes")
+Rel(host, sched, "Registers; reports in view")
+Rel(sched, pool, "Reads through")
+Rel(sched, watcher, "track(run); onRead; onEnd")
+Rel(sched, announcer, "New item counts")
+Rel(sched, domain, "Buffers with")
+Rel(announcer, domain, "Words from")
+Rel(pool, contract, "Calls")
+Rel(watcher, contract, "Calls")
+Rel(contract, ctrl, "GET card data; GET run", "JSON/HTTPS")
+Rel(ctrl, reader, "Sends one request; reads with")
+Rel(reader, db, "Queries", "EF Core")
+@enduml

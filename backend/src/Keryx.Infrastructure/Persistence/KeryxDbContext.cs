@@ -55,6 +55,12 @@ public sealed class KeryxDbContext(DbContextOptions<KeryxDbContext> options) : D
         configurationBuilder.Properties<DateTimeOffset>().HaveConversion<UtcTimeConverter>();
     }
 
+    public DbSet<Keryx.Domain.Dashboards.Dashboard> Dashboards => Set<Keryx.Domain.Dashboards.Dashboard>();
+
+    public DbSet<Keryx.Domain.Dashboards.DashboardCard> DashboardCards => Set<Keryx.Domain.Dashboards.DashboardCard>();
+
+    public DbSet<Keryx.Domain.Dashboards.StaffDashboards> StaffDashboards => Set<Keryx.Domain.Dashboards.StaffDashboards>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);

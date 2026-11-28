@@ -1,0 +1,119 @@
+import { InjectionToken } from '@angular/core';
+
+/** A card's place in the bento: its span at 4, 2 and 1 columns (L2-104). */
+export type CardSize = 'small' | 'wide' | 'tall' | 'large' | 'full';
+
+/** The eight kinds of card of the card catalogue (L2-102). */
+export type CardType =
+  | 'latest_event'
+  | 'events_list'
+  | 'metric'
+  | 'latest_articles'
+  | 'run_status'
+  | 'live_feed'
+  | 'source_feed'
+  | 'source_health';
+
+/** One card of a dashboard: its type, the settings that narrow it, and its size, in order. */
+export interface DashboardCard {
+  id: string;
+  type: CardType;
+  /** The title staff gave it, or null for the title made from its type and settings. */
+  title: string | null;
+  settings: Readonly<Record<string, string | number>>;
+  size: CardSize;
+}
+
+/** One dashboard with its cards in their saved order, at most 24 (L2-108 AC3). */
+export interface Dashboard {
+  id: string;
+  name: string;
+  is_default: boolean;
+  version: number;
+  cards: readonly DashboardCard[];
+}
+
+/** A dashboard in the person's list, with its cards' sizes for the loading skeleton (L2-109 AC1). */
+export interface DashboardSummary {
+  id: string;
+  name: string;
+  is_default: boolean;
+  card_count: number;
+  sizes: readonly CardSize[];
+  created_at: string;
+}
+
+/** The person's dashboards, oldest first, and which one is the default. */
+export interface DashboardPage {
+  items: readonly DashboardSummary[];
+  total: number;
+  page: number;
+  page_size: number;
+  default_id: string;
+}
+
+/** A metric: its count for the window ending now, the window before's, and the window (L2-102 AC4). */
+export interface CardMetric {
+  name: string;
+  value: number;
+  /** Null for a count now (needs review, failing sources), which has no window. */
+  previous: number | null;
+  window: string | null;
+}
+
+/** What every card's data carries: its card, its state and when it was read. */
+interface CardDataBase {
+  card_id: string;
+  state: 'ready' | 'empty';
+  read_at: string;
+}
+
+/** A metric card's data: never empty, since zero is a number. */
+export interface MetricCardData extends CardDataBase {
+  type: 'metric';
+  metric: CardMetric;
+}
+
+/**
+ * The event a latest-event card shows (L2-102 AC2): its facts in its own zone, the names of its
+ * region, category and organization, and where and when Keryx first saw it. Every string came from
+ * a source and is shown as text.
+ */
+export interface CardEvent {
+  id: string;
+  title: string;
+  starts_at: string;
+  ends_at: string | null;
+  time_zone: string;
+  place: string;
+  region: string;
+  category: string | null;
+  organization: string | null;
+  source_name: string;
+  source_url: string;
+  first_seen_at: string;
+}
+
+/** A latest-event card's data: its event, or `null` with the state `empty`. */
+export interface LatestEventCardData extends CardDataBase {
+  type: 'latest_event';
+  event: CardEvent | null;
+}
+
+/** One card's data, by its type (L2-106). */
+export type CardData = MetricCardData | LatestEventCardData;
+
+/**
+ * Dashboards in the admin API (L2-100, L2-108). Every call takes the screen's `AbortSignal`; a
+ * refusal rejects with `ApiProblem` and its `code` (`dashboard_not_found`, `card_not_found`,
+ * `card_type_unavailable`).
+ */
+export interface DashboardsApi {
+  /** The first page of 20, which holds every dashboard a person may keep; reading it creates the default (ADR 0020). */
+  list(signal: AbortSignal): Promise<DashboardPage>;
+  get(id: string, signal: AbortSignal): Promise<Dashboard>;
+  /** One card's data, read from its saved settings; the request carries none (L2-106 AC1). */
+  cardData(id: string, cardId: string, signal: AbortSignal): Promise<CardData>;
+}
+
+export const DASHBOARDS_API = new InjectionToken<DashboardsApi>('Keryx dashboards');

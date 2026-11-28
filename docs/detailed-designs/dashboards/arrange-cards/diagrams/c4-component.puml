@@ -1,0 +1,34 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Arrange cards
+
+Person(staff, "Staff member", "Shapes their dashboards")
+Container_Boundary(spa, "Keryx Admin") {
+  Component(page, "Dashboards", "Routed component", "Card menu actions, Undo, focus, announcements")
+  Component(edit, "DashboardEditGrid, ResizeHandle", "Lazy component and directive", "CDK drag and drop; resize snaps to five sizes")
+  Component(queue, "DashboardSaveQueue", "Service on the routed component", "Saved dashboard and pending changes, one request at a time")
+  Component(domain, "applyChange, moveCard, nearestCardSize, sizeAnnouncement", "Domain library", "Pure rules")
+  Component(lib, "Bento, DashCard, Menu, Alert, Toast", "Components library", "Presentation only")
+  Component(contract, "DASHBOARDS_API / HttpDashboardsApi", "API library and app", "addCard, updateCard, removeCard, saveLayout")
+}
+Container_Boundary(api, "Keryx API") {
+  Component(ctrl, "AdminDashboardCardsController", "Controller, Staff policy", "If-Match in, ETag out; 16 KB limit")
+  Component(handlers, "AddCard, UpdateCard, RemoveCard, SaveLayout", "MediatR handlers and validators", "Catalogue, limits, layout rule")
+  Component(access, "DashboardAccess", "Application service", "Owner check; version check (412, 428)")
+  Component(audit, "IAuditTrail", "Application contract", "card_added, card_configured, card_removed, layout_saved")
+  ComponentDb(db, "Keryx database", "EF Core", "Dashboards.Version is a concurrency token")
+}
+Rel(staff, page, "Uses menus, dialogs, Undo")
+Rel(staff, edit, "Drags grips and corners")
+Rel(page, queue, "Enqueues changes")
+Rel(edit, queue, "Enqueues layout changes")
+Rel(page, lib, "Composes")
+Rel(queue, domain, "Derives the screen with")
+Rel(queue, contract, "Sends the first pending change")
+Rel(contract, ctrl, "POST, PATCH, DELETE cards; PUT layout", "JSON/HTTPS")
+Rel(ctrl, handlers, "Sends one request")
+Rel(handlers, access, "Loads for change")
+Rel(handlers, audit, "Records")
+Rel(access, db, "Reads and saves", "EF Core")
+@enduml

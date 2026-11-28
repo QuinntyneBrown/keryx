@@ -1,0 +1,59 @@
+@startuml
+title UML sequence behaviour — Open a dashboard and reach its state
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Staff member" as actor
+box "Frontend — Keryx Admin application" #E0F2FE
+  participant "Router" as router
+  participant "Dashboards" as page
+  participant "DashboardsStore" as store
+  participant "HttpDashboardsApi" as client
+end box
+box "Backend — Keryx API application" #D1FADF
+  participant "AdminDashboardsController" as controller
+end box
+box "Backend — Keryx Application and Domain" #ECFDF3
+  participant "GetDashboard / ListDashboards handlers" as handler
+end box
+box "Backend — Keryx Infrastructure" #FFF4E5
+  database "Keryx database" as db
+end box
+actor -> router : Open /dashboards/dsh_…
+router -> page : loadComponent (Dashboards chunk only)
+page -> store : open(dsh_…)
+store -> store : skeletonDelay() 300 ms (L2-109 AC1)
+par
+  store -> client : list(page 1)
+  client -> controller : GET /admin/v1/dashboards
+else
+  store -> client : get(dsh_…)
+  client -> controller : GET /admin/v1/dashboards/dsh_…
+end
+controller -> handler : One query each, owner only
+handler -> db : Read
+controller --> client : 200, or 404 dashboard_not_found, or failure
+opt nothing by 300 ms
+  page --> actor : Header from the list; DashCard skeletons in its saved sizes; aria-busy="true"
+end
+alt 404 dashboard_not_found (another's or missing)
+  page --> actor : "Dashboard not found", "This dashboard doesn’t exist, or isn’t yours", "Open my default dashboard" (L2-109 AC4)
+else dashboard request failed
+  page --> actor : "Dashboards didn't load", Reference req_…, "Try again", "Go to overview"; "Add card" disabled (L2-109 AC3)
+else no cards
+  page --> actor : "This dashboard has no cards yet", "Add cards for the events, numbers and feeds you watch.", "Add card" (L2-109 AC2)
+else cards
+  page --> actor : Bento: 1, 2 or 4 columns by CSS; DOM, Tab and reader order = saved order (L2-110 AC1, AC3)
+end
+@enduml

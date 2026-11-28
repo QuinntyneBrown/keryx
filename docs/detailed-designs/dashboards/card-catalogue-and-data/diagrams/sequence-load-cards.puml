@@ -1,0 +1,66 @@
+@startuml
+title UML sequence behaviour — Load the cards of a dashboard
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Staff member" as actor
+box "Frontend — Keryx Admin application" #E0F2FE
+  participant "CardHost (each card)" as host
+  participant "Card view module" as view
+  participant "CardDataPool" as pool
+  participant "HttpDashboardsApi" as client
+end box
+box "Backend — Keryx API application" #D1FADF
+  participant "AdminDashboardCardsController" as controller
+end box
+box "Backend — Keryx Application and Domain" #ECFDF3
+  participant "GetCardDataHandler" as handler
+  participant "ICardDataReader" as reader
+end box
+box "Backend — Keryx Infrastructure" #FFF4E5
+  database "Keryx database" as db
+end box
+host --> actor : Frame of each card in its saved size: title, menu, empty body (no shift later)
+loop each card the IntersectionObserver reports in view (L2-106 AC6)
+  host -> view : import() the type's module (its own chunk, L2-111 AC1)
+  host -> host : Start 300 ms skeleton timer
+  host -> pool : run(cardData)
+  pool -> pool : Queue when 6 are in flight (L2-106 AC7)
+  pool -> client : cardData(dsh_…, crd_…)
+  client -> controller : GET /admin/v1/dashboards/dsh_…/cards/crd_…/data
+  controller -> handler : Send GetCardData
+  handler -> db : Caller's dashboard and card; saved settings
+  handler -> reader : ReadAsync(card, now)
+  reader -> db : Bounded query (at most 10 rows, or counts)
+  reader --> handler : CardDataDto
+  handler --> controller : state ready, empty or source_removed
+  controller --> client : 200 JSON (route recorded as its template; no settings or data in telemetry)
+  client --> pool : CardData
+  pool --> host : CardData; next queued request starts
+  opt no answer by 300 ms
+    host --> actor : Skeleton of the card's content, aria-busy="true" (L2-106 AC2)
+  end
+  alt ready
+    host -> view : view(data, now)
+    view --> host : DashCardBody (text bound as text; http(s) links only)
+  else empty
+    host --> actor : "No upcoming events in Toronto in the next 7 days" (L2-106 AC4)
+  else source_removed
+    host --> actor : "This card's source was removed" with "Configure card" (L2-102 AC6)
+  else request failed
+    host --> actor : "This card didn't load", Reference req_…, "Try again"; other cards usable (L2-106 AC3)
+  end
+end
+note over host : A card below the fold requests nothing until it is scrolled into view
+@enduml

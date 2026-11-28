@@ -79,6 +79,15 @@ invention during implementation. Each should be confirmed or redrawn in Magic Pa
 - **The running state starts at 9:46 AM**, when Run now is pressed. The design says
   "Started 12:00 PM" while also showing the next run at 12:00 PM.
 
+**Dashboards** (L2-100 to L2-111) come from the *Dashboards* frame of the *Keryx Admin*
+prototype: the header with the switcher, *Add card*, *Edit layout* and *More*; the bento grid of
+nine default cards in five sizes; edit mode with grips and resize corners; the card menu; the
+live states while a run is in progress; and the two steps of the Add card dialog. Derived from
+it, as for the other screens: the loading, card-states, empty, error, not-found, conflict, saving,
+switcher and more-menu states; the Configure card, New dashboard, Rename dashboard and Delete
+dashboard dialogs; and the dashboard toasts. Every screen's navigation gained *Dashboards* after
+*Overview* (L2-042).
+
 Deliberate departures from the design, for accessibility:
 
 - Metadata text uses `#656c79` instead of the design's `#8a909b`, which is 3.2:1 on white and
@@ -110,7 +119,13 @@ Deliberate departures from the design, for accessibility:
 7. **Export CSV** is treated as a background download of all 18,432 rows. A bounded export may
    be required.
 8. **News query sources** exist in the list but the Add a source dialog offers only RSS,
-   Website, Instagram, Eventbrite and iCalendar (a church's calendar export, ADR 0022).
+   Website, Instagram and Eventbrite.
+
+9. **Two designs called Dashboards.** The Magic Patterns project also holds *Top Stories*, a
+   *Dashboards* screen for curating and publishing what a public site shows (*Landing Dashboard*
+   prototype). Keryx has no public website (`AGENTS.md`), so the staff dashboards of L2-100 are
+   the ones mocked, and the *Dashboards* link in the *Keryx Admin* navigation now opens them.
+   *Top Stories* is unchanged; whether to keep it, rename it or remove it is open.
 
 ## Checks
 
@@ -130,29 +145,35 @@ Legend: ✅ mock exists · ➖ not applicable (reason in manifest) · ❌ missin
 
 ### Pages
 
-| Screen | default | loading | empty | error | healthy | running | failed | no-run | partial | selected | selected-published | selected-hidden | review | no-results | edge | muted | success | problems | detail-error | narrow-detail | filtered | menu | key-created | endpoint | usage-error | paged | dirty | invalid | submitting | sign-out-failed | save-failed | changed-elsewhere | busy | signed-out | session-expired | Requirements |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Overview (`overview`) | [✅](pages/overview/default.html) | [✅](pages/overview/loading.html) | [✅](pages/overview/empty.html) | [✅](pages/overview/error.html) | [✅](pages/overview/healthy.html) | [✅](pages/overview/running.html) | [✅](pages/overview/failed.html) | [✅](pages/overview/no-run.html) | [✅](pages/overview/partial.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-042`, `L2-043`, `L2-044`, `L2-045`, `L2-046`, `L2-047`, `L2-073` |
-| Articles (`articles`) | [✅](pages/articles/default.html) | [✅](pages/articles/loading.html) | [✅](pages/articles/empty.html) | [✅](pages/articles/error.html) |  |  |  |  |  | [✅](pages/articles/selected.html) | [✅](pages/articles/selected-published.html) | [✅](pages/articles/selected-hidden.html) | [✅](pages/articles/review.html) | [✅](pages/articles/no-results.html) | [✅](pages/articles/edge.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-048`, `L2-049`, `L2-050`, `L2-051`, `L2-052`, `L2-053`, `L2-054`, `L2-055` |
-| Runs (`runs`) | [✅](pages/runs/default.html) | [✅](pages/runs/loading.html) | [✅](pages/runs/empty.html) | [✅](pages/runs/error.html) |  | [✅](pages/runs/running.html) | [✅](pages/runs/failed.html) |  |  |  |  |  |  | [✅](pages/runs/no-results.html) |  | [✅](pages/runs/muted.html) | [✅](pages/runs/success.html) | [✅](pages/runs/problems.html) | [✅](pages/runs/detail-error.html) | [✅](pages/runs/narrow-detail.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-047`, `L2-056`, `L2-057`, `L2-058`, `L2-059`, `L2-060`, `L2-061` |
-| Sources (`sources`) | [✅](pages/sources/default.html) | [✅](pages/sources/loading.html) | [✅](pages/sources/empty.html) | [✅](pages/sources/error.html) |  |  |  |  |  |  |  |  |  | [✅](pages/sources/no-results.html) |  |  |  |  |  |  | [✅](pages/sources/filtered.html) | [✅](pages/sources/menu.html) |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-062`, `L2-063`, `L2-066` |
-| API (`api`) | [✅](pages/api/default.html) | [✅](pages/api/loading.html) | [✅](pages/api/empty.html) | [✅](pages/api/error.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [✅](pages/api/key-created.html) | [✅](pages/api/endpoint.html) | [✅](pages/api/usage-error.html) | [✅](pages/api/paged.html) |  |  |  |  |  |  |  |  |  | `L2-067` |
-| Settings (`settings`) | [✅](pages/settings/default.html) | [✅](pages/settings/loading.html) | ➖ | [✅](pages/settings/error.html) |  |  |  |  |  |  |  |  |  |  |  |  | [✅](pages/settings/success.html) |  |  |  |  |  |  |  |  |  | [✅](pages/settings/dirty.html) | [✅](pages/settings/invalid.html) | [✅](pages/settings/submitting.html) | [✅](pages/settings/sign-out-failed.html) | [✅](pages/settings/save-failed.html) | [✅](pages/settings/changed-elsewhere.html) |  |  |  | `L2-041`, `L2-070`, `L2-071`, `L2-072` |
-| Sign in (`sign-in`) | [✅](pages/sign-in/default.html) | ➖ | ➖ | [✅](pages/sign-in/error.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [✅](pages/sign-in/busy.html) | [✅](pages/sign-in/signed-out.html) | [✅](pages/sign-in/session-expired.html) | `L2-039`, `L2-041` |
-| Access denied (`forbidden`) | [✅](pages/forbidden/default.html) | ➖ | ➖ | ➖ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-040` |
-| Not found (`not-found`) | [✅](pages/not-found/default.html) | ➖ | ➖ | ➖ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-040` |
+| Screen | default | loading | empty | error | healthy | running | failed | no-run | partial | editing | card-menu | more-menu | switcher | saving | card-states | not-found | conflict | unavailable | selected | selected-published | selected-hidden | review | no-results | edge | muted | success | problems | detail-error | narrow-detail | filtered | menu | key-created | endpoint | usage-error | paged | dirty | invalid | submitting | sign-out-failed | save-failed | changed-elsewhere | busy | signed-out | session-expired | Requirements |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Overview (`overview`) | [✅](pages/overview/default.html) | [✅](pages/overview/loading.html) | [✅](pages/overview/empty.html) | [✅](pages/overview/error.html) | [✅](pages/overview/healthy.html) | [✅](pages/overview/running.html) | [✅](pages/overview/failed.html) | [✅](pages/overview/no-run.html) | [✅](pages/overview/partial.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-042`, `L2-043`, `L2-044`, `L2-045`, `L2-046`, `L2-047`, `L2-073` |
+| Dashboards (`dashboards`) | [✅](pages/dashboards/default.html) | [✅](pages/dashboards/loading.html) | [✅](pages/dashboards/empty.html) | [✅](pages/dashboards/error.html) |  | [✅](pages/dashboards/running.html) |  |  |  | [✅](pages/dashboards/editing.html) | [✅](pages/dashboards/card-menu.html) | [✅](pages/dashboards/more-menu.html) | [✅](pages/dashboards/switcher.html) | [✅](pages/dashboards/saving.html) | [✅](pages/dashboards/card-states.html) | [✅](pages/dashboards/not-found.html) | [✅](pages/dashboards/conflict.html) | [✅](pages/dashboards/unavailable.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-042`, `L2-073`, `L2-100`, `L2-101`, `L2-102`, `L2-104`, `L2-105`, `L2-106`, `L2-107`, `L2-109`, `L2-110`, `L2-111` |
+| Articles (`articles`) | [✅](pages/articles/default.html) | [✅](pages/articles/loading.html) | [✅](pages/articles/empty.html) | [✅](pages/articles/error.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [✅](pages/articles/selected.html) | [✅](pages/articles/selected-published.html) | [✅](pages/articles/selected-hidden.html) | [✅](pages/articles/review.html) | [✅](pages/articles/no-results.html) | [✅](pages/articles/edge.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-048`, `L2-049`, `L2-050`, `L2-051`, `L2-052`, `L2-053`, `L2-054`, `L2-055` |
+| Runs (`runs`) | [✅](pages/runs/default.html) | [✅](pages/runs/loading.html) | [✅](pages/runs/empty.html) | [✅](pages/runs/error.html) |  | [✅](pages/runs/running.html) | [✅](pages/runs/failed.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [✅](pages/runs/no-results.html) |  | [✅](pages/runs/muted.html) | [✅](pages/runs/success.html) | [✅](pages/runs/problems.html) | [✅](pages/runs/detail-error.html) | [✅](pages/runs/narrow-detail.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-047`, `L2-056`, `L2-057`, `L2-058`, `L2-059`, `L2-060`, `L2-061` |
+| Sources (`sources`) | [✅](pages/sources/default.html) | [✅](pages/sources/loading.html) | [✅](pages/sources/empty.html) | [✅](pages/sources/error.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [✅](pages/sources/no-results.html) |  |  |  |  |  |  | [✅](pages/sources/filtered.html) | [✅](pages/sources/menu.html) |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-062`, `L2-063`, `L2-066` |
+| API (`api`) | [✅](pages/api/default.html) | [✅](pages/api/loading.html) | [✅](pages/api/empty.html) | [✅](pages/api/error.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [✅](pages/api/key-created.html) | [✅](pages/api/endpoint.html) | [✅](pages/api/usage-error.html) | [✅](pages/api/paged.html) |  |  |  |  |  |  |  |  |  | `L2-067` |
+| Settings (`settings`) | [✅](pages/settings/default.html) | [✅](pages/settings/loading.html) | ➖ | [✅](pages/settings/error.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [✅](pages/settings/success.html) |  |  |  |  |  |  |  |  |  | [✅](pages/settings/dirty.html) | [✅](pages/settings/invalid.html) | [✅](pages/settings/submitting.html) | [✅](pages/settings/sign-out-failed.html) | [✅](pages/settings/save-failed.html) | [✅](pages/settings/changed-elsewhere.html) |  |  |  | `L2-041`, `L2-070`, `L2-071`, `L2-072` |
+| Sign in (`sign-in`) | [✅](pages/sign-in/default.html) | ➖ | ➖ | [✅](pages/sign-in/error.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [✅](pages/sign-in/busy.html) | [✅](pages/sign-in/signed-out.html) | [✅](pages/sign-in/session-expired.html) | `L2-039`, `L2-041` |
+| Access denied (`forbidden`) | [✅](pages/forbidden/default.html) | ➖ | ➖ | ➖ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-040` |
+| Not found (`not-found`) | [✅](pages/not-found/default.html) | ➖ | ➖ | ➖ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-040` |
 
 ### Dialogs
 
-| Screen | default | busy | invalid | tested | failed | exclude | focus-area | Requirements |
-|---|---|---|---|---|---|---|---|---|
-| Add a source (`add-source`) | [✅](dialogs/add-source/default.html) | [✅](dialogs/add-source/busy.html) | [✅](dialogs/add-source/invalid.html) | [✅](dialogs/add-source/tested.html) | [✅](dialogs/add-source/failed.html) |  |  | `L2-064` |
-| Edit source (`edit-source`) | [✅](dialogs/edit-source/default.html) | [✅](dialogs/edit-source/busy.html) | [✅](dialogs/edit-source/invalid.html) |  | [✅](dialogs/edit-source/failed.html) |  |  | `L2-065` |
-| Remove source (`remove-source`) | [✅](dialogs/remove-source/default.html) | [✅](dialogs/remove-source/busy.html) | ➖ |  | [✅](dialogs/remove-source/failed.html) |  |  | `L2-065` |
-| New API key (`new-api-key`) | [✅](dialogs/new-api-key/default.html) | [✅](dialogs/new-api-key/busy.html) | [✅](dialogs/new-api-key/invalid.html) |  | [✅](dialogs/new-api-key/failed.html) |  |  | `L2-068` |
-| Revoke API key (`revoke-api-key`) | [✅](dialogs/revoke-api-key/default.html) | [✅](dialogs/revoke-api-key/busy.html) | ➖ |  | [✅](dialogs/revoke-api-key/failed.html) |  |  | `L2-069` |
-| Add a topic (`add-keyword`) | [✅](dialogs/add-keyword/default.html) | ➖ | [✅](dialogs/add-keyword/invalid.html) |  |  | [✅](dialogs/add-keyword/exclude.html) | [✅](dialogs/add-keyword/focus-area.html) | `L2-072` |
-| Leave Settings (`leave-settings`) | [✅](dialogs/leave-settings/default.html) | ➖ | ➖ |  |  |  |  | `L2-071` |
+| Screen | default | busy | invalid | tested | failed | exclude | focus-area | settings | Requirements |
+|---|---|---|---|---|---|---|---|---|---|
+| Add a source (`add-source`) | [✅](dialogs/add-source/default.html) | [✅](dialogs/add-source/busy.html) | [✅](dialogs/add-source/invalid.html) | [✅](dialogs/add-source/tested.html) | [✅](dialogs/add-source/failed.html) |  |  |  | `L2-064` |
+| Edit source (`edit-source`) | [✅](dialogs/edit-source/default.html) | [✅](dialogs/edit-source/busy.html) | [✅](dialogs/edit-source/invalid.html) |  | [✅](dialogs/edit-source/failed.html) |  |  |  | `L2-065` |
+| Remove source (`remove-source`) | [✅](dialogs/remove-source/default.html) | [✅](dialogs/remove-source/busy.html) | ➖ |  | [✅](dialogs/remove-source/failed.html) |  |  |  | `L2-065` |
+| New API key (`new-api-key`) | [✅](dialogs/new-api-key/default.html) | [✅](dialogs/new-api-key/busy.html) | [✅](dialogs/new-api-key/invalid.html) |  | [✅](dialogs/new-api-key/failed.html) |  |  |  | `L2-068` |
+| Revoke API key (`revoke-api-key`) | [✅](dialogs/revoke-api-key/default.html) | [✅](dialogs/revoke-api-key/busy.html) | ➖ |  | [✅](dialogs/revoke-api-key/failed.html) |  |  |  | `L2-069` |
+| Add a topic (`add-keyword`) | [✅](dialogs/add-keyword/default.html) | ➖ | [✅](dialogs/add-keyword/invalid.html) |  |  | [✅](dialogs/add-keyword/exclude.html) | [✅](dialogs/add-keyword/focus-area.html) |  | `L2-072` |
+| Leave Settings (`leave-settings`) | [✅](dialogs/leave-settings/default.html) | ➖ | ➖ |  |  |  |  |  | `L2-071` |
+| Add card (`add-card`) | [✅](dialogs/add-card/default.html) | [✅](dialogs/add-card/busy.html) | [✅](dialogs/add-card/invalid.html) |  | [✅](dialogs/add-card/failed.html) |  |  | [✅](dialogs/add-card/settings.html) | `L2-102`, `L2-103`, `L2-074` |
+| Configure card (`configure-card`) | [✅](dialogs/configure-card/default.html) | [✅](dialogs/configure-card/busy.html) | [✅](dialogs/configure-card/invalid.html) |  | [✅](dialogs/configure-card/failed.html) |  |  |  | `L2-102`, `L2-103`, `L2-074` |
+| New dashboard (`new-dashboard`) | [✅](dialogs/new-dashboard/default.html) | [✅](dialogs/new-dashboard/busy.html) | [✅](dialogs/new-dashboard/invalid.html) |  | [✅](dialogs/new-dashboard/failed.html) |  |  |  | `L2-101`, `L2-074` |
+| Rename dashboard (`rename-dashboard`) | [✅](dialogs/rename-dashboard/default.html) | [✅](dialogs/rename-dashboard/busy.html) | [✅](dialogs/rename-dashboard/invalid.html) |  | [✅](dialogs/rename-dashboard/failed.html) |  |  |  | `L2-101`, `L2-074` |
+| Delete dashboard (`delete-dashboard`) | [✅](dialogs/delete-dashboard/default.html) | [✅](dialogs/delete-dashboard/busy.html) | ➖ |  | [✅](dialogs/delete-dashboard/failed.html) |  |  |  | `L2-101`, `L2-074` |
 
 ### Notifications
 
@@ -163,5 +184,6 @@ Legend: ✅ mock exists · ➖ not applicable (reason in manifest) · ❌ missin
 | Source toast (`source-toast`) | ➖ | [✅](notifications/source-toast/success.html) | [✅](notifications/source-toast/warning.html) | [✅](notifications/source-toast/danger.html) |  | [✅](notifications/source-toast/with-action.html) |  |  | `L2-064`, `L2-065`, `L2-075` |
 | Run toast (`run-toast`) | [✅](notifications/run-toast/info.html) | [✅](notifications/run-toast/success.html) | [✅](notifications/run-toast/warning.html) | [✅](notifications/run-toast/danger.html) |  |  |  | [✅](notifications/run-toast/mute-failed.html) | `L2-059`, `L2-060`, `L2-075` |
 | API toast (`api-toast`) | ➖ | [✅](notifications/api-toast/success.html) | [✅](notifications/api-toast/warning.html) | [✅](notifications/api-toast/danger.html) |  |  |  |  | `L2-068`, `L2-069`, `L2-075` |
+| Dashboard toast (`dashboard-toast`) | ➖ | [✅](notifications/dashboard-toast/success.html) | ➖ | [✅](notifications/dashboard-toast/danger.html) |  | [✅](notifications/dashboard-toast/with-action.html) |  |  | `L2-075`, `L2-101`, `L2-103`, `L2-105` |
 
 <!-- coverage:end -->

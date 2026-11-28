@@ -1,0 +1,23 @@
+// The cluster (docs/design-system/components/stack.html).
+:host {
+  display: block;
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cluster--xs {
+  gap: var(--space-1);
+}
+
+.cluster--sm {
+  gap: var(--space-1-5);
+}
+
+.cluster--md {
+  gap: var(--space-3);
+}

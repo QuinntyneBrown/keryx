@@ -166,3 +166,13 @@ export {
   type ExportNotice,
 } from './articles/export-words';
 export { failingSourcesLabel } from './shell/shell-words';
+export { cardTitle, type TitledCard } from './dashboards/card-title';
+export { DEFAULT_LAYOUT_SIZES } from './dashboards/default-layout';
+export {
+  metricChange,
+  metricWindowLabel,
+  type MetricChange,
+  type MetricDirection,
+} from './dashboards/metric-words';
+export { emptyEventCard, formatEventStart, linkHost } from './dashboards/event-words';
+export { RequestPool } from './dashboards/request-pool';

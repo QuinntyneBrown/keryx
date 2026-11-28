@@ -1,3 +1,4 @@
+using Keryx.Api.Errors;
 using Keryx.Application.Consumer;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;

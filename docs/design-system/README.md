@@ -45,7 +45,7 @@ docs/design-system/
 | [Accessibility](foundations/accessibility.html) | The WCAG 2.2 AA commitments, the component contract, testing. |
 | [Content](foundations/content.html) | Voice, mechanics, numbers and times, error and empty-state formulas, microcopy. |
 
-## Components (59)
+## Components (61)
 
 | Component | BEM block | Variants | States | Source mocks |
 |---|---|---|---|---|
@@ -81,6 +81,7 @@ docs/design-system/
 | [Skip link](components/skip-link.html) | `.skip-link` |  | Unfocused, Focused | [pages/overview/default](../mocks/pages/overview/default.html), [pages/sign-in/default](../mocks/pages/sign-in/default.html) |
 | **Containers and overlays** | | | | |
 | [Card](components/card.html) | `.card` | A run summary card; Flush card with a full-bleed strip | What the card shows | [pages/runs/default](../mocks/pages/runs/default.html), [pages/api/default](../mocks/pages/api/default.html), [pages/overview/default](../mocks/pages/overview/default.html) |
+| [Bento grid](components/bento.html) | `.bento` | The default dashboard’s five sizes; edit layout | Viewing, Editing, Loading | [pages/dashboards/default](../mocks/pages/dashboards/default.html), [pages/dashboards/editing](../mocks/pages/dashboards/editing.html), [pages/dashboards/loading](../mocks/pages/dashboards/loading.html) |
 | [Dialog](components/dialog.html) | `.dialog` | Form dialog; Destructive confirmation: small panel, Cancel focused first | What changes | [dialogs/add-source/default](../mocks/dialogs/add-source/default.html), [dialogs/add-source/invalid](../mocks/dialogs/add-source/invalid.html), [dialogs/add-source/busy](../mocks/dialogs/add-source/busy.html) +7 |
 | [Detail panel](components/detail-panel.html) | `.detail-panel` | Needs review: Publish and Hide from API | Badge, Alert, Actions | [pages/articles/selected](../mocks/pages/articles/selected.html), [pages/articles/selected-published](../mocks/pages/articles/selected-published.html), [pages/articles/selected-hidden](../mocks/pages/articles/selected-hidden.html) +1 |
 | [Tooltip](components/tooltip.html) | `.tooltip` | Text; text with a shortcut | Hidden, Visible | none yet (core set) |
@@ -100,6 +101,7 @@ docs/design-system/
 | [Status card](components/status-card.html) | `.status-card` | Default: completed with 2 failing sources; Running | Disc, Headline, Extra | [pages/overview/default](../mocks/pages/overview/default.html), [pages/overview/healthy](../mocks/pages/overview/healthy.html), [pages/overview/running](../mocks/pages/overview/running.html) +2 |
 | [Summary card](components/summary-card.html) | `.summary-card` | API usage | Shows | [pages/api/default](../mocks/pages/api/default.html), [pages/api/loading](../mocks/pages/api/loading.html), [pages/api/empty](../mocks/pages/api/empty.html) |
 | [Issue card](components/issue-card.html) | `.issue-card` | Two errors and a warning | Default, Hover, Focus | [pages/overview/default](../mocks/pages/overview/default.html), [pages/overview/healthy](../mocks/pages/overview/healthy.html), [pages/overview/loading](../mocks/pages/overview/loading.html) |
+| [Dashboard card](components/dash-card.html) | `.dash-card` | Metric; latest event; upcoming events; live collection | Ready, Loading, Empty, Error, Menu open | [pages/dashboards/default](../mocks/pages/dashboards/default.html), [pages/dashboards/running](../mocks/pages/dashboards/running.html), [pages/dashboards/card-states](../mocks/pages/dashboards/card-states.html), [pages/dashboards/card-menu](../mocks/pages/dashboards/card-menu.html) |
 | [Run chart](components/run-chart.html) | `.run-chart` | Completed runs; The fifteenth bar pulses while it grows | Colour, Meaning | [pages/overview/default](../mocks/pages/overview/default.html), [pages/overview/running](../mocks/pages/overview/running.html), [pages/overview/failed](../mocks/pages/overview/failed.html) |
 | [Timeline](components/timeline.html) | `.timeline` | A run that completed with issues | Step | [pages/runs/default](../mocks/pages/runs/default.html), [pages/runs/success](../mocks/pages/runs/success.html), [pages/runs/failed](../mocks/pages/runs/failed.html) +1 |
 | [Endpoint row](components/endpoint.html) | `.endpoint` | Three endpoints, the first selected | Default, Hover, Current | [pages/api/default](../mocks/pages/api/default.html), [pages/api/endpoint](../mocks/pages/api/endpoint.html) |
@@ -190,6 +192,7 @@ What the extraction normalised or flagged. “Mocks not rewritten” means the d
 
 | Mock | Issue | Resolution |
 |---|---|---|
+| Magic Patterns *Dashboards* frame | Card rows of 11 rem clipped the fifth event of a tall card; card titles truncated to one line. | The bento row is 14 rem, built from `--space-24` and `--space-8`; titles wrap (L2-110). The mocks follow the system. |
 | assets/tokens.css | Control edge `#8a909b` was 3.2:1 on white but 2.94:1 on the page background, where the Settings fields, the Articles toolbar and the off switch sit (WCAG 1.4.11 needs 3:1). | `--palette-ink-400` is now `#808691`: 3.4:1 on the page, 3.7:1 on white. |
 | assets/tokens.css | Ten semantic tokens held raw hex values instead of aliasing a primitive (`#b9bdc6`, `#b4b8c0`, `#9399a3`, `#116a32`, `#11151a`, `#a9b0bc`, `#8f96a2`, `#5b616c`, `#747b88`, `#07090c`). | Added primitives ink-250, ink-350, ink-450, ink-940, ink-990 and green-800; every semantic token now aliases a primitive. |
 | assets/tokens.css | Near-duplicate greys: sidebar muted text `#b4b8c0` vs toast muted text `#b9bdc6`; dark muted text `#a9b0bc` vs ink-300 `#a0a6b0`; dark subtle text `#8f96a2` vs sidebar subtle `#9399a3`; dark disabled `#5b616c` vs ink-600 `#555c69`. | Collapsed to one primitive each (ink-250, ink-300, ink-350, ink-600). All pairs still pass; the visible change is a few levels of grey. |
@@ -223,7 +226,7 @@ Run on 2026-11-27, from the repository root. Exit status is judged directly, not
 
 | Command | Result |
 |---|---|
-| `python .claude/skills/extracting-design-systems/scripts/check_design_system.py docs/design-system` | exit 0 · 80 pages (59 components, 8 patterns), 0 errors, 0 warnings |
+| `python .claude/skills/extracting-design-systems/scripts/check_design_system.py docs/design-system` | exit 0 · 82 pages (61 components, 8 patterns), 0 errors, 0 warnings |
 | `python .claude/skills/extracting-design-systems/scripts/check_contrast.py docs/design-system/tokens/tokens.css` | exit 0 · 192 passed, 0 failed, 0 unresolved (96 pairs × light and dark) |
 | `python .claude/skills/extracting-design-systems/scripts/tokens_to_json.py docs/design-system/tokens/tokens.css` | wrote `tokens.json` (319 tokens) |
 | `python .claude/skills/writing-html-mocks/scripts/check_mocks.py docs/mocks` | exit 0 · 20 screens, 95 mocks, 0 errors, 0 warnings (with the mocks reading this system's CSS) |
@@ -238,3 +241,4 @@ Not verified: no screen reader was run on these pages, and the Angular component
 ## Changelog
 
 - 2026-11-27: first extraction.
+- 2026-11-28: Dashboards (L2-100 to L2-111). New components [Bento grid](components/bento.html) (`.bento`) and [Dashboard card](components/dash-card.html) (`.dash-card`), extracted from `docs/mocks/pages/dashboards/`; the sidebar, nav link and navigation pattern now describe seven destinations. No token changed: both components alias existing tokens.

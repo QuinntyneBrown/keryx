@@ -1,0 +1,70 @@
+@startuml
+title UML sequence behaviour — Create a dashboard
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Staff member" as actor
+box "Frontend — Keryx Admin application" #E0F2FE
+  participant "Dashboards" as page
+  participant "NewDashboardDialog" as dialog
+  participant "DashboardsStore" as store
+  participant "HttpDashboardsApi" as client
+end box
+box "Backend — Keryx API application" #D1FADF
+  participant "AdminDashboardsController" as controller
+end box
+box "Backend — Keryx Application and Domain" #ECFDF3
+  participant "CreateDashboardValidator" as validator
+  participant "CreateDashboardHandler" as handler
+end box
+box "Backend — Keryx Infrastructure" #FFF4E5
+  database "Keryx database" as db
+end box
+actor -> page : Choose "New dashboard" in the switcher or More menu
+page -> dialog : Import and open CDK Dialog (lazy)
+actor -> dialog : Name "Events desk", Start with "Empty", "Create dashboard"
+dialog -> dialog : dashboardNameValidation: trimmed, 1 to 60, no control character (L2-101 AC2)
+alt invalid
+  dialog --> actor : "Enter a name of 1 to 60 characters"; nothing is sent
+else valid
+  dialog -> store : create({ name, start: empty })
+  store -> client : create(request)
+  client -> controller : POST /admin/v1/dashboards with X-XSRF-TOKEN
+  controller -> validator : ValidationBehavior
+  validator --> controller : Unknown field, or name out of bounds: 400 validation_failed (L2-108 AC4)
+  controller -> handler : Send CreateDashboard
+  handler -> db : Caller's dashboards and StaffDashboards (Version N)
+  alt same NormalizedName as one of the caller's
+    handler --> controller : DashboardNameTakenException
+    controller --> client : 409 dashboard_name_taken
+    client --> dialog : ApiProblem
+    dialog --> actor : "You already have a dashboard with this name" (L2-101 AC3)
+  else caller already has 20
+    handler --> controller : DashboardLimitException
+    controller --> client : 409 dashboard_limit
+    dialog --> actor : "You have 20 dashboards" / "You can keep up to 20 dashboards. Delete one to add another." (AC4)
+  else accepted
+    handler -> handler : Dashboard.Create(owner, name, now); StaffDashboards.Version++
+    handler -> handler : IAuditTrail.Record(dashboard_created, dsh_…)
+    handler -> db : Save (Version N is the concurrency token)
+    handler --> controller : DashboardDto
+    controller --> client : 201, ETag "1", Location
+    client --> store : Dashboard
+    store --> dialog : Created
+    dialog -> dialog : Close with the dashboard
+    page -> page : Navigate to /dashboards/dsh_…
+    page --> actor : Success "Dashboard created", "Events desk is open. Add cards for what you watch." (AC1)
+  end
+end
+@enduml

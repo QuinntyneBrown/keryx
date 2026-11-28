@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System Context — Arrange cards
+
+Person(staff, "Staff member", "Shapes their dashboards, in one tab or several")
+System(keryx, "Keryx", "Christian and fitness news aggregator")
+System_Ext(idp, "Identity provider", "OpenID Connect; issues the staff subject id")
+
+Rel(staff, keryx, "Adds, configures, removes, resizes and reorders cards in", "HTTPS")
+Rel(keryx, idp, "Signs staff in through", "OIDC")
+@enduml

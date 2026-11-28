@@ -1,0 +1,58 @@
+@startuml
+title UML sequence behaviour — A change made in another tab
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Staff member" as actor
+box "Frontend — Keryx Admin application (tab B)" #E0F2FE
+  participant "Dashboards" as page
+  participant "DashboardSaveQueue" as queue
+  participant "DashboardsStore" as store
+  participant "HttpDashboardsApi" as client
+end box
+box "Backend — Keryx API application" #D1FADF
+  participant "AdminDashboardCardsController" as controller
+end box
+box "Backend — Keryx Application and Domain" #ECFDF3
+  participant "RemoveCardHandler" as handler
+  participant "DashboardAccess" as access
+end box
+box "Backend — Keryx Infrastructure" #FFF4E5
+  database "Keryx database" as db
+end box
+note over db : Tab A saved a change: the dashboard is now at version 8
+actor -> page : In tab B, read at version 7, choose "Remove" on "Needs review"
+page -> queue : enqueue(remove crd_…)
+queue -> client : removeCard(dsh_…, crd_…, version 7)
+client -> controller : DELETE /admin/v1/dashboards/dsh_…/cards/crd_…, If-Match "7"
+controller -> handler : Send RemoveCard
+handler -> access : LoadForChangeAsync(dsh_…, "7")
+access -> db : Dashboard version 8
+access --> controller : DashboardConflictException; nothing changed, no audit entry
+controller --> client : 412 dashboard_conflict (L2-105 AC2)
+client --> queue : ApiProblem(412, dashboard_conflict)
+queue -> queue : Drop every pending change; screen shows saved
+queue -> store : state = conflict
+page --> actor : Alert "This dashboard changed in another tab", "Your last change wasn’t saved, so nothing was overwritten." with "Reload dashboard"
+actor -> page : "Reload dashboard"
+page -> store : open(dsh_…)
+store -> client : get(dsh_…)
+client --> store : Dashboard version 8
+page --> actor : The dashboard as it is now
+alt the request failed for another reason
+  client --> queue : ApiProblem(500 or 0)
+  queue -> queue : Drop only that change; screen shows saved plus the rest
+  page --> actor : Danger "Your change wasn't saved" with "Try again" (L2-105 AC3)
+end
+@enduml

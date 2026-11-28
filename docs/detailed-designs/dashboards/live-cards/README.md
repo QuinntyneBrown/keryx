@@ -1,0 +1,178 @@
+# Live cards
+
+## Overview
+
+Some Keryx dashboard cards watch something that changes while staff look at them: the
+collection storing articles and events as it runs, the run itself, and numbers such as new
+articles in the last 24 hours. This feature keeps those cards current without a reload, lets
+staff pause them, and makes them cost nothing when no one is looking.
+
+**live card** — card whose data changes while it is shown: `live_feed`, `run_status` and `metric`
+update on a schedule; `latest_event`, `events_list`, `latest_articles`, `source_feed` and
+`source_health` are read again when a run ends
+
+**live feed** — the `live_feed` card: each article or event the collection stores, newest first,
+with its source and time; when no run is in progress, the last run's newest items
+
+**staged item** — article or event a running collection has stored for its publish stage, held
+as a `StagedArticle` row until the run publishes (Run the collection pipeline design)
+
+**poll** — one read of a card's data on a timer, armed only after the previous answer
+
+**suspended** — state of a live card that makes no request: paused by staff, scrolled out of
+view, or in a hidden browser tab
+
+**feed buffer** — the live feed's held items, at most 50, newest first
+
+Updates arrive by polling the card-data endpoint of the Card catalogue and data design, not by a
+push channel ([ADR 0016](../../../adr/0016-live-dashboard-cards-poll-the-card-data-endpoint.md)):
+the collection runs in the Keryx Worker, which shares only the database with the Keryx API, and
+the 5-second limit of `L2-107` leaves room for a 3-second poll. While a run is in progress, the
+shell's `CollectionWatcher` already reads it every 3 seconds; a `run_status` card shows those
+reads rather than making its own.
+
+A live card that is updating has a "Pause live updates" control. Paused, it makes no update
+request and the control reads "Resume live updates" (WCAG 2.2.2). New feed items are announced to
+assistive technology as one polite summary at most every 30 seconds, not one announcement per
+item.
+
+## Description
+
+**Frontend — `frontend/projects/admin`**
+
+- **`LiveCardScheduler`** (`dashboards/live-card-scheduler.ts`) — provided on the `Dashboards`
+  page. Each `CardHost` of a live type registers with it, giving its card id, type, a `read()`
+  callback and its visibility from its `IntersectionObserver`. For each card it keeps one timer
+  and a `paused`, `inView` and `inFlight` flag, and arms the timer only after the previous answer,
+  so requests never stack. Every read goes through `CardDataPool` (at most 6 in flight).
+  - `live_feed` and `run_status`: read again `LIVE_POLL_MS` (3000 ms) after the last answer
+    (`L2-107` AC1, AC3).
+  - `metric`: read again `METRIC_POLL_MS` (60 000 ms) after the last answer (AC4).
+  - The five other types: read once when `CollectionWatcher.onEnd` reports a run's end (AC4).
+  - Suspension: a card is read only while `!paused && inView && !document.hidden`. One
+    `visibilitychange` listener on `document`, added by the scheduler and removed on destroy,
+    suspends every card when the tab is hidden; when it is visible again each card in view is
+    read once and its schedule resumes (AC6). A card scrolled out of view clears its timer; when
+    it comes back into view it is read once and resumes.
+  - Destroy releases every timer, the listener, the watcher subscriptions and the in-flight
+    requests (`L2-111` AC3).
+- **`run_status` and the watcher** — when a `run_status` read returns a current run, the
+  scheduler calls `CollectionWatcher.track(run)`, so the shell follows the run and raises its
+  outcome notification once (`L2-076`). While `CollectionWatcher.active()` is set, a `run_status`
+  card renders each read the watcher hands out (`onRead`) and makes no request of its own; the
+  run is read by one poll at a time (`L2-058` AC2). When the watcher reports the end, the card is
+  read once and returns to "Last run", as the Overview status card does (`L2-043`).
+- **Live feed** — each answer's items are merged into the card's buffer with
+  `mergeFeed(held, incoming, 50)`: new items by `key` go first, the buffer is cut to the 50
+  newest, and the rest are released (`L2-107` AC2). The list is `aria-live="off"`; new items
+  appear at the top, without animation when reduced motion is preferred (`L2-110` AC5). The card
+  reads "run_2419 · storing as it collects" with a `dash-card__live` "Live" marker while a run is
+  in progress, and "No collection running · last run today, 6:00 AM" otherwise.
+- **`FeedAnnouncer`** (`dashboards/feed-announcer.ts`) — counts new items per card and, through
+  the page's one polite `role="status"` region (visually hidden), says
+  `newItemsSummary(count, title)` ("3 new items in Live collection") at most once every
+  `ANNOUNCE_MS` (30 000 ms), summing what arrived since the last summary (`L2-107` AC7). Its
+  timer is released on destroy.
+- **Pause control** — a `Btn` (`btn--sm btn--ghost`) at the foot of each live card while it
+  updates, with `aria-pressed`, reading "Pause live updates" or "Resume live updates"
+  (`L2-107` AC5). Resuming reads the card once. The mock shows the control on the live feed only;
+  `L2-107` AC5 gives it to every live card, and the requirement is followed.
+
+**Frontend — `frontend/projects/domain`**
+
+- **`mergeFeed(held, incoming, max)`** — pure: dedupes by `key`, newest `at` first, at most
+  `max`; one case per row of its table, including 70 items arriving for an hour.
+- **`newItemsSummary(count, title)`** — "1 new item in Live collection", "3 new items in Live
+  collection".
+- **`announceDue(lastAt, now, every)`** — whether a summary may be said now.
+- **`LIVE_POLL_MS`**, **`METRIC_POLL_MS`**, **`ANNOUNCE_MS`**, **`FEED_MAX`** (50) — the
+  constants, read by the tests.
+
+**Admin API and Application**
+
+- **`LiveFeedReader`** (`Keryx.Application/Dashboards/Cards/LiveFeedReader.cs`) — an
+  `ICardDataReader` (Card catalogue and data design).
+  - With a collection run in progress: the run's `StagedArticle` rows whose action is `New`,
+    newest `StagedAt` first, filtered by `show` (`events` are rows with an event start, `articles`
+    the rest), at most 10 (`L2-106` AC5).
+  - With none: the articles and events first collected by the last finished run (`Article
+    .CollectedAt` and the event's first provenance equal to that run's start), at most 10.
+  - Answer `feed`: `run` (`id`, `started_at`, `running`), `items` of `key` (the item's kind and
+    canonical link, hashed, so it is stable across the staged and published forms), `kind`
+    (`article` or `event`), `title`, `source_name` and `at`.
+  - Titles and source names are served as stored: already bounded and sanitized by ingestion,
+    and rendered as text by the client.
+- **`StagedArticle.StagedAt`** — new column: the time the store stage staged the row, from
+  `TimeProvider`. A migration adds it; existing rows of a run in progress take the run's start.
+  The Run the collection pipeline design's store stage writes it.
+- **`RunStatusReader`** — unchanged by this feature; it serves the Overview status read.
+
+**Time and tests** — every schedule reads time through the browser's timers and the server
+through `TimeProvider`. The unit tests advance `vi.useFakeTimers()` to 2999 and 3000 ms, 59 999 and
+60 000 ms, and 29 999 and 30 000 ms. The Playwright spec pins the clock in UTC, fast-forwards it,
+and steps frames with `toPass({ intervals: [0], timeout })`; the backend test runs the reader
+directly with a fake run and `FakeTimeProvider` (AGENTS.md).
+
+**Gaps carried by this design**
+
+- After a run, every item of that run shares the run's start time, because the publish stage
+  collects with `run.StartedAt`; the default mock shows times from 6:01 to 6:03 AM. Showing each
+  item's own time after publish needs `StagedAt` copied onto the article, which is `<TO SUPPLY>`.
+- When more than 10 items are stored between two reads, only the newest 10 reach the feed
+  (`L2-106` AC5 against `L2-107` AC1).
+
+## Requirements
+
+The feature realizes the following level-2 (L2) requirements. Each L2 requirement refines a
+level-1 (L1) requirement, cited by identifier. Their acceptance criteria are in
+[L2.md](../../../specs/L2.md).
+
+| L2 ID | Refines (L1) | Requirement |
+|-------|--------------|-------------|
+| `L2-107` | `L1-025` | Live cards — Cards that watch something changing (the live feed, the run status, metrics) update without a reload, can be paused, and cost nothing when no one is looking. |
+
+## Diagrams
+
+### System context
+
+Staff watch a collection run on their dashboards while Keryx collects from the sources.
+
+![C4 system context for live cards](diagrams/c4-context.png)
+
+### Containers
+
+The Keryx Worker stages each source's items as it goes; Keryx Admin polls the Keryx API, which
+reads those staged rows from the Keryx database.
+
+![C4 container view for live cards](diagrams/c4-container.png)
+
+### Components
+
+`LiveCardScheduler` arms one timer per visible, unpaused live card and reads through
+`CardDataPool`; `CollectionWatcher` follows a run and reports its end. `FeedAnnouncer` speaks at
+most every 30 seconds.
+
+![C4 component view for live cards](diagrams/c4-component.png)
+
+### Class structure
+
+The scheduler holds one `LiveCardEntry` per live card; the live feed's buffer is cut by
+`mergeFeed`. On the server, `LiveFeedReader` reads staged rows during a run and published records
+after it.
+
+![Class diagram for live cards](diagrams/class-structure.png)
+
+### Behaviour — follow a running collection on a dashboard
+
+The run status card hands its run to the watcher; the live feed polls every 3 seconds; new items
+go to the top, the buffer stays at 50, and one summary is announced per 30 seconds. When the run
+ends, the other cards are read once.
+
+![Sequence diagram for following a running collection](diagrams/sequence-follow-run.png)
+
+### Behaviour — pause, hide and scroll away
+
+Pause, a hidden tab and a card scrolled out of view each stop a card's requests; resuming,
+showing the tab or scrolling back reads the card once and resumes its schedule.
+
+![Sequence diagram for suspending and resuming a live card](diagrams/sequence-suspend-resume.png)

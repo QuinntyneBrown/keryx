@@ -24,6 +24,17 @@ export default [
         title: 'Overview · Keryx',
         loadComponent: () => import('../pages/overview/overview'),
       },
+      // Both addresses load the one lazy screen: the bare one opens the default (L2-100 AC4).
+      {
+        path: 'dashboards',
+        title: 'Dashboards · Keryx',
+        loadComponent: () => import('../pages/dashboards/dashboards'),
+      },
+      {
+        path: 'dashboards/:id',
+        title: 'Dashboards · Keryx',
+        loadComponent: () => import('../pages/dashboards/dashboards'),
+      },
       {
         path: 'articles',
         title: 'Articles · Keryx',

@@ -1,0 +1,101 @@
+@startuml
+' --- shared skin header ---
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+' --------------------------
+title Class structure — Live cards
+
+package "frontend/projects/admin" {
+  class LiveCardScheduler <<injectable route>> {
+    -entries: Map<string, LiveCardEntry>
+    -onVisibility: () => void
+    +register(cardId, type, read, destroyRef): void
+    +setInView(cardId, inView): void
+    +pause(cardId): void
+    +resume(cardId): void
+  }
+  class LiveCardEntry {
+    +type: CardType
+    +everyMs: number | null
+    +paused: boolean
+    +inView: boolean
+    +inFlight: boolean
+    +timer: Timeout | undefined
+  }
+  class FeedAnnouncer <<injectable route>> {
+    +message: Signal<string>
+    -pending: Map<string, number>
+    -lastAt: number
+    +arrived(title, count): void
+  }
+  class CollectionWatcher <<injectable shell>> {
+    +active: Signal<ActiveRun | null>
+    +track(run): void
+    +onRead(read, destroyRef): void
+    +onEnd(ended, destroyRef): void
+  }
+  class CardDataPool <<injectable route>>
+  class CardHost <<component>>
+}
+package "frontend/projects/domain" {
+  class "mergeFeed(held, incoming, max)" as merge <<function>>
+  class "newItemsSummary(count, title)" as summary <<function>>
+  class "announceDue(lastAt, now, every)" as due <<function>>
+  class LiveConstants <<const>> {
+    LIVE_POLL_MS = 3000
+    METRIC_POLL_MS = 60000
+    ANNOUNCE_MS = 30000
+    FEED_MAX = 50
+  }
+}
+package "Keryx.Application" {
+  class LiveFeedReader {
+    +ReadAsync(card, now, ct): Task<CardDataDto>
+  }
+  class FeedItemDto {
+    +string Key
+    +string Kind
+    +string? Title
+    +string SourceName
+    +DateTimeOffset At
+  }
+}
+package "Keryx.Domain" {
+  class StagedArticle {
+    +long RunId
+    +StagedAction Action
+    +string SourceName
+    +string Url
+    +string? Title
+    +DateTimeOffset? EventStartsAtUtc
+    +DateTimeOffset StagedAt
+  }
+  class Run {
+    +string PublicId
+    +DateTimeOffset StartedAt
+    +RunOutcome Outcome
+  }
+}
+
+CardHost ..> LiveCardScheduler : registers
+LiveCardScheduler *-- "0..24" LiveCardEntry
+LiveCardScheduler ..> CardDataPool : reads through
+LiveCardScheduler ..> CollectionWatcher : track, onRead, onEnd
+LiveCardScheduler ..> FeedAnnouncer : arrived
+LiveCardScheduler ..> merge
+LiveCardScheduler ..> LiveConstants
+FeedAnnouncer ..> summary
+FeedAnnouncer ..> due
+LiveFeedReader ..> StagedArticle : during a run
+LiveFeedReader ..> Run : current or last
+LiveFeedReader ..> FeedItemDto
+StagedArticle --> Run : RunId
+@enduml

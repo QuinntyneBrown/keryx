@@ -1,0 +1,135 @@
+@startuml
+' --- shared skin header ---
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+' --------------------------
+title Class structure — Card catalogue and data
+
+enum CardType {
+  latest_event
+  events_list
+  metric
+  latest_articles
+  run_status
+  live_feed
+  source_feed
+  source_health
+}
+enum CardState {
+  loading
+  ready
+  empty
+  source_removed
+  error
+}
+package "frontend/projects/admin" {
+  class CardHost <<component>> {
+    +card: input<DashboardCard>
+    -observer: IntersectionObserver
+    -seen(): Promise<void>
+    +retry(): void
+  }
+  class CardDataPool <<injectable route>> {
+    +limit = 6
+    +run(task, signal): Promise<CardData>
+  }
+  class CardSettingsForm <<component>> {
+    +type: input<CardType>
+    +values: model<CardValues>
+  }
+  class "view(data, now): DashCardBody" as viewModule <<lazy module, one per type>>
+}
+package "frontend/projects/components" {
+  class DashCard <<component>> {
+    +title: input<string>
+    +size: input<CardSize>
+    +state: input<CardState>
+    +body: input<DashCardBody | null>
+    +reference: input<string | null>
+    +retry: output<void>
+    +configure: output<void>
+  }
+}
+package "frontend/projects/domain" {
+  class CARD_CATALOGUE <<const>>
+  class "cardSettingsValidation(type, values)" as clientRule <<function>>
+}
+package "frontend/projects/api" {
+  class CardData <<union on type>> {
+    +card_id: string
+    +type: CardType
+    +state: 'ready'|'empty'|'source_removed'
+    +read_at: string
+  }
+}
+package "Keryx.Application" {
+  class GetCardDataHandler {
+    +Handle(query, ct): Task<CardDataDto>
+  }
+  interface ICardDataReader {
+    +Type: CardType
+    +ReadAsync(card, now, ct): Task<CardDataDto>
+  }
+  class LatestEventReader
+  class EventsListReader
+  class MetricReader
+  class RunStatusReader
+  class SourceHealthReader
+  class CardSettingsRules
+  class CardDataDto {
+    +string CardId
+    +CardType Type
+    +string State
+    +DateTimeOffset ReadAt
+  }
+}
+package "Keryx.Domain" {
+  class CardCatalogue {
+    +Validate(type, values): CardSettings
+    +MadeTitle(type, settings): string
+  }
+  class CardSettings {
+    +IReadOnlyDictionary<string, string> Values
+  }
+  class EventsListSettings {
+    +int RangeDays
+    +int Count
+    +string Region
+    +string Category
+    +string Status
+  }
+  class DashboardCard {
+    +CardType Type
+    +CardSettings Settings
+  }
+}
+
+CardHost ..> CardDataPool : requests
+CardHost ..> viewModule : import()
+CardHost ..> DashCard : renders
+DashCard --> CardState
+viewModule ..> CardData
+CardSettingsForm ..> CARD_CATALOGUE
+CardSettingsForm ..> clientRule
+CardData --> CardType
+GetCardDataHandler o-- "8" ICardDataReader
+LatestEventReader ..|> ICardDataReader
+EventsListReader ..|> ICardDataReader
+MetricReader ..|> ICardDataReader
+RunStatusReader ..|> ICardDataReader
+SourceHealthReader ..|> ICardDataReader
+ICardDataReader ..> CardDataDto
+EventsListReader ..> EventsListSettings : parses
+CardSettingsRules ..> CardCatalogue
+CardCatalogue ..> CardSettings : builds
+DashboardCard *-- CardSettings
+DashboardCard --> CardType
+@enduml

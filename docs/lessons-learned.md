@@ -1621,3 +1621,71 @@ The initial total is unchanged at 253.65 kB raw (+0.09 kB transferred for the ne
   type or size. It now reports the source reachable with nothing found, as a run treats it.
   Lesson: **when a flag means "do not read the body", every reader of the result must check
   it, not only the one that set it.**
+
+## Journey 26: Staff opens their dashboard
+
+Nine slices on `journey/26-open-dashboard`. Phase 1 aligned the requirements, designs and mocks
+(ADR 0021: card types not built yet keep their place and read "Not available yet"; the header's
+actions are absent, not disabled). The slices: the navigation link and the page states; the list
+read that creates the default; the dashboard read and not found; the bento and the dash card;
+the card catalogue and metric data; the latest-event card; per-card states, the pool of six and
+loading on view; the staff-only admin OpenAPI document; the critical path and the heap sweep.
+`main` stayed at 232.35 kB, and the initial total at 253.65 kB, through every slice.
+
+What slowed it:
+- Twice a deliberate break, meant to show a test red, kept `ng serve` from compiling (an early
+  `return` left unreachable code). Playwright then waited 180 s for the web server and failed on
+  that, which proves nothing about the test.
+- `Promise.all` over the list and the dashboard rejected before the list was kept. The page's
+  error state lost the dashboard's name in its heading. The store now keeps the list as soon as
+  it arrives.
+- Moving the card's label row into the library's `Cluster` component added a host element, so
+  the page object's child combinator (`.dash-card__body > .cluster`) stopped matching.
+- The pool's first version freed its place after settling the caller. The caller's continuation
+  then ran before the next task started, and the FIFO test saw the wrong order.
+- Node's ICU data read Vancouver as PDT in late November. The event-time case moved to
+  Europe/London.
+- Detaching the losing request's rows after the default-dashboard race threw "Collection was
+  modified". Detach from a copy of the collection.
+- Under `ng serve` lazy chunks have hashed names, so "the latest-event view loads on scroll" is
+  proved by new script requests arriving on scroll, not by a file name.
+- The heap sweep's first measure, V8's used size, grew 12.6 % over 20 visits. A control sweep of
+  Runs, already shipped, grew 18.4 %. A heap snapshot showed the growth was compiled code and
+  feedback vectors (about 700 KB), DevTools' log of the fixture's requests and the
+  resource-timing buffer. None of it was an app object.
+- The admin 401 has no `code`; `not_signed_in` is only a telemetry reason. The first admin
+  OpenAPI draft documented it anyway.
+
+Lessons:
+- **Break a rule in a way that still compiles.** Wrap the change in a condition rather than an
+  early `return`, and treat a web-server timeout as "no result", never as red.
+- **Prove a heap sweep with what the app holds, not V8's used size.** Snapshot the heap, then
+  count the screen's own classes while it is open (one) and after leaving (none), and count
+  detached nodes. Hold the JavaScript object heap, without code and native records, to 10 %. Run
+  a shipped screen as a control first. Class names survive only in the dev build.
+- **Free a pool's place before settling its caller.**
+- **A page object crosses component boundaries with descendant selectors.** A component's host
+  element sits between a block and its child.
+- **Keep what one answer gives before awaiting the others.** A later failure must not erase it.
+- **Document only codes the API sends.** Read the ProblemDetails mapper before listing a code.
+- **Map each OpenAPI document as its own endpoint when they need different policies.** Route
+  constraints on `{documentName}` do it, and the v1 document stays byte-identical (checked by
+  SHA-256 against the base).
+
+**How earlier lessons worked.**
+- "Diff the initial total after a first use of an Angular API" kept every slice honest. Cards
+  load on view with a plain `IntersectionObserver`, not `@defer` (ADR 0018), and state uses
+  `[attr.*]` rather than class bindings. `main` never moved.
+- "Find a navigation link by its `href`" gave the Dashboards link a stable locator beside the
+  Runs badge.
+- "A new default in a shared flow means running the whole suite": the new navigation link
+  changed the shell's critical spec, and one run found it.
+- "A test that never failed proves nothing" caught both bad red runs above. Each mutant (no
+  pool, no observer, a leaked pool, a missing reader, a broken catalogue rule) was then run
+  until it failed for its own reason.
+
+Heap sweep (on request, `KX_SWEEPS=1 npx playwright test --grep @sweep`, `ng serve`), 20 visits
+of the default dashboard with every card in view. JavaScript objects went from 3,185,272 B after
+visit 2 to 3,193,988 B after visit 20 (+0.3 %), with 0 `RequestPool` instances retained (1 while
+open) and 0 detached nodes. V8's used size went from 8,495,404 B to 9,563,128 B (+12.6 %); Runs,
+the control, grew +18.4 %. The hour of live collection in L2-111 AC2 is measured with journey 31.
