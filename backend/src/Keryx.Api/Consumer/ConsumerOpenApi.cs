@@ -1,19 +1,11 @@
 using System.Text.Json.Nodes;
+using Keryx.Api.Errors;
 using Keryx.Application.Consumer;
 using Keryx.Domain.Catalogue;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
 namespace Keryx.Api.Consumer;
-
-/// <summary>An error an action refuses with: its status and the <c>code</c> a product branches on (L2-025, L2-031).</summary>
-[AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
-internal sealed class ProducesErrorCodeAttribute(int status, string code) : Attribute
-{
-    public int Status { get; } = status;
-
-    public string Code { get; } = code;
-}
 
 /// <summary>
 /// The v1 OpenAPI document at <c>/openapi/v1.json</c> (L2-025): only <c>/v1</c> endpoints, the
@@ -60,13 +52,7 @@ internal static class ConsumerOpenApi
                     parameter.Schema = ParameterSchema(parameter.Name) ?? parameter.Schema;
                 }
 
-                var own = context.Description.ActionDescriptor.EndpointMetadata.OfType<ProducesErrorCodeAttribute>().Select(error => (error.Status, error.Code));
-                operation.Responses ??= [];
-                foreach (var status in own.Concat(Common).GroupBy(error => error.Status, error => error.Code))
-                {
-                    operation.Responses[status.Key.ToString(System.Globalization.CultureInfo.InvariantCulture)] = Problem(status.Key, [.. status]);
-                }
-
+                ErrorResponses.Write(operation, context, Common);
                 return Task.CompletedTask;
             });
         });
@@ -89,29 +75,5 @@ internal static class ConsumerOpenApi
         "org" => new OpenApiSchema { Type = JsonSchemaType.String, Pattern = "^org_[a-z2-7]{12}$" },
         "since" or "from" or "to" => new OpenApiSchema { Type = JsonSchemaType.String, Format = "date-time", Description = "ISO 8601 with an offset, such as 2026-11-26T12:00:00Z." },
         _ => null,
-    };
-
-    private static OpenApiResponse Problem(int status, string[] codes) => new()
-    {
-        Description = $"A problem whose code is one of: {string.Join(", ", codes)}.",
-        Content = new Dictionary<string, OpenApiMediaType>(StringComparer.Ordinal)
-        {
-            ["application/problem+json"] = new()
-            {
-                Schema = new OpenApiSchema
-                {
-                    Type = JsonSchemaType.Object,
-                    Required = new HashSet<string>(StringComparer.Ordinal) { "status", "code" },
-                    Properties = new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal)
-                    {
-                        ["type"] = new OpenApiSchema { Type = JsonSchemaType.String },
-                        ["title"] = new OpenApiSchema { Type = JsonSchemaType.String },
-                        ["status"] = new OpenApiSchema { Type = JsonSchemaType.Integer, Enum = [JsonValue.Create(status)] },
-                        ["code"] = new OpenApiSchema { Type = JsonSchemaType.String, Enum = [.. codes.Select(code => (JsonNode)JsonValue.Create(code))] },
-                        ["trace_id"] = new OpenApiSchema { Type = JsonSchemaType.String },
-                    },
-                },
-            },
-        },
     };
 }

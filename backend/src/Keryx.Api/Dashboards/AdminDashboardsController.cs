@@ -1,3 +1,4 @@
+using Keryx.Api.Errors;
 using Keryx.Application.Dashboards;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -13,6 +14,7 @@ public sealed class AdminDashboardsController(ISender sender) : ControllerBase
 {
     /// <summary>The caller's dashboards, oldest first; on a first visit this creates their default (ADR 0020).</summary>
     [HttpGet]
+    [ProducesErrorCode(StatusCodes.Status400BadRequest, "invalid_page")]
     public Task<DashboardPageDto> List(
         [FromQuery(Name = "page")] string? page,
         [FromQuery(Name = "page_size")] string? pageSize,
@@ -21,6 +23,7 @@ public sealed class AdminDashboardsController(ISender sender) : ControllerBase
 
     /// <summary>One of the caller's dashboards with its cards; its version is the ETag.</summary>
     [HttpGet("{id}")]
+    [ProducesErrorCode(StatusCodes.Status404NotFound, "dashboard_not_found")]
     public async Task<DashboardDto> Get(string id, CancellationToken cancellationToken)
     {
         var dashboard = await sender.Send(new GetDashboard(id), cancellationToken);
