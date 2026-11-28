@@ -650,3 +650,65 @@ a.table__title::after { content: ""; position: absolute; inset: 0; }
 .tooltip--bottom { bottom: auto; top: calc(100% + var(--space-2)); }
 .tooltip-anchor:hover > .tooltip, .tooltip-anchor:focus-within > .tooltip, .tooltip[data-state="visible"] { opacity: 1; }
 .tooltip__key { margin-left: var(--space-1-5); padding: 0 var(--space-1); border: var(--border-width-hairline) solid var(--color-fg-inverse-muted); border-radius: var(--radius-sm); font-family: var(--font-family-mono); color: var(--color-fg-inverse-muted); }
+
+/* ==========================================================================
+   Dashboards (L2-100 to L2-111): the bento grid and the dashboard card.
+   Pages: components/bento.html, components/dash-card.html.
+   ========================================================================== */
+
+/* ---------- Bento -------------------------------------------------------- */
+/* A dense grid of cards in five sizes: 4 columns from 80rem (1280 px), 2 from
+   48rem (768 px), 1 below. A card's size is its data-size attribute; dense
+   packing fills gaps without changing the DOM order keyboard and readers use. */
+.bento { --bento-row: calc(var(--space-24) * 2 + var(--space-8)); display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: var(--bento-row); grid-auto-flow: row dense; gap: var(--space-4); }
+.bento > [data-size="tall"], .bento > [data-size="large"] { grid-row: span 2; }
+@media (min-width: 48rem) {
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bento > [data-size="wide"], .bento > [data-size="large"], .bento > [data-size="full"] { grid-column: span 2; }
+}
+@media (min-width: 80rem) {
+  .bento { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .bento > [data-size="full"] { grid-column: span 4; }
+}
+.bento--editing { outline: 0; }
+
+/* ---------- Dashboard card ----------------------------------------------- */
+.dash-card { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-lg); background: var(--color-bg-surface); }
+.bento--editing .dash-card { border-style: dashed; border-color: var(--color-border-strong); }
+.dash-card__head { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-2) var(--space-1) var(--space-4); }
+.bento--editing .dash-card__head { padding-left: var(--space-1); }
+.dash-card__title { flex: 1; min-width: 0; font: var(--text-label); line-height: var(--line-height-snug); }
+.dash-card__live { display: inline-flex; align-items: center; gap: var(--space-1); font: var(--text-caption); color: var(--color-info-fg); }
+.dash-card__live::before { content: ""; width: var(--size-dot); height: var(--size-dot); border-radius: var(--radius-full); background: var(--color-info-solid); }
+.dash-card__grip, .dash-card__resize { display: none; color: var(--color-fg-subtle); }
+.bento--editing .dash-card__grip { display: inline-grid; place-items: center; width: var(--control-height-sm); height: var(--control-height-sm); border-radius: var(--radius-md); cursor: grab; }
+.bento--editing .dash-card__resize { display: grid; place-items: end; position: absolute; right: 0; bottom: 0; width: var(--control-height-sm); height: var(--control-height-sm); padding: var(--space-1-5); cursor: se-resize; }
+@media (pointer: coarse) { .bento--editing .dash-card__grip, .bento--editing .dash-card__resize, .dash-card .icon-btn { width: var(--target-comfortable); height: var(--target-comfortable); } }
+.dash-card__body { display: flex; flex: 1; flex-direction: column; min-height: 0; padding: var(--space-1) var(--space-4) var(--space-4); overflow: hidden; }
+.dash-card__body--end { justify-content: flex-end; }
+.dash-card__meta { font: var(--text-caption); color: var(--color-fg-muted); }
+.dash-card__foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-2); margin-top: auto; padding-top: var(--space-3); border-top: var(--border-width-hairline) solid var(--color-border-default); }
+.dash-card__event-title { display: -webkit-box; margin-top: var(--space-3); overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font: var(--text-h2); color: inherit; text-decoration: none; }
+.dash-card__event-title:hover { text-decoration: underline; }
+.dash-card__facts { display: grid; gap: var(--space-2); margin-top: var(--space-4); font: var(--text-body-sm); }
+.dash-card__fact { display: flex; gap: var(--space-2-5); }
+.dash-card__fact .icon { flex: none; margin-top: var(--space-0-5); color: var(--color-fg-muted); }
+.dash-card__value { font: var(--text-stat-lg); font-variant-numeric: tabular-nums; }
+.dash-card__change { display: flex; align-items: center; gap: var(--space-1); margin-top: var(--space-2); font: var(--text-caption); font-weight: var(--font-weight-medium); }
+.dash-card__items { display: flex; flex-direction: column; }
+.dash-card__item { padding: var(--space-2) 0; border-top: var(--border-width-hairline) solid var(--color-border-default); }
+.dash-card__item:first-child { border-top: 0; }
+.dash-card__item-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font: var(--text-label); line-height: var(--line-height-snug); color: inherit; text-decoration: none; }
+.dash-card__item-meta { margin-top: var(--space-0-5); font: var(--text-caption); color: var(--color-fg-muted); }
+.dash-card__item-meta strong { color: var(--color-fg-default); font-weight: var(--font-weight-medium); }
+.dash-card__feed-item { display: flex; gap: var(--space-2-5); }
+.dash-card__time { flex: none; width: var(--space-12); font: var(--text-caption); font-variant-numeric: tabular-nums; color: var(--color-fg-subtle); }
+.dash-card__state { display: flex; flex: 1; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-1-5); }
+.dash-card__state-title { display: flex; align-items: center; gap: var(--space-1-5); font: var(--text-label); }
+.dash-card__skeleton { display: flex; flex: 1; flex-direction: column; gap: var(--space-3); }
+.dash-card__run { display: flex; flex: 1; align-items: flex-end; gap: var(--space-4); }
+.dash-card__run-next { margin-left: auto; text-align: right; }
+@media (max-width: 39.99rem) { .dash-card__run-next { display: none; } }
+.dash-card .menu { top: calc(var(--space-10) + var(--space-1)); right: var(--space-2); }
+.dash-card__notice { margin-bottom: var(--space-3); }
+@media (prefers-reduced-motion: reduce) { .dash-card, .bento > * { transition: none; animation: none; } }
