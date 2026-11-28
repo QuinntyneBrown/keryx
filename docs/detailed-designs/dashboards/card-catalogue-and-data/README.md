@@ -47,16 +47,18 @@ stacks' tests, [ADR 0017](../../../adr/0017-card-settings-are-a-validated-json-d
 | `latest_event` | `order`: `next_to_start`, `newest_collected` · `region`: `any` or a region slug · `category`: `any` or a category slug · `status`: `published`, `any` | "Next event"; for `newest_collected` "Newest event" |
 | `events_list` | `range`: `7d`, `30d`, `90d` · `count`: 5, or 3 to 10 · `region` · `category` · `status` | "Upcoming events · 7 days" |
 | `metric` | `metric`: `new_articles`, `articles_published`, `needs_review`, `failing_sources`, `upcoming_events`, `api_requests`, `failed_runs` · `window`: `24h`, `7d`, `30d` (not taken by `needs_review` and `failing_sources`) | "<metric name> · <window>": "New articles · 24 hours", "Articles published · 7 days", "Upcoming events · 30 days", "API requests · 24 hours", "Failed runs · 30 days"; the two counts without a window are "Needs review" and "Failing sources" |
-| `latest_articles` | `count`: 5, or 3 to 10 · `status`: `any`, `needs_review`, `published`, `hidden` · `region` · `category` | `<TO SUPPLY>` |
+| `latest_articles` | `count`: 5, or 3 to 10 · `status`: `any`, `needs_review`, `published`, `hidden` · `region` · `category` | "Latest articles"; for one status "Latest articles · Needs review", "· Published" or "· Hidden" |
 | `run_status` | none | "Collection" |
 | `live_feed` | `show`: `all`, `articles`, `events` | "Live collection" |
-| `source_feed` | `source`: a source id (required, no default) · `count`: 5, or 3 to 10 | the source's name |
+| `source_feed` | `source`: a source id (required, no default) · `count`: 5, or 3 to 10 | the source's name, which the dashboard read gives with the card as `source_name`; "Source feed" when the source no longer exists at all |
 | `source_health` | `count`: 5, or 3 to 10 | "Failing sources" |
 
 `L2-102` names the made titles only through `L2-100` AC2 and AC5. The metric names are "New
 articles", "Articles published", "Needs review", "Failing sources", "Upcoming events", "API
-requests" and "Failed runs"; the windows read "24 hours", "7 days" and "30 days". The title of
-`latest_articles` is settled by its journey (27).
+requests" and "Failed runs"; the windows read "24 hours", "7 days" and "30 days". Journey 27
+settled the titles of `latest_articles` and `source_feed` (decision 22 of L2.md). A removed
+source keeps its name (removal is a mark, `RemovedAt`), so a `source_feed` card whose source
+was removed keeps its title.
 
 The region of the default "Next event" is `any` (journey 26). "Toronto & GTA" was not a seeded
 region: the seed has the municipalities and `gta` ("Greater Toronto Area"), and an event in
@@ -101,7 +103,7 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   `aria-busy="true"` on the card, only if no answer has come by then. It disconnects the observer,
   clears the timer and aborts its request on destroy. A type with no view module yet requests
   nothing and shows "Not available yet" / "This card's data arrives in an update to Keryx Admin."
-  (ADR 0021).
+  (ADR 0021); since journey 27 that is `live_feed` alone.
 - **Card view modules** (`pages/dashboards/cards/latest-event.ts`, `events-list.ts`,
   `metric.ts`, `latest-articles.ts`, `run-status.ts`, `live-feed.ts`, `source-feed.ts`,
   `source-health.ts`) — each exports `view(data, now, card): DashCardBody` (the card for its
@@ -137,7 +139,19 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   collection is running · next at 12:00 PM" (`L2-106` AC4). `latest_event` reads "No upcoming
   events" (ordered next to start) or "No events collected yet" (newest collected), with
   "Events show here as Keryx collects them from its sources." A metric is never empty: zero is
-  a number. The words for `latest_articles` and `source_feed` are settled by journey 27.
+  a number. `events_list` reads "No upcoming events in <region> in the next <range>" ("in <region>"
+  only for one region, by the name the answer gives) with the latest-event card's sentence;
+  `latest_articles` "No articles yet", "No articles need review", "No published articles yet" or
+  "No hidden articles", by its status, with "Articles show here as Keryx collects them from its
+  sources."; `source_feed` "No items from <source> yet" with "Its articles show here as Keryx
+  collects them."; `run_status`, before any run, "No collection is running · next at <time>"
+  with "Runs show here once the first collection has run."; `source_health` "No failing
+  sources" with "Every source responded in the last run." (decision 22). A removed source reads
+  "This card's source was removed" / "Pick another source, or remove the card."; its "Configure
+  card" arrives with the Configure card dialog (journey 28, ADR 0021).
+- **`formatListStart(startsAt, timeZone, now)`** — an events-list item's start in the event's own
+  zone, as the mock reads it: "Tomorrow · 7:00 AM", "Sat · 10:00 AM" within the next six days,
+  then "Sat, Dec 12 · 10:00 AM".
 - **`safeHttpUrl(url)`** — reused: a source link renders only for `http` or `https`
   (`L2-102` AC7).
 
@@ -150,9 +164,13 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   states `__state`, `__state-title` (error with Reference and "Try again"; empty; source removed
   with "Configure card") and `__skeleton`. Source text is bound as text, never as HTML, and an
   external link opens in a new tab with `rel="noopener noreferrer"` and the visually hidden
-  "(opens in a new tab)" (`L2-102` AC7). The `run_status` body composes the Overview status card's
-  parts (`StatusCard` icon, eyebrow, headline and meta; `Progress`), and `source_health` composes
-  `IssueCard`. The event's source link is `__link`, the card's own link style (the mocks first
+  "(opens in a new tab)" (`L2-102` AC7). The `run_status` body is the Overview status card's words in the card's own
+  parts (`__run`, `__run-icon` with `data-tone`, `__eyebrow`, the headline, the meta with the
+  run's id in mono, and `__run-next`; a run in progress adds `Progress`), since another block's
+  classes are not the card's to style; and `source_health` composes `IssueCard`, whose link to
+  the issue's run is emitted as `navigate` for the app's router. A list item (`__items`,
+  `__item`, `__item-title` clamped to two lines, `__item-meta`) links its title to its http(s)
+  URL in a new tab, and a latest article shows its status as a `Badge` in words. The event's source link is `__link`, the card's own link style (the mocks first
   borrowed `section-head__link`, another block's class). A type with no view yet shows the state
   "Not available yet" (ADR 0021).
 - **`ChoiceCard`**, **`ChoiceGrid`**, **`Segmented`**, **`Select`**, **`Field`**, **`Input`**,
@@ -162,7 +180,9 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
 
 - **`DashboardsApi.cardData(id, cardId, signal)`** resolving to `CardData`, a union on `type`
   with `card_id`, `state` (`ready`, `empty` or `source_removed`) and `read_at`, and one field per
-  type: `event`, `events`, `metric`, `articles`, `run`, `feed`, `items` or `sources`.
+  type: `event`, `events` (with `region`), `metric`, `articles`, `run`, `feed`, `items` (with
+  `source`) or `sources`. `DashboardCard.source_name` is the name of a `source_feed` card's
+  source, given by the dashboard read for that type alone.
 
 **Admin API — `Keryx.Api`**
 
@@ -190,13 +210,13 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
 | Reader | Reads | Answer |
 |---|---|---|
 | `LatestEventReader` | `Events` in the region and category; `published` (the linked article published, `L2-016`) or any status. `next_to_start`: earliest start whose end, or start when it has no end, is not past; `newest_collected`: latest first-seen provenance (`L2-102` AC3) | `event`: `id`, `title`, `starts_at`, `ends_at`, `time_zone`, `place`, `region` (the region's name), `category` (its article's category name, or `null`), `organization` (a name, or `null`), `source_name`, `source_url` and `first_seen_at` (where and when it was first seen); `null` and state `empty` when none matches |
-| `EventsListReader` | `Events` starting from now to now plus the range, soonest first, at most `count` | `events`: `id`, `title`, `starts_at`, `time_zone`, `place`, `source_url` |
+| `EventsListReader` | `Events` starting from now to now plus the range, soonest first, at most `count`, by the region, category and status as `LatestEventReader` reads them | `events`: `id`, `title`, `starts_at`, `time_zone`, `place`, `source_url`; `region`: the region's name, or `null` for `any` |
 | `MetricReader` | One count for the window ending now and one for the window before (see below) | `metric`: `name`, `value`, `previous` and `window` (both `null` for the two counts now) |
 | `LatestArticlesReader` | `Articles` by status, region and category, newest `ListedAt` first, at most `count` | `articles`: `id`, `title`, `organization`, `region`, `status`, `listed_at`, `url` |
-| `RunStatusReader` | Sends `GetOverviewStatus`, the read Overview uses | `run`: the `OverviewStatusDto` |
+| `RunStatusReader` | Sends `GetOverviewStatus`, the read Overview uses (L2-043), so both screens agree | `run`: the `OverviewStatusDto`; state `empty` when it has no last and no current run |
 | `LiveFeedReader` | Live cards design | `feed` |
-| `SourceFeedReader` | The source's `Articles` by `ListedAt`, newest first, at most `count`; a removed source gives `source_removed` (`L2-102` AC6) | `items`: `id`, `title`, `listed_at`, `url` |
-| `SourceHealthReader` | `Sources` not removed whose health is `Failing`, each with its most severe open, unmuted `RunIssue`, ordered as `ListOpenIssues` orders, at most `count` | `sources`: `source_id`, `source_name`, `issue` (`id`, `run_id`, `severity`, `kind`, `consecutive_runs`, `since`) |
+| `SourceFeedReader` | The source's `Articles` by `ListedAt`, newest first, at most `count`; a removed or missing source gives `source_removed` (`L2-102` AC6) | `source`: `id`, `name` (`null` once missing); `items`: `id`, `title`, `listed_at`, `url` |
+| `SourceHealthReader` | `Sources` not removed whose health is `Failing` (those the `failing_sources` metric counts), each with its most severe open `RunIssue` (muted and closed ones are not open), ordered as `ListOpenIssues` orders, sources with no open issue last by name, at most `count` | `sources`: `source_id`, `source_name`, `issue` (`id`, `run_id`, `severity`, `kind`, `consecutive_runs`, `since`, or `null` when its issue is muted, shown as "Issue muted") |
 
 - **Metrics** — `new_articles`: articles first collected in the window. `api_requests`: the sum
   of `ApiUsageHours.Requests` in the window. `failed_runs`: collection runs that ended `failed` in
@@ -208,8 +228,11 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   take no window and have no previous value: the card reads "Now" and shows no change
   (`L2-102` AC4, corrected; the mock's "Up 2 since this morning" would need a history of
   statuses Keryx does not keep). The answer's `previous` and `window` are then `null`.
+- **`GetDashboard`** — gives each `source_feed` card its source's name (`source_name`, one query
+  for the dashboard's sources), so the card's made title is known before its data is read; the
+  field is written for that type alone.
 - **Types not built yet** — a data request for a card whose type has no reader answers `501`
-  `card_type_unavailable` (ADR 0021).
+  `card_type_unavailable` (ADR 0021): since journey 27, `live_feed` alone.
 - **States** — `empty` when the reader finds nothing; `source_removed` when a `source_feed`
   card's source is removed; any other answer is `ready`. An error is the ProblemDetails of the
   request, and the client shows "This card didn’t load" / "The rest of the dashboard is

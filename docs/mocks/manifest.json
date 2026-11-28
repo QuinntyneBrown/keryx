@@ -62,6 +62,7 @@
         "saving",
         "loading",
         "card-states",
+        "lists",
         "empty",
         "error",
         "not-found",

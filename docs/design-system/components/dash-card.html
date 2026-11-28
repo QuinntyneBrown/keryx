@@ -219,7 +219,9 @@
       <ul>
         <li>A title made from settings: “&lt;what&gt; · &lt;window&gt;” (“Upcoming events · 7 days”). A custom title is 1 to 60 characters.</li>
         <li>A change is a signed number and a word: “Up 12 on the previous 24 hours”, “No change on the previous 7 days”. Its icon is decorative: an arrow up or down, or a level line for no change. A count now (needs review, failing sources) reads “Now” and has no change line.</li>
-        <li>Empty says what would show and why it doesn’t: “No upcoming events in Toronto in the next 7 days”.</li>
+        <li>Empty says what would show and why it doesn’t: “No upcoming events in Toronto in the next 7 days”, “No articles need review”, “No items from Grace Barbell Club yet”, “No failing sources”, “No collection is running · next at 12:00 PM”.</li>
+        <li>A source feed whose source was removed reads “This card’s source was removed” / “Pick another source, or remove the card.”, with <i>Configure card</i> once cards can be configured (journey 28, ADR 0021).</li>
+        <li>A list item’s title is the source’s text, clamped to two lines, and opens its http(s) link in a new tab; a latest article shows its status in words (“Published”, “Needs review”, “Hidden”).</li>
         <li>A card whose type is not built yet reads “Not available yet” / “This card’s data arrives in an update to Keryx Admin.” (ADR 0021); never a journey number or a date.</li>
         <li>Error is always “This card didn’t load”, with <i>Try again</i>; never the server’s text.</li>
         <li>Times are the event’s own zone for events (“7:00 AM EST”) and Toronto time for runs.</li>
@@ -242,7 +244,7 @@
       </table></div>
     </section>
     <section class="ds-section" id="code"><h2><a href="#code">Code</a></h2>
-      <p>BEM block: <code>.dash-card</code>. The Angular component lives in <code>frontend/projects/components/src/dash-card/</code> with inputs only (its id, title, size and <code>body</code>) and outputs (<code>retry</code>; configure, resize, move and remove arrive with their journeys). The body is a value, one shape per card type and per state (metric, event, loading, empty, error, not available), which the component draws itself, so every element of the block is styled by its one stylesheet; the admin app turns each type’s data into that value. It keeps these class names; the e2e page objects locate by them.</p>
+      <p>BEM block: <code>.dash-card</code>. The Angular component lives in <code>frontend/projects/components/src/dash-card/</code> with inputs only (its id, title, size and <code>body</code>) and outputs (<code>retry</code>, and <code>navigate</code> for a failing source’s issue, which opens its run; configure, resize, move and remove arrive with their journeys). The body is a value, one shape per card type and per state (metric, event, events, articles, source items, run, failing sources, loading, empty, source removed, error, not available), which the component draws itself, so every element of the block is styled by its one stylesheet; the admin app turns each type’s data into that value. It keeps these class names; the e2e page objects locate by them.</p>
       <pre><code>&lt;section class="dash-card" data-size="small" aria-labelledby="crd_02-title"&gt;
   &lt;div class="dash-card__head"&gt;
     &lt;h2 class="dash-card__title" id="crd_02-title"&gt;New articles · 24 hours&lt;/h2&gt;
@@ -263,7 +265,7 @@
         <tr><td><code>__link</code></td><td>A link out of the card (an event’s source), with the external icon.</td></tr>
         <tr><td><code>__event-title</code> / <code>__facts</code> / <code>__fact</code> / <code>__foot</code></td><td>Latest-event parts.</td></tr>
         <tr><td><code>__items</code> / <code>__item</code> / <code>__item-title</code> / <code>__item-meta</code> / <code>__feed-item</code> / <code>__time</code></td><td>List and feed parts.</td></tr>
-        <tr><td><code>__run</code> / <code>__run-next</code></td><td>Collection card layout.</td></tr>
+        <tr><td><code>__run</code> / <code>__run-icon</code> (<code>data-tone</code>) / <code>__eyebrow</code> / <code>__run-next</code></td><td>Collection card layout: the outcome’s icon tile, “Last run” or “Current run”, and the next run. The card’s own parts, in the status card’s look; a run in progress adds a <a href="progress.html">progress</a> bar. Failing sources compose <a href="issue-card.html">issue cards</a>.</td></tr>
         <tr><td><code>__state</code> / <code>__state-title</code> / <code>__skeleton</code> / <code>__notice</code></td><td>Loading, empty, error and page notices.</td></tr>
         <tr><td><code>aria-busy="true"</code></td><td>Loading.</td></tr>
       </tbody></table></div>
@@ -271,14 +273,15 @@
     <section class="ds-section" id="sources"><h2><a href="#sources">Sources</a></h2>
       <p>Extracted from these mocks:</p>
       <ul>
-        <li><a href="../../mocks/pages/dashboards/default.html">pages/dashboards/default</a> (every card type but source feed and latest articles)</li>
+        <li><a href="../../mocks/pages/dashboards/default.html">pages/dashboards/default</a> (every card type but source feed and latest articles, which <code>lists</code> shows)</li>
         <li><a href="../../mocks/pages/dashboards/running.html">pages/dashboards/running</a> (live states)</li>
         <li><a href="../../mocks/pages/dashboards/card-states.html">pages/dashboards/card-states</a> (error, empty, loading, removed source)</li>
+        <li><a href="../../mocks/pages/dashboards/lists.html">pages/dashboards/lists</a> (latest articles, source feed, failing sources, and the list types’ empty and removed-source states)</li>
         <li><a href="../../mocks/pages/dashboards/card-menu.html">pages/dashboards/card-menu</a> (the options menu)</li>
       </ul>
       <p>Drift fixed during extraction: the Magic Patterns design truncated card titles to one line (“Upcoming events · 7 …”); titles wrap (L2-110). Its metric change was an arrow plus text in one colour; the system keeps the arrow decorative and the words as the meaning.</p>
     </section>
-    <footer class="ds-footer"><span>Keryx design system · extracted from <a href="../../mocks/index.html">docs/mocks</a> on 2026-11-27; Dashboards added 2026-11-28</span><a href="#top">Back to top</a></footer>
+    <footer class="ds-footer"><span>Keryx design system · extracted from <a href="../../mocks/index.html">docs/mocks</a> on 2026-11-27; Dashboards added 2026-11-28; list cards 2026-11-28</span><a href="#top">Back to top</a></footer>
   </main>
 </div>
 <script src="../assets/ds.js"></script>
