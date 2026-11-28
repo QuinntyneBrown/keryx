@@ -48,7 +48,7 @@
   <header class="page-header">
     <div class="page-header__text">
       <p class="text-caption">Dashboards</p>
-      <div class="cluster cluster--sm">
+      <div class="page-header__heading">
         <h1>My dashboard</h1>
         <span class="badge badge--brand"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>Default</span>
         <span class="text-caption text-muted" role="status">Saved</span>
@@ -69,8 +69,8 @@
   </header>
   <div class="page-body">
   
-  <div class="bento" aria-label="My dashboard cards">
-    <section class="dash-card" data-size="large" aria-labelledby="crd_01-title">
+  <div class="bento" role="group" aria-label="My dashboard cards">
+    <div class="bento__item" data-size="large"><section class="dash-card" data-size="large" aria-labelledby="crd_01-title">
       <div class="dash-card__head"><h2 class="dash-card__title" id="crd_01-title">Next event</h2><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Next event"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div>
       <div class="dash-card__body">
         <div class="cluster cluster--sm"><span class="badge badge--brand">Walking</span><span class="dash-card__meta">Toronto</span></div>
@@ -80,28 +80,27 @@
           <div class="dash-card__fact"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><dt class="visually-hidden">Where</dt><dd>Harbourfront Centre, 235 Queens Quay W, Toronto</dd></div>
         </dl>
         <div class="dash-card__foot">
-          <div><p class="text-caption">Harbourfront Prayer Walk</p><p class="dash-card__meta">First seen Mon, 12:02 PM · <span class="mono">run_2409</span></p></div>
-          <a class="section-head__link section-head__link--sm" href="https://harbourfrontprayerwalk.ca/advent" target="_blank" rel="noopener noreferrer">harbourfrontprayerwalk.ca <svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
+          <div><p class="text-caption">Harbourfront Prayer Walk</p><p class="dash-card__meta">First seen Mon, 12:02 PM</p></div>
+          <a class="dash-card__link" href="https://harbourfrontprayerwalk.ca/advent" target="_blank" rel="noopener noreferrer">harbourfrontprayerwalk.ca <svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
         </div>
       </div>
-    </section>
-    <section class="dash-card" data-size="small" aria-labelledby="crd_02-title">
+    </section></div>
+    <div class="bento__item" data-size="small"><section class="dash-card" data-size="small" aria-labelledby="crd_02-title">
       <div class="dash-card__head"><h2 class="dash-card__title" id="crd_02-title">New articles · 24 hours</h2><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for New articles · 24 hours"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div>
       <div class="dash-card__body dash-card__body--end">
         <p class="dash-card__value">59</p>
         <p class="dash-card__meta">Last 24 hours</p>
         <p class="dash-card__change"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>Up 12 on the previous 24 hours</p>
       </div>
-    </section>
-    <section class="dash-card" data-size="small" aria-labelledby="crd_03-title">
+    </section></div>
+    <div class="bento__item" data-size="small"><section class="dash-card" data-size="small" aria-labelledby="crd_03-title">
       <div class="dash-card__head"><h2 class="dash-card__title" id="crd_03-title">Needs review</h2><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Needs review"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div>
       <div class="dash-card__body dash-card__body--end">
         <p class="dash-card__value">6</p>
         <p class="dash-card__meta">Now</p>
-        <p class="dash-card__change"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>Up 2 since this morning</p>
       </div>
-    </section>
-    <section class="dash-card" data-size="wide" aria-labelledby="crd_04-title">
+    </section></div>
+    <div class="bento__item" data-size="wide"><section class="dash-card" data-size="wide" aria-labelledby="crd_04-title">
       <div class="dash-card__head"><h2 class="dash-card__title" id="crd_04-title">Collection</h2><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Collection"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div>
       <div class="dash-card__body dash-card__body--end">
         <div class="dash-card__run">
@@ -110,8 +109,8 @@
           <div class="dash-card__run-next"><p class="dash-card__meta">Next run</p><p class="text-h3 num">12:00 PM</p><p class="dash-card__meta">in 2h 14m</p></div>
         </div>
       </div>
-    </section>
-    <section class="dash-card" data-size="tall" aria-labelledby="crd_05-title">
+    </section></div>
+    <div class="bento__item" data-size="tall"><section class="dash-card" data-size="tall" aria-labelledby="crd_05-title">
       <div class="dash-card__head"><h2 class="dash-card__title" id="crd_05-title">Upcoming events · 7 days</h2><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Upcoming events · 7 days"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div>
       <div class="dash-card__body">
         <ol class="dash-card__items">
@@ -122,8 +121,8 @@
           <li class="dash-card__item"><a class="dash-card__item-title" href="https://example.org">Torch Athletics Youth Basketball Night</a><p class="dash-card__item-meta"><strong>Wed · 7:00 PM</strong> · Torch Athletics, Brampton</p></li>
         </ol>
       </div>
-    </section>
-    <section class="dash-card" data-size="tall" aria-labelledby="crd_06-title">
+    </section></div>
+    <div class="bento__item" data-size="tall"><section class="dash-card" data-size="tall" aria-labelledby="crd_06-title">
       <div class="dash-card__head"><h2 class="dash-card__title" id="crd_06-title">Live collection</h2><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Live collection"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div>
       <div class="dash-card__body">
         <p class="dash-card__meta">No collection running · last run today, 6:00 AM</p>
@@ -135,8 +134,8 @@
           <li class="dash-card__item dash-card__feed-item"><span class="dash-card__time">6:01 AM</span><div><p class="dash-card__item-title">Faithful Fuel: a dietitian on fasting and training in Advent</p><p class="dash-card__item-meta">Article · Faithful Fuel Nutrition</p></div></li>
         </ul>
       </div>
-    </section>
-    <section class="dash-card" data-size="wide" aria-labelledby="crd_07-title">
+    </section></div>
+    <div class="bento__item" data-size="wide"><section class="dash-card" data-size="wide" aria-labelledby="crd_07-title">
       <div class="dash-card__head"><h2 class="dash-card__title" id="crd_07-title">Failing sources</h2><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Failing sources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div>
       <div class="dash-card__body">
         <ul class="stack stack--sm">
@@ -144,23 +143,23 @@
           <li><a class="issue-card" href="../../pages/runs/default.html"><svg class="icon icon--danger" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg><span class="issue-card__body"><span class="visually-hidden">Error: </span><span class="issue-card__title">Timed out after 30s</span><span class="issue-card__source truncate">Covenant Cycling Collective · 4 runs in a row</span></span></a></li>
         </ul>
       </div>
-    </section>
-    <section class="dash-card" data-size="small" aria-labelledby="crd_08-title">
+    </section></div>
+    <div class="bento__item" data-size="small"><section class="dash-card" data-size="small" aria-labelledby="crd_08-title">
       <div class="dash-card__head"><h2 class="dash-card__title" id="crd_08-title">Upcoming events · 30 days</h2><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Upcoming events · 30 days"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div>
       <div class="dash-card__body dash-card__body--end">
         <p class="dash-card__value">23</p>
         <p class="dash-card__meta">Next 30 days</p>
         <p class="dash-card__change"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>Up 4 on the previous 30 days</p>
       </div>
-    </section>
-    <section class="dash-card" data-size="small" aria-labelledby="crd_09-title">
+    </section></div>
+    <div class="bento__item" data-size="small"><section class="dash-card" data-size="small" aria-labelledby="crd_09-title">
       <div class="dash-card__head"><h2 class="dash-card__title" id="crd_09-title">API requests · 24 hours</h2><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for API requests · 24 hours"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div>
       <div class="dash-card__body dash-card__body--end">
         <p class="dash-card__value">18,240</p>
         <p class="dash-card__meta">Last 24 hours</p>
         <p class="dash-card__change"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7 10 10"/><path d="M17 7v10H7"/></svg>Down 1,212 on the previous 24 hours</p>
       </div>
-    </section>
+    </section></div>
   </div>
   </div>
 </main>
@@ -183,6 +182,7 @@
     <li><a href="error.html">error</a></li>
     <li><a href="not-found.html">not-found</a></li>
     <li><a href="conflict.html">conflict</a></li>
+    <li><a href="unavailable.html">unavailable</a></li>
   </ul>
   <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
   <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>

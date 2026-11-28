@@ -174,6 +174,8 @@ img, svg { max-width: 100%; display: block; }
 .page-header { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6) var(--layout-margin) var(--space-5); }
 .page-header__text { min-width: 0; }
 .page-header__description { margin-top: var(--space-1); color: var(--color-fg-muted); }
+/* A heading with something beside it (a "Default" badge, a save status), wrapping as a cluster. */
+.page-header__heading { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1-5); }
 .page-header__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); flex: none; }
 @media (min-width: 40rem) { .page-header { flex-direction: row; align-items: flex-end; justify-content: space-between; } }
 @media (min-width: 48rem) { .page-header { padding-top: var(--space-8); } }
@@ -662,6 +664,8 @@ a.table__title::after { content: ""; position: absolute; inset: 0; }
    packing fills gaps without changing the DOM order keyboard and readers use. */
 .bento { --bento-row: calc(var(--space-24) * 2 + var(--space-8)); display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: var(--bento-row); grid-auto-flow: row dense; gap: var(--space-4); }
 .bento > [data-size="tall"], .bento > [data-size="large"] { grid-row: span 2; }
+/* Each card sits in an item that carries its size, so the grid's own stylesheet spans it. */
+.bento__item { display: grid; min-width: 0; min-height: 0; }
 @media (min-width: 48rem) {
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bento > [data-size="wide"], .bento > [data-size="large"], .bento > [data-size="full"] { grid-column: span 2; }
@@ -690,6 +694,10 @@ a.table__title::after { content: ""; position: absolute; inset: 0; }
 .dash-card__foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-2); margin-top: auto; padding-top: var(--space-3); border-top: var(--border-width-hairline) solid var(--color-border-default); }
 .dash-card__event-title { display: -webkit-box; margin-top: var(--space-3); overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font: var(--text-h2); color: inherit; text-decoration: none; }
 .dash-card__event-title:hover { text-decoration: underline; }
+/* The card's link out (the event's source): small, strong, with the external icon. */
+.dash-card__link { display: inline-flex; align-items: center; gap: var(--space-1); font: var(--text-overline); color: var(--color-fg-default); text-decoration: none; }
+.dash-card__link:hover { text-decoration: underline; }
+@media (pointer: coarse) { .dash-card__link { min-height: var(--target-comfortable); } }
 .dash-card__facts { display: grid; gap: var(--space-2); margin-top: var(--space-4); font: var(--text-body-sm); }
 .dash-card__fact { display: flex; gap: var(--space-2-5); }
 .dash-card__fact .icon { flex: none; margin-top: var(--space-0-5); color: var(--color-fg-muted); }

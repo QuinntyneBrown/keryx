@@ -38,7 +38,7 @@ package "frontend/projects/admin" {
 }
 package "frontend/projects/api" {
   interface DashboardsApi {
-    +list(page, signal): Promise<DashboardPage>
+    +list(signal): Promise<DashboardPage>
     +get(id, signal): Promise<Dashboard>
     +create(request, signal): Promise<Dashboard>
     +rename(id, name, version, signal): Promise<Dashboard>

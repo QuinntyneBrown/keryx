@@ -64,7 +64,9 @@ The slice runs from the routed Dashboards page through the admin API to the rela
   the default and replaces the address with `/dashboards/{id}` (`replaceUrl`), so Back does not
   return to the bare path (`L2-100` AC4). It composes `PageHeader`, the switcher, "Add card",
   "Edit layout", the More menu, the save status and the grid. It closes any open CDK Dialog by
-  its ref before navigating (`L2-074`).
+  its ref before navigating (`L2-074`). Until journeys 28 to 30 the header holds the caption, the
+  name and the "Default" badge only: the switcher, "Add card", "Edit layout", More and the save
+  status are absent ([ADR 0021](../../../adr/0021-dashboards-arrive-across-six-journeys.md)).
 - **`DashboardsStore`** — screen store in signals (`dashboards/dashboards-store.ts`). It holds
   `list` (the owner's `DashboardSummary` values, the default first-marked by `is_default`),
   `dashboard` (the `Dashboard` shown, with its `version`), and `state`: `loading`, `ready`,
@@ -116,8 +118,8 @@ The slice runs from the routed Dashboards page through the admin API to the rela
 **Frontend — `frontend/projects/api`**
 
 - **`DashboardsApi` / `DASHBOARDS_API`** (`dashboards/dashboards-api.ts`) — the contract, every
-  call taking an `AbortSignal` and returning a `Promise`: `list(page, signal)`, `get(id,
-  signal)`, `create(request, signal)`, `rename(id, name, version, signal)`, `setDefault(id,
+  call taking an `AbortSignal` and returning a `Promise`: `list(signal)` (the first page of 20,
+  which holds every dashboard a person may keep), `get(id, signal)`, `create(request, signal)`, `rename(id, name, version, signal)`, `setDefault(id,
   signal)` and `remove(id, signal)`; the card calls belong to the Arrange cards and Card catalogue
   and data designs. A refusal rejects with `ApiProblem` and its `code`. Types: `DashboardSummary`
   (`id`, `name`, `is_default`, `card_count`, `sizes`, `created_at`), `DashboardPage` (`items`,
@@ -206,12 +208,13 @@ The slice runs from the routed Dashboards page through the admin API to the rela
 - **`DashboardName`** — `Normalize(name)` (trimmed, upper-cased invariantly) and `IsValid(name)`
   (1 to 60 characters once trimmed, no control character). `MaxLength` is 60.
 - **`DefaultLayout`** — the nine cards of `L2-100` AC2 in order: `latest_event` (order
-  `next_to_start`, region Toronto & GTA, large) titled "Next event"; `metric` `new_articles`
+  `next_to_start`, region `any`, large) titled "Next event"; `metric` `new_articles`
   24 hours (small); `metric` `needs_review` (small); `run_status` (wide) titled "Collection";
   `events_list` 7 days, 5 events (tall); `live_feed` (tall) titled "Live collection";
   `source_health` (wide) titled "Failing sources"; `metric` `upcoming_events` 30 days (small);
-  `metric` `api_requests` 24 hours (small). The region value of "Toronto & GTA" is `<TO SUPPLY>`
-  (Card catalogue and data design).
+  `metric` `api_requests` 24 hours (small). Every title is the card's made title, so no card
+  holds a title of its own. The region is `any`: "Toronto & GTA" was not a seeded region (Card
+  catalogue and data design).
 
 **Infrastructure — `Keryx.Infrastructure`**
 

@@ -1,0 +1,53 @@
+# 0021. Dashboards arrive across six journeys: cards whose type is not built yet, and the header's actions
+
+## Status
+
+Accepted, 28 November 2026 (journey 26, staff opens their dashboard).
+
+## Context
+
+Journey 26 opens the Dashboards screen. On a staff member's first visit the API creates "My
+dashboard", the nine cards of L2-100 AC2. Journey 26 builds the data of two card types, `metric`
+and `latest_event`; the other five on that dashboard arrive later: `events_list`, `run_status` and
+`source_health` in journey 27, `live_feed` in journey 31 (and `latest_articles` and
+`source_feed`, which the default does not use, in journey 27).
+
+The page header of L2-100 AC6 holds the switcher (journey 30), "Add card" (journey 28), "Edit
+layout" (journey 29) and the More menu (journey 30). Each card's options button (L2-110 AC3)
+opens a menu of Configure and Remove (journey 28) and the sizes and moves (journey 29). The
+empty state of L2-109 AC2 offers "Add card". The header's "Saving…" and "Saved" (L2-105 AC1)
+report saves, which journey 28 makes first.
+
+ADR 0006 settled the same question for the shell: a navigation link arrives with its screen,
+because a link to a screen that does not exist leads every press to Not found. ADR 0008 split
+the Sources screen across two journeys and said what the first one showed. Journey 12 learned
+that a control whose behaviour comes in a later slice should arrive with it, not before.
+
+## Decision
+
+- **A card whose type is not built yet keeps its place and says so.** It renders its frame: its
+  title (made from its type and settings), its saved size and its place in the order, so the
+  bento has its final shape and reading order from the first visit and nothing moves when the
+  type arrives. Its body is the card state "Not available yet" with "This card's data arrives
+  in an update to Keryx Admin." No journey number, no date and no promise beyond that.
+- **No data is requested for it.** The admin app knows the card types it can draw; for any other
+  type `CardHost` shows the state above and sends nothing. The API answers a data request for a
+  type with no reader yet with `501` ProblemDetails, code `card_type_unavailable`, so a client
+  that asks anyway gets a code, never an empty answer that reads as "nothing to show".
+- **The header's actions, the switcher and the card options button are absent, not disabled,
+  until the journey that gives them their behaviour.** A disabled control must say why it is
+  disabled and what would enable it; here nothing a staff member does would. The header shows
+  the caption "Dashboards", the name as the heading and the "Default" badge. The empty state
+  shows its title and text without "Add card". "Saving…" and "Saved" arrive with the first save.
+- **Each later journey removes its part of this stand-in**: journey 27 the four types it builds,
+  journey 28 "Add card" (header and empty state), the options button and the save status,
+  journey 29 "Edit layout", journey 30 the switcher and More, journey 31 `live_feed`. When the
+  last type has a reader, `card_type_unavailable` and the "Not available yet" state are removed.
+
+## Consequences
+
+- L2-100 AC6, L2-109 AC2's "Add card" and L2-110 AC2 and AC3's options button are met when
+  journeys 28 to 30 land; journey 26 meets the rest of each.
+- The mock `pages/dashboards/unavailable.html` shows the screen as journey 26 ships it.
+- `card_type_unavailable` is in the admin OpenAPI document (ADR 0019) while it can be answered;
+  the admin API is not a product contract, so removing it later breaks no consumer.

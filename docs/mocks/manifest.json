@@ -64,7 +64,8 @@
         "empty",
         "error",
         "not-found",
-        "conflict"
+        "conflict",
+        "unavailable"
       ],
       "not_applicable": {},
       "requirements": [

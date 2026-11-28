@@ -44,19 +44,24 @@ stacks' tests, [ADR 0017](../../../adr/0017-card-settings-are-a-validated-json-d
 
 | Type | Settings: wire name and values (default first) | Made title |
 |---|---|---|
-| `latest_event` | `order`: `next_to_start`, `newest_collected` · `region`: `any` or a region slug · `category`: `any` or a category slug · `status`: `published`, `any` | "Next event"; for `newest_collected` `<TO SUPPLY>` |
+| `latest_event` | `order`: `next_to_start`, `newest_collected` · `region`: `any` or a region slug · `category`: `any` or a category slug · `status`: `published`, `any` | "Next event"; for `newest_collected` "Newest event" |
 | `events_list` | `range`: `7d`, `30d`, `90d` · `count`: 5, or 3 to 10 · `region` · `category` · `status` | "Upcoming events · 7 days" |
-| `metric` | `metric`: `new_articles`, `articles_published`, `needs_review`, `failing_sources`, `upcoming_events`, `api_requests`, `failed_runs` · `window`: `24h`, `7d`, `30d` (not taken by `needs_review` and `failing_sources`) | "New articles · 24 hours", "Needs review", "Upcoming events · 30 days", "API requests · 24 hours"; the others `<TO SUPPLY>` |
+| `metric` | `metric`: `new_articles`, `articles_published`, `needs_review`, `failing_sources`, `upcoming_events`, `api_requests`, `failed_runs` · `window`: `24h`, `7d`, `30d` (not taken by `needs_review` and `failing_sources`) | "<metric name> · <window>": "New articles · 24 hours", "Articles published · 7 days", "Upcoming events · 30 days", "API requests · 24 hours", "Failed runs · 30 days"; the two counts without a window are "Needs review" and "Failing sources" |
 | `latest_articles` | `count`: 5, or 3 to 10 · `status`: `any`, `needs_review`, `published`, `hidden` · `region` · `category` | `<TO SUPPLY>` |
 | `run_status` | none | "Collection" |
 | `live_feed` | `show`: `all`, `articles`, `events` | "Live collection" |
 | `source_feed` | `source`: a source id (required, no default) · `count`: 5, or 3 to 10 | the source's name |
 | `source_health` | `count`: 5, or 3 to 10 | "Failing sources" |
 
-`L2-102` names the made titles only through `L2-100` AC2 and AC5; the cells marked `<TO SUPPLY>`
-need words before their slice. "Toronto & GTA", the region of the default "Next event", is not a
-seeded region: the seed has the municipalities and `gta` ("Greater Toronto Area"). Whether it is
-`gta`, every region ranked below 1000 with `gta`, or a new region is `<TO SUPPLY>`.
+`L2-102` names the made titles only through `L2-100` AC2 and AC5. The metric names are "New
+articles", "Articles published", "Needs review", "Failing sources", "Upcoming events", "API
+requests" and "Failed runs"; the windows read "24 hours", "7 days" and "30 days". The title of
+`latest_articles` is settled by its journey (27).
+
+The region of the default "Next event" is `any` (journey 26). "Toronto & GTA" was not a seeded
+region: the seed has the municipalities and `gta` ("Greater Toronto Area"), and an event in
+Toronto carries `toronto`, so a card filtered on `gta` would almost never show one. A region
+setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any region".
 
 **Frontend — `frontend/projects/admin`**
 
@@ -87,13 +92,16 @@ seeded region: the seed has the municipalities and `gta` ("Greater Toronto Area"
   `events_list`, which `L2-102` gives it; the form follows the requirement.
 - **`CardHost`** (`pages/dashboards/card-host/`) — one per card, in its saved order. It renders
   `DashCard` with the card's title, `data-size`, `aria-labelledby` its heading and the menu
-  "Options for <title>", so the grid's shape is final before any data arrives (`L2-106` AC2). It
-  watches its element with an `IntersectionObserver`; the first time the card is in view it
-  imports the type's view module and asks `CardDataPool` for the data
+  "Options for <title>" (from journey 28, [ADR 0021](../../../adr/0021-dashboards-arrive-across-six-journeys.md)),
+  so the grid's shape is final before any data arrives (`L2-106` AC2). It watches its element
+  with an `IntersectionObserver`; the first time the card is in view it imports the type's view
+  module and asks `CardDataPool` for the data
   ([ADR 0018](../../../adr/0018-dashboard-cards-load-on-view-without-defer.md), `L2-106` AC6). It
   starts a 300 ms timer with `skeletonDelay()` and shows the type's skeleton, with
   `aria-busy="true"` on the card, only if no answer has come by then. It disconnects the observer,
-  clears the timer and aborts its request on destroy.
+  clears the timer and aborts its request on destroy. A type with no view module yet requests
+  nothing and shows "Not available yet" / "This card's data arrives in an update to Keryx Admin."
+  (ADR 0021).
 - **Card view modules** (`pages/dashboards/cards/latest-event.ts`, `events-list.ts`,
   `metric.ts`, `latest-articles.ts`, `run-status.ts`, `live-feed.ts`, `source-feed.ts`,
   `source-health.ts`) — each exports `view(data, now): DashCardBody`, turning the card data into
@@ -121,10 +129,12 @@ seeded region: the seed has the municipalities and `gta` ("Greater Toronto Area"
   number in words, and the icon is decorative (`L2-102` AC4).
 - **`metricWindowLabel(metric, window)`** — "Last 24 hours", "Next 30 days" (for upcoming events),
   "Now" (for the two counts).
-- **`emptyCardText(type, settings, names, nextRunAt)`** — "No upcoming events in Toronto & GTA in
-  the next 7 days", "No failing sources" / "Every source responded in the last run.", "No
-  collection is running · next at 12:00 PM" (`L2-106` AC4); the words for `latest_event`,
-  `latest_articles` and `source_feed` are `<TO SUPPLY>`.
+- **`emptyCardText(type, settings, names, nextRunAt)`** — "No upcoming events in Toronto in the
+  next 7 days", "No failing sources" / "Every source responded in the last run.", "No
+  collection is running · next at 12:00 PM" (`L2-106` AC4). `latest_event` reads "No upcoming
+  events" (ordered next to start) or "No events collected yet" (newest collected), with
+  "Events show here as Keryx collects them from its sources." A metric is never empty: zero is
+  a number. The words for `latest_articles` and `source_feed` are settled by journey 27.
 - **`safeHttpUrl(url)`** — reused: a source link renders only for `http` or `https`
   (`L2-102` AC7).
 
@@ -139,7 +149,9 @@ seeded region: the seed has the municipalities and `gta` ("Greater Toronto Area"
   external link opens in a new tab with `rel="noopener noreferrer"` and the visually hidden
   "(opens in a new tab)" (`L2-102` AC7). The `run_status` body composes the Overview status card's
   parts (`StatusCard` icon, eyebrow, headline and meta; `Progress`), and `source_health` composes
-  `IssueCard`.
+  `IssueCard`. The event's source link is `__link`, the card's own link style (the mocks first
+  borrowed `section-head__link`, another block's class). A type with no view yet shows the state
+  "Not available yet" (ADR 0021).
 - **`ChoiceCard`**, **`ChoiceGrid`**, **`Segmented`**, **`Select`**, **`Field`**, **`Input`**,
   **`Alert`**, **`Badge`**, **`Skeleton`**, **`Btn`** — reused.
 
@@ -174,9 +186,9 @@ seeded region: the seed has the municipalities and `gta` ("Greater Toronto Area"
 
 | Reader | Reads | Answer |
 |---|---|---|
-| `LatestEventReader` | `Events` in the region and category; `published` (the linked article published, `L2-016`) or any status. `next_to_start`: earliest start whose end, or start when it has no end, is not past; `newest_collected`: latest first-seen provenance (`L2-102` AC3) | `event`: `id`, `title`, `starts_at`, `ends_at`, `time_zone`, `place`, `region`, `category`, `organization`, `source_name`, `source_url`, `first_seen_at` |
+| `LatestEventReader` | `Events` in the region and category; `published` (the linked article published, `L2-016`) or any status. `next_to_start`: earliest start whose end, or start when it has no end, is not past; `newest_collected`: latest first-seen provenance (`L2-102` AC3) | `event`: `id`, `title`, `starts_at`, `ends_at`, `time_zone`, `place`, `region` (the region's name), `category` (its article's category name, or `null`), `organization` (a name, or `null`), `source_name`, `source_url` and `first_seen_at` (where and when it was first seen); `null` and state `empty` when none matches |
 | `EventsListReader` | `Events` starting from now to now plus the range, soonest first, at most `count` | `events`: `id`, `title`, `starts_at`, `time_zone`, `place`, `source_url` |
-| `MetricReader` | One count for the window ending now and one for the window before (see below) | `metric`: `name`, `value`, `previous`, `window` |
+| `MetricReader` | One count for the window ending now and one for the window before (see below) | `metric`: `name`, `value`, `previous` and `window` (both `null` for the two counts now) |
 | `LatestArticlesReader` | `Articles` by status, region and category, newest `ListedAt` first, at most `count` | `articles`: `id`, `title`, `organization`, `region`, `status`, `listed_at`, `url` |
 | `RunStatusReader` | Sends `GetOverviewStatus`, the read Overview uses | `run`: the `OverviewStatusDto` |
 | `LiveFeedReader` | Live cards design | `feed` |
@@ -187,10 +199,14 @@ seeded region: the seed has the municipalities and `gta` ("Greater Toronto Area"
   of `ApiUsageHours.Requests` in the window. `failed_runs`: collection runs that ended `failed` in
   the window. `failing_sources`: sources failing now. `upcoming_events`: events starting in the
   next window, against those that started in the window before ("Up 4 on the previous 30
-  days"). `articles_published`: `<TO SUPPLY>` (published by the policy or by staff in the window,
-  or collected in the window and now published). `needs_review`: articles needing review now;
-  its "change" is `<TO SUPPLY>`, since `L2-102` AC4 compares with a window the setting does not
-  take and the mock reads "Up 2 since this morning".
+  days"); like every event a card shows, only served events count (`ServedRecordFilters`).
+  `articles_published`: articles first collected in the window that are published now, which
+  needs no history of decisions. `needs_review`: articles needing review now. The two counts
+  take no window and have no previous value: the card reads "Now" and shows no change
+  (`L2-102` AC4, corrected; the mock's "Up 2 since this morning" would need a history of
+  statuses Keryx does not keep). The answer's `previous` and `window` are then `null`.
+- **Types not built yet** — a data request for a card whose type has no reader answers `501`
+  `card_type_unavailable` (ADR 0021).
 - **States** — `empty` when the reader finds nothing; `source_removed` when a `source_feed`
   card's source is removed; any other answer is `ready`. An error is the ProblemDetails of the
   request, and the client shows "This card didn’t load" / "The rest of the dashboard is
@@ -200,7 +216,7 @@ seeded region: the seed has the municipalities and `gta` ("Greater Toronto Area"
 
 | Endpoint | Request | Success | Errors (`code`) |
 |---|---|---|---|
-| `GET /admin/v1/dashboards/{id}/cards/{cardId}/data` | — | `200` `CardDataDto` | `404` `dashboard_not_found`, `card_not_found` |
+| `GET /admin/v1/dashboards/{id}/cards/{cardId}/data` | — | `200` `CardDataDto` | `404` `dashboard_not_found`, `card_not_found`; `501` `card_type_unavailable` (ADR 0021) |
 
 **Performance** — every reader is one or two indexed queries bounded by 10 rows or one count;
 the nine default cards answer within `L2-086`'s limits against the fixture (`L2-111` AC4). The

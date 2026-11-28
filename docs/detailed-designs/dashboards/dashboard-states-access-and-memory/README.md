@@ -43,14 +43,17 @@ code are lazy chunks, and everything a card acquires is released with it.
   shifts when the cards arrive. A requirement gap follows: before any answer the saved sizes are
   unknown. When the list has not answered either, the skeleton is the nine sizes of the default
   layout, and the page may shift for a dashboard of another shape (`pages/dashboards/loading`).
+  Journey 26 confirmed this answer: the list answers first on every visit (`/dashboards` reads it
+  to find the default), so the fallback is used only when the dashboard is opened by its address
+  and the list is the slower of the two.
 - **Empty** (`L2-109` AC2) — a dashboard with no cards renders `Empty` with "This dashboard has
   no cards yet", "Add cards for the events, numbers and feeds you watch." and "Add card"
-  (`pages/dashboards/empty`).
+  (`pages/dashboards/empty`). "Add card" arrives with the Add card dialog in journey 28 (ADR 0021).
 - **Error** (`L2-109` AC3) — when the dashboard request fails, `Empty` with `tone="error"` reads
   "Dashboards didn't load", "Keryx couldn't reach its API just now. Collection keeps running on
   schedule; only this screen is affected. Try again, and if it keeps failing, send the reference
   below to whoever runs Keryx.", "Reference req_…", "Try again" and "Go to overview"; "Add card"
-  is `aria-disabled="true"` (`pages/dashboards/error`, `L2-073`). "Try again" repeats both
+  is `aria-disabled="true"` once it exists (`pages/dashboards/error`, `L2-073`). "Try again" repeats both
   requests, and the error stays until both answers are in (Overview design's rule).
 - **Not found** (`L2-109` AC4, `L2-100` AC5) — on `404` `dashboard_not_found` the page shows the
   caption "Dashboards", "Dashboard not found", "This dashboard doesn’t exist, or isn’t yours",
