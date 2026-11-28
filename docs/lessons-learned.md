@@ -1146,7 +1146,9 @@ Defects the journey films found in what a run records, each one slice, test firs
   each source as it finishes;
 - an alike headline the same source republished at a new link merged, but its link was never put
   in provenance (one entry per source), so every later run counted it a duplicate again; an
-  entry is now per source and link, and only the article's own item changes its facts.
+  entry is now per source and link, and only the article's own item changes its facts;
+- a run recovered as `interrupted` is `failed`, but sent no failed-run alert: the recovery never
+  published the notification the other two ways of failing publish.
 
 What slowed it:
 - The design said what the code did ("the articles added or updated"), so neither looked wrong
@@ -1163,6 +1165,9 @@ What slowed it:
 - Recording the second link alone would have swapped one defect for a worse one: the item then
   matched by identity as the article's own source, so each run "updated" the article to whichever
   item came last. The mutant that drops the link check shows it (`updated` 1 on the rerun).
+- The interrupted alert was a reading of words: L2-077 AC4 says "when a run's outcome is
+  `failed`", not "when a run fails while running", so the recovery is a third place an outcome
+  becomes `failed` and alerts must follow it.
 
 Lessons:
 - **Name a count by what its reader is told.** "N new articles available at /v1/articles" is a
@@ -1176,7 +1181,15 @@ Lessons:
 - **Test the case table's missing row.** The merge tests covered two sources; the same source at
   two links was the row nobody wrote. When a rule keys on a pair (source, link), test each half
   changing alone.
+- **Find every writer of an outcome before trusting a rule that reads it.** `grep` for the
+  outcome's setter (`Fail`, `FailStage`, `Finish`) and check each caller publishes what the
+  readers of that outcome expect.
 
 **How earlier lessons worked.**
 - "Work expected scores from the weights in the test" (journey 6) gave published, held and
   hidden items from one fixture with no guessing.
+- "An absence needs a barrier" and "await an event with a timeout naming what did arrive"
+  (journeys 15 and 1) shaped the progress test: it waits on the save that reached 2 sources
+  checked and, if none does, names the last count saved.
+- "A mutant killed by a test that cannot pass proves nothing" (journey 25): each mutant (no link
+  check, no count reset) was run after its test went green, and each failed it.

@@ -57,7 +57,8 @@ checks anything itself.
 - **`RecoverInterruptedRunsCommand`** and its handler — each worker sends it once at start,
   before any new run. It records every run of that worker still `running` with execution started
   as `failed` with reason `interrupted` through the same `Run.Fail`, so its unfinished stages are
-  `not_run`, and releases the worker's `RunLease`.
+  `not_run`, releases the worker's `RunLease`, and publishes `RunFinishedNotification` for each
+  run it recovered, so a failed-run alert follows (`L2-077` AC4).
 - **`RunIssue`** — domain entity with `PublicId` (prefix `iss`), `Severity` (`error`,
   `warning`), `Kind` (`source_not_found`, `source_timeout`, `source_blocked`, `source_invalid`,
   `items_held`, `stage_failed`, `run_skipped`), `SourceId` or `Stage`, `Detail`,

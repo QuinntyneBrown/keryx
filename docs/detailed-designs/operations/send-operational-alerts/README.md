@@ -155,8 +155,10 @@ Review them: {origin}/articles?status=needs_review
 ## Implementation notes (journey 19)
 
 - A collection run's handler publishes `RunFinishedNotification` after the run is saved, and so
-  does the run-recording behaviour after it records a run that threw; alerts are raised only for
-  collection runs. A digest run never raises alerts, so a mail failure cannot cause an e-mail.
+  do the run-recording behaviour after it records a run that threw and `RecoverInterruptedRuns`
+  after it records a run a stop interrupted (its outcome is `failed`, so `L2-077` AC4 applies;
+  the e-mail reads "failed before it finished" with reason "interrupted"); alerts are raised only
+  for collection runs. A digest run never raises alerts, so a mail failure cannot cause an e-mail.
 - A retried alert is composed again from the issue or run when it is retried, so it states the
   streak as it is then, and links to the latest run. An issue that is no longer open (muted or
   closed) is not retried. A retry that fails too is recorded like any refused send, and the

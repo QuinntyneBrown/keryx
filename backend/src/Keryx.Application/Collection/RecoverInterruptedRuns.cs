@@ -9,11 +9,12 @@ namespace Keryx.Application.Collection;
 /// Sent once by each worker when it starts, before any new run (L2-019 AC5): every run of that
 /// worker still running with its execution started was cut short by a stop, so it is recorded
 /// failed with reason <c>interrupted</c> and the worker's lease is freed. A run the pipeline has
-/// not picked up yet is left to run.
+/// not picked up yet is left to run. Each run recovered has failed, so its alerts follow once it
+/// is saved, as for any other finished run (L2-077 AC4).
 /// </summary>
 public sealed record RecoverInterruptedRuns(RunWorker Worker) : IRequest;
 
-internal sealed class RecoverInterruptedRunsHandler(IAppDbContext db, TimeProvider time) : IRequestHandler<RecoverInterruptedRuns>
+internal sealed class RecoverInterruptedRunsHandler(IAppDbContext db, TimeProvider time, IPublisher publisher) : IRequestHandler<RecoverInterruptedRuns>
 {
     internal const string Interrupted = "interrupted";
 
@@ -31,5 +32,9 @@ internal sealed class RecoverInterruptedRunsHandler(IAppDbContext db, TimeProvid
         }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var run in cut)
+        {
+            await publisher.Publish(new Alerts.RunFinishedNotification(run.PublicId), cancellationToken).ConfigureAwait(false);
+        }
     }
 }
