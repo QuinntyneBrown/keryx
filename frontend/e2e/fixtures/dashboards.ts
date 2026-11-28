@@ -202,12 +202,80 @@ export function eventData(cardId: string, event: Record<string, unknown> | null 
   };
 }
 
+/**
+ * One event of an events-list card. The mocks' five, re-dated to the fixture's Saturday, Nov 28:
+ * tomorrow, then Mon to Fri, then next Saturday, which names its date.
+ */
+export function listEvent(fields: Record<string, unknown> = {}) {
+  return {
+    id: 'evt_h4rb0urfr0nt',
+    title: 'Harbourfront Prayer Walk: Advent at the Lake',
+    starts_at: '2026-11-29T12:00:00Z',
+    time_zone: 'America/Toronto',
+    place: 'Harbourfront Centre, Toronto',
+    source_url: 'https://harbourfrontprayerwalk.ca/advent',
+    ...fields,
+  };
+}
+
+/** The default "Upcoming events · 7 days": five events, soonest first. */
+export function weekEvents() {
+  return [
+    listEvent(),
+    listEvent({
+      id: 'evt_t3mp13f1tb00',
+      title: 'Temple Fit Women’s Bootcamp',
+      starts_at: '2026-11-30T23:30:00Z',
+      place: 'Temple Fit, Markham',
+      source_url: 'https://templefit.ca/bootcamp',
+    }),
+    listEvent({
+      id: 'evt_t0rch4thl3t',
+      title: 'Torch Athletics Youth Basketball Night',
+      starts_at: '2026-12-03T00:00:00Z',
+      place: 'Torch Athletics, Brampton',
+      source_url: 'https://torchathletics.ca/youth-night',
+    }),
+    listEvent({
+      id: 'evt_k1ngd0mstr0',
+      title: 'Kingdom Strong Saturday WOD & Devotional',
+      starts_at: '2026-12-04T15:00:00Z',
+      place: 'Kingdom Strong CrossFit, Vaughan',
+      source_url: 'https://kingdomstrong.ca/wod',
+    }),
+    listEvent({
+      id: 'evt_sh3ph3rd5k0',
+      title: 'Shepherd’s 5K Advent Run',
+      starts_at: '2026-12-05T13:30:00Z',
+      place: 'High Park, Toronto',
+      source_url: 'https://shepherds5k.ca/advent',
+    }),
+  ];
+}
+
+/** An events-list card's data: its events (none, and the state `empty`) and its one region's name. */
+export function eventsListData(
+  cardId: string,
+  events: Record<string, unknown>[] = weekEvents(),
+  region: string | null = null,
+) {
+  return {
+    card_id: cardId,
+    type: 'events_list',
+    state: events.length ? 'ready' : 'empty',
+    read_at: DASHBOARDS_NOW.toISOString(),
+    events,
+    region,
+  };
+}
+
 /** The data of the default dashboard's cards, by card id: the mocks' numbers. */
 export function defaultCardData(): Record<string, unknown> {
   return {
     crd_n3xt3v3nt001: eventData('crd_n3xt3v3nt001'),
     crd_n3wart1cl002: metricData('crd_n3wart1cl002', 'new_articles', 59, 47, '24h'),
     crd_r3v13wcnt003: metricData('crd_r3v13wcnt003', 'needs_review', 6, null, null),
+    crd_upc0m1ng7d05: eventsListData('crd_upc0m1ng7d05'),
     crd_upc0m1ng3008: metricData('crd_upc0m1ng3008', 'upcoming_events', 23, 19, '30d'),
     crd_ap1r3qu3st09: metricData('crd_ap1r3qu3st09', 'api_requests', 18_240, 19_452, '24h'),
   };

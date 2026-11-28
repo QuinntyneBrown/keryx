@@ -72,5 +72,5 @@ export { Chip } from './chip/chip';
 export { SaveBar } from './save-bar/save-bar';
 export { Bento, type BentoCell, type BentoCellContext } from './bento/bento';
 export { DashCard } from './dash-card/dash-card';
-export type { DashCardBody } from './dash-card/dash-card-body';
+export type { DashCardBody, DashCardItem } from './dash-card/dash-card-body';
 export { Cluster } from './cluster/cluster';

@@ -18,13 +18,8 @@ import {
 import { DashboardsPage } from '../page-objects/admin/dashboards.page';
 
 const DEFAULT_SIZES = ['large', 'small', 'small', 'wide', 'tall', 'tall', 'wide', 'small', 'small'];
-/** The four default cards whose types arrive in journeys 27 and 31 (ADR 0021). */
-const UNAVAILABLE = [
-  'Collection',
-  'Upcoming events · 7 days',
-  'Live collection',
-  'Failing sources',
-];
+/** The default cards whose types arrive in later journeys (ADR 0021). */
+const UNAVAILABLE = ['Collection', 'Live collection', 'Failing sources'];
 
 test.describe('Dashboards bento', () => {
   // L2-100 AC2, L2-110 AC3, ADR 0021: the nine cards in order, each a named region.

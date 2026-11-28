@@ -106,6 +106,28 @@ export class DashboardsPage {
     };
   }
 
+  /**
+   * A list card's parts (upcoming events, latest articles, a source's feed): its items in order,
+   * each title (a link when its source is http(s)), each meta line, and each status badge.
+   */
+  listCard(title: string) {
+    const card = this.card(title);
+    const items = card.locator('.dash-card__items > .dash-card__item');
+    return {
+      list: card.locator('.dash-card__items'),
+      items,
+      titles: items.locator('.dash-card__item-title'),
+      links: items.locator('a.dash-card__item-title'),
+      metas: items.locator('.dash-card__item-meta'),
+      badges: items.locator('.dash-card__item-meta .badge'),
+    };
+  }
+
+  /** Scrolls a card into view, as a person scrolls to it; a card loads when it is seen. */
+  async reveal(title: string): Promise<void> {
+    await this.card(title).scrollIntoViewIfNeeded();
+  }
+
   /** A card's skeleton, its own "Try again", and the section that is busy while it loads. */
   cardSkeleton(title: string): Locator {
     return this.card(title).locator('.dash-card__skeleton');

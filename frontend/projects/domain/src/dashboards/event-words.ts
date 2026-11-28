@@ -1,5 +1,5 @@
 /** The calendar day of a moment in a zone, as YYYY-MM-DD, to compare days. */
-function dayKey(at: Date, timeZone: string): string {
+export function dayKey(at: Date, timeZone: string): string {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone,
     year: 'numeric',
@@ -9,7 +9,7 @@ function dayKey(at: Date, timeZone: string): string {
 }
 
 /** "Today", "Tomorrow", or "Sat, Dec 5" with the year when it is not this one. */
-function dayName(at: Date, now: Date, timeZone: string): string {
+export function dayName(at: Date, now: Date, timeZone: string): string {
   const day = dayKey(at, timeZone);
   const today = dayKey(now, timeZone);
   if (day === today) return 'Today';
@@ -24,7 +24,7 @@ function dayName(at: Date, now: Date, timeZone: string): string {
   }).format(at);
 }
 
-function timeOfDay(at: Date, timeZone: string, zoneName = false): string {
+export function timeOfDay(at: Date, timeZone: string, zoneName = false): string {
   return new Intl.DateTimeFormat('en-US', {
     timeZone,
     hour: 'numeric',

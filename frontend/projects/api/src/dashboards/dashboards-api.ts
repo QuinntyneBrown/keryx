@@ -100,8 +100,25 @@ export interface LatestEventCardData extends CardDataBase {
   event: CardEvent | null;
 }
 
+/** One upcoming event of an events-list card: its start in its own zone, its place and its link. */
+export interface CardListEvent {
+  id: string;
+  title: string;
+  starts_at: string;
+  time_zone: string;
+  place: string;
+  source_url: string;
+}
+
+/** An events-list card's data: its events soonest first, and the name of its one region or `null`. */
+export interface EventsListCardData extends CardDataBase {
+  type: 'events_list';
+  events: readonly CardListEvent[];
+  region: string | null;
+}
+
 /** One card's data, by its type (L2-106). */
-export type CardData = MetricCardData | LatestEventCardData;
+export type CardData = MetricCardData | LatestEventCardData | EventsListCardData;
 
 /**
  * Dashboards in the admin API (L2-100, L2-108). Every call takes the screen's `AbortSignal`; a

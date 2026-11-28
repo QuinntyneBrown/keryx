@@ -111,11 +111,44 @@
           </div>
         </div>
       }
+      @case ('items') {
+        <div class="dash-card__body">
+          <ol class="dash-card__items">
+            @for (item of shown.items; track item.id) {
+              <li class="dash-card__item">
+                @if (item.href; as href) {
+                  <a
+                    class="dash-card__item-title"
+                    [href]="href"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >{{ item.title }}<span class="visually-hidden">(opens in a new tab)</span></a
+                  >
+                } @else {
+                  <p class="dash-card__item-title">{{ item.title }}</p>
+                }
+                <p class="dash-card__item-meta">
+                  @if (item.badge; as badge) {
+                    <kx-badge [tone]="badge.tone">{{ badge.text }}</kx-badge>&ngsp;
+                  }
+                  @if (item.lead; as lead) {
+                    <strong>{{ lead }}</strong> ·
+                  }
+                  {{ item.meta }}
+                </p>
+              </li>
+            }
+          </ol>
+        </div>
+      }
       @case ('empty') {
         <div class="dash-card__body">
           <div class="dash-card__state">
-            <p class="dash-card__state-title">
-              <kx-icon name="calendar" size="sm" />{{ shown.title }}
+            <p
+              class="dash-card__state-title"
+              [attr.data-tone]="shown.icon === 'success' ? 'success' : null"
+            >
+              <kx-icon [name]="shown.icon ?? 'calendar'" size="sm" />{{ shown.title }}
             </p>
             <p class="dash-card__meta">{{ shown.text }}</p>
           </div>

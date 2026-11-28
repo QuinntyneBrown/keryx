@@ -8,7 +8,9 @@
  * - `metric`: a number, its window, and its change on the window before in words, if it has one.
  * - `event`: one event: its labels, its title (a link only when `href` is http(s)), when and
  *   where, who published it, when it was first seen, and the link to where it was found.
- * - `empty`: nothing to show, and why.
+ * - `items`: a list, in order: each title (a link only when `href` is http(s)), its leading words
+ *   in bold ("Tomorrow · 7:00 AM"), its badge in words ("Needs review"), and its meta line.
+ * - `empty`: nothing to show, and why, with its decorative icon (a calendar by default).
  * - `error`: its data did not load: the reference to quote, and "Try again" (`retry`).
  */
 export type DashCardBody =
@@ -34,5 +36,24 @@ export type DashCardBody =
       readonly firstSeen: string;
       readonly host: string | null;
     }
-  | { readonly kind: 'empty'; readonly title: string; readonly text: string }
+  | { readonly kind: 'items'; readonly items: readonly DashCardItem[] }
+  | {
+      readonly kind: 'empty';
+      readonly title: string;
+      readonly text: string;
+      readonly icon?: 'calendar' | 'info' | 'success';
+    }
   | { readonly kind: 'error'; readonly reference: string | null };
+
+/** One item of a list card. */
+export interface DashCardItem {
+  readonly id: string;
+  readonly title: string;
+  readonly href: string | null;
+  readonly lead: string | null;
+  readonly badge: {
+    readonly text: string;
+    readonly tone: 'success' | 'warning' | 'neutral';
+  } | null;
+  readonly meta: string;
+}

@@ -126,6 +126,53 @@ a.dash-card__event-title:hover {
   color: var(--color-fg-muted);
 }
 
+.dash-card__items {
+  display: flex;
+  flex-direction: column;
+}
+
+.dash-card__item {
+  padding: var(--space-2) 0;
+  border-top: var(--border-width-hairline) solid var(--color-border-default);
+}
+
+.dash-card__item:first-child {
+  border-top: 0;
+}
+
+// Two lines, then an ellipsis; the whole title is the link's name.
+.dash-card__item-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font: var(--text-label);
+  line-height: var(--line-height-snug);
+  color: inherit;
+  text-decoration: none;
+}
+
+a.dash-card__item-title:hover {
+  text-decoration: underline;
+}
+
+@media (pointer: coarse) {
+  a.dash-card__item-title {
+    min-height: var(--target-comfortable);
+  }
+}
+
+.dash-card__item-meta {
+  margin-top: var(--space-0-5);
+  font: var(--text-caption);
+  color: var(--color-fg-muted);
+}
+
+.dash-card__item-meta strong {
+  color: var(--color-fg-default);
+  font-weight: var(--font-weight-medium);
+}
+
 .dash-card__state {
   display: flex;
   flex: 1;
@@ -145,6 +192,10 @@ a.dash-card__event-title:hover {
 // The state's icon carries its tone; its words carry its meaning.
 .dash-card__state-title[data-tone='danger'] kx-icon {
   color: var(--color-danger-icon);
+}
+
+.dash-card__state-title[data-tone='success'] kx-icon {
+  color: var(--color-success-icon);
 }
 
 .dash-card__skeleton {

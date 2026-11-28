@@ -31,6 +31,7 @@ interface CardView {
 const VIEWS: Partial<Record<CardType, () => Promise<CardView>>> = {
   metric: () => import('../cards/metric'),
   latest_event: () => import('../cards/latest-event'),
+  events_list: () => import('../cards/events-list'),
 };
 
 /**

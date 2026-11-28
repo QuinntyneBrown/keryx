@@ -1,0 +1,44 @@
+import { dayKey, dayName, timeOfDay } from './event-words';
+
+const DAY = 24 * 60 * 60 * 1000;
+
+/** A window or range as the words of an empty card read it. */
+const RANGES: Readonly<Record<string, string>> = {
+  '7d': '7 days',
+  '30d': '30 days',
+  '90d': '90 days',
+};
+
+/**
+ * When an events-list item starts, in the event's own zone, as the mock reads it: "Today · 6:00
+ * PM", "Tomorrow · 7:00 AM", the weekday alone two to six days ahead ("Mon · 6:30 PM"), and the
+ * date from a week on ("Sat, Dec 5 · 8:30 AM"), when the weekday alone would read as this week.
+ */
+export function formatListStart(startsAt: string, timeZone: string, now: Date): string {
+  const start = new Date(startsAt);
+  const ahead = Math.round(
+    (Date.parse(`${dayKey(start, timeZone)}T12:00:00Z`) -
+      Date.parse(`${dayKey(now, timeZone)}T12:00:00Z`)) /
+      DAY,
+  );
+  const day =
+    ahead >= 2 && ahead <= 6
+      ? new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short' }).format(start)
+      : dayName(start, now, timeZone);
+  return `${day} · ${timeOfDay(start, timeZone)}`;
+}
+
+/**
+ * What an events-list card with nothing to show says (L2-106 AC4): its range, and its one region
+ * when it is narrowed to one ("No upcoming events in Toronto in the next 7 days").
+ */
+export function emptyEventsList(
+  range: string,
+  region: string | null,
+): { title: string; text: string } {
+  const where = region ? ` in ${region}` : '';
+  return {
+    title: `No upcoming events${where} in the next ${RANGES[range] ?? RANGES['7d']}`,
+    text: 'Events show here as Keryx collects them from its sources.',
+  };
+}
