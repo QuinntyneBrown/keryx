@@ -105,7 +105,12 @@ command. It has no admin app part.
   hash of those bytes. It sets `ETag` and `Cache-Control: private, max-age=60`. When
   `If-None-Match` matches the current ETag, it answers `304` with the same `ETag` and
   `Cache-Control` and no body. Because the ETag hashes the content itself, any change, such as
-  an article hidden by staff, gives a new ETag and a `200`. Error responses carry no ETag. A
+  an article hidden by staff, gives a new ETag and a `200`. A page's `next_cursor` is protected
+  by Data Protection afresh on every read, so the same page carries a different cursor string
+  each time. For a page (`ICursorPage`) the filter therefore hashes its items with the position
+  its cursor holds, not the cursor's string: an unchanged page keeps its ETag and gets `304`.
+  The cursor a product cached with that page holds the same position and stays valid, so the
+  cursor's format and the contract are unchanged. Error responses carry no ETag. A
   `304` still runs the query; it saves the client's bandwidth, not the server's work.
   `If-None-Match` is compared weakly (RFC 9110), so `W/"…"`, a list holding the ETag, or `*`
   each give `304`. An error returned as a result rather than thrown, such as `[ApiController]`'s

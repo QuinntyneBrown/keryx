@@ -1164,3 +1164,26 @@ redirect; that needs its own decision.
 
 **How earlier lessons worked.** "Await an event with a timeout naming what did arrive" made the
 red explain itself in one line.
+
+### An unchanged page with a next cursor answers 304 (L2-032 AC2)
+
+`GET /v1/articles?limit=3` answered `200` with a new ETag to its own ETag. The ETag hashed the
+body, and the body's `next_cursor` is protected by Data Protection, which encrypts afresh on
+every call. Single articles and last pages, which have no cursor, did answer `304`.
+
+Two fixes were weighed. A deterministic cursor would have changed the cursor's format, and the
+cursors products already hold would have needed a second decoder. Instead the ETag of a page
+(`ICursorPage`) hashes its items with the position its cursor holds. The contract and the
+cursor are unchanged, and the cursor a product cached with the page holds the same position.
+
+What slowed it: nothing much. One theory over the four paged `/v1` lists (articles, events,
+organizations, sources) failed on all four with `(OK, new ETag)` before the change.
+
+Lessons:
+- **A validator must hash what the content means, not bytes that vary by design.** Anything
+  encrypted, signed with a nonce or timestamped in a body breaks a content hash.
+- **Test caching on a page that has a next page.** The earlier test read a single-page list, so
+  the cursor never appeared.
+
+**How earlier lessons worked.** "Check a change Christian Fitness would notice": choosing the
+ETag over the cursor kept the change invisible to a product.
