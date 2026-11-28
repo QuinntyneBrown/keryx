@@ -51,6 +51,7 @@ else rss or website (NewsSearchClient takes the same path for news_query)
     fetcher -> robots : CheckAsync(path)
     robots -> robots : Use cached robots.txt if fetched under 24 h ago (L2-021)
     opt cache missing or stale
+      robots -> robots : Delay on TimeProvider until 1 s since the last request to the host (L2-022)
       robots -> host : GET /robots.txt through the same safe path
       host --> robots : robots.txt or error
     end

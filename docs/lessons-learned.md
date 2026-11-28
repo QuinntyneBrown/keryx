@@ -1133,3 +1133,34 @@ Lessons:
   `HostMeasurements` helper. It was needed again the same day.
 - "A presence check proves the exporter is wired": each meter's `AddMeter` has a mutant that a
   by-name export check kills.
+
+## Fix: API and HTTP defects found by the journey films
+
+The films ran against the real system and found three defects in this group. Each one is a
+slice with its own commit.
+
+### robots.txt is spaced like any other request (L2-022 AC1)
+
+On every host, the feed request went out 16 to 53 ms after `GET /robots.txt`. The requirement
+says "successive requests are at least 1 second apart", but the design had made robots.txt
+part of "the fetch that needed it" and left it unspaced. The design was corrected, not the
+requirement: robots.txt now waits on the host's spacing and records its send time, so the read
+that follows waits a second after it.
+
+What slowed it:
+- Every fetcher test now meets a 1-second spacing timer on a fresh host. The existing tests got
+  one helper (`StepPastSpacingAsync`) that waits for that timer and advances the clock; no test
+  was weakened.
+
+Lessons:
+- **A design's exception to a requirement's rule needs the requirement's words.** "Belongs to
+  the fetch" sounded reasonable but the criterion counts requests to a host, not fetches.
+- **A fake clock makes a missing wait visible.** The red was "No timer due in 00:00:01; created:
+  [00:00:30, ...]": the fetcher never waited at all.
+
+Left over: redirect hops are still not spaced from one another (the design says so). Spacing a
+hop inside the attempt's timeout would make a 30-second Crawl-delay time out a same-host
+redirect; that needs its own decision.
+
+**How earlier lessons worked.** "Await an event with a timeout naming what did arrive" made the
+red explain itself in one line.
