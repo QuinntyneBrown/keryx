@@ -94,8 +94,9 @@ public sealed class ArticleIngestion(IAppDbContext db)
             .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         if (known is not null)
         {
-            // Only the article's own source changes its facts; a merged item seen again is unchanged.
-            if (known.SourceId == source.Id && known.Fingerprint != facts.Fingerprint)
+            // Only the article's own item changes its facts; a merged item seen again, from another
+            // source or from the same source at another address, is unchanged.
+            if (known.SourceId == source.Id && known.Url == facts.Url && known.Fingerprint != facts.Fingerprint)
             {
                 counts.Updated++;
                 return (StagedAction.Update, null);

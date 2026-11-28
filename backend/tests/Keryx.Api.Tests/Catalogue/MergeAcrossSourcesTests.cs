@@ -10,10 +10,11 @@ using static Keryx.Api.Tests.Runs.CollectionRuns;
 namespace Keryx.Api.Tests.Catalogue;
 
 // Acceptance Test
-// Traces to: L2-010 AC1, AC2, AC3; L2-009 AC1
+// Traces to: L2-010 AC1, AC2, AC3; L2-009 AC1; L2-011 AC1
 // Description: One story found through two sources is one article listing both: the same
 // canonical link always merges, and with merging on a headline of the same organization within
-// 14 days that is at least 0.90 alike merges too. A merged item collected again is unchanged.
+// 14 days that is at least 0.90 alike merges too. A merged item collected again is unchanged,
+// also when the same source published it again at a new address, whose provenance entry it keeps.
 public sealed class MergeAcrossSourcesTests
 {
     private const string Feed1 = "https://redeemedrun.ca/feed";
@@ -178,6 +179,42 @@ public sealed class MergeAcrossSourcesTests
         Assert.Equal(1, (await ReadRunAsync(client, inside)).GetProperty("duplicates").GetInt32());
         var late = await ReadRunAsync(client, outside);
         Assert.Equal((1, 0), (late.GetProperty("added").GetInt32(), late.GetProperty("duplicates").GetInt32()));
+    }
+
+    [Fact]
+    public async Task Given_a_source_republishes_an_alike_headline_at_a_new_link_When_it_merges_and_the_feed_is_collected_again_Then_the_rerun_changes_and_counts_nothing_and_both_links_are_in_provenance()
+    {
+        using var factory = new ApiFactory();
+        await StaffClient.SeedAsync(factory);
+        var source = await AddSourceAsync(factory, SourceKind.Rss, Feed1, "Redeemed Run Club", "toronto");
+        factory.Sources.AnswerFeed(Feed1, Feed(Story));
+        await RunAsync(factory);
+        factory.Time.Advance(Interval);
+        // The same source, the same story at a new address: ten words, one changed (0.90).
+        var again = ("Toronto church running club starts spring 10K training for refugees", "https://redeemedrun.ca/news/spring-10k", "Weekly runs.");
+        factory.Sources.AnswerFeed(Feed1, Feed(Story, again));
+        var merged = await RunAsync(factory);
+        factory.Time.Advance(Interval);
+
+        var rerun = await RunAsync(factory);
+
+        using var client = await StaffClient.OpenAsync(factory);
+        var two = await ReadRunAsync(client, merged);
+        Assert.Equal((0, 1, 1), (two.GetProperty("added").GetInt32(), two.GetProperty("duplicates").GetInt32(), two.GetProperty("unchanged").GetInt32()));
+        var three = await ReadRunAsync(client, rerun);
+        Assert.Equal(
+            (0, 0, 0, 2),
+            (three.GetProperty("added").GetInt32(), three.GetProperty("updated").GetInt32(), three.GetProperty("duplicates").GetInt32(), three.GetProperty("unchanged").GetInt32()));
+        var article = Assert.Single(await ReadArticlesAsync(factory, client));
+        // The article keeps the facts of the item it was made from.
+        Assert.Equal((Story.Title, Story.Link), (article.GetProperty("title").GetString(), article.GetProperty("url").GetString()));
+        var provenance = article.GetProperty("provenance").EnumerateArray().ToList();
+        Assert.Equal([(source, Story.Link), (source, again.Item2)], provenance.Select(entry => (entry.GetProperty("source_id").GetString(), entry.GetProperty("url").GetString())));
+        // The new address was first seen by the run that merged it, and seen again by the rerun.
+        var second = provenance[1];
+        Assert.Equal(
+            (factory.Time.GetUtcNow() - Interval, factory.Time.GetUtcNow()),
+            (second.GetProperty("first_seen_at").GetDateTimeOffset(), second.GetProperty("last_seen_at").GetDateTimeOffset()));
     }
 
     private static async Task<List<JsonElement>> ReadArticlesAsync(ApiFactory factory, HttpClient client)

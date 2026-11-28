@@ -1143,7 +1143,10 @@ Defects the journey films found in what a run records, each one slice, test firs
 - a run that failed by throwing, or was interrupted, kept its stages `running` under a Failed
   badge; `Run.Fail` now records each unfinished stage `not_run`;
 - a run in progress served `sources_ok` and `sources_failed` as 0 until it ended; they now count
-  each source as it finishes.
+  each source as it finishes;
+- an alike headline the same source republished at a new link merged, but its link was never put
+  in provenance (one entry per source), so every later run counted it a duplicate again; an
+  entry is now per source and link, and only the article's own item changes its facts.
 
 What slowed it:
 - The design said what the code did ("the articles added or updated"), so neither looked wrong
@@ -1157,6 +1160,9 @@ What slowed it:
 - Counting live broke the Overview test that a failed run reads Sources OK 0: it had held only
   because a failed run's counts were never written. L2-043 AC4 says so in words, so failing now
   clears the source counts on purpose.
+- Recording the second link alone would have swapped one defect for a worse one: the item then
+  matched by identity as the article's own source, so each run "updated" the article to whichever
+  item came last. The mutant that drops the link check shows it (`updated` 1 on the rerun).
 
 Lessons:
 - **Name a count by what its reader is told.** "N new articles available at /v1/articles" is a
@@ -1167,6 +1173,9 @@ Lessons:
   not only its outcome.
 - **A value that is right by accident becomes wrong when its neighbour changes.** Check which
   tests pass only because a field was never written before writing it earlier.
+- **Test the case table's missing row.** The merge tests covered two sources; the same source at
+  two links was the row nobody wrote. When a rule keys on a pair (source, link), test each half
+  changing alone.
 
 **How earlier lessons worked.**
 - "Work expected scores from the weights in the test" (journey 6) gave published, held and
