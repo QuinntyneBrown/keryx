@@ -5,12 +5,17 @@ namespace Keryx.Application.Sources;
 /// <summary>The words the API uses for a source's kind and health (L2-001, L2-004).</summary>
 public static class SourceWords
 {
+    /// <summary>Every kind's word, in the order the API documents them (L2-099 AC9).</summary>
+    public static readonly IReadOnlyList<string> Kinds =
+        [.. new[] { SourceKind.Rss, SourceKind.Ical, SourceKind.Website, SourceKind.Instagram, SourceKind.Eventbrite, SourceKind.NewsQuery }.Select(Kind)];
+
     public static string Kind(SourceKind kind) => kind switch
     {
         SourceKind.Rss => "rss",
         SourceKind.Website => "website",
         SourceKind.Instagram => "instagram",
         SourceKind.Eventbrite => "eventbrite",
+        SourceKind.Ical => "ical",
         SourceKind.NewsQuery => "news_query",
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown source kind."),
     };
@@ -22,6 +27,7 @@ public static class SourceWords
         "website" => SourceKind.Website,
         "instagram" => SourceKind.Instagram,
         "eventbrite" => SourceKind.Eventbrite,
+        "ical" => SourceKind.Ical,
         "news_query" => SourceKind.NewsQuery,
         _ => null,
     };

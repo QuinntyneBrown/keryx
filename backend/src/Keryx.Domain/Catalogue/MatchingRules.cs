@@ -27,6 +27,26 @@ public static class ItemUrl
         return $"{uri.Scheme}://{uri.Host.ToLowerInvariant()}{port}{uri.AbsolutePath.TrimEnd('/')}{query}";
     }
 
+    /// <summary>The longest link an item may have.</summary>
+    public const int MaxLength = 2048;
+
+    /// <summary>
+    /// The link of an item with no page of its own, within the page it was published in: that
+    /// page's canonical link with the item's key as its fragment (RFC 3986 §3.5), such as a
+    /// calendar's address and an event's UID (L2-099 AC5). Null when either is missing or the
+    /// result is longer than <see cref="MaxLength"/>.
+    /// </summary>
+    public static string? Keyed(string? canonical, string key)
+    {
+        if (canonical is null || string.IsNullOrWhiteSpace(key))
+        {
+            return null;
+        }
+
+        var keyed = $"{canonical}#{Uri.EscapeDataString(key)}";
+        return keyed.Length <= MaxLength ? keyed : null;
+    }
+
     private static bool IsTracking(string name) =>
         name.StartsWith("utm_", StringComparison.OrdinalIgnoreCase) ||
         name.Equals("fbclid", StringComparison.OrdinalIgnoreCase) ||

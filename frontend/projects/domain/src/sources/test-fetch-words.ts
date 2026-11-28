@@ -15,6 +15,7 @@ const ITEMS: Record<SourceKind, readonly [string, string]> = {
   website: ['event page', 'event pages'],
   instagram: ['post', 'posts'],
   eventbrite: ['event', 'events'],
+  ical: ['event', 'events'],
   news_query: ['article', 'articles'],
 };
 

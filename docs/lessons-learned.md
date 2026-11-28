@@ -1550,3 +1550,74 @@ Lessons:
 **How earlier lessons worked.**
 - "A new default in a shared flow means running the whole suite" found the three Runs specs in
   one run.
+
+## Calendar sources (L2-099)
+
+Real church calendars publish iCalendar, not the RSS event module events were first read from, so
+Keryx collected no real dated event. A calendar is now a source of kind `ical`
+([ADR 0022](adr/0022-calendars-are-a-source-kind-of-their-own.md)). The backend slice adds the
+kind, a bounded parser of Keryx's own, and the `/v1/sources` kind list in OpenAPI.
+
+What slowed it:
+- **A time zone's rules moved under the test.** A case expected Vancouver at UTC−8 in December;
+  the platform's tz data has British Columbia on permanent UTC−7. Expected offsets came from
+  memory, not from the data the code reads.
+- **Two expected values not worked from the fixture.** Links are served in canonical form, so a
+  calendar's `…/park/` is served as `…/park`; and `event_id` is on an article's detail, not on
+  the list.
+- **The real example asks not to be indexed.** Little Trinity's calendar is answered with
+  `X-Robots-Tag: noindex, nofollow`, so under L2-080 AC4 it stores nothing. Fetching the real
+  source once, headers and all, before promising a result found this before the report did.
+
+Lessons:
+- **Read a real sample of a format before writing its parser.** The Little Trinity export showed
+  `VTIMEZONE` blocks with `DTSTART` lines, `TZID=UTC`, all-day dates, events with no
+  `LOCATION`, folded lines, and a `DTSTAMP` that changes on every export. Each became a test row.
+- **Never read a field the exporter rewrites on every export as a fact.** `DTSTAMP` would have
+  made every rerun an update; `CREATED` is stable.
+- **A rule that needs a zone the parser does not have can be made conservative.** A floating time
+  has ended only once it has ended at UTC−12, so the parser needs no region and never drops an
+  event that is still on somewhere.
+- **In a test, pick zones by rules the test can state.** Use a zone whose offset in that season is
+  not in question, or work the expected value from `TimeZoneInfo`.
+
+The admin slice offers "iCalendar" as the fifth Type choice and as a kind chip, with its own
+`calendar-days` icon. The mocks (21 states holding the chips, 5 holding the Type choices) and
+the iconography page changed first. iCalendar goes after Eventbrite in both lists, so the
+keyboard order and the positions existing specs rely on stay the same. The fifth card wraps
+onto its own row in the four-column choice grid; the design system's grid was left alone.
+The initial total is unchanged at 253.65 kB raw (+0.09 kB transferred for the new icon case).
+
+**How earlier lessons worked.**
+- "A test that never failed proves nothing": the acceptance test was red twice for the expected
+  reasons (`400` for an unknown kind, then 0 added), and 13 mutants of the parser and its wiring
+  were each killed by a named test.
+- "Run `dotnet format --verify-no-changes` with the Release build before every push" was run
+  before the commit and passed first time.
+
+**Calendar sources, follow-up slices.** The coordinator found a real calendar Keryx may read
+(ChurchSuite), which asked four questions of the slice.
+
+- *robots.txt `Allow` and `*` (L2-021 AC6).* ChurchSuite's `Disallow: /` with
+  `Allow: /ical/*.ics*` was already read correctly: the new test passed at once. It was proved
+  by breaking the rule three ways (no `Allow`, a literal `*`, first match instead of longest),
+  each failing it. Lesson: **a "verify it works" request still gets a test, and a test that
+  passes at once gets its mutants before it is trusted.**
+- *A fold inside a character (L2-099 AC3).* RFC 5545 folds at octets, and ChurchSuite splits a
+  no-break space (`C2` | CRLF space | `A0`). Decoding first turned it into two `U+FFFD`; the
+  fetcher now unfolds a calendar's octets before decoding. Lesson: **when a format is defined
+  on octets, do its octet-level steps before decoding text.** The red came from the real fetcher,
+  not the string-based parser tests, which never see the bytes.
+- *Events with no page (L2-099 AC5).* ChurchSuite's 850 events carry a `UID` and no `URL`, so the
+  first rule rejected all of them. Each is now linked to the calendar it came from, with its
+  `UID` as the fragment; the fragment keeps every link distinct, so identity by link is identity
+  by `UID` without touching canonicalization or the schema. Lesson: **when a record has no
+  page of its own, link it to the page it was read from and tell it apart there, rather than
+  inventing a page or dropping the fact.** A fixture event about "gentle fitness" was held for
+  review in `global`, so its fixture was given the words the test is not about, not the rule.
+- *A test fetch of a `noindex` source (L2-002 AC5).* The fetcher marks such a response and
+  leaves its body unread; the test fetch then parsed the empty body and reported
+  `invalid_content`, a reason L2-002 AC2 keeps for errors and L2-023 for content of the wrong
+  type or size. It now reports the source reachable with nothing found, as a run treats it.
+  Lesson: **when a flag means "do not read the body", every reader of the result must check
+  it, not only the one that set it.**

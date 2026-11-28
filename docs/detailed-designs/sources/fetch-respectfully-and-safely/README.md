@@ -89,7 +89,7 @@ handler or stage opens its own connection.
   source's kind expects, and does not parse an unexpected type. It reads the decompressed stream
   and stops at 5 MB of expanded content. Both cases fail with `invalid_content`. The accepted types are:
   `rss` `application/rss+xml`, `application/atom+xml`, `application/rdf+xml`, `application/xml`,
-  `text/xml`; `website` `text/html`, `application/xhtml+xml`; `instagram` and `eventbrite`
+  `text/xml`; `ical` `text/calendar`; `website` `text/html`, `application/xhtml+xml`; `instagram` and `eventbrite`
   `application/json`. A response with no `Content-Type` is not parsed.
 - **`RssFeedParser` and `HtmlPageParser`** (`IFeedParser`) — parse with
   `DtdProcessing.Prohibit` and no `XmlResolver`, so no DTD is processed and no entity is resolved.

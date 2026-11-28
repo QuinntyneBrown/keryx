@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-064, L2-074
+// Traces to: L2-064, L2-074; L2-099 AC10
 // Description: Staff open "Add a source" from Sources, fill it and close it
 
 import { expect, test, type ApiHandlers } from '../fixtures/test';
@@ -93,7 +93,13 @@ test.describe('Add a source', () => {
       );
       await expect(dialog.title).toHaveText('Add a source');
       await expect(dialog.typeLegend).toHaveText('Type');
-      expect(await dialog.typeLabels()).toEqual(['RSS', 'Website', 'Instagram', 'Eventbrite']);
+      expect(await dialog.typeLabels()).toEqual([
+        'RSS',
+        'Website',
+        'Instagram',
+        'Eventbrite',
+        'iCalendar',
+      ]);
       await expect(dialog.type('RSS')).toBeChecked();
       await expect(dialog.urlLabel).toHaveText('URL');
       await expect(dialog.url).toBeFocused();
@@ -414,6 +420,51 @@ test.describe('Add a source', () => {
     await expect(dialog.hint).toHaveText('The test fetch runs once the URL is valid.');
     await expect(dialog.hint).toHaveClass(/alert--neutral/);
     expect(tests).toHaveLength(1);
+  });
+
+  test('adds a church calendar as an iCalendar source, its events counted by the test', async ({
+    page,
+    api,
+  }) => {
+    answerSourcesScreen(api);
+    const tests: unknown[] = [];
+    api.on('POST', '/admin/v1/sources/test', (request) => {
+      tests.push(request.postDataJSON());
+      return { json: { reachable: true, reason: null, items_found: 2, items_relevant: 1 } };
+    });
+    const posts: unknown[] = [];
+    api.on('POST', '/admin/v1/sources', (request) => {
+      posts.push(request.postDataJSON());
+      return {
+        status: 201,
+        json: { ...ADDED, kind: 'ical', address: 'https://littletrinity.org/events/?ical=1' },
+      };
+    });
+    const sources = new SourcesPage(page);
+    const dialog = new AddSourceDialog(page);
+    await sources.open();
+    await sources.addSource.click();
+    await dialog.type('iCalendar').check();
+    await dialog.url.fill('https://littletrinity.org/events/?ical=1');
+
+    await dialog.organisation.focus();
+
+    await expect(dialog.hint).toHaveText('Test fetch found 2 events — 1 looks relevant.');
+    expect(tests).toEqual([{ kind: 'ical', address: 'https://littletrinity.org/events/?ical=1' }]);
+
+    await dialog.organisation.fill('Little Trinity Anglican Church');
+    await dialog.region.selectOption({ label: 'Toronto' });
+    await dialog.submit.click();
+
+    await expect(dialog.root).toHaveCount(0);
+    expect(posts).toEqual([
+      {
+        kind: 'ical',
+        address: 'https://littletrinity.org/events/?ical=1',
+        organization_name: 'Little Trinity Anglican Church',
+        region: 'toronto',
+      },
+    ]);
   });
 
   // L2-064 AC5 and notifications/source-toast/warning.html.

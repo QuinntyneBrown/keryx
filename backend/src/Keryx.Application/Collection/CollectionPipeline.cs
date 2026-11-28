@@ -35,8 +35,7 @@ public sealed class CollectionPipeline(
     internal const int ChannelCapacity = 16;
 
     /// <summary>The kinds read over plain HTTP; the platform kinds and news queries need clients not built yet.</summary>
-    /// <summary>The kinds of source a run fetches; the rest are read by other means.</summary>
-    internal static readonly SourceKind[] Fetchable = [SourceKind.Rss, SourceKind.Website];
+    internal static readonly SourceKind[] Fetchable = [SourceKind.Rss, SourceKind.Ical, SourceKind.Website];
 
     public async Task<RunCounts> ExecuteAsync(Run run, CancellationToken cancellationToken)
     {
@@ -92,7 +91,7 @@ public sealed class CollectionPipeline(
             var at = time.GetUtcNow();
             var parseStarted = time.GetTimestamp();
             // A page that asks not to be indexed yields nothing, and is not a failure (L2-080 AC4).
-            var feed = !result.Succeeded || result.NotModified || result.NoIndex ? null : parser.Parse(source.Kind, result.Content);
+            var feed = !result.Succeeded || result.NotModified || result.NoIndex ? null : parser.Parse(source.Kind, result.Content, new Uri(source.Address));
             parseTicks += time.GetTimestamp() - parseStarted;
             var sourceFailed = !result.Succeeded || (!result.NotModified && !result.NoIndex && feed is null);
             if (sourceFailed)
