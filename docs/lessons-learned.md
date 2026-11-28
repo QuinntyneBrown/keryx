@@ -1176,3 +1176,34 @@ Lessons:
 **How earlier lessons worked.** "Prove absence by exact keys" became `toHaveCount(0)` on the
 notice together with `state` being null in the address, so the test says which state is shown
 and why.
+
+## Films fix: Articles beside its panel at 1024 px
+
+At 1024 px with an article open, titles broke inside words ("Sharpens" as "Shar / pens") and
+Status fell off the table's edge. Two causes:
+- `overflow-wrap: anywhere` on the title and its line lets a word break anywhere, so the table's
+  automatic layout counts each word as a letter wide and gives the title column almost nothing.
+  `break-word` breaks a word only when it cannot fit, and the column keeps its longest word.
+- The design system hides `table__optional` columns and shows `table__context` while the panel
+  is open between 1024 and 1535 px, but the library's table had neither. Its selector
+  (`.app__main--split .table__optional`) cannot cross the component's encapsulation, so the
+  table takes a `split` input (`table--split`) and a column an `optional` flag.
+
+At exactly 1024 px the mock itself is wider than its wrapper by 42 px; the app is now 23 px
+wider (a "Needs review" badge), so the wrapper scrolls, as the design system allows, until about
+1045 px. Making it fit at 1024 would need a design change (one density only, per the table page),
+so it is left for a decision.
+
+What slowed it: the first test asserted that nothing overflows at 1024 px, which the mock does
+not meet either. Measuring the mock with the same script settled what "as the mock says" means.
+
+Lessons:
+- **Measure the mock with the test's own check before asserting a layout.** It shows whether the
+  test asks for more than the design does.
+- **`overflow-wrap: anywhere` changes a table's column widths, not only its wrapping.** Use
+  `break-word` in a table cell; `anywhere` is for blocks whose width is fixed.
+- **A design-system rule written against an ancestor class needs an input in an encapsulated
+  component.** Read each such selector when building the component.
+
+**How earlier lessons worked.** "Check screens against the richest mock and every input value"
+(AGENTS.md) would have caught this in journey 11: the 1024 px split was never shot.

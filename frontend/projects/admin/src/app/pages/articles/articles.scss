@@ -27,7 +27,7 @@
   font: var(--text-label);
   line-height: var(--line-height-snug);
   text-decoration: none;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .articles__title:hover {
@@ -46,7 +46,18 @@
   margin-top: var(--space-0-5);
   color: var(--color-fg-muted);
   font: var(--text-caption);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+// Category and Region as a line under the title while the panel hides their columns.
+.articles__context {
+  display: none;
+}
+
+@media (min-width: 64rem) and (max-width: 95.99rem) {
+  .articles--split .articles__context {
+    display: block;
+  }
 }
 
 .articles__stacked {

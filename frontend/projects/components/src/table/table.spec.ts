@@ -17,6 +17,7 @@ interface Row {
       [rows]="rows"
       [rowKey]="key"
       [cells]="{ name: nameCell, count: countCell }"
+      [split]="split"
     />
     <ng-template #nameCell let-row>{{ row.name }}</ng-template>
     <ng-template #countCell let-row>{{ row.count }}</ng-template>
@@ -32,6 +33,7 @@ class Host {
     { id: 'b', name: 'Second', count: 2 },
   ];
   key = (row: unknown) => (row as Row).id;
+  split = false;
 }
 
 function render(inputs: Partial<Host> = {}) {
@@ -79,5 +81,19 @@ describe('Table', () => {
     const head = host.querySelector('thead th') as HTMLElement;
     expect(head.className).toBe('table__col-actions');
     expect(head.querySelector('.visually-hidden')?.textContent).toBe('Actions');
+  });
+
+  it('marks an optional column, and the table beside a detail panel as split', () => {
+    const columns: TableColumn[] = [
+      { key: 'name', label: 'Thing', primary: true },
+      { key: 'count', label: 'Count', wide: true, optional: true },
+    ];
+    const alone = render({ columns });
+    expect(alone.querySelector('table')?.className).toBe('table');
+    expect(alone.querySelector('thead th:last-child')?.className).toBe('from-lg table__optional');
+    expect(alone.querySelector('tbody td:last-child')?.className).toBe('from-lg table__optional');
+
+    const split = render({ columns, split: true });
+    expect(split.querySelector('table')?.className).toBe('table table--split');
   });
 });

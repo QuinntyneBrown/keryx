@@ -91,7 +91,11 @@ The slice runs from the routed Articles page to three admin read endpoints.
 - **`Table`** (`table`, `table-wrap`; elements `table__primary`, `table__title`, `table__sub`,
   `table__context`, `table__stacked`, `table__muted`, `table__nowrap`, `table__optional`) —
   caption "Articles, newest first"; columns Article (title with `dir="auto"`, "organization ·
-  age"), Category, Region, Relevance and Status. The selected row carries
+  age"), Category, Region, Relevance and Status. With the panel beside the list, between 1024
+  and 1535 px, the table is `split` (`table--split`): Category and Region are `optional` columns
+  that hide, and a `table__context` line under the title gives "Region · Category". Titles
+  break only between words (`overflow-wrap: break-word`), so a long word that still does not
+  fit scrolls the table's wrapper, never the page. The selected row carries
   `aria-selected="true"`. Below 768 px each row is stacked (title, organization and age, then
   status, region and category) and stays a table to assistive technology.
 - **`TableFooter`** (`table-footer`) and **`Pagination`** (`pagination`) — "Showing 1–10 of
