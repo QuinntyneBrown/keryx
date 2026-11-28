@@ -55,7 +55,11 @@ export class ScheduleStore {
       clearInterval(clock);
       this.controller.abort();
     });
-    this.watcher.onEnd((run) => this.announce(run), destroyRef);
+    this.watcher.onEnd((run) => {
+      this.announce(run);
+      // The run may have found sources failing, or recovered some: the Runs badge reads them.
+      this.refresh();
+    }, destroyRef);
   }
 
   /**

@@ -85,7 +85,8 @@ person endpoint of the staff sign-in design (`L2-039`).
   `count` and its words as `countLabel`. `NavLink` draws the design system's markup: the digit
   `aria-hidden`, then the words as visually hidden text (", 2 failing sources"), so the link
   reads "Runs, 2 failing sources". The count is as fresh as the schedule: read when the shell
-  opens, when the next collection's time passes and after a save that changes the interval.
+  opens, when the next collection's time passes, when the watcher says a collection ended
+  (`onEnd`) and after a save that changes the interval.
 
 **Frontend — `frontend/projects/components`** (presentation only, inputs and outputs, `OnPush`,
 one encapsulated BEM stylesheet each, selector prefix `kx-`)
