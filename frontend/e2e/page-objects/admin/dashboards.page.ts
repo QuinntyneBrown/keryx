@@ -70,6 +70,27 @@ export class DashboardsPage {
     return this.page.title();
   }
 
+  /** The card's state title ("Not available yet", "This card didn’t load") and its sentence. */
+  cardState(title: string): Locator {
+    return this.card(title).locator('.dash-card__state-title');
+  }
+
+  cardStateText(title: string): Locator {
+    return this.card(title).locator('.dash-card__state .dash-card__meta');
+  }
+
+  /** How many columns the bento lays its cards in. */
+  columns(): Promise<number> {
+    return this.bento.evaluate(
+      (grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+    );
+  }
+
+  /** Whether the page scrolls sideways. */
+  scrollsSideways(): Promise<boolean> {
+    return this.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  }
+
   /** Each item's size, in the order of the page. */
   sizes(): Promise<(string | null)[]> {
     return this.items.evaluateAll((items) => items.map((item) => item.getAttribute('data-size')));

@@ -1,0 +1,43 @@
+@if (placeholder()) {
+  <section class="dash-card" [attr.data-size]="size()" aria-hidden="true">
+    <div class="dash-card__body">
+      <ng-container [ngTemplateOutlet]="skeleton" />
+    </div>
+  </section>
+} @else {
+  @let shown = body();
+  <section
+    class="dash-card"
+    [attr.data-size]="size()"
+    [attr.aria-labelledby]="headingId()"
+    [attr.aria-busy]="shown.kind === 'loading' || shown.kind === 'waiting' || null"
+  >
+    <div class="dash-card__head">
+      <h2 class="dash-card__title" [attr.id]="headingId()">{{ heading() }}</h2>
+    </div>
+    @switch (shown.kind) {
+      @case ('loading') {
+        <div class="dash-card__body"><ng-container [ngTemplateOutlet]="skeleton" /></div>
+      }
+      @case ('unavailable') {
+        <div class="dash-card__body">
+          <div class="dash-card__state">
+            <p class="dash-card__state-title"><kx-icon name="info" size="sm" />Not available yet</p>
+            <p class="dash-card__meta">This card’s data arrives in an update to Keryx Admin.</p>
+          </div>
+        </div>
+      }
+      @default {
+        <div class="dash-card__body"></div>
+      }
+    }
+  </section>
+}
+<ng-template #skeleton>
+  <div class="dash-card__skeleton" aria-hidden="true">
+    <kx-skeleton shape="title" />
+    @for (width of lines(); track $index) {
+      <kx-skeleton [width]="width" />
+    }
+  </div>
+</ng-template>

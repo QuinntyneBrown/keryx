@@ -1,9 +1,11 @@
 import { Component, computed, DestroyRef, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DASHBOARDS_API } from '@kx/api';
-import { Badge, Btn, Empty, Icon, PageBody, PageHeader } from '@kx/components';
+import { Badge, Bento, Btn, DashCard, Empty, Icon, PageBody, PageHeader } from '@kx/components';
+import { DEFAULT_LAYOUT_SIZES } from '@kx/domain';
 import { DashboardsStore } from '../../dashboards/dashboards-store';
 import { HttpDashboardsApi } from '../../dashboards/http-dashboards-api';
+import { CardHost } from './card-host/card-host';
 
 /**
  * Dashboards (docs/mocks/pages/dashboards/): the person's own dashboard of cards (L2-100). The
@@ -13,7 +15,7 @@ import { HttpDashboardsApi } from '../../dashboards/http-dashboards-api';
  */
 @Component({
   selector: 'kx-dashboards',
-  imports: [Badge, Btn, Empty, Icon, PageBody, PageHeader],
+  imports: [Badge, Bento, Btn, CardHost, DashCard, Empty, Icon, PageBody, PageHeader],
   templateUrl: './dashboards.html',
   styleUrl: './dashboards.scss',
   providers: [{ provide: DASHBOARDS_API, useClass: HttpDashboardsApi }, DashboardsStore],
@@ -35,6 +37,20 @@ export default class Dashboards {
     () =>
       this.store.state() !== 'not_found' &&
       (this.store.dashboard()?.is_default ?? this.store.summary()?.is_default ?? false),
+  );
+
+  /** The grid's name: "<dashboard name> cards". */
+  protected readonly label = computed(() => `${this.heading()} cards`);
+
+  /**
+   * While the dashboard loads, one skeleton per card in its saved sizes from the list, or the
+   * default layout's when the list is slower (L2-109 AC1).
+   */
+  protected readonly skeletons = computed(() =>
+    (this.store.summary()?.sizes ?? DEFAULT_LAYOUT_SIZES).map((size, index) => ({
+      id: `skeleton-${index}`,
+      size,
+    })),
   );
 
   constructor() {

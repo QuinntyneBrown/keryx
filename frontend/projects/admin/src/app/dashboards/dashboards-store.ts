@@ -63,29 +63,24 @@ export class DashboardsStore {
   }
 
   /**
-   * Reads the list and the dashboard `id` in parallel and shows their answers together, so a
-   * retry's error stays until both are in. The page state follows the dashboard's answer.
+   * Reads the list and the dashboard `id` in parallel; the page state follows the dashboard's
+   * answer, and a retry's error stays until both are in.
    */
   async open(id: string): Promise<void> {
     this.wanted.set(id);
     if (this.dashboard()?.id !== id) this.dashboard.set(null);
     const signal = this.begin();
     try {
-      // The list names the dashboard and gives its sizes, even when the dashboard fails; its
-      // failure alone costs nothing more.
+      // The list names the dashboard and gives its sizes as soon as it answers, so a slow
+      // dashboard's header and skeletons have them (L2-109 AC1); its failure alone costs nothing.
       const listed = this.api.list(signal).then(
-        (list) => (signal.aborted ? null : list),
-        () => null,
-      );
-      const [list, shown] = await Promise.all([listed, this.api.get(id, signal)]).catch(
-        async (error: unknown) => {
-          const list = await listed;
-          if (list) this.list.set(list);
-          throw error;
+        (list) => {
+          if (!signal.aborted) this.list.set(list);
         },
+        () => undefined,
       );
+      const [, shown] = await Promise.all([listed, this.api.get(id, signal)]);
       if (signal.aborted) return;
-      if (list) this.list.set(list);
       this.dashboard.set(shown);
       this.state.set('ready');
     } catch (error) {
