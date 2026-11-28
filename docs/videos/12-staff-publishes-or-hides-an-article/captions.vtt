@@ -1,0 +1,79 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:06.975
+When the score gets it wrong, staff publish or hide an article themselves.
+
+00:00:10.324 --> 00:00:14.903
+This story scored point four eight, under the threshold of point six: held for
+
+00:00:14.903 --> 00:00:16.553
+review, and not served.
+
+00:00:20.647 --> 00:00:26.021
+Publish, from its panel: the badge reads Published, Needs review drops to one, and a
+
+00:00:26.021 --> 00:00:31.139
+notification offers Undo. A product asking for articles now gets eight, this one
+
+00:00:31.139 --> 00:00:32.143
+among them.
+
+00:00:36.133 --> 00:00:41.351
+Hide from API works the other way. A published Temple Fit story is hidden: the
+
+00:00:41.351 --> 00:00:45.665
+product's list drops to seven, and its id answers not found.
+
+00:00:49.038 --> 00:00:53.694
+Undo, pressed while the notification is up, puts it back as it was: published,
+
+00:00:53.694 --> 00:00:56.143
+decided by the system, served again.
+
+00:01:01.942 --> 00:01:07.556
+Undo is offered once, in the session that decided. Left alone, the notification goes
+
+00:01:07.556 --> 00:01:13.104
+after eight seconds. A second undo is refused, and another session is never offered
+
+00:01:13.104 --> 00:01:13.671
+one.
+
+00:01:17.428 --> 00:01:22.209
+The next run collects that story again, still under the threshold. Staff's decision
+
+00:01:22.209 --> 00:01:23.546
+stands: published.
+
+00:01:27.751 --> 00:01:32.604
+On a phone or a tablet the panel fills the screen, its two actions at the bottom.
+
+00:01:38.075 --> 00:01:43.005
+What the tests prove: every decision, its one undo, and that a run never overrules
+
+00:01:43.005 --> 00:01:43.666
+staff.
+
+00:01:48.399 --> 00:01:53.536
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:53.536 --> 00:01:59.146
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:59.146 --> 00:02:00.595
+around the world.
+
+00:02:00.940 --> 00:02:04.192
+It is an API first, with no public website:
+
+00:02:04.537 --> 00:02:09.584
+background workers search daily and add or update records, other products (such as
+
+00:02:09.584 --> 00:02:13.208
+Christian Fitness) call the API for what they publish,
+
+00:02:13.553 --> 00:02:18.973
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:18.973 --> 00:02:20.478
+run minor queries.

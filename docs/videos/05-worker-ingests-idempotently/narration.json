@@ -1,0 +1,32 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    { "id": "hook", "bars": 4, "lines": ["Collect the same feeds again, and Keryx stores nothing twice."] },
+    { "id": "first", "bars": 4, "lines": ["Run one: three sources, eleven items, eleven new articles."] },
+    { "id": "again", "bars": 6, "lines": ["Run two: nothing changed at any site. Added zero, updated zero, unchanged eleven. The articles table holds eleven before, and eleven after."] },
+    { "id": "corrected", "bars": 6, "lines": ["Then Temple Fit corrects one summary. Run three counts one update: the same article, the same first seen, a later last seen, and the new words."] },
+    { "id": "repost", "bars": 7, "lines": ["A network reposts the 5K story, its link carrying tracking parameters. Without them, it is the same address: one duplicate, not a second article. And a link that is not a web address is rejected."] },
+    { "id": "provenance", "bars": 5, "lines": ["The 5K stays one record, and its provenance names both sources, each with the address it read and when."] },
+    { "id": "ledger", "bars": 6, "lines": ["The same headline at a new address merges into the story it repeats. Five runs side by side: after the first, only real changes count."] },
+    { "id": "proof", "bars": 4, "lines": ["What the tests prove: reruns change nothing, tracking is ignored, and every record keeps its sources."] },
+    { "id": "close", "bars": 14, "lines": [
+      { "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+        "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world." },
+      "It is an API first, with no public website:",
+      { "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+        "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish," },
+      "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+    ] }
+  ]
+}

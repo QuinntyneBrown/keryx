@@ -1,0 +1,32 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    { "id": "hook", "bars": 4, "lines": ["Each product reads Keryx with a key of its own, made and ended on one screen."] },
+    { "id": "dialog", "bars": 5, "lines": ["New API key asks for the product's name and its scopes. With nothing entered, Create key sends nothing, and says why."] },
+    { "id": "created", "bars": 5, "lines": ["Christian Fitness gets articles and events. The whole key appears this once, with Copy beside it."] },
+    { "id": "stored", "bars": 6, "lines": ["Reload, and it's gone. The list shows its first twelve characters; the database keeps those and a hash, and no column holds the key."] },
+    { "id": "calls", "bars": 7, "lines": ["Sent as a bearer token, the key reads two articles. The same name twice is refused. A second key, for articles only, asks for events: four oh three, insufficient scope."] },
+    { "id": "revoke", "bars": 7, "lines": ["Revoke asks first, and says it can't be undone. Confirmed, the row is marked revoked. The key's very next request gets four oh one, and so does a request with no key."] },
+    { "id": "widths", "bars": 4, "lines": ["On a phone, each row keeps its key's first characters."] },
+    { "id": "proof", "bars": 4, "lines": ["What the tests prove: shown once, stored as a hash, refused when revoked."] },
+    { "id": "close", "bars": 14, "lines": [
+      { "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+        "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world." },
+      "It is an API first, with no public website:",
+      { "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+        "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish," },
+      "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+    ] }
+  ]
+}

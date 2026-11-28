@@ -1,0 +1,70 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:06.328
+Collect the same feeds again, and Keryx stores nothing twice.
+
+00:00:10.324 --> 00:00:14.344
+Run one: three sources, eleven items, eleven new articles.
+
+00:00:20.647 --> 00:00:26.454
+Run two: nothing changed at any site. Added zero, updated zero, unchanged eleven.
+
+00:00:26.454 --> 00:00:30.841
+The articles table holds eleven before, and eleven after.
+
+00:00:36.133 --> 00:00:41.369
+Then Temple Fit corrects one summary. Run three counts one update: the same article,
+
+00:00:41.369 --> 00:00:45.285
+the same first seen, a later last seen, and the new words.
+
+00:00:51.618 --> 00:00:57.268
+A network reposts the 5K story, its link carrying tracking parameters. Without them,
+
+00:00:57.268 --> 00:01:02.851
+it is the same address: one duplicate, not a second article. And a link that is not
+
+00:01:02.851 --> 00:01:04.900
+a web address is rejected.
+
+00:01:09.685 --> 00:01:14.426
+The 5K stays one record, and its provenance names both sources, each with the
+
+00:01:14.426 --> 00:01:16.265
+address it read and when.
+
+00:01:22.590 --> 00:01:28.069
+The same headline at a new address merges into the story it repeats. Five runs side
+
+00:01:28.069 --> 00:01:31.670
+by side: after the first, only real changes count.
+
+00:01:38.075 --> 00:01:42.853
+What the tests prove: reruns change nothing, tracking is ignored, and every record
+
+00:01:42.853 --> 00:01:44.202
+keeps its sources.
+
+00:01:48.399 --> 00:01:53.536
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:53.536 --> 00:01:59.146
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:59.146 --> 00:02:00.595
+around the world.
+
+00:02:00.940 --> 00:02:04.192
+It is an API first, with no public website:
+
+00:02:04.537 --> 00:02:09.584
+background workers search daily and add or update records, other products (such as
+
+00:02:09.584 --> 00:02:13.208
+Christian Fitness) call the API for what they publish,
+
+00:02:13.553 --> 00:02:18.973
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:18.973 --> 00:02:20.478
+run minor queries.

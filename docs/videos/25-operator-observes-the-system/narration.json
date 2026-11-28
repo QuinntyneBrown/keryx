@@ -1,0 +1,91 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "bars": 4,
+      "lines": [
+        "Keryx shows an operator what it is doing, and nothing private."
+      ]
+    },
+    {
+      "id": "exported",
+      "bars": 5,
+      "lines": [
+        {
+          "text": "The API and the worker send traces, metrics and logs over O T L P to the operator's collector: here, a stand-in.",
+          "caption": "The API and the worker send traces, metrics and logs over OTLP to the operator's collector: here, a stand-in."
+        }
+      ]
+    },
+    {
+      "id": "trace",
+      "bars": 7,
+      "lines": [
+        "One collection run is one trace. Under it, a span per stage: five stages stream together, then publish. Under fetch, a span per source, named by its id, not its address. The slow one stands out."
+      ]
+    },
+    {
+      "id": "runs",
+      "bars": 4,
+      "lines": [
+        "It is the run staff see on Runs: eighteen new, three sources failed."
+      ]
+    },
+    {
+      "id": "metrics",
+      "bars": 6,
+      "lines": [
+        "Metrics count each run: its duration by outcome; items added, updated and unchanged; sources failed; and every fetch's time, by source id."
+      ]
+    },
+    {
+      "id": "requests",
+      "bars": 6,
+      "lines": [
+        "A product's requests are measured by route template and client. Asked without a key, the answer's trace id is the trace of its span and its warning."
+      ]
+    },
+    {
+      "id": "private",
+      "bars": 6,
+      "lines": [
+        "Then search all of it: the alert address, the key and its prefix, the query string, a title, the cookie. Not one match."
+      ]
+    },
+    {
+      "id": "proof",
+      "bars": 4,
+      "lines": [
+        "What the tests prove: route templates, one trace per run, and no secret in any line."
+      ]
+    },
+    {
+      "id": "close",
+      "bars": 14,
+      "lines": [
+        {
+          "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+          "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world."
+        },
+        "It is an API first, with no public website:",
+        {
+          "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+          "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish,"
+        },
+        "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+      ]
+    }
+  ]
+}

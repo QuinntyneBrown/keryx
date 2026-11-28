@@ -1,0 +1,76 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:06.524
+Another product asks Keryx what is coming up, and who is behind it.
+
+00:00:10.324 --> 00:00:15.297
+There is no screen for this. Christian Fitness sends its key to the API, and reads
+
+00:00:15.297 --> 00:00:16.325
+three lists.
+
+00:00:20.647 --> 00:00:26.244
+The events list holds only what is still to come, soonest first: the youth clinic,
+
+00:00:26.244 --> 00:00:31.705
+the Redeemer 5K, then Ride for Refuge. Each with its start in UTC, its zone, its
+
+00:00:31.705 --> 00:00:33.575
+place and organization.
+
+00:00:36.133 --> 00:00:42.135
+The club's feed says eight in the morning, Toronto time. Keryx serves 13:00 UTC.
+
+00:00:46.457 --> 00:00:51.928
+A product can narrow the list. A range of dates leaves only the 5K. Oakville, or
+
+00:00:51.928 --> 00:00:57.535
+Covenant Cycling's id, leaves its two events. And a fun run held three days ago is
+
+00:00:57.535 --> 00:01:02.075
+stored, and readable by its id, but never listed as coming up.
+
+00:01:04.523 --> 00:01:09.635
+Organizations come once each, by name, with a kind read from the name: a club, a
+
+00:01:09.635 --> 00:01:13.513
+gym, a church. A name with none of those words is other.
+
+00:01:17.428 --> 00:01:22.184
+Sources come with four fields only: never their health, their address, or a query's
+
+00:01:22.184 --> 00:01:22.828
+words.
+
+00:01:27.751 --> 00:01:32.469
+A key that may read only articles is refused here, and told which scope it lacks.
+
+00:01:38.075 --> 00:01:43.169
+What the tests prove: upcoming events only, four public fields, and a scope for each
+
+00:01:43.169 --> 00:01:43.772
+list.
+
+00:01:48.399 --> 00:01:53.536
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:53.536 --> 00:01:59.146
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:59.146 --> 00:02:00.595
+around the world.
+
+00:02:00.940 --> 00:02:04.192
+It is an API first, with no public website:
+
+00:02:04.537 --> 00:02:09.584
+background workers search daily and add or update records, other products (such as
+
+00:02:09.584 --> 00:02:13.208
+Christian Fitness) call the API for what they publish,
+
+00:02:13.553 --> 00:02:18.973
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:18.973 --> 00:02:20.478
+run minor queries.

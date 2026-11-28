@@ -1,0 +1,95 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "bars": 4,
+      "lines": [
+        "Staff change how Keryx collects, and the whole app follows."
+      ]
+    },
+    {
+      "id": "open",
+      "bars": 4,
+      "lines": [
+        "Settings opens in five sections. Collection runs every six hours."
+      ]
+    },
+    {
+      "id": "words",
+      "bars": 6,
+      "lines": [
+        "Three hours is chosen. Exclude opens a dialog: casino is refused, it is already there; bootcamp joins, marked new. The threshold moves to point six five."
+      ]
+    },
+    {
+      "id": "invalid",
+      "bars": 4,
+      "lines": [
+        "A timeout of zero, and an address with no domain: nothing is sent."
+      ]
+    },
+    {
+      "id": "saved",
+      "bars": 6,
+      "lines": [
+        "Save changes: one request, and the bar confirms every three hours, next at nine. Runs, opened from that bar, still said six hours, until the page was reloaded."
+      ]
+    },
+    {
+      "id": "effect",
+      "bars": 5,
+      "lines": [
+        "Then Temple Fit was collected. Bootcamp, now excluded, scored point one and was hidden; the others scored point eight."
+      ]
+    },
+    {
+      "id": "guard",
+      "bars": 5,
+      "lines": [
+        "Leaving with unsaved changes asks first. And a save over someone else's is refused: nothing is overwritten."
+      ]
+    },
+    {
+      "id": "widths",
+      "bars": 4,
+      "lines": [
+        "On a phone, each section's description stacks above its fields."
+      ]
+    },
+    {
+      "id": "proof",
+      "bars": 4,
+      "lines": [
+        "What the tests prove: the new schedule is served, and a stale save overwrites nothing."
+      ]
+    },
+    {
+      "id": "close",
+      "bars": 14,
+      "lines": [
+        {
+          "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+          "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world."
+        },
+        "It is an API first, with no public website:",
+        {
+          "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+          "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish,"
+        },
+        "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+      ]
+    }
+  ]
+}

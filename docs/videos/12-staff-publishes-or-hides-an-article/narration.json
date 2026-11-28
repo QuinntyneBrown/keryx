@@ -1,0 +1,33 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    { "id": "hook", "bars": 4, "lines": ["When the score gets it wrong, staff publish or hide an article themselves."] },
+    { "id": "held", "bars": 4, "lines": ["This story scored point four eight, under the threshold of point six: held for review, and not served."] },
+    { "id": "publish", "bars": 6, "lines": ["Publish, from its panel: the badge reads Published, Needs review drops to one, and a notification offers Undo. A product asking for articles now gets eight, this one among them."] },
+    { "id": "hide", "bars": 5, "lines": ["Hide from API works the other way. A published Temple Fit story is hidden: the product's list drops to seven, and its id answers not found."] },
+    { "id": "undo", "bars": 5, "lines": ["Undo, pressed while the notification is up, puts it back as it was: published, decided by the system, served again."] },
+    { "id": "once", "bars": 6, "lines": ["Undo is offered once, in the session that decided. Left alone, the notification goes after eight seconds. A second undo is refused, and another session is never offered one."] },
+    { "id": "outlasts", "bars": 4, "lines": ["The next run collects that story again, still under the threshold. Staff's decision stands: published."] },
+    { "id": "widths", "bars": 4, "lines": ["On a phone or a tablet the panel fills the screen, its two actions at the bottom."] },
+    { "id": "proof", "bars": 4, "lines": ["What the tests prove: every decision, its one undo, and that a run never overrules staff."] },
+    { "id": "close", "bars": 14, "lines": [
+      { "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+        "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world." },
+      "It is an API first, with no public website:",
+      { "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+        "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish," },
+      "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+    ] }
+  ]
+}

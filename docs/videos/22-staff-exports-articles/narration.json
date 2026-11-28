@@ -1,0 +1,33 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    { "id": "hook", "bars": 4, "lines": ["What the list shows, staff can take away as a file."] },
+    { "id": "filter", "bars": 4, "lines": ["First, narrow the list: the Published tab, then Toronto. Five articles are left."] },
+    { "id": "started", "bars": 5, "lines": ["Export CSV says the export started, names the file for today in Toronto, and counts five rows."] },
+    { "id": "file", "bars": 6, "lines": ["The browser saves what the server streamed: a header of ten columns, then five rows, the same five the list shows, all published, all Toronto."] },
+    { "id": "all", "bars": 4, "lines": ["Clear the filters and export again: nineteen rows, every status."] },
+    { "id": "formula", "bars": 6, "lines": ["A site's title is untrusted. This one is a spreadsheet formula. The screen shows it as text; the file puts a quote in front, so it never runs."] },
+    { "id": "bound", "bars": 5, "lines": ["An export stops at fifty thousand rows. Past that, the API refuses it, and the screen asks staff to narrow the filters."] },
+    { "id": "widths", "bars": 4, "lines": ["On a phone, Export CSV sits above the filters, in reach."] },
+    { "id": "proof", "bars": 4, "lines": ["What the tests prove: the same rows as the list, guarded cells, and the bound."] },
+    { "id": "close", "bars": 14, "lines": [
+      { "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+        "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world." },
+      "It is an API first, with no public website:",
+      { "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+        "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish," },
+      "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+    ] }
+  ]
+}

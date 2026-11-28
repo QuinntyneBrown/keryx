@@ -1,0 +1,95 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "bars": 4,
+      "lines": [
+        "Staff can start a collection whenever they want, and follow it as it runs."
+      ]
+    },
+    {
+      "id": "press",
+      "bars": 6,
+      "lines": [
+        "Run now sends one request. The API answers two oh two: the new run's id, and nine sources to check. The button reads Collecting, and a notice says the collection started."
+      ]
+    },
+    {
+      "id": "follow",
+      "bars": 5,
+      "lines": [
+        "On Runs, the new run is first. Every three seconds the screen reads it again: waiting, then seven of nine sources checked, then eight."
+      ]
+    },
+    {
+      "id": "wait",
+      "bars": 4,
+      "lines": [
+        "One kitchen's feed never answers. Keryx waits thirty seconds, three times, then records a time-out."
+      ]
+    },
+    {
+      "id": "again",
+      "bars": 6,
+      "lines": [
+        "A second window, opened before the run began, still offers Run now. Pressed, the API refuses: run in progress, with that run's id. The window simply shows the run, with no error."
+      ]
+    },
+    {
+      "id": "done",
+      "bars": 5,
+      "lines": [
+        "After one minute forty-two, the run ends with issues: sixteen new articles, five sources fine, four failed, one of them timed out."
+      ]
+    },
+    {
+      "id": "overview",
+      "bars": 4,
+      "lines": [
+        "Overview's last run card names the same run, and the API records its trigger: manual."
+      ]
+    },
+    {
+      "id": "widths",
+      "bars": 4,
+      "lines": [
+        "While it runs, the screen follows it from a phone to a desktop."
+      ]
+    },
+    {
+      "id": "proof",
+      "bars": 4,
+      "lines": [
+        "What the tests prove: one run at a time, even when two starts collide."
+      ]
+    },
+    {
+      "id": "close",
+      "bars": 14,
+      "lines": [
+        {
+          "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+          "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world."
+        },
+        "It is an API first, with no public website:",
+        {
+          "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+          "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish,"
+        },
+        "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+      ]
+    }
+  ]
+}

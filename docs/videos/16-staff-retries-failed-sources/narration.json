@@ -1,0 +1,33 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    { "id": "hook", "bars": 4, "lines": ["When sources fail, staff fetch only those again, into the same run."] },
+    { "id": "failed", "bars": 6, "lines": ["A run over nine sources: six answered, three did not. St. Brendan's feed was not found, Harvest Hoops was unavailable three times, and Lakeshore's robots file asks Keryx to stay out."] },
+    { "id": "press", "bars": 5, "lines": ["Two of the sites come back. Staff press Retry failed sources: one request, accepted, with the same run's id."] },
+    { "id": "asked", "bars": 6, "lines": ["The sites received two requests: one feed each from the two that came back. The six healthy sources, nothing. Lakeshore, nothing either: its robots file is kept for a day."] },
+    { "id": "recovered", "bars": 5, "lines": ["When it ends, the screen says two of three recovered, and Lakeshore is still blocked. Twenty new articles; eight sources OK, one failed."] },
+    { "id": "same", "bars": 4, "lines": ["Still one run, with no new one made. The two recovered issues are closed; Lakeshore's stays open."] },
+    { "id": "nothing", "bars": 4, "lines": ["A run where every source answered offers no retry. Asked anyway, the API answers nothing to retry."] },
+    { "id": "widths", "bars": 4, "lines": ["On a phone the run stands alone, its retry in reach; from ten twenty four, the list sits beside it."] },
+    { "id": "proof", "bars": 4, "lines": ["What the tests prove: only the failed sources, into the same run, and nothing when nothing failed."] },
+    { "id": "close", "bars": 14, "lines": [
+      { "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+        "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world." },
+      "It is an API first, with no public website:",
+      { "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+        "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish," },
+      "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+    ] }
+  ]
+}

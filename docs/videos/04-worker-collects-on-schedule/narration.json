@@ -1,0 +1,88 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "bars": 4,
+      "lines": [
+        "Nobody presses Run now. At the next slot, the worker collects every source by itself."
+      ]
+    },
+    {
+      "id": "slots",
+      "bars": 5,
+      "lines": [
+        "Runs start on a grid from midnight in Toronto: every one, three, six or twelve hours, or once a day. At six hours, the next is noon."
+      ]
+    },
+    {
+      "id": "clock",
+      "bars": 5,
+      "lines": [
+        "To film it without waiting, the stage's clock jumps to thirty seconds before noon. Nothing else is changed."
+      ]
+    },
+    {
+      "id": "started",
+      "bars": 5,
+      "lines": [
+        "At noon a run starts on its own, its trigger the schedule. Under six seconds later, it is done."
+      ]
+    },
+    {
+      "id": "pipeline",
+      "bars": 7,
+      "lines": [
+        "Six stages, in order. Six of nine sources fetched. Nineteen items parsed. Fourteen relevant, two held, three off topic. One duplicate merged, one rejected. Eighteen new articles, stored and published."
+      ]
+    },
+    {
+      "id": "polite",
+      "bars": 6,
+      "lines": [
+        "Each site is asked for its robots file first, by a client that names itself, one request at a time. A failing feed is tried again, one second, then two seconds later."
+      ]
+    },
+    {
+      "id": "trouble",
+      "bars": 6,
+      "lines": [
+        "Three sites fail and the run goes on: not found, blocked by robots, refused three times. The intranet address was refused when added, and got no request."
+      ]
+    },
+    {
+      "id": "proof",
+      "bars": 4,
+      "lines": [
+        "What the tests prove: one run per slot, failures kept apart, robots obeyed."
+      ]
+    },
+    {
+      "id": "close",
+      "bars": 14,
+      "lines": [
+        {
+          "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+          "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world."
+        },
+        "It is an API first, with no public website:",
+        {
+          "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+          "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish,"
+        },
+        "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+      ]
+    }
+  ]
+}

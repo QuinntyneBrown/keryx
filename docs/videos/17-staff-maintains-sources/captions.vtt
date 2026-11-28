@@ -1,0 +1,70 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:07.395
+Every source shows its health, and staff edit, test or remove it from one list.
+
+00:00:10.324 --> 00:00:15.647
+Ten sources, failing first: one refused, one blocked by robots, one not found. Then
+
+00:00:15.647 --> 00:00:20.714
+one with two held for review, then the healthy, each with its articles and last
+
+00:00:20.714 --> 00:00:21.399
+fetch.
+
+00:00:25.809 --> 00:00:31.894
+Chips narrow it by kind: nine RSS, one news query, and no Eventbrite, said plainly.
+
+00:00:36.133 --> 00:00:41.649
+Each row has a menu: edit, test, open the site, remove. A healthy feed tests at four
+
+00:00:41.649 --> 00:00:47.203
+items, three relevant. A failing one: not found, and its health waits for a run.
+
+00:00:51.618 --> 00:00:57.060
+Edit opens on the last failure. A clearer name, saved, and the address tested again.
+
+00:01:01.942 --> 00:01:07.063
+Then St. Brendan's site comes back: a test finds one item. The next run makes it
+
+00:01:07.063 --> 00:01:07.875
+healthy.
+
+00:01:12.266 --> 00:01:17.993
+Remove asks first, with focus on Cancel: Temple Fit's four articles stay. Confirmed,
+
+00:01:17.993 --> 00:01:23.133
+the row leaves and nine remain. Undo, and it is back, articles and all.
+
+00:01:27.751 --> 00:01:31.991
+On a phone, each source stacks: its name, address, health and menu.
+
+00:01:38.075 --> 00:01:42.705
+What the tests prove: failing first, articles kept after a removal, and Undo
+
+00:01:42.705 --> 00:01:44.589
+restoring the same source.
+
+00:01:48.399 --> 00:01:53.536
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:53.536 --> 00:01:59.146
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:59.146 --> 00:02:00.595
+around the world.
+
+00:02:00.940 --> 00:02:04.192
+It is an API first, with no public website:
+
+00:02:04.537 --> 00:02:09.584
+background workers search daily and add or update records, other products (such as
+
+00:02:09.584 --> 00:02:13.208
+Christian Fitness) call the API for what they publish,
+
+00:02:13.553 --> 00:02:18.973
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:18.973 --> 00:02:20.478
+run minor queries.

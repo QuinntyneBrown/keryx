@@ -1,0 +1,81 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "bars": 4,
+      "lines": [
+        "Keryx keeps what it collects as long as staff decide, and not a night longer."
+      ]
+    },
+    {
+      "id": "collected",
+      "bars": 5,
+      "lines": [
+        "Three sources, one collection: nine articles, collected on November twenty-eighth, and one run on record."
+      ]
+    },
+    {
+      "id": "period",
+      "bars": 5,
+      "lines": [
+        "On Settings, under Storage: keep articles for one month, not twenty-four. Save, and the worker reads it on its next run."
+      ]
+    },
+    {
+      "id": "later",
+      "bars": 6,
+      "lines": [
+        "Then the stage's clock moves to January seventh, four minutes before three in the morning. The feeds have new stories, and the worker's schedule collects four. Thirteen articles now."
+      ]
+    },
+    {
+      "id": "night",
+      "bars": 6,
+      "lines": [
+        "At three, with nobody asking, the worker runs retention, and records it: worker retention, on schedule, succeeded, eighteen deleted. Nine articles, three events, one run, five audit entries."
+      ]
+    },
+    {
+      "id": "after",
+      "bars": 5,
+      "lines": [
+        "Articles shows the four new ones; the nine from November are gone. Runs keeps the new collection, and the old run is not found."
+      ]
+    },
+    {
+      "id": "proof",
+      "bars": 4,
+      "lines": [
+        "What the tests prove: the cutoff, what goes with an article, and the nightly schedule."
+      ]
+    },
+    {
+      "id": "close",
+      "bars": 14,
+      "lines": [
+        {
+          "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+          "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world."
+        },
+        "It is an API first, with no public website:",
+        {
+          "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+          "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish,"
+        },
+        "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+      ]
+    }
+  ]
+}

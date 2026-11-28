@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:07.221
+Each product reads Keryx with a key of its own, made and ended on one screen.
+
+00:00:10.324 --> 00:00:15.677
+New API key asks for the product's name and its scopes. With nothing entered, Create
+
+00:00:15.677 --> 00:00:18.016
+key sends nothing, and says why.
+
+00:00:23.228 --> 00:00:27.966
+Christian Fitness gets articles and events. The whole key appears this once, with
+
+00:00:27.966 --> 00:00:29.143
+Copy beside it.
+
+00:00:36.133 --> 00:00:40.992
+Reload, and it's gone. The list shows its first twelve characters; the database
+
+00:00:40.992 --> 00:00:44.490
+keeps those and a hash, and no column holds the key.
+
+00:00:51.618 --> 00:00:57.238
+Sent as a bearer token, the key reads two articles. The same name twice is refused.
+
+00:00:57.238 --> 00:01:03.225
+A second key, for articles only, asks for events: four oh three, insufficient scope.
+
+00:01:09.685 --> 00:01:14.715
+Revoke asks first, and says it can't be undone. Confirmed, the row is marked
+
+00:01:14.715 --> 00:01:20.275
+revoked. The key's very next request gets four oh one, and so does a request with no
+
+00:01:20.275 --> 00:01:20.840
+key.
+
+00:01:27.751 --> 00:01:31.055
+On a phone, each row keeps its key's first characters.
+
+00:01:38.075 --> 00:01:42.526
+What the tests prove: shown once, stored as a hash, refused when revoked.
+
+00:01:48.399 --> 00:01:53.536
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:53.536 --> 00:01:59.146
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:59.146 --> 00:02:00.595
+around the world.
+
+00:02:00.940 --> 00:02:04.192
+It is an API first, with no public website:
+
+00:02:04.537 --> 00:02:09.584
+background workers search daily and add or update records, other products (such as
+
+00:02:09.584 --> 00:02:13.208
+Christian Fitness) call the API for what they publish,
+
+00:02:13.553 --> 00:02:18.973
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:18.973 --> 00:02:20.478
+run minor queries.

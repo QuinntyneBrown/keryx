@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:07.093
+A new source is one dialog away, and Keryx tests it before it saves it.
+
+00:00:10.324 --> 00:00:15.544
+Add source opens a dialog: the type, the address, the organisation as it publishes
+
+00:00:15.544 --> 00:00:17.436
+its name, and its region.
+
+00:00:23.228 --> 00:00:28.492
+Leave the address, and Keryx fetches it once, as a run would: the robots file first,
+
+00:00:28.492 --> 00:00:33.554
+then the feed, naming itself on both. Four items found; three look relevant.
+
+00:00:38.714 --> 00:00:42.319
+Add source saves it: one more row, checked on the next run.
+
+00:00:49.038 --> 00:00:54.179
+When an address won't work, the dialog says why. Nothing there: not found. A site
+
+00:00:54.179 --> 00:00:59.383
+that asks robots to stay out: Keryx won't read it. And a name that points inside a
+
+00:00:59.383 --> 00:01:02.158
+private network gets no request at all.
+
+00:01:07.104 --> 00:01:11.916
+The same feed, written another way, is the same source: the list keeps one. And an
+
+00:01:11.916 --> 00:01:14.680
+entry that isn't an address is never sent.
+
+00:01:20.009 --> 00:01:24.297
+On a phone the dialog is a sheet from the bottom, its actions in reach.
+
+00:01:30.332 --> 00:01:34.906
+What the tests prove: every reason, every refusal, and that a test fetch stores
+
+00:01:34.906 --> 00:01:35.669
+nothing.
+
+00:01:40.656 --> 00:01:45.793
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:45.793 --> 00:01:51.403
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:51.403 --> 00:01:52.852
+around the world.
+
+00:01:53.197 --> 00:01:56.449
+It is an API first, with no public website:
+
+00:01:56.794 --> 00:02:01.841
+background workers search daily and add or update records, other products (such as
+
+00:02:01.841 --> 00:02:05.465
+Christian Fitness) call the API for what they publish,
+
+00:02:05.810 --> 00:02:11.230
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:11.230 --> 00:02:12.735
+run minor queries.
