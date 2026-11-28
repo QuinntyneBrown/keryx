@@ -74,7 +74,9 @@ person endpoint of the staff sign-in design (`L2-039`).
   `getSchedule()` once. It releases its timer through `DestroyRef`. Overview and Runs read the
   next collection from it rather than requesting it again. When a collection ends, the store
   refreshes on a signal from `CollectionWatcher` (Page states, dialogs and notifications design);
-  any other refresh of the failing count is `<TO SUPPLY>`.
+  any other refresh of the failing count is `<TO SUPPLY>`. A settings save that changes the
+  interval calls `refresh()`, which reads the schedule again and keeps the shown one until it
+  answers (`L2-071` AC9).
 - **`NavItem`** — view model of one link: `label`, `path`, `badge` and `badgeLabel`. The Runs
   item carries `badge` = `failing_sources` and `badgeLabel` "2 failing sources" ("1 failing
   source") when the count is above zero, and no badge otherwise.
@@ -83,7 +85,7 @@ person endpoint of the staff sign-in design (`L2-039`).
   `count` and its words as `countLabel`. `NavLink` draws the design system's markup: the digit
   `aria-hidden`, then the words as visually hidden text (", 2 failing sources"), so the link
   reads "Runs, 2 failing sources". The count is as fresh as the schedule: read when the shell
-  opens and when the next collection's time passes.
+  opens, when the next collection's time passes and after a save that changes the interval.
 
 **Frontend — `frontend/projects/components`** (presentation only, inputs and outputs, `OnPush`,
 one encapsulated BEM stylesheet each, selector prefix `kx-`)

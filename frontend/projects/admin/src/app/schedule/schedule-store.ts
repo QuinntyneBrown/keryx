@@ -181,6 +181,19 @@ export class ScheduleStore {
   load(): void {
     if (this.requested) return;
     this.requested = true;
+    this.read();
+  }
+
+  /**
+   * Reads the schedule again, as after a save that changed the interval (L2-071 AC9): the shown
+   * one stays until the new one is read, and stays if the read fails.
+   */
+  refresh(): void {
+    this.requested = true;
+    this.read();
+  }
+
+  private read(): void {
     this.api.schedule(this.controller.signal).then(
       (schedule) => {
         this.schedule.set(schedule);
