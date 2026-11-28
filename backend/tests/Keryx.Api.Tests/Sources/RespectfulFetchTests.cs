@@ -56,6 +56,32 @@ public sealed class RespectfulFetchTests(RespectfulFetchTests.Factory factory) :
         Assert.DoesNotContain(factory.Web.Requests, request => request.RequestUri!.AbsoluteUri == $"https://{host}/feed");
     }
 
+    // L2-021 AC6: the longest matching rule wins and Allow wins a tie (RFC 9309), with * as a
+    // wildcard; a site that disallows everything but its calendars, as ChurchSuite's does.
+    [Theory]
+    [InlineData("/ical/embed.ics", true)]
+    [InlineData("/ical/embed.ics?category=7", true)]
+    [InlineData("/ical/", false)]
+    [InlineData("/events", false)]
+    [InlineData("/", false)]
+    public async Task Given_robots_that_disallow_all_but_allow_calendars_When_a_path_is_tested_Then_only_a_calendar_is_fetched(string path, bool fetched)
+    {
+        var host = $"churchsuite{Math.Abs(path.GetHashCode(StringComparison.Ordinal))}.example";
+        factory.Web.Text($"https://{host}/robots.txt", "User-agent: *\nDisallow: /\nAllow: /ical/*.ics*\n", "text/plain");
+        factory.Web.Text($"https://{host}{path}", Calendar, "text/calendar");
+
+        var body = await TestAsync("ical", $"https://{host}{path}");
+
+        Assert.Equal(fetched, body.GetProperty("reachable").GetBoolean());
+        Assert.Equal(fetched ? JsonValueKind.Null : JsonValueKind.String, body.GetProperty("reason").ValueKind);
+        if (!fetched)
+        {
+            Assert.Equal("blocked_by_robots", body.GetProperty("reason").GetString());
+        }
+
+        Assert.Equal(fetched, factory.Web.Requests.Any(request => request.RequestUri!.AbsoluteUri == $"https://{host}{path}"));
+    }
+
     [Fact]
     public async Task Given_a_404_When_it_is_tested_Then_it_is_not_found()
     {

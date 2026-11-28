@@ -1177,3 +1177,12 @@ The initial total is unchanged at 253.65 kB raw (+0.09 kB transferred for the ne
   were each killed by a named test.
 - "Run `dotnet format --verify-no-changes` with the Release build before every push" was run
   before the commit and passed first time.
+
+**Calendar sources, follow-up slices.** The coordinator found a real calendar Keryx may read
+(ChurchSuite), which asked four questions of the slice.
+
+- *robots.txt `Allow` and `*` (L2-021 AC6).* ChurchSuite's `Disallow: /` with
+  `Allow: /ical/*.ics*` was already read correctly: the new test passed at once. It was proved
+  by breaking the rule three ways (no `Allow`, a literal `*`, first match instead of longest),
+  each failing it. Lesson: **a "verify it works" request still gets a test, and a test that
+  passes at once gets its mutants before it is trusted.**
