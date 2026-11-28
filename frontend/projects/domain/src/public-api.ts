@@ -165,7 +165,7 @@ export {
   exportTooLargeNotice,
   type ExportNotice,
 } from './articles/export-words';
-export { failingSourcesLabel } from './shell/shell-words';
+export { collectionRecurrence, failingSourcesLabel } from './shell/shell-words';
 export { cardTitle, type TitledCard } from './dashboards/card-title';
 export { DEFAULT_LAYOUT_SIZES } from './dashboards/default-layout';
 export {
