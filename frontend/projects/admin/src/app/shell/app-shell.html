@@ -5,6 +5,13 @@
     <kx-nav-link href="/" [current]="isCurrent('/')" (navigate)="navigate($event)">
       <kx-icon slot="icon" name="overview" size="sm" />Overview
     </kx-nav-link>
+    <kx-nav-link
+      href="/dashboards"
+      [current]="isCurrent('/dashboards')"
+      (navigate)="navigate($event)"
+    >
+      <kx-icon slot="icon" name="dashboards" size="sm" />Dashboards
+    </kx-nav-link>
     <kx-nav-link href="/articles" [current]="isCurrent('/articles')" (navigate)="navigate($event)">
       <kx-icon slot="icon" name="articles" size="sm" />Articles
     </kx-nav-link>

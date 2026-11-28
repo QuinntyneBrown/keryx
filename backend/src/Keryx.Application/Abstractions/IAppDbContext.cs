@@ -47,5 +47,11 @@ public interface IAppDbContext
 
     DbSet<Keryx.Domain.Audit.AuditEntry> AuditEntries { get; }
 
+    DbSet<Keryx.Domain.Dashboards.Dashboard> Dashboards { get; }
+
+    DbSet<Keryx.Domain.Dashboards.DashboardCard> DashboardCards { get; }
+
+    DbSet<Keryx.Domain.Dashboards.StaffDashboards> StaffDashboards { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

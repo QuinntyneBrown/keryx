@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System Context — Live cards
+
+Person(staff, "Staff member", "Watches collection on a dashboard")
+System(keryx, "Keryx", "Christian and fitness news aggregator")
+System_Ext(sources, "Sources", "Feeds, web pages, Instagram, Eventbrite, news search")
+
+Rel(staff, keryx, "Watches live feed, run status and metrics in", "HTTPS")
+Rel(keryx, sources, "Collects from on a schedule or on demand", "HTTPS")
+@enduml

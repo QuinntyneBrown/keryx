@@ -88,6 +88,23 @@ Alerts, security, audit, telemetry, health and configuration.
 | [Observe the system](operations/observe-the-system/README.md) | `L2-094` |
 | [Health, migrations and configuration](operations/health-migrations-and-configuration/README.md) | `L2-095`, `L2-096` |
 
+## Dashboards
+
+Personal bento dashboards of configurable cards (`L1-025`). A subsystem of its own rather than
+part of the admin app: it is a full vertical slice with its own domain records (dashboards,
+cards, each owner's default), its own admin API, its own card-data readers over the catalogue,
+collection and usage data, and its own live-update schedule, all tracing to one L1 requirement.
+The admin-app designs keep owning the shell, the shared page states and the cross-cutting UI
+rules that Dashboards composes.
+
+| Feature | L2 requirements |
+|---|---|
+| [Keep named dashboards](dashboards/keep-named-dashboards/README.md) | `L2-100`, `L2-101`, `L2-108` |
+| [Arrange cards](dashboards/arrange-cards/README.md) | `L2-103`, `L2-104`, `L2-105`, `L2-108` |
+| [Card catalogue and data](dashboards/card-catalogue-and-data/README.md) | `L2-102`, `L2-106`, `L2-108` |
+| [Live cards](dashboards/live-cards/README.md) | `L2-107` |
+| [Dashboard states, access and memory](dashboards/dashboard-states-access-and-memory/README.md) | `L2-109`, `L2-110`, `L2-111` |
+
 ## Requirement coverage
 
 Every L2 requirement is realized by at least one feature.
@@ -192,3 +209,15 @@ Every L2 requirement is realized by at least one feature.
 | `L2-096` | [Health, migrations and configuration](operations/health-migrations-and-configuration/README.md) |
 | `L2-097` | [Admin shell](admin-app/admin-shell/README.md) |
 | `L2-098` | [Responsive, accessible, themed UI](admin-app/responsive-accessible-themed-ui/README.md) |
+| `L2-100` | [Keep named dashboards](dashboards/keep-named-dashboards/README.md) |
+| `L2-101` | [Keep named dashboards](dashboards/keep-named-dashboards/README.md) |
+| `L2-102` | [Card catalogue and data](dashboards/card-catalogue-and-data/README.md) |
+| `L2-103` | [Arrange cards](dashboards/arrange-cards/README.md) |
+| `L2-104` | [Arrange cards](dashboards/arrange-cards/README.md) |
+| `L2-105` | [Arrange cards](dashboards/arrange-cards/README.md) |
+| `L2-106` | [Card catalogue and data](dashboards/card-catalogue-and-data/README.md) |
+| `L2-107` | [Live cards](dashboards/live-cards/README.md) |
+| `L2-108` | [Keep named dashboards](dashboards/keep-named-dashboards/README.md), [Arrange cards](dashboards/arrange-cards/README.md), [Card catalogue and data](dashboards/card-catalogue-and-data/README.md) |
+| `L2-109` | [Dashboard states, access and memory](dashboards/dashboard-states-access-and-memory/README.md) |
+| `L2-110` | [Dashboard states, access and memory](dashboards/dashboard-states-access-and-memory/README.md) |
+| `L2-111` | [Dashboard states, access and memory](dashboards/dashboard-states-access-and-memory/README.md) |

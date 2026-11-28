@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard card — Keryx design system</title>
+<meta name="description" content="One card of a dashboard: a titled region with an options menu, showing one kind of live data.">
+<link rel="icon" href="../assets/brand/favicon.ico">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="ds-shell">
+  <nav class="ds-nav" aria-label="Design system">
+    <div class="ds-nav__brand"><a class="brand" href="../index.html" aria-label="Keryx design system, home"><svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true"><rect class="brand__tile" width="40" height="40" rx="10"/><g class="brand__strokes"><path d="M15 9V31"/><path d="M9 16H15"/><path d="M15 16L28.5 9"/><path d="M20 20L29 31"/></g></svg><span class="brand__word" aria-hidden="true">keryx</span></a><button class="ds-theme-toggle" type="button" aria-pressed="false">☾ Dark</button></div>
+    <details open><summary>Foundations</summary><ul>
+      <li><a href="../foundations/color.html">Color</a></li>
+      <li><a href="../foundations/typography.html">Typography</a></li>
+      <li><a href="../foundations/spacing.html">Spacing</a></li>
+      <li><a href="../foundations/layout.html">Layout</a></li>
+      <li><a href="../foundations/elevation.html">Elevation</a></li>
+      <li><a href="../foundations/shape.html">Shape</a></li>
+      <li><a href="../foundations/motion.html">Motion</a></li>
+      <li><a href="../foundations/iconography.html">Iconography</a></li>
+      <li><a href="../foundations/theming.html">Theming</a></li>
+      <li><a href="../foundations/responsive.html">Responsive</a></li>
+      <li><a href="../foundations/accessibility.html">Accessibility</a></li>
+      <li><a href="../foundations/content.html">Content</a></li>
+    </ul></details>
+    <details open><summary>Actions</summary><ul>
+      <li><a href="../components/btn.html">Button</a></li>
+      <li><a href="../components/icon-btn.html">Icon button</a></li>
+      <li><a href="../components/link.html">Link</a></li>
+      <li><a href="../components/menu.html">Menu</a></li>
+      <li><a href="../components/segmented.html">Segmented control</a></li>
+    </ul></details>
+    <details open><summary>Inputs</summary><ul>
+      <li><a href="../components/field.html">Form field</a></li>
+      <li><a href="../components/input.html">Text field</a></li>
+      <li><a href="../components/select.html">Select</a></li>
+      <li><a href="../components/search.html">Search field and toolbar</a></li>
+      <li><a href="../components/check.html">Checkbox</a></li>
+      <li><a href="../components/choice-card.html">Choice cards (radio group)</a></li>
+      <li><a href="../components/switch.html">Switch</a></li>
+      <li><a href="../components/range.html">Slider</a></li>
+      <li><a href="../components/chip.html">Chip</a></li>
+      <li><a href="../components/filter-chip.html">Filter chips</a></li>
+      <li><a href="../components/settings-section.html">Settings section (form layout)</a></li>
+      <li><a href="../components/save-bar.html">Save bar</a></li>
+    </ul></details>
+    <details open><summary>Navigation</summary><ul>
+      <li><a href="../components/app.html">App shell</a></li>
+      <li><a href="../components/sidebar.html">Sidebar and top bar</a></li>
+      <li><a href="../components/nav-link.html">Navigation link</a></li>
+      <li><a href="../components/brand.html">Brand lockup</a></li>
+      <li><a href="../components/page-header.html">Page header</a></li>
+      <li><a href="../components/section-head.html">Section head</a></li>
+      <li><a href="../components/tabs.html">Tabs</a></li>
+      <li><a href="../components/pagination.html">Pagination and table footer</a></li>
+      <li><a href="../components/breadcrumb.html">Breadcrumb</a></li>
+      <li><a href="../components/skip-link.html">Skip link</a></li>
+    </ul></details>
+    <details open><summary>Containers and overlays</summary><ul>
+      <li><a href="../components/card.html">Card</a></li>
+      <li><a href="../components/bento.html">Bento grid</a></li>
+      <li><a href="../components/dialog.html">Dialog</a></li>
+      <li><a href="../components/detail-panel.html">Detail panel</a></li>
+      <li><a href="../components/tooltip.html">Tooltip</a></li>
+      <li><a href="../components/divider.html">Divider</a></li>
+      <li><a href="../components/stack.html">Stack, cluster, rail and split</a></li>
+    </ul></details>
+    <details open><summary>Data display</summary><ul>
+      <li><a href="../components/table.html">Table</a></li>
+      <li><a href="../components/list.html">List</a></li>
+      <li><a href="../components/dl.html">Description list</a></li>
+      <li><a href="../components/avatar.html">Avatar</a></li>
+      <li><a href="../components/badge.html">Badge</a></li>
+      <li><a href="../components/tag.html">Tag</a></li>
+      <li><a href="../components/health.html">Health</a></li>
+      <li><a href="../components/stat.html">Stat</a></li>
+      <li><a href="../components/meter.html">Meter</a></li>
+      <li><a href="../components/source.html">Source cell</a></li>
+      <li><a href="../components/status-card.html">Status card</a></li>
+      <li><a href="../components/summary-card.html">Summary card</a></li>
+      <li><a href="../components/issue-card.html">Issue card</a></li>
+      <li><a href="../components/dash-card.html">Dashboard card</a></li>
+      <li><a href="../components/run-chart.html">Run chart</a></li>
+      <li><a href="../components/timeline.html">Timeline</a></li>
+      <li><a href="../components/endpoint.html">Endpoint row</a></li>
+      <li><a href="../components/code-panel.html">Code panel</a></li>
+      <li><a href="../components/copy-field.html">Copy field</a></li>
+      <li><a href="../components/icon.html">Icon</a></li>
+    </ul></details>
+    <details open><summary>Feedback</summary><ul>
+      <li><a href="../components/toast.html">Toast</a></li>
+      <li><a href="../components/alert.html">Alert</a></li>
+      <li><a href="../components/callout.html">Callout</a></li>
+      <li><a href="../components/progress.html">Progress bar</a></li>
+      <li><a href="../components/spinner.html">Spinner</a></li>
+      <li><a href="../components/skeleton.html">Skeleton</a></li>
+      <li><a href="../components/empty.html">Empty state and system page</a></li>
+    </ul></details>
+    <details open><summary>Patterns</summary><ul>
+      <li><a href="../patterns/forms.html">Forms</a></li>
+      <li><a href="../patterns/feedback.html">Feedback and loading</a></li>
+      <li><a href="../patterns/empty-states.html">Empty and error states</a></li>
+      <li><a href="../patterns/navigation.html">Navigation and page structure</a></li>
+      <li><a href="../patterns/dialogs.html">Dialogs and overlays</a></li>
+      <li><a href="../patterns/tables.html">Data tables and lists</a></li>
+      <li><a href="../patterns/notifications.html">Notifications</a></li>
+      <li><a href="../patterns/content.html">Content and tone</a></li>
+    </ul></details>
+  </nav>
+  <main id="main" class="ds-main">
+    <header class="ds-header">
+      <p class="ds-kicker">Component · Data display</p>
+      <h1>Dashboard card</h1>
+      <p class="ds-lead">One card of a dashboard: a titled region with an options menu, showing one kind of live data.</p>
+      <div class="ds-meta"><span class="ds-pill ds-pill--ok">WCAG 2.2 AA</span><span class="ds-pill">Status: new</span><span class="ds-pill">Block: <code>.dash-card</code></span></div>
+      <ul class="ds-toc"><li><a href="#overview">Overview</a></li><li><a href="#anatomy">Anatomy</a></li><li><a href="#variants">Variants</a></li><li><a href="#sizes">Sizes</a></li><li><a href="#states">States</a></li><li><a href="#responsive">Responsive</a></li><li><a href="#theming">Theming</a></li><li><a href="#accessibility">Accessibility</a></li><li><a href="#content">Content</a></li><li><a href="#do-dont">Do and don't</a></li><li><a href="#tokens">Tokens</a></li><li><a href="#code">Code</a></li><li><a href="#sources">Sources</a></li></ul>
+    </header>
+    <section class="ds-section" id="overview"><h2><a href="#overview">Overview</a></h2>
+      <p>One card of a dashboard (L2-102, L2-106, L2-107): a titled region with an options menu and a body that shows one kind of data. The body is built from the parts below, chosen by the card’s type; the frame, menu, states and edit controls are the same for every type.</p>
+      <ul>
+        <li>Eight types: latest event, upcoming events, metric, latest articles, collection, live collection, source feed, failing sources.</li>
+        <li>Each card loads, fails and empties on its own; the rest of the dashboard stays usable.</li>
+        <li>Live cards carry a “Live” mark while they update and a <i>Pause live updates</i> control.</li>
+      </ul>
+    </section>
+    <section class="ds-section" id="anatomy"><h2><a href="#anatomy">Anatomy</a></h2>
+      <div class="ds-anatomy">
+        <figure class="ds-anatomy__figure"><div style="display: grid; width: min(100%, 16rem); height: 14rem;"><section class="dash-card" data-size="small" aria-labelledby="an-t"><div class="dash-card__head"><span class="dash-card__grip" title="Drag to move"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg></span><h3 class="dash-card__title" id="an-t">New articles · 24 hours</h3><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for New articles · 24 hours"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div><div class="dash-card__body dash-card__body--end"><p class="dash-card__value">59</p><p class="dash-card__meta">Last 24 hours</p><p class="dash-card__change"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>Up 12 on the previous 24 hours</p></div><span class="dash-card__resize" title="Drag to resize"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 10 10"><path d="M9 1L1 9M9 5L5 9"/></svg></span></section></div></figure>
+        <ol class="ds-anatomy__list">
+          <li><div><b>Grip</b><small>Edit layout only; drag to move. <code>.dash-card__grip</code>.</small></div></li>
+          <li><div><b>Title</b><small>An <code>h2</code> (in the product) naming the region; wraps, never truncates.</small></div></li>
+          <li><div><b>Options</b><small>An <a href="icon-btn.html">icon button</a> opening a <a href="menu.html">menu</a>: Configure, the five sizes, Move earlier and later (edit layout), Remove.</small></div></li>
+          <li><div><b>Body</b><small>The type’s content; <code>--end</code> pins short content to the bottom.</small></div></li>
+          <li><div><b>Resize corner</b><small>Edit layout only; snaps to the five sizes.</small></div></li>
+        </ol>
+      </div>
+    </section>
+    <section class="ds-section" id="variants"><h2><a href="#variants">Variants</a></h2>
+      <h3>Metric</h3>
+      <div class="ds-example">
+        <div class="ds-example__canvas ds-example__canvas--block"><div style="display: grid; width: min(100%, 16rem); height: 14rem;"><section class="dash-card" data-size="small" aria-labelledby="v1-t"><div class="dash-card__head"><h3 class="dash-card__title" id="v1-t">New articles · 24 hours</h3><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for New articles · 24 hours"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div><div class="dash-card__body dash-card__body--end"><p class="dash-card__value">59</p><p class="dash-card__meta">Last 24 hours</p><p class="dash-card__change"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>Up 12 on the previous 24 hours</p></div></section></div></div>
+        <div class="ds-example__caption"><span>A number, its window, and its change in words</span></div>
+        <details class="ds-example__code"><summary>HTML</summary><pre><code>&lt;div style=&quot;display: grid; width: min(100%, 16rem); height: 14rem;&quot;&gt;&lt;section class=&quot;dash-card&quot; data-size=&quot;small&quot; aria-labelledby=&quot;v1-t&quot;&gt;&lt;div class=&quot;dash-card__head&quot;&gt;&lt;h3 class=&quot;dash-card__title&quot; id=&quot;v1-t&quot;&gt;New articles · 24 hours&lt;/h3&gt;&lt;span class=&quot;menu-anchor&quot;&gt;&lt;button class=&quot;icon-btn&quot; type=&quot;button&quot; aria-haspopup=&quot;menu&quot; aria-expanded=&quot;false&quot; aria-label=&quot;Options for New articles · 24 hours&quot;&gt;&lt;svg class=&quot;icon&quot; aria-hidden=&quot;true&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;1&quot;/&gt;&lt;circle cx=&quot;19&quot; cy=&quot;12&quot; r=&quot;1&quot;/&gt;&lt;circle cx=&quot;5&quot; cy=&quot;12&quot; r=&quot;1&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;dash-card__body dash-card__body--end&quot;&gt;&lt;p class=&quot;dash-card__value&quot;&gt;59&lt;/p&gt;&lt;p class=&quot;dash-card__meta&quot;&gt;Last 24 hours&lt;/p&gt;&lt;p class=&quot;dash-card__change&quot;&gt;&lt;svg class=&quot;icon icon--sm&quot; aria-hidden=&quot;true&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M7 7h10v10&quot;/&gt;&lt;path d=&quot;M7 17 17 7&quot;/&gt;&lt;/svg&gt;Up 12 on the previous 24 hours&lt;/p&gt;&lt;/div&gt;&lt;/section&gt;&lt;/div&gt;</code></pre></details>
+      </div>
+      <h3>Latest event</h3>
+      <div class="ds-example">
+        <div class="ds-example__canvas ds-example__canvas--block"><div style="display: grid; width: min(100%, 33rem); height: 29rem;"><section class="dash-card" data-size="large" aria-labelledby="v2-t"><div class="dash-card__head"><h3 class="dash-card__title" id="v2-t">Next event</h3><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Next event"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div><div class="dash-card__body"><div class="cluster cluster--sm"><span class="badge badge--brand">Walking</span><span class="dash-card__meta">Toronto</span></div><a class="dash-card__event-title" href="#">Harbourfront Prayer Walk: Advent at the Lake</a><dl class="dash-card__facts"><div class="dash-card__fact"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><dt class="visually-hidden">When</dt><dd><strong>Tomorrow · 7:00 AM EST</strong> <span class="text-muted">until 8:30 AM</span></dd></div><div class="dash-card__fact"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><dt class="visually-hidden">Where</dt><dd>Harbourfront Centre, 235 Queens Quay W, Toronto</dd></div></dl><div class="dash-card__foot"><div><p class="text-caption">Harbourfront Prayer Walk</p><p class="dash-card__meta">First seen Mon, 12:02 PM</p></div><a class="dash-card__link" href="#">harbourfrontprayerwalk.ca</a></div></div></section></div></div>
+        <div class="ds-example__caption"><span>Title clamped to three lines, start in the event’s own zone, place, organisation and source link</span></div>
+        <details class="ds-example__code"><summary>HTML</summary><pre><code>&lt;div style=&quot;display: grid; width: min(100%, 33rem); height: 29rem;&quot;&gt;&lt;section class=&quot;dash-card&quot; data-size=&quot;large&quot; aria-labelledby=&quot;v2-t&quot;&gt;&lt;div class=&quot;dash-card__head&quot;&gt;&lt;h3 class=&quot;dash-card__title&quot; id=&quot;v2-t&quot;&gt;Next event&lt;/h3&gt;&lt;span class=&quot;menu-anchor&quot;&gt;&lt;button class=&quot;icon-btn&quot; type=&quot;button&quot; aria-haspopup=&quot;menu&quot; aria-expanded=&quot;false&quot; aria-label=&quot;Options for Next event&quot;&gt;&lt;svg class=&quot;icon&quot; aria-hidden=&quot;true&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;1&quot;/&gt;&lt;circle cx=&quot;19&quot; cy=&quot;12&quot; r=&quot;1&quot;/&gt;&lt;circle cx=&quot;5&quot; cy=&quot;12&quot; r=&quot;1&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;dash-card__body&quot;&gt;&lt;div class=&quot;cluster cluster--sm&quot;&gt;&lt;span class=&quot;badge badge--brand&quot;&gt;Walking&lt;/span&gt;&lt;span class=&quot;dash-card__meta&quot;&gt;Toronto&lt;/span&gt;&lt;/div&gt;&lt;a class=&quot;dash-card__event-title&quot; href=&quot;#&quot;&gt;Harbourfront Prayer Walk: Advent at the Lake&lt;/a&gt;&lt;dl class=&quot;dash-card__facts&quot;&gt;&lt;div class=&quot;dash-card__fact&quot;&gt;&lt;svg class=&quot;icon icon--sm&quot; aria-hidden=&quot;true&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;4&quot; width=&quot;18&quot; height=&quot;18&quot; rx=&quot;2&quot;/&gt;&lt;path d=&quot;M16 2v4&quot;/&gt;&lt;path d=&quot;M8 2v4&quot;/&gt;&lt;path d=&quot;M3 10h18&quot;/&gt;&lt;/svg&gt;&lt;dt class=&quot;visually-hidden&quot;&gt;When&lt;/dt&gt;&lt;dd&gt;&lt;strong&gt;Tomorrow · 7:00 AM EST&lt;/strong&gt; &lt;span class=&quot;text-muted&quot;&gt;until 8:30 AM&lt;/span&gt;&lt;/dd&gt;&lt;/div&gt;&lt;div class=&quot;dash-card__fact&quot;&gt;&lt;svg class=&quot;icon icon--sm&quot; aria-hidden=&quot;true&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;10&quot; r=&quot;3&quot;/&gt;&lt;/svg&gt;&lt;dt class=&quot;visually-hidden&quot;&gt;Where&lt;/dt&gt;&lt;dd&gt;Harbourfront Centre, 235 Queens Quay W, Toronto&lt;/dd&gt;&lt;/div&gt;&lt;/dl&gt;&lt;div class=&quot;dash-card__foot&quot;&gt;&lt;div&gt;&lt;p class=&quot;text-caption&quot;&gt;Harbourfront Prayer Walk&lt;/p&gt;&lt;p class=&quot;dash-card__meta&quot;&gt;First seen Mon, 12:02 PM&lt;/p&gt;&lt;/div&gt;&lt;a class=&quot;dash-card__link&quot; href=&quot;#&quot;&gt;harbourfrontprayerwalk.ca&lt;/a&gt;&lt;/div&gt;&lt;/div&gt;&lt;/section&gt;&lt;/div&gt;</code></pre></details>
+      </div>
+      <h3>Upcoming events</h3>
+      <div class="ds-example">
+        <div class="ds-example__canvas ds-example__canvas--block"><div style="display: grid; width: min(100%, 16rem); height: 29rem;"><section class="dash-card" data-size="tall" aria-labelledby="v3-t"><div class="dash-card__head"><h3 class="dash-card__title" id="v3-t">Upcoming events · 7 days</h3><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Upcoming events · 7 days"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div><div class="dash-card__body"><ol class="dash-card__items"><li class="dash-card__item"><a class="dash-card__item-title" href="#">Harbourfront Prayer Walk: Advent at the Lake</a><p class="dash-card__item-meta"><strong>Tomorrow · 7:00 AM</strong> · Harbourfront Centre, Toronto</p></li><li class="dash-card__item"><a class="dash-card__item-title" href="#">Kingdom Strong Saturday WOD &amp; Devotional</a><p class="dash-card__item-meta"><strong>Sat · 10:00 AM</strong> · Kingdom Strong CrossFit, Vaughan</p></li><li class="dash-card__item"><a class="dash-card__item-title" href="#">Shepherd’s 5K Advent Run</a><p class="dash-card__item-meta"><strong>Sun · 8:30 AM</strong> · High Park, Toronto</p></li></ol></div></section></div></div>
+        <div class="ds-example__caption"><span>A list of items: title link, then start and place</span></div>
+        <details class="ds-example__code"><summary>HTML</summary><pre><code>&lt;div style=&quot;display: grid; width: min(100%, 16rem); height: 29rem;&quot;&gt;&lt;section class=&quot;dash-card&quot; data-size=&quot;tall&quot; aria-labelledby=&quot;v3-t&quot;&gt;&lt;div class=&quot;dash-card__head&quot;&gt;&lt;h3 class=&quot;dash-card__title&quot; id=&quot;v3-t&quot;&gt;Upcoming events · 7 days&lt;/h3&gt;&lt;span class=&quot;menu-anchor&quot;&gt;&lt;button class=&quot;icon-btn&quot; type=&quot;button&quot; aria-haspopup=&quot;menu&quot; aria-expanded=&quot;false&quot; aria-label=&quot;Options for Upcoming events · 7 days&quot;&gt;&lt;svg class=&quot;icon&quot; aria-hidden=&quot;true&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;1&quot;/&gt;&lt;circle cx=&quot;19&quot; cy=&quot;12&quot; r=&quot;1&quot;/&gt;&lt;circle cx=&quot;5&quot; cy=&quot;12&quot; r=&quot;1&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;dash-card__body&quot;&gt;&lt;ol class=&quot;dash-card__items&quot;&gt;&lt;li class=&quot;dash-card__item&quot;&gt;&lt;a class=&quot;dash-card__item-title&quot; href=&quot;#&quot;&gt;Harbourfront Prayer Walk: Advent at the Lake&lt;/a&gt;&lt;p class=&quot;dash-card__item-meta&quot;&gt;&lt;strong&gt;Tomorrow · 7:00 AM&lt;/strong&gt; · Harbourfront Centre, Toronto&lt;/p&gt;&lt;/li&gt;&lt;li class=&quot;dash-card__item&quot;&gt;&lt;a class=&quot;dash-card__item-title&quot; href=&quot;#&quot;&gt;Kingdom Strong Saturday WOD &amp;amp; Devotional&lt;/a&gt;&lt;p class=&quot;dash-card__item-meta&quot;&gt;&lt;strong&gt;Sat · 10:00 AM&lt;/strong&gt; · Kingdom Strong CrossFit, Vaughan&lt;/p&gt;&lt;/li&gt;&lt;li class=&quot;dash-card__item&quot;&gt;&lt;a class=&quot;dash-card__item-title&quot; href=&quot;#&quot;&gt;Shepherd’s 5K Advent Run&lt;/a&gt;&lt;p class=&quot;dash-card__item-meta&quot;&gt;&lt;strong&gt;Sun · 8:30 AM&lt;/strong&gt; · High Park, Toronto&lt;/p&gt;&lt;/li&gt;&lt;/ol&gt;&lt;/div&gt;&lt;/section&gt;&lt;/div&gt;</code></pre></details>
+      </div>
+      <h3>Live collection</h3>
+      <div class="ds-example">
+        <div class="ds-example__canvas ds-example__canvas--block"><div style="display: grid; width: min(100%, 16rem); height: 29rem;"><section class="dash-card" data-size="tall" aria-labelledby="v4-t"><div class="dash-card__head"><h3 class="dash-card__title" id="v4-t">Live collection</h3> <span class="dash-card__live">Live</span><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Live collection"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div><div class="dash-card__body"><p class="dash-card__meta"><span class="mono">run_2419</span> · storing as it collects</p><ul class="dash-card__items"><li class="dash-card__item dash-card__feed-item"><span class="dash-card__time">9:49 AM</span><div><p class="dash-card__item-title">LifePoint Fitness Ministry adds a Saturday run club in Scarborough</p><p class="dash-card__item-meta">Article · LifePoint Fitness Ministry</p></div></li><li class="dash-card__item dash-card__feed-item"><span class="dash-card__time">9:48 AM</span><div><p class="dash-card__item-title">Grace Barbell Club Christmas Charity Deadlift</p><p class="dash-card__item-meta">Event · Grace Barbell Club</p></div></li></ul><button class="btn btn--ghost btn--sm" type="button">Pause live updates</button></div></section></div></div>
+        <div class="ds-example__caption"><span>Time, item and source; the Live mark and Pause control while a run stores items</span></div>
+        <details class="ds-example__code"><summary>HTML</summary><pre><code>&lt;div style=&quot;display: grid; width: min(100%, 16rem); height: 29rem;&quot;&gt;&lt;section class=&quot;dash-card&quot; data-size=&quot;tall&quot; aria-labelledby=&quot;v4-t&quot;&gt;&lt;div class=&quot;dash-card__head&quot;&gt;&lt;h3 class=&quot;dash-card__title&quot; id=&quot;v4-t&quot;&gt;Live collection&lt;/h3&gt; &lt;span class=&quot;dash-card__live&quot;&gt;Live&lt;/span&gt;&lt;span class=&quot;menu-anchor&quot;&gt;&lt;button class=&quot;icon-btn&quot; type=&quot;button&quot; aria-haspopup=&quot;menu&quot; aria-expanded=&quot;false&quot; aria-label=&quot;Options for Live collection&quot;&gt;&lt;svg class=&quot;icon&quot; aria-hidden=&quot;true&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;1&quot;/&gt;&lt;circle cx=&quot;19&quot; cy=&quot;12&quot; r=&quot;1&quot;/&gt;&lt;circle cx=&quot;5&quot; cy=&quot;12&quot; r=&quot;1&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;dash-card__body&quot;&gt;&lt;p class=&quot;dash-card__meta&quot;&gt;&lt;span class=&quot;mono&quot;&gt;run_2419&lt;/span&gt; · storing as it collects&lt;/p&gt;&lt;ul class=&quot;dash-card__items&quot;&gt;&lt;li class=&quot;dash-card__item dash-card__feed-item&quot;&gt;&lt;span class=&quot;dash-card__time&quot;&gt;9:49 AM&lt;/span&gt;&lt;div&gt;&lt;p class=&quot;dash-card__item-title&quot;&gt;LifePoint Fitness Ministry adds a Saturday run club in Scarborough&lt;/p&gt;&lt;p class=&quot;dash-card__item-meta&quot;&gt;Article · LifePoint Fitness Ministry&lt;/p&gt;&lt;/div&gt;&lt;/li&gt;&lt;li class=&quot;dash-card__item dash-card__feed-item&quot;&gt;&lt;span class=&quot;dash-card__time&quot;&gt;9:48 AM&lt;/span&gt;&lt;div&gt;&lt;p class=&quot;dash-card__item-title&quot;&gt;Grace Barbell Club Christmas Charity Deadlift&lt;/p&gt;&lt;p class=&quot;dash-card__item-meta&quot;&gt;Event · Grace Barbell Club&lt;/p&gt;&lt;/div&gt;&lt;/li&gt;&lt;/ul&gt;&lt;button class=&quot;btn btn--ghost btn--sm&quot; type=&quot;button&quot;&gt;Pause live updates&lt;/button&gt;&lt;/div&gt;&lt;/section&gt;&lt;/div&gt;</code></pre></details>
+      </div>
+    </section>
+    <section class="ds-section" id="sizes"><h2><a href="#sizes">Sizes</a></h2>
+      <p>A card has no size of its own: it fills the <a href="bento.html#sizes">bento cell</a> its <code>data-size</code> gives it. Lists show as many items as their count setting (3 to 10), sized so the default counts fit their default sizes.</p>
+    </section>
+    <section class="ds-section" id="states"><h2><a href="#states">States</a></h2>
+      <div class="ds-matrix"><table>
+        <thead><tr><th scope="col"></th><th scope="col">Ready</th><th scope="col">Loading</th><th scope="col">Empty</th><th scope="col">Error</th><th scope="col">Not available yet</th><th scope="col">Menu open</th></tr></thead>
+        <tbody><tr><th scope="row">Card</th>
+          <td><div style="display: grid; width: min(100%, 16rem); height: 14rem;"><section class="dash-card" data-size="small" aria-labelledby="st1-t"><div class="dash-card__head"><h3 class="dash-card__title" id="st1-t">New articles · 24 hours</h3><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for New articles · 24 hours"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div><div class="dash-card__body dash-card__body--end"><p class="dash-card__value">59</p><p class="dash-card__meta">Last 24 hours</p><p class="dash-card__change"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>Up 12 on the previous 24 hours</p></div></section></div></td>
+          <td><div style="display: grid; width: min(100%, 16rem); height: 14rem;"><section class="dash-card" data-size="small" aria-labelledby="st2-t" aria-busy="true"><div class="dash-card__head"><h3 class="dash-card__title" id="st2-t">Needs review</h3><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Needs review"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div><div class="dash-card__body"><div class="dash-card__skeleton" aria-hidden="true"><span class="skeleton skeleton--title"></span><span class="skeleton skeleton--text skeleton--w80"></span><span class="skeleton skeleton--text skeleton--w60"></span></div></div></section></div></td>
+          <td><div style="display: grid; width: min(100%, 16rem); height: 14rem;"><section class="dash-card" data-size="small" aria-labelledby="st3-t"><div class="dash-card__head"><h3 class="dash-card__title" id="st3-t">Failing sources</h3><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Failing sources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div><div class="dash-card__body"><div class="dash-card__state"><p class="dash-card__state-title"><svg class="icon icon--sm icon--success" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>No failing sources</p><p class="dash-card__meta">Every source responded in the last run.</p></div></div></section></div></td>
+          <td><div style="display: grid; width: min(100%, 16rem); height: 14rem;"><section class="dash-card" data-size="small" aria-labelledby="st4-t"><div class="dash-card__head"><h3 class="dash-card__title" id="st4-t">Upcoming events</h3><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Upcoming events"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div><div class="dash-card__body"><div class="dash-card__state"><p class="dash-card__state-title"><svg class="icon icon--sm icon--danger" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>This card didn’t load</p><p class="dash-card__meta">The rest of the dashboard is unaffected.</p><button class="btn btn--sm" type="button">Try again</button></div></div></section></div></td>
+          <td><div style="display: grid; width: min(100%, 16rem); height: 14rem;"><section class="dash-card" data-size="small" aria-labelledby="st6-t"><div class="dash-card__head"><h3 class="dash-card__title" id="st6-t">Collection</h3></div><div class="dash-card__body"><div class="dash-card__state"><p class="dash-card__state-title"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>Not available yet</p><p class="dash-card__meta">This card’s data arrives in an update to Keryx Admin.</p></div></div></section></div></td>
+          <td><div style="display: grid; width: min(100%, 16rem); height: 29rem;"><section class="dash-card" data-size="tall" aria-labelledby="st5-t"><div class="dash-card__head"><h3 class="dash-card__title" id="st5-t">Needs review</h3><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="true" aria-label="Options for Needs review"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button><div class="menu" role="menu" aria-label="Options for Needs review"><button class="menu__item" role="menuitem" type="button">Configure…</button><div class="menu__divider" role="separator"></div><button class="menu__item" role="menuitemradio" type="button" aria-checked="false">Small</button><button class="menu__item" role="menuitemradio" type="button" aria-checked="false">Wide</button><button class="menu__item" role="menuitemradio" type="button" aria-checked="true">Tall</button><button class="menu__item" role="menuitemradio" type="button" aria-checked="false">Large</button><button class="menu__item" role="menuitemradio" type="button" aria-checked="false">Full width</button><div class="menu__divider" role="separator"></div><button class="menu__item menu__item--danger" role="menuitem" type="button">Remove</button></div></span></div><div class="dash-card__body dash-card__body--end"><p class="dash-card__value">6</p><p class="dash-card__meta">Now</p></div></section></div></td></tr></tbody>
+      </table></div>
+      <h3>Both themes</h3>
+      <div class="ds-themes"><div data-theme="light"><div class="ds-example__canvas ds-example__canvas--block"><div style="display: grid; width: min(100%, 33rem); height: 29rem;"><section class="dash-card" data-size="large" aria-labelledby="th1-t"><div class="dash-card__head"><h3 class="dash-card__title" id="th1-t">Next event</h3><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Next event"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div><div class="dash-card__body"><div class="cluster cluster--sm"><span class="badge badge--brand">Walking</span><span class="dash-card__meta">Toronto</span></div><a class="dash-card__event-title" href="#">Harbourfront Prayer Walk: Advent at the Lake</a><dl class="dash-card__facts"><div class="dash-card__fact"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><dt class="visually-hidden">When</dt><dd><strong>Tomorrow · 7:00 AM EST</strong> <span class="text-muted">until 8:30 AM</span></dd></div><div class="dash-card__fact"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><dt class="visually-hidden">Where</dt><dd>Harbourfront Centre, 235 Queens Quay W, Toronto</dd></div></dl><div class="dash-card__foot"><div><p class="text-caption">Harbourfront Prayer Walk</p><p class="dash-card__meta">First seen Mon, 12:02 PM</p></div><a class="dash-card__link" href="#">harbourfrontprayerwalk.ca</a></div></div></section></div></div></div><div data-theme="dark"><div class="ds-example__canvas ds-example__canvas--block"><div style="display: grid; width: min(100%, 33rem); height: 29rem;"><section class="dash-card" data-size="large" aria-labelledby="th2-t"><div class="dash-card__head"><h3 class="dash-card__title" id="th2-t">Next event</h3><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Next event"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div><div class="dash-card__body"><div class="cluster cluster--sm"><span class="badge badge--brand">Walking</span><span class="dash-card__meta">Toronto</span></div><a class="dash-card__event-title" href="#">Harbourfront Prayer Walk: Advent at the Lake</a><dl class="dash-card__facts"><div class="dash-card__fact"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><dt class="visually-hidden">When</dt><dd><strong>Tomorrow · 7:00 AM EST</strong> <span class="text-muted">until 8:30 AM</span></dd></div><div class="dash-card__fact"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><dt class="visually-hidden">Where</dt><dd>Harbourfront Centre, 235 Queens Quay W, Toronto</dd></div></dl><div class="dash-card__foot"><div><p class="text-caption">Harbourfront Prayer Walk</p><p class="dash-card__meta">First seen Mon, 12:02 PM</p></div><a class="dash-card__link" href="#">harbourfrontprayerwalk.ca</a></div></div></section></div></div></div></div>
+    </section>
+    <section class="ds-section" id="responsive"><h2><a href="#responsive">Responsive behaviour</a></h2>
+      <ul>
+        <li>The card follows its bento cell; its body scrolls nothing and hides overflow, so content is sized to fit (titles clamp to two or three lines with the full text as the link’s name).</li>
+        <li>Below 640 px the collection card drops its <i>Next run</i> column; the time is on Overview and Runs.</li>
+        <li>On a coarse pointer the options button, grip and resize corner grow to 44 × 44 px.</li>
+      </ul>
+    </section>
+    <section class="ds-section" id="theming"><h2><a href="#theming">Theming</a></h2>
+      <p>Surface, border and text read semantic tokens. The Live mark uses <code>--color-info-*</code>; the change line is default text with an arrow, never green or red alone.</p>
+    </section>
+    <section class="ds-section" id="accessibility"><h2><a href="#accessibility">Accessibility</a></h2>
+      <h3>Role and pattern</h3>
+      <p>A <code>&lt;section&gt;</code> region named by its title (<code>aria-labelledby</code>). The options button follows the WAI-ARIA <a href="menu.html">menu button</a> pattern; sizes are <code>menuitemradio</code> with <code>aria-checked</code>. A loading card has <code>aria-busy="true"</code>.</p>
+      <h3>Keyboard</h3>
+      <div class="ds-table-wrap"><table class="ds-table ds-keys"><thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead><tbody>
+        <tr><td><kbd>Tab</kbd></td><td>Reaches the card’s links, then its options button.</td></tr>
+        <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd> / <kbd>↓</kbd></td><td>On the options button: opens the menu, focus on its first item.</td></tr>
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd></td><td>Move through the menu.</td></tr>
+        <tr><td><kbd>Escape</kbd></td><td>Closes the menu, focus back on the options button.</td></tr>
+      </tbody></table></div>
+      <h3>Focus</h3>
+      <p>The focus ring is the system ring on every control. The grip and resize corner are pointer affordances; their keyboard equivalents are the menu items.</p>
+      <h3>Labelling</h3>
+      <p>The options button is “Options for &lt;title&gt;”. A live feed’s list is <code>aria-live="off"</code>; one polite summary at most every 30 seconds (“3 new items in Live collection”) is announced by the page.</p>
+      <h3>Contrast</h3>
+      <div class="ds-pairs"><div class="ds-pair"><span>Title and value</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface" data-min="4.5"></span></div><div class="ds-pair"><span>Meta</span><span class="ds-pair__ratio" data-contrast="--color-fg-muted|--color-bg-surface" data-min="4.5"></span></div><div class="ds-pair"><span>Time</span><span class="ds-pair__ratio" data-contrast="--color-fg-subtle|--color-bg-surface" data-min="4.5"></span></div><div class="ds-pair"><span>Live mark</span><span class="ds-pair__ratio" data-contrast="--color-info-fg|--color-bg-surface" data-min="4.5"></span></div><div class="ds-pair"><span>Card edge</span><span class="ds-pair__ratio" data-contrast="--color-border-default|--color-bg-canvas" data-min="1"></span></div><div class="ds-pair"><span>Editing edge</span><span class="ds-pair__ratio" data-contrast="--color-border-strong|--color-bg-canvas" data-min="3"></span></div></div>
+      <h3>Motion</h3>
+      <p>Nothing animates but the skeleton shimmer and the menu’s scale-in, both off under reduced motion.</p>
+      <h3>Touch</h3>
+      <p>Every control is 44 × 44 px on a coarse pointer; every drag has a menu alternative.</p>
+    </section>
+    <section class="ds-section" id="content"><h2><a href="#content">Content</a></h2>
+      <ul>
+        <li>A title made from settings: “&lt;what&gt; · &lt;window&gt;” (“Upcoming events · 7 days”). A custom title is 1 to 60 characters.</li>
+        <li>A change is a signed number and a word: “Up 12 on the previous 24 hours”, “No change on the previous 7 days”. Its icon is decorative: an arrow up or down, or a level line for no change. A count now (needs review, failing sources) reads “Now” and has no change line.</li>
+        <li>Empty says what would show and why it doesn’t: “No upcoming events in Toronto in the next 7 days”.</li>
+        <li>A card whose type is not built yet reads “Not available yet” / “This card’s data arrives in an update to Keryx Admin.” (ADR 0021); never a journey number or a date.</li>
+        <li>Error is always “This card didn’t load”, with <i>Try again</i>; never the server’s text.</li>
+        <li>Times are the event’s own zone for events (“7:00 AM EST”) and Toronto time for runs.</li>
+      </ul>
+    </section>
+    <section class="ds-section" id="do-dont"><h2><a href="#do-dont">Do and don't</a></h2>
+      <div class="ds-dodont">
+        <figure class="ds-do"><div class="ds-example__canvas ds-example__canvas--block"><div style="display: grid; width: min(100%, 16rem); height: 14rem;"><section class="dash-card" data-size="small" aria-labelledby="dd1-t"><div class="dash-card__head"><h3 class="dash-card__title" id="dd1-t">API requests · 24 hours</h3><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for API requests · 24 hours"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div><div class="dash-card__body dash-card__body--end"><p class="dash-card__value">18,240</p><p class="dash-card__meta">Last 24 hours</p><p class="dash-card__change"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7 10 10"/><path d="M17 7v10H7"/></svg>Down 1,212 on the previous 24 hours</p></div></section></div></div><figcaption>Say the direction in words.</figcaption></figure>
+        <figure class="ds-dont"><div class="ds-example__canvas ds-example__canvas--block"><div style="display: grid; width: min(100%, 16rem); height: 14rem;"><section class="dash-card" data-size="small" aria-labelledby="dd2-t"><div class="dash-card__head"><h3 class="dash-card__title" id="dd2-t">API requests · 24 hours</h3><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for API requests · 24 hours"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div><div class="dash-card__body dash-card__body--end"><p class="dash-card__value text-danger">18,240</p><p class="dash-card__meta">−6%</p></div></section></div></div><figcaption>Red and a bare percentage leave colour to carry the meaning.</figcaption></figure>
+        <figure class="ds-do"><div class="ds-example__canvas ds-example__canvas--block"><div style="display: grid; width: min(100%, 16rem); height: 14rem;"><section class="dash-card" data-size="small" aria-labelledby="dd3-t"><div class="dash-card__head"><h3 class="dash-card__title" id="dd3-t">Upcoming events · 7 days</h3><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Upcoming events · 7 days"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div><div class="dash-card__body"><div class="dash-card__state"><p class="dash-card__state-title"><svg class="icon icon--sm icon--danger" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>This card didn’t load</p><p class="dash-card__meta">The rest of the dashboard is unaffected.</p><button class="btn btn--sm" type="button">Try again</button></div></div></section></div></div><figcaption>One card fails on its own, with a way to try again.</figcaption></figure>
+        <figure class="ds-dont"><div class="ds-example__canvas ds-example__canvas--block"><div style="display: grid; width: min(100%, 16rem); height: 14rem;"><section class="dash-card" data-size="small" aria-labelledby="dd4-t"><div class="dash-card__head"><h3 class="dash-card__title" id="dd4-t">Upcoming events · 7 days</h3><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Upcoming events · 7 days"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div><div class="dash-card__body"><p class="dash-card__meta">TimeoutException: Npgsql…</p></div></section></div></div><figcaption>Never show the server’s error text in a card.</figcaption></figure>
+      </div>
+    </section>
+    <section class="ds-section" id="tokens"><h2><a href="#tokens">Tokens</a></h2>
+      <div class="ds-table-wrap"><table class="ds-table">
+        <thead><tr><th scope="col">Part</th><th scope="col">Token</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead>
+        <tbody>
+          <tr><td>Surface</td><td><code>--color-bg-surface</code></td><td><span class="ds-swatch-cell" data-theme="light"><i data-token="--color-bg-surface" data-swatch></i><span data-token="--color-bg-surface"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><i data-token="--color-bg-surface" data-swatch></i><span data-token="--color-bg-surface"></span></span></td></tr><tr><td>Edge</td><td><code>--color-border-default</code></td><td><span class="ds-swatch-cell" data-theme="light"><i data-token="--color-border-default" data-swatch></i><span data-token="--color-border-default"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><i data-token="--color-border-default" data-swatch></i><span data-token="--color-border-default"></span></span></td></tr><tr><td>Editing edge</td><td><code>--color-border-strong</code></td><td><span class="ds-swatch-cell" data-theme="light"><i data-token="--color-border-strong" data-swatch></i><span data-token="--color-border-strong"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><i data-token="--color-border-strong" data-swatch></i><span data-token="--color-border-strong"></span></span></td></tr><tr><td>Radius</td><td><code>--radius-lg</code></td><td colspan="2"><span data-token="--radius-lg"></span></td></tr><tr><td>Head padding</td><td><code>--space-2</code> <code>--space-4</code></td><td colspan="2"><span data-token="--space-2"></span> · <span data-token="--space-4"></span></td></tr><tr><td>Body padding</td><td><code>--space-1</code> <code>--space-4</code></td><td colspan="2"><span data-token="--space-1"></span> · <span data-token="--space-4"></span></td></tr><tr><td>Title</td><td><code>--text-label</code></td><td colspan="2"><span data-token="--text-label"></span></td></tr><tr><td>Value</td><td><code>--text-stat-lg</code></td><td colspan="2"><span data-token="--text-stat-lg"></span></td></tr><tr><td>Event title</td><td><code>--text-h2</code></td><td colspan="2"><span data-token="--text-h2"></span></td></tr><tr><td>Meta</td><td><code>--text-caption</code></td><td colspan="2"><span data-token="--text-caption"></span></td></tr><tr><td>Live mark</td><td><code>--color-info-fg</code></td><td><span class="ds-swatch-cell" data-theme="light"><i data-token="--color-info-fg" data-swatch></i><span data-token="--color-info-fg"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><i data-token="--color-info-fg" data-swatch></i><span data-token="--color-info-fg"></span></span></td></tr><tr><td>Coarse target</td><td><code>--target-comfortable</code></td><td colspan="2"><span data-token="--target-comfortable"></span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section class="ds-section" id="code"><h2><a href="#code">Code</a></h2>
+      <p>BEM block: <code>.dash-card</code>. The Angular component lives in <code>frontend/projects/components/src/dash-card/</code> with inputs only (its id, title, size and <code>body</code>) and outputs (<code>retry</code>; configure, resize, move and remove arrive with their journeys). The body is a value, one shape per card type and per state (metric, event, loading, empty, error, not available), which the component draws itself, so every element of the block is styled by its one stylesheet; the admin app turns each type’s data into that value. It keeps these class names; the e2e page objects locate by them.</p>
+      <pre><code>&lt;section class="dash-card" data-size="small" aria-labelledby="crd_02-title"&gt;
+  &lt;div class="dash-card__head"&gt;
+    &lt;h2 class="dash-card__title" id="crd_02-title"&gt;New articles · 24 hours&lt;/h2&gt;
+    &lt;span class="menu-anchor"&gt;&lt;button class="icon-btn" type="button" aria-haspopup="menu"
+      aria-expanded="false" aria-label="Options for New articles · 24 hours"&gt;…&lt;/button&gt;&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;div class="dash-card__body dash-card__body--end"&gt;
+    &lt;p class="dash-card__value"&gt;59&lt;/p&gt;
+    &lt;p class="dash-card__meta"&gt;Last 24 hours&lt;/p&gt;
+    &lt;p class="dash-card__change"&gt;…Up 12 on the previous 24 hours&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+      <div class="ds-table-wrap"><table class="ds-table"><thead><tr><th scope="col">Class / attribute</th><th scope="col">Effect</th></tr></thead><tbody>
+        <tr><td><code>.dash-card</code></td><td>The frame; <code>data-size</code> sets its bento span.</td></tr>
+        <tr><td><code>__head</code> / <code>__title</code> / <code>__live</code> / <code>__grip</code> / <code>__resize</code></td><td>Head parts; grip and resize show only in <code>.bento--editing</code>.</td></tr>
+        <tr><td><code>__body</code> (<code>--end</code>)</td><td>Content area; <code>--end</code> pins short content to the bottom.</td></tr>
+        <tr><td><code>__value</code> / <code>__change</code> / <code>__meta</code></td><td>Metric parts.</td></tr>
+        <tr><td><code>__link</code></td><td>A link out of the card (an event’s source), with the external icon.</td></tr>
+        <tr><td><code>__event-title</code> / <code>__facts</code> / <code>__fact</code> / <code>__foot</code></td><td>Latest-event parts.</td></tr>
+        <tr><td><code>__items</code> / <code>__item</code> / <code>__item-title</code> / <code>__item-meta</code> / <code>__feed-item</code> / <code>__time</code></td><td>List and feed parts.</td></tr>
+        <tr><td><code>__run</code> / <code>__run-next</code></td><td>Collection card layout.</td></tr>
+        <tr><td><code>__state</code> / <code>__state-title</code> / <code>__skeleton</code> / <code>__notice</code></td><td>Loading, empty, error and page notices.</td></tr>
+        <tr><td><code>aria-busy="true"</code></td><td>Loading.</td></tr>
+      </tbody></table></div>
+    </section>
+    <section class="ds-section" id="sources"><h2><a href="#sources">Sources</a></h2>
+      <p>Extracted from these mocks:</p>
+      <ul>
+        <li><a href="../../mocks/pages/dashboards/default.html">pages/dashboards/default</a> (every card type but source feed and latest articles)</li>
+        <li><a href="../../mocks/pages/dashboards/running.html">pages/dashboards/running</a> (live states)</li>
+        <li><a href="../../mocks/pages/dashboards/card-states.html">pages/dashboards/card-states</a> (error, empty, loading, removed source)</li>
+        <li><a href="../../mocks/pages/dashboards/card-menu.html">pages/dashboards/card-menu</a> (the options menu)</li>
+      </ul>
+      <p>Drift fixed during extraction: the Magic Patterns design truncated card titles to one line (“Upcoming events · 7 …”); titles wrap (L2-110). Its metric change was an arrow plus text in one colour; the system keeps the arrow decorative and the words as the meaning.</p>
+    </section>
+    <footer class="ds-footer"><span>Keryx design system · extracted from <a href="../../mocks/index.html">docs/mocks</a> on 2026-11-27; Dashboards added 2026-11-28</span><a href="#top">Back to top</a></footer>
+  </main>
+</div>
+<script src="../assets/ds.js"></script>
+</body>
+</html>

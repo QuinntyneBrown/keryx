@@ -24,11 +24,11 @@ needed
 
 **wordmark** — the word "keryx" set in Geist ExtraBold beside the mark
 
-The shell shows the Keryx mark and wordmark as one link to Overview, six navigation links
-(Overview, Articles, Runs, Sources, API and Settings), the next collection ("12:00 PM · in
+The shell shows the Keryx mark and wordmark as one link to Overview, seven navigation links
+(Overview, Dashboards, Articles, Runs, Sources, API and Settings), the next collection ("12:00 PM · in
 2h 14m", "Every 6 hours, Toronto time") and the person's initials, name and role. From 1024 px
 the navigation is a sidebar on the left. Below 1024 px the same `sidebar` block becomes a top bar
-with the mark, the wordmark and a horizontally scrollable row of the six links; its footer (next
+with the mark, the wordmark and a horizontally scrollable row of the seven links; its footer (next
 collection and person) is not shown, and staff read the next collection on Overview and Runs and
 the person in Settings › Account.
 
@@ -50,7 +50,9 @@ person endpoint of the staff sign-in design (`L2-039`).
 
 - **`app.routes.ts`** — route table. A parent route loads `AppShell` with `loadComponent`, guarded
   by the staff guards of the Staff sign-in and session design. Its children load `OverviewPage`,
-  `ArticlesPage`, `RunsPage`, `SourcesPage`, `ApiPage` and `SettingsPage` with `loadComponent`.
+  `ArticlesPage`, `RunsPage`, `SourcesPage`, `ApiPage` and `SettingsPage` with `loadComponent`;
+  `dashboards` and `dashboards/:id` load the Dashboards page the same way (Keep named dashboards
+  design, `L2-100`).
   `SignInPage`, `ForbiddenPage` and `NotFoundPage` are lazy routes outside the shell; the
   wildcard route loads `NotFoundPage`. No screen component is imported eagerly.
 - **`app.config.ts`** — composition root. It provides zoneless change detection, the router and
@@ -62,7 +64,8 @@ person endpoint of the staff sign-in design (`L2-039`).
   `router-outlet` into `App`'s `<main id="main" class="app__main">`; it has no markup of its
   own. Until the screens exist it is the placeholder of
   [ADR 0004](../../../adr/0004-shell-placeholder-until-the-admin-shell.md): the frame, the
-  lockup and an `Empty` card. It builds the six `NavItem` values and sets `aria-current="page"` on exactly
+  lockup and an `Empty` card. It builds the seven `NavItem` values, "Dashboards" directly after
+  "Overview" and current on `/dashboards` and `/dashboards/{id}` (`L2-100` AC1), and sets `aria-current="page"` on exactly
   one link through `routerLinkActive` with `ariaCurrentWhenActive="page"`. It moves focus to the
   main region when the skip link is activated.
 - **`SessionStore`** — app-wide session state owned by the Staff sign-in and session design. The

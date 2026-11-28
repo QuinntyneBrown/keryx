@@ -17,6 +17,7 @@ public enum AuditAction
     RunStarted,
     RunRetried,
     SettingsSaved,
+    DashboardCreated,
 }
 
 /// <summary>
@@ -36,7 +37,7 @@ public sealed class AuditEntry
 
     public AuditAction Action { get; private set; }
 
-    /// <summary>The target's public id (<c>art_…</c>, <c>src_…</c>, <c>cli_…</c>, <c>run_…</c>, an issue's id), or <c>settings</c>.</summary>
+    /// <summary>The target's public id (<c>art_…</c>, <c>src_…</c>, <c>cli_…</c>, <c>run_…</c>, <c>dsh_…</c>, an issue's id), or <c>settings</c>.</summary>
     public string TargetId { get; private set; } = string.Empty;
 
     public IReadOnlyList<string> ChangedFields { get; private set; } = [];

@@ -1,0 +1,54 @@
+@startuml
+title UML sequence behaviour — Five quick resizes of one card
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Staff member" as actor
+box "Frontend — Keryx Admin application" #E0F2FE
+  participant "Dashboards" as page
+  participant "DashboardSaveQueue" as queue
+  participant "HttpDashboardsApi" as client
+end box
+box "Backend — Keryx API application" #D1FADF
+  participant "AdminDashboardCardsController" as controller
+end box
+box "Backend — Keryx Application and Domain" #ECFDF3
+  participant "SaveLayoutHandler" as handler
+  participant "DashboardAccess" as access
+end box
+box "Backend — Keryx Infrastructure" #FFF4E5
+  database "Keryx database" as db
+end box
+loop five size choices in quick succession (menu "Size" or resize corner)
+  actor -> page : Choose a size for "Next event"
+  page -> queue : enqueue(layout with the new size)
+  queue -> queue : shown = applyChange(saved, pending...) — the grid changes at once
+  page --> actor : Polite announcement "Next event is now wide"; header "Saving…" (L2-104 AC2, L2-105 AC1)
+end
+loop while pending is not empty, one request at a time (L2-105 AC4)
+  queue -> client : saveLayout(dsh_…, first pending, version N)
+  client -> controller : PUT /admin/v1/dashboards/dsh_…/layout, If-Match "N"
+  controller -> handler : Send SaveLayout
+  handler -> access : LoadForChangeAsync(dsh_…, "N")
+  access -> db : Dashboard with cards, owner's only
+  access --> handler : Version N matches
+  handler -> handler : Arrange; Touch (Version N+1); Record(layout_saved, dsh_…)
+  handler -> db : Save change and audit entry together (L2-105 AC5)
+  handler --> controller : DashboardDto version N+1
+  controller --> client : 200, ETag "N+1"
+  client --> queue : saved = answer; re-apply remaining pending
+end
+queue --> page : status saved
+page --> actor : Header "Saved"; the stored sizes equal the screen
+@enduml

@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Live cards
+
+Person(staff, "Staff member", "Watches a dashboard")
+System_Boundary(keryx, "Keryx") {
+  Container(spa, "Keryx Admin", "Angular, zoneless, standalone", "Live card schedule, feed buffer, announcements")
+  Container(api, "Keryx API", "ASP.NET Core", "Card data and run reads under /admin/v1")
+  Container(worker, "Keryx Worker", ".NET hosted services", "Collection: stages each source's items, then publishes")
+  ContainerDb(db, "Keryx database", "PostgreSQL via EF Core", "Runs, StagedArticles with StagedAt, articles, events")
+}
+Rel(staff, spa, "Keeps the dashboard open", "HTTPS")
+Rel(spa, api, "Polls card data every 3 s or 60 s; reads the run every 3 s", "JSON/HTTPS")
+Rel(api, db, "Reads staged and published items, runs", "EF Core")
+Rel(worker, db, "Saves staged rows once per source; publishes at the end", "EF Core")
+@enduml

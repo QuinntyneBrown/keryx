@@ -1,0 +1,67 @@
+@startuml
+title UML sequence behaviour — Delete a dashboard
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Staff member" as actor
+box "Frontend — Keryx Admin application" #E0F2FE
+  participant "Dashboards" as page
+  participant "DeleteDashboardDialog" as dialog
+  participant "DashboardsStore" as store
+  participant "HttpDashboardsApi" as client
+end box
+box "Backend — Keryx API application" #D1FADF
+  participant "AdminDashboardsController" as controller
+end box
+box "Backend — Keryx Application and Domain" #ECFDF3
+  participant "DeleteDashboardHandler" as handler
+  participant "DashboardAccess" as access
+end box
+box "Backend — Keryx Infrastructure" #FFF4E5
+  database "Keryx database" as db
+end box
+actor -> page : Open "More actions for My dashboard"
+alt the caller's only dashboard
+  page --> actor : "Delete dashboard" disabled: "Your only dashboard can't be deleted" (L2-101 AC8)
+else other dashboards exist
+  actor -> page : Choose "Delete dashboard"
+  page -> dialog : Open; focus on "Cancel" (L2-101 AC7)
+  dialog --> actor : "Delete My dashboard?", "Its 9 cards are deleted with it. ... Events desk becomes your default."
+  actor -> dialog : "Delete dashboard"
+  dialog -> store : remove()
+  store -> client : remove(dsh_…)
+  client -> controller : DELETE /admin/v1/dashboards/dsh_… with X-XSRF-TOKEN
+  controller -> handler : Send DeleteDashboard
+  handler -> access : LoadOwnedAsync(dsh_…)
+  access -> db : Dashboard where PublicId and OwnerSubjectId match
+  alt not found or another owner's
+    access --> controller : DashboardNotFoundException
+    controller --> client : 404 dashboard_not_found; nothing changed (L2-101 AC9)
+  else only dashboard (asked anyway)
+    handler --> controller : LastDashboardException
+    controller --> client : 409 last_dashboard
+  else deleted
+    handler -> handler : If it was the default: oldest remaining becomes the default (AC8)
+    handler -> handler : IAuditTrail.Record(dashboard_deleted, dsh_…)
+    handler -> db : Delete dashboard and its cards; update StaffDashboards; save
+    handler --> controller : DeletedDashboardDto(default_id)
+    controller --> client : 200
+    client --> store : default_id
+    store --> dialog : Deleted
+    dialog -> dialog : Close by its ref before navigating (L2-074)
+    page -> page : Navigate to /dashboards/{default_id}
+    page --> actor : The default dashboard; notification "Dashboard deleted"
+  end
+end
+@enduml

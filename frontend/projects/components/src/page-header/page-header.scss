@@ -16,6 +16,14 @@
   min-width: 0;
 }
 
+// The heading and what sits beside it, wrapping as a cluster.
+.page-header__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
 .page-header__description {
   margin-top: var(--space-1);
   color: var(--color-fg-muted);

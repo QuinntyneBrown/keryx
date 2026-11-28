@@ -47,6 +47,43 @@
       ]
     },
     {
+      "id": "dashboards",
+      "kind": "page",
+      "title": "Dashboards",
+      "route": "/dashboards/{id}",
+      "states": [
+        "default",
+        "editing",
+        "card-menu",
+        "more-menu",
+        "switcher",
+        "running",
+        "saving",
+        "loading",
+        "card-states",
+        "empty",
+        "error",
+        "not-found",
+        "conflict",
+        "unavailable"
+      ],
+      "not_applicable": {},
+      "requirements": [
+        "L2-042",
+        "L2-073",
+        "L2-100",
+        "L2-101",
+        "L2-102",
+        "L2-104",
+        "L2-105",
+        "L2-106",
+        "L2-107",
+        "L2-109",
+        "L2-110",
+        "L2-111"
+      ]
+    },
+    {
       "id": "articles",
       "kind": "page",
       "title": "Articles",
@@ -438,6 +475,116 @@
       ],
       "requirements": [
         "L2-071"
+      ]
+    },
+    {
+      "id": "add-card",
+      "kind": "dialog",
+      "title": "Add card",
+      "opens_from": "dashboards",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "settings",
+        "invalid",
+        "busy",
+        "failed"
+      ],
+      "requirements": [
+        "L2-102",
+        "L2-103",
+        "L2-074"
+      ]
+    },
+    {
+      "id": "configure-card",
+      "kind": "dialog",
+      "title": "Configure card",
+      "opens_from": "dashboards",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "invalid",
+        "busy",
+        "failed"
+      ],
+      "requirements": [
+        "L2-102",
+        "L2-103",
+        "L2-074"
+      ]
+    },
+    {
+      "id": "new-dashboard",
+      "kind": "dialog",
+      "title": "New dashboard",
+      "opens_from": "dashboards",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "invalid",
+        "busy",
+        "failed"
+      ],
+      "requirements": [
+        "L2-101",
+        "L2-074"
+      ]
+    },
+    {
+      "id": "rename-dashboard",
+      "kind": "dialog",
+      "title": "Rename dashboard",
+      "opens_from": "dashboards",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "invalid",
+        "busy",
+        "failed"
+      ],
+      "requirements": [
+        "L2-101",
+        "L2-074"
+      ]
+    },
+    {
+      "id": "delete-dashboard",
+      "kind": "dialog",
+      "title": "Delete dashboard",
+      "opens_from": "dashboards",
+      "not_applicable": {
+        "invalid": "A confirmation with no inputs."
+      },
+      "states": [
+        "default",
+        "busy",
+        "failed"
+      ],
+      "requirements": [
+        "L2-101",
+        "L2-074"
+      ]
+    },
+    {
+      "id": "dashboard-toast",
+      "kind": "notification",
+      "title": "Dashboard toast",
+      "opens_from": "dashboards",
+      "states": [
+        "success",
+        "with-action",
+        "danger"
+      ],
+      "not_applicable": {
+        "info": "Every dashboard outcome is a success, an undoable removal or a failure; none is purely informational.",
+        "warning": "A conflict is shown on the page (pages/dashboards/conflict.html), not as a toast."
+      },
+      "requirements": [
+        "L2-075",
+        "L2-101",
+        "L2-103",
+        "L2-105"
       ]
     }
   ]

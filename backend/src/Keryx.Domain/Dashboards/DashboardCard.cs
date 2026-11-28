@@ -1,0 +1,42 @@
+namespace Keryx.Domain.Dashboards;
+
+/// <summary>
+/// One card of a dashboard: its type, the settings that narrow it, its size and its position in
+/// the dashboard's order (L2-102, L2-104). With no title of its own it shows its made title.
+/// </summary>
+public sealed class DashboardCard
+{
+    public const int MaxTitleLength = 60;
+
+    private DashboardCard()
+    {
+    }
+
+    public long Id { get; private set; }
+
+    /// <summary>The id the admin API shows (<c>crd_…</c>), drawn once and never changed.</summary>
+    public string PublicId { get; private set; } = string.Empty;
+
+    public long DashboardId { get; private set; }
+
+    public CardType Type { get; private set; }
+
+    /// <summary>The title staff gave it, or null for the title made from its type and settings.</summary>
+    public string? Title { get; private set; }
+
+    public CardSettings Settings { get; private set; } = CardSettings.Empty;
+
+    public CardSize Size { get; private set; }
+
+    /// <summary>Its place in the dashboard's order, dense from 0.</summary>
+    public int Position { get; private set; }
+
+    internal static DashboardCard Create(CardType type, CardSettings settings, CardSize size, int position) => new()
+    {
+        PublicId = PublicIds.New("crd"),
+        Type = type,
+        Settings = settings,
+        Size = size,
+        Position = position,
+    };
+}

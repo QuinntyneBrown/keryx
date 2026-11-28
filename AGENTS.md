@@ -26,7 +26,7 @@ around the world. It is an API first, with a small admin app beside it:
 │   └── tests/               *.Application.Tests, *.Api.Tests (* = Keryx)
 ├── tools/                   video-record/, video-audio/, video-build/: make the slice films;
 │                            deploy/: what a release runs into
-└── docs/                    specs/, detailed-designs/, mocks/, design-system/, adr/, videos/
+└── docs/                    specs/, detailed-designs/, mocks/, design-system/, adr/, videos/, prompts/
 ```
 
 The app uses `components`, `domain` and `api`; the other two use only `api`. New folders go here.

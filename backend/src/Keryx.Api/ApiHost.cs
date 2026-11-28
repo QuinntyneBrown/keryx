@@ -97,6 +97,7 @@ public static class ApiHost
         builder.Services.AddSingleton<ClientRateLimiter>();
         builder.Services.AddSingleton<EtagFilter>();
         builder.Services.AddConsumerOpenApi();
+        builder.Services.AddAdminOpenApi();
         builder.Services.ConfigureHttpJsonOptions(options =>
             options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower);
 
@@ -138,7 +139,9 @@ public static class ApiHost
         app.MapGet("/admin/v1/auth/antiforgery", AdminAntiforgery.Issue).RequireAuthorization();
         MapHealth(app);
         app.MapControllers();
-        app.MapOpenApi().AllowAnonymous();
+        // The consumer contract is read before a key is given (L2-025); the admin document is staff's (ADR 0019).
+        app.MapOpenApi("/openapi/{documentName:regex(^v1$)}.json").AllowAnonymous();
+        app.MapOpenApi("/openapi/{documentName:regex(^admin-v1$)}.json").RequireAuthorization("Staff");
         return app;
     }
 

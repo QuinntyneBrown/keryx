@@ -1,0 +1,55 @@
+@startuml
+title UML sequence behaviour — Remove a card and undo
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Staff member" as actor
+box "Frontend — Keryx Admin application" #E0F2FE
+  participant "Dashboards" as page
+  participant "Notifier" as notifier
+  participant "DashboardSaveQueue" as queue
+  participant "HttpDashboardsApi" as client
+end box
+box "Backend — Keryx API application" #D1FADF
+  participant "AdminDashboardCardsController" as controller
+end box
+box "Backend — Keryx Application and Domain" #ECFDF3
+  participant "RemoveCardHandler / AddCardHandler" as handler
+end box
+box "Backend — Keryx Infrastructure" #FFF4E5
+  database "Keryx database" as db
+end box
+actor -> page : "Options for Next event" > "Remove"
+page -> queue : enqueue(remove crd_01), keeping type, settings, title, size, position 0
+queue --> page : Card gone from the grid at once
+page -> page : Focus the next card's heading, or "Add card" when none is left (L2-103 AC5)
+page -> notifier : notify("Card removed", "Next event was removed from My dashboard.", Undo)
+queue -> client : removeCard(dsh_…, crd_01, version N)
+client -> controller : DELETE …/cards/crd_01, If-Match "N"
+controller -> handler : Send RemoveCard
+handler -> db : Delete card; close positions; Record(card_removed); save
+controller --> client : 200 DashboardDto, ETag "N+1"
+opt Undo within the notification's 8 seconds (L2-075)
+  actor -> notifier : "Undo"
+  notifier -> page : action.run()
+  page -> queue : enqueue(add latest_event, same settings, title and size, position 0)
+  queue --> page : Card back at its place at once
+  queue -> client : addCard(dsh_…, card, version N+1)
+  client -> controller : POST …/cards, If-Match "N+1"
+  controller -> handler : Send AddCard
+  handler -> db : Insert at position 0 (new id crd_…); Record(card_added); save
+  controller --> client : 201 DashboardDto, ETag "N+2"
+  page -> page : Card loads its data
+end
+@enduml

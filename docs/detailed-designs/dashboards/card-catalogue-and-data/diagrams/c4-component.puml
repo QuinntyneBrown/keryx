@@ -1,0 +1,36 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Card catalogue and data
+
+Person(staff, "Staff member", "Reads and configures cards")
+Container_Boundary(spa, "Keryx Admin") {
+  Component(dialogs, "AddCardDialog, ConfigureCardDialog, CardSettingsForm", "CDK Dialogs", "Catalogue choices only")
+  Component(host, "CardHost", "Admin component", "IntersectionObserver; 300 ms skeleton; card states")
+  Component(views, "Card view modules (8)", "Lazy chunks", "CardData to DashCardBody")
+  Component(pool, "CardDataPool", "Service on the routed component", "At most 6 requests in flight")
+  Component(domain, "CARD_CATALOGUE, cardSettingsValidation, madeCardTitle, formatEventStart, metricChangeText, emptyCardText", "Domain library", "Pure rules and words")
+  Component(lib, "DashCard, ChoiceCard, Segmented, Select, Field, Skeleton", "Components library", "Presentation only")
+  Component(contract, "DASHBOARDS_API.cardData", "API library", "CardData union on type")
+}
+Container_Boundary(api, "Keryx API") {
+  Component(ctrl, "AdminDashboardCardsController", "Controller, Staff policy", "GetData, no query parameters")
+  Component(handler, "GetCardDataHandler", "MediatR handler", "Owner check; picks the reader")
+  Component(rules, "CardCatalogue, CardSettingsRules", "Domain and validators", "card_type_unknown, card_config_invalid")
+  Component(readers, "LatestEvent, EventsList, Metric, LatestArticles, RunStatus, LiveFeed, SourceFeed, SourceHealth readers", "ICardDataReader", "Bounded reads, at most 10 items")
+  ComponentDb(db, "Keryx database", "EF Core", "Events, articles, runs, issues, sources, usage")
+}
+Rel(staff, dialogs, "Chooses type and settings")
+Rel(dialogs, domain, "Validates with")
+Rel(staff, host, "Scrolls cards into view")
+Rel(host, views, "import() when first seen")
+Rel(host, pool, "Requests data through")
+Rel(host, lib, "Renders DashCard")
+Rel(views, domain, "Words from")
+Rel(pool, contract, "Calls")
+Rel(contract, ctrl, "GET …/cards/{cardId}/data", "JSON/HTTPS")
+Rel(ctrl, handler, "Sends GetCardData")
+Rel(handler, readers, "Reads with")
+Rel(readers, db, "Queries", "EF Core")
+Rel(rules, db, "Checks regions, categories, sources", "EF Core")
+@enduml

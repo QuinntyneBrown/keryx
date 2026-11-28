@@ -1,0 +1,40 @@
+@startuml
+title UML sequence behaviour — Leave the Dashboards screen
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Staff member" as actor
+box "Frontend — Keryx Admin application" #E0F2FE
+  participant "Router" as router
+  participant "Dashboards" as page
+  participant "CardHost (each)" as host
+  participant "LiveCardScheduler, FeedAnnouncer" as live
+  participant "DashboardsStore, CardDataPool, DashboardSaveQueue" as services
+  participant "CollectionWatcher (shell)" as watcher
+end box
+box "Backend — Keryx API application" #D1FADF
+  participant "Keryx API" as api
+end box
+actor -> router : Activate "Overview" (or any other link)
+router -> page : Close any open CDK Dialog by its ref, then destroy the route component (L2-074)
+page -> host : Destroy each CardHost
+host -> host : Disconnect IntersectionObserver; clear skeleton timer; abort its request
+page -> live : DestroyRef.onDestroy
+live -> live : Clear poll and announcement timers; remove visibilitychange listener
+live -> watcher : onRead and onEnd callbacks removed through their destroyRef
+page -> services : DestroyRef.onDestroy
+services -> api : Abort in-flight requests (AbortController)
+services -> services : Drop queued data tasks and pending saves; release signals with the providers (L2-111 AC3)
+note over page, services : Heap sweep (on request): 20 visits, and one hour with a running collection, within 10 % after GC (L2-111 AC2)
+@enduml
