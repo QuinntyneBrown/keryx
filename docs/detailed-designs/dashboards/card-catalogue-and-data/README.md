@@ -104,7 +104,8 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   (ADR 0021).
 - **Card view modules** (`pages/dashboards/cards/latest-event.ts`, `events-list.ts`,
   `metric.ts`, `latest-articles.ts`, `run-status.ts`, `live-feed.ts`, `source-feed.ts`,
-  `source-health.ts`) — each exports `view(data, now): DashCardBody`, turning the card data into
+  `source-health.ts`) — each exports `view(data, now, card): DashCardBody` (the card for its
+  settings, such as the latest-event card's order in its empty words), turning the card data into
   the body `DashCard` renders, with the domain library's words. Each is imported dynamically, so
   each card type is its own lazy chunk (`L2-111` AC1). They are modules rather than components
   because the body's elements belong to the `dash-card` block, whose stylesheet is `DashCard`'s
@@ -112,8 +113,10 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
 - **`CardDataPool`** (`dashboards/card-data-pool.ts`) — provided on the page. It runs at most 6
   card-data requests at once and queues the rest first in, first out (`L2-106` AC7). Each task
   carries its card's `AbortSignal`; a task whose card is destroyed before it starts is dropped.
-  Live polls go through the same pool.
-- **`DashboardsStore.cardData`** — a map of card id to `CardView` (`state`, `body`, `reference`,
+  Live polls go through the same pool. The queue itself is `RequestPool` in the domain library,
+  pure and unit-tested; the service only gives it the page's lifetime.
+- **`DashboardsStore.cardData`** (from journey 29, which first re-creates the hosts; until then
+  each `CardHost` holds its own body and `retry` is the card's own) — a map of card id to `CardView` (`state`, `body`, `reference`,
   `readAt`), so leaving and re-entering edit mode, which re-creates the hosts, reads nothing
   again. `retry(cardId)` reads one card again, and a saved `configure` change reads only that
   card (`L2-103` AC4).

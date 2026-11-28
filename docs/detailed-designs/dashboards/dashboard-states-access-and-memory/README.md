@@ -57,8 +57,9 @@ code are lazy chunks, and everything a card acquires is released with it.
   requests, and the error stays until both answers are in (Overview design's rule).
 - **Not found** (`L2-109` AC4, `L2-100` AC5) — on `404` `dashboard_not_found` the page shows the
   caption "Dashboards", "Dashboard not found", "This dashboard doesn’t exist, or isn’t yours",
-  "Dashboards belong to the staff member who made them. Yours are listed in the switcher." and
-  "Open my default dashboard", which calls `openDefault()` (`pages/dashboards/not-found`). The
+  "Dashboards belong to the staff member who made them. Yours are listed in the switcher." (the
+  second sentence from journey 30, with the switcher; [ADR 0021](../../../adr/0021-dashboards-arrive-across-six-journeys.md))
+  and "Open my default dashboard", which calls `openDefault()` (`pages/dashboards/not-found`). The
   document title stays "Dashboards · Keryx", so the address reveals nothing more than the page.
 
 **Viewports, touch and keyboard** (`L2-110`)
