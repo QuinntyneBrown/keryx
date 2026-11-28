@@ -1498,3 +1498,29 @@ Lessons:
   checked and, if none does, names the last count saved.
 - "A mutant killed by a test that cannot pass proves nothing" (journey 25): each mutant (no link
   check, no count reset) was run after its test went green, and each failed it.
+
+### The second is counted from the end of the last exchange (L2-022 AC1)
+
+After robots.txt was spaced, stand-in sites that timestamped arrivals still saw the feed 0.903 to
+1.001 s after `GET /robots.txt`, most under a second, on eight hosts in two recordings. The
+fetcher stamped the host's time when it was about to send, so the first request's connection
+set-up (TCP and TLS) and its answer came out of the gap, and the next request, on the open
+connection, arrived early. The spacing now counts from when the last exchange with the host
+ended (its answer read, or its failure or timeout), as `Crawl-delay` is commonly read. The
+requirement's words ("successive requests are at least 1 second apart") were right; the design
+now says where the second is counted from.
+
+What slowed it: the earlier test's fake handler answered in zero time on the fake clock, so
+"sent" and "ended" were the same instant and it could not tell them apart. The new tests give
+robots.txt, then a feed, an answer that takes 0.5 s on `FakeTimeProvider`. Retries and
+Crawl-delay needed no change: a back-off already starts when the attempt ends.
+
+Lessons:
+- **A rule about time between events needs a fake with a duration.** A zero-latency fake makes
+  "from the start" and "from the end" the same, so a test on it proves neither.
+- **Measure at the receiver.** The film's stand-in sites saw what the fetcher's own clock could
+  not: arrival times include the connection.
+
+**How earlier lessons worked.** "Break the rule and watch it fail": removing either end-stamp
+(after robots.txt, after an attempt) failed its own test with "No timer due in 00:00:01;
+created: [..., 00:00:00.5000000]", so each stamp has a test.

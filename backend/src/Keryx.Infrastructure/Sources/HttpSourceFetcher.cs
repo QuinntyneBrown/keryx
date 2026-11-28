@@ -18,7 +18,9 @@ namespace Keryx.Infrastructure.Sources;
 /// redirects itself, never from https to http and never to a host that is not public; and reads
 /// at most 5 MB of a response whose type the source's kind expects. robots.txt is spaced like
 /// any other request to its host; the hops of a redirect belong to the fetch that needed them
-/// and are not spaced from it.
+/// and are not spaced from it. The spacing counts from when the last exchange with the host
+/// ended (its answer read, or its failure), so time spent connecting or answering never eats
+/// into it.
 /// </summary>
 public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
 {
@@ -47,7 +49,7 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
     private readonly ProductInfoHeaderValue _contact;
     private readonly SemaphoreSlim _hosts = new(8, 8);
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _hostGates = new(StringComparer.OrdinalIgnoreCase);
-    private readonly ConcurrentDictionary<string, DateTimeOffset> _lastSent = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, DateTimeOffset> _lastEnded = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, (RobotsRules Rules, DateTimeOffset FetchedAt)> _robots = new(StringComparer.OrdinalIgnoreCase);
 
     public HttpSourceFetcher(SourceSockets sockets, IHostResolver resolver, TimeProvider time, IOptions<FetchOptions> options)
@@ -200,6 +202,12 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
         {
             return (SourceFetchResult.Failed(FetchFailureReason.Refused), true, null);
         }
+        finally
+        {
+            // A redirect may have moved to another host; both hosts were last spoken to now.
+            Ended(request.Address.IdnHost);
+            Ended(address.IdnHost);
+        }
     }
 
     private async Task<(SourceFetchResult, bool, TimeSpan?)> ReadAsync(SourceKind kind, HttpResponseMessage response, CancellationToken cancellationToken)
@@ -329,15 +337,20 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
         {
             return (null, FetchFailureReason.Refused);
         }
+        finally
+        {
+            Ended(address.IdnHost);
+        }
 
         _robots[origin] = (rules, now);
         return (rules, null);
     }
 
+    /// <summary>Waits until the spacing has passed since the last exchange with the host ended.</summary>
     private async Task SpaceAsync(string host, TimeSpan? crawlDelay, CancellationToken cancellationToken)
     {
         var spacing = crawlDelay is { } delay && delay > Spacing ? delay : Spacing;
-        if (_lastSent.TryGetValue(host, out var last))
+        if (_lastEnded.TryGetValue(host, out var last))
         {
             var wait = last + spacing - _time.GetUtcNow();
             if (wait > TimeSpan.Zero)
@@ -345,9 +358,13 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
                 await Task.Delay(wait, _time, cancellationToken).ConfigureAwait(false);
             }
         }
-
-        _lastSent[host] = _time.GetUtcNow();
     }
+
+    /// <summary>
+    /// Records that an exchange with the host has ended (answered, failed or timed out): the next
+    /// request to it is spaced from now (L2-022 AC1).
+    /// </summary>
+    private void Ended(string host) => _lastEnded[host] = _time.GetUtcNow();
 
     private static bool IsRedirect(HttpStatusCode status) =>
         status is HttpStatusCode.MovedPermanently or HttpStatusCode.Found or HttpStatusCode.SeeOther

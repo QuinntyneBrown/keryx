@@ -238,6 +238,68 @@ public sealed class RespectfulFetchTests(RespectfulFetchTests.Factory factory) :
         Assert.True(sent["feed"] - sent["robots"] >= TimeSpan.FromSeconds(1), $"The feed was requested {sent["feed"] - sent["robots"]} after robots.txt.");
     }
 
+    // L2-022 AC1: the second is counted from the end of the last exchange, so an answer that takes
+    // time (a new connection's TCP and TLS set-up, a slow server) never eats into it.
+    [Fact]
+    public async Task Given_robots_txt_takes_half_a_second_to_answer_When_a_feed_is_tested_Then_the_feed_is_requested_at_least_1_second_after_that_answer()
+    {
+        var sent = new ConcurrentDictionary<string, DateTimeOffset>(StringComparer.Ordinal);
+        factory.Web.On("https://slowrobots.example/robots.txt", async (_, cancellationToken) =>
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(500), factory.Time, cancellationToken);
+            sent["robots answered"] = factory.Time.GetUtcNow();
+            return new HttpResponseMessage(HttpStatusCode.NotFound);
+        });
+        factory.Web.On("https://slowrobots.example/feed", () =>
+        {
+            sent["feed"] = factory.Time.GetUtcNow();
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(Feed, System.Text.Encoding.UTF8, "application/rss+xml") };
+        });
+        await StaffClient.SeedAsync(factory);
+        using var client = await StaffClient.OpenAsync(factory);
+
+        var response = client.PostAsJsonAsync(new Uri("/admin/v1/sources/test", UriKind.Relative), new { kind = "rss", address = "https://slowrobots.example/feed" }, TestContext.Current.CancellationToken);
+        await factory.Web.NextAsync("https://slowrobots.example/robots.txt", Within);
+        factory.Time.Advance(await factory.Time.TimerAsync(TimeSpan.FromMilliseconds(500), Within));
+        factory.Time.Advance(await factory.Time.TimerAsync(TimeSpan.FromSeconds(1), Within));
+
+        using var answered = await response.WaitAsync(Within, TestContext.Current.CancellationToken);
+        var body = await answered.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        Assert.True(body.GetProperty("reachable").GetBoolean());
+        Assert.True(sent["feed"] - sent["robots answered"] >= TimeSpan.FromSeconds(1), $"The feed was requested {sent["feed"] - sent["robots answered"]} after robots.txt answered.");
+    }
+
+    [Fact]
+    public async Task Given_a_feed_takes_half_a_second_to_answer_When_it_is_tested_again_Then_the_second_request_is_at_least_1_second_after_the_first_answer()
+    {
+        var sent = new ConcurrentQueue<(string Event, DateTimeOffset At)>();
+        factory.Web.On("https://slowfeed.example/feed", async (_, cancellationToken) =>
+        {
+            sent.Enqueue(("requested", factory.Time.GetUtcNow()));
+            await Task.Delay(TimeSpan.FromMilliseconds(500), factory.Time, cancellationToken);
+            sent.Enqueue(("answered", factory.Time.GetUtcNow()));
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(Feed, System.Text.Encoding.UTF8, "application/rss+xml") };
+        });
+        await StaffClient.SeedAsync(factory);
+        using var client = await StaffClient.OpenAsync(factory);
+
+        var first = client.PostAsJsonAsync(new Uri("/admin/v1/sources/test", UriKind.Relative), new { kind = "rss", address = "https://slowfeed.example/feed" }, TestContext.Current.CancellationToken);
+        await StepPastSpacingAsync();
+        await factory.Web.NextAsync("https://slowfeed.example/feed", Within);
+        factory.Time.Advance(await factory.Time.TimerAsync(TimeSpan.FromMilliseconds(500), Within));
+        (await first.WaitAsync(Within, TestContext.Current.CancellationToken)).Dispose();
+
+        var second = client.PostAsJsonAsync(new Uri("/admin/v1/sources/test", UriKind.Relative), new { kind = "rss", address = "https://slowfeed.example/feed" }, TestContext.Current.CancellationToken);
+        factory.Time.Advance(await factory.Time.TimerAsync(TimeSpan.FromSeconds(1), Within));
+        await factory.Web.NextAsync("https://slowfeed.example/feed", Within);
+        factory.Time.Advance(await factory.Time.TimerAsync(TimeSpan.FromMilliseconds(500), Within));
+        using var answered = await second.WaitAsync(Within, TestContext.Current.CancellationToken);
+
+        var events = sent.ToArray();
+        Assert.Equal(["requested", "answered", "requested", "answered"], events.Select(e => e.Event));
+        Assert.True(events[2].At - events[1].At >= TimeSpan.FromSeconds(1), $"The second request went out {events[2].At - events[1].At} after the first answer.");
+    }
+
     // L2-022: after 429 with Retry-After, the next attempt waits at least that long.
     [Fact]
     public async Task Given_429_with_retry_after_When_it_is_tested_Then_it_waits_that_long_and_tries_again()
