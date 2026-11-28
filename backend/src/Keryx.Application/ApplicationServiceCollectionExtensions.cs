@@ -35,6 +35,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<Catalogue.ArticlePublication>();
         services.AddSingleton<Scoring.IRelevanceScorer, Scoring.RelevanceScorer>();
         services.AddScoped<Audit.IAuditTrail, Audit.AuditTrail>();
+        services.AddScoped<Dashboards.DefaultDashboard>();
         return services;
     }
 }
