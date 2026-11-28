@@ -11,19 +11,21 @@ public static class DefaultLayout
 
     public static IReadOnlyList<DefaultCard> Cards { get; } =
     [
-        new(CardType.LatestEvent, Settings(("category", "any"), ("order", "next_to_start"), ("region", "any"), ("status", "published")), CardSize.Large),
-        new(CardType.Metric, Settings(("metric", "new_articles"), ("window", "24h")), CardSize.Small),
-        new(CardType.Metric, Settings(("metric", "needs_review")), CardSize.Small),
-        new(CardType.RunStatus, CardSettings.Empty, CardSize.Wide),
-        new(CardType.EventsList, Settings(("category", "any"), ("count", "5"), ("range", "7d"), ("region", "any"), ("status", "published")), CardSize.Tall),
-        new(CardType.LiveFeed, Settings(("show", "all")), CardSize.Tall),
-        new(CardType.SourceHealth, Settings(("count", "5")), CardSize.Wide),
-        new(CardType.Metric, Settings(("metric", "upcoming_events"), ("window", "30d")), CardSize.Small),
-        new(CardType.Metric, Settings(("metric", "api_requests"), ("window", "24h")), CardSize.Small),
+        new(CardType.LatestEvent, Settings(CardType.LatestEvent), CardSize.Large),
+        new(CardType.Metric, Settings(CardType.Metric, ("metric", "new_articles"), ("window", "24h")), CardSize.Small),
+        new(CardType.Metric, Settings(CardType.Metric, ("metric", "needs_review")), CardSize.Small),
+        new(CardType.RunStatus, Settings(CardType.RunStatus), CardSize.Wide),
+        new(CardType.EventsList, Settings(CardType.EventsList, ("range", "7d"), ("count", "5")), CardSize.Tall),
+        new(CardType.LiveFeed, Settings(CardType.LiveFeed), CardSize.Tall),
+        new(CardType.SourceHealth, Settings(CardType.SourceHealth, ("count", "5")), CardSize.Wide),
+        new(CardType.Metric, Settings(CardType.Metric, ("metric", "upcoming_events"), ("window", "30d")), CardSize.Small),
+        new(CardType.Metric, Settings(CardType.Metric, ("metric", "api_requests"), ("window", "24h")), CardSize.Small),
     ];
 
-    private static CardSettings Settings(params (string Name, string Value)[] values) =>
-        CardSettings.Of(values.Select(value => KeyValuePair.Create(value.Name, value.Value)));
+    /// <summary>The card's settings as the catalogue validates them, every default filled.</summary>
+    private static CardSettings Settings(CardType type, params (string Name, string Value)[] values) =>
+        CardCatalogue.Validate(type, values.ToDictionary(value => value.Name, value => value.Value, StringComparer.Ordinal)).Settings
+        ?? throw new InvalidOperationException("The default layout breaks the card catalogue.");
 
     /// <summary>One card of the default layout.</summary>
     public sealed record DefaultCard(CardType Type, CardSettings Settings, CardSize Size);

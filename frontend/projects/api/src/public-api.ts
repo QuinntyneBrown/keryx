@@ -72,6 +72,9 @@ export {
 } from './settings/settings-api';
 export {
   DASHBOARDS_API,
+  type CardData,
+  type CardMetric,
+  type MetricCardData,
   type CardSize,
   type CardType,
   type Dashboard,

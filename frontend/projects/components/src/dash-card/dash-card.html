@@ -27,6 +27,17 @@
           </div>
         </div>
       }
+      @case ('metric') {
+        <div class="dash-card__body dash-card__body--end">
+          <p class="dash-card__value">{{ shown.value }}</p>
+          <p class="dash-card__meta">{{ shown.window }}</p>
+          @if (shown.change; as change) {
+            <p class="dash-card__change">
+              <kx-icon [name]="trends[change.direction]" size="sm" />{{ change.text }}
+            </p>
+          }
+        </div>
+      }
       @default {
         <div class="dash-card__body"></div>
       }

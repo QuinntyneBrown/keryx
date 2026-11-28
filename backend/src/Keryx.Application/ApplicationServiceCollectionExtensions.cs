@@ -37,6 +37,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<Audit.IAuditTrail, Audit.AuditTrail>();
         services.AddScoped<Dashboards.DefaultDashboard>();
         services.AddScoped<Dashboards.DashboardAccess>();
+        services.AddScoped<Dashboards.Cards.ICardDataReader, Dashboards.Cards.MetricReader>();
         return services;
     }
 }

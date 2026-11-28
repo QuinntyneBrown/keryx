@@ -28,6 +28,9 @@ export class DashCard {
   /** A skeleton standing in for a card not yet known: no heading, hidden, busy. */
   readonly placeholder = input(false, { transform: booleanAttribute });
 
+  /** The decorative icon of a metric's change: the words carry the direction. */
+  protected readonly trends = { up: 'trend-up', down: 'trend-down', none: 'trend-flat' } as const;
+
   protected readonly headingId = computed(() => `${this.cardId()}-title`);
 
   /** The skeleton's text lines: two on a short card, five on a tall one. */

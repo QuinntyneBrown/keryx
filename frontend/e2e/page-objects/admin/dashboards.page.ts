@@ -79,6 +79,19 @@ export class DashboardsPage {
     return this.card(title).locator('.dash-card__state .dash-card__meta');
   }
 
+  /** A metric card's number, its window and its change. */
+  metricValue(title: string): Locator {
+    return this.card(title).locator('.dash-card__value');
+  }
+
+  metricWindow(title: string): Locator {
+    return this.card(title).locator('.dash-card__value + .dash-card__meta');
+  }
+
+  metricChange(title: string): Locator {
+    return this.card(title).locator('.dash-card__change');
+  }
+
   /** How many columns the bento lays its cards in. */
   columns(): Promise<number> {
     return this.bento.evaluate(

@@ -52,14 +52,42 @@ export interface DashboardPage {
   default_id: string;
 }
 
+/** A metric: its count for the window ending now, the window before's, and the window (L2-102 AC4). */
+export interface CardMetric {
+  name: string;
+  value: number;
+  /** Null for a count now (needs review, failing sources), which has no window. */
+  previous: number | null;
+  window: string | null;
+}
+
+/** What every card's data carries: its card, its state and when it was read. */
+interface CardDataBase {
+  card_id: string;
+  state: 'ready' | 'empty';
+  read_at: string;
+}
+
+/** A metric card's data: never empty, since zero is a number. */
+export interface MetricCardData extends CardDataBase {
+  type: 'metric';
+  metric: CardMetric;
+}
+
+/** One card's data, by its type (L2-106). */
+export type CardData = MetricCardData;
+
 /**
  * Dashboards in the admin API (L2-100, L2-108). Every call takes the screen's `AbortSignal`; a
- * refusal rejects with `ApiProblem` and its `code` (`dashboard_not_found`).
+ * refusal rejects with `ApiProblem` and its `code` (`dashboard_not_found`, `card_not_found`,
+ * `card_type_unavailable`).
  */
 export interface DashboardsApi {
   /** The first page of 20, which holds every dashboard a person may keep; reading it creates the default (ADR 0020). */
   list(signal: AbortSignal): Promise<DashboardPage>;
   get(id: string, signal: AbortSignal): Promise<Dashboard>;
+  /** One card's data, read from its saved settings; the request carries none (L2-106 AC1). */
+  cardData(id: string, cardId: string, signal: AbortSignal): Promise<CardData>;
 }
 
 export const DASHBOARDS_API = new InjectionToken<DashboardsApi>('Keryx dashboards');

@@ -44,6 +44,24 @@
   color: var(--color-fg-muted);
 }
 
+.dash-card__body--end {
+  justify-content: flex-end;
+}
+
+.dash-card__value {
+  font: var(--text-stat-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-card__change {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  font: var(--text-caption);
+  font-weight: var(--font-weight-medium);
+}
+
 .dash-card__state {
   display: flex;
   flex: 1;

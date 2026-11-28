@@ -58,5 +58,7 @@
     }
   }
 </kx-page-body>
-<ng-template #card let-card><kx-card-host [card]="card" /></ng-template>
+<ng-template #card let-card
+  ><kx-card-host [dashboardId]="store.dashboard()!.id" [card]="card"
+/></ng-template>
 <ng-template #skeleton let-cell><kx-dash-card placeholder [size]="cell.size" /></ng-template>

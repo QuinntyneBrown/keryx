@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import type { Dashboard, DashboardPage, DashboardsApi } from '@kx/api';
+import type { CardData, Dashboard, DashboardPage, DashboardsApi } from '@kx/api';
 import { readJson } from '../session/read-json';
 
 /** Dashboards over fetch, with the staff session's cookie (ADR 0005). */
@@ -11,5 +11,12 @@ export class HttpDashboardsApi implements DashboardsApi {
 
   get(id: string, signal: AbortSignal): Promise<Dashboard> {
     return readJson<Dashboard>(`/admin/v1/dashboards/${encodeURIComponent(id)}`, signal);
+  }
+
+  cardData(id: string, cardId: string, signal: AbortSignal): Promise<CardData> {
+    return readJson<CardData>(
+      `/admin/v1/dashboards/${encodeURIComponent(id)}/cards/${encodeURIComponent(cardId)}/data`,
+      signal,
+    );
   }
 }

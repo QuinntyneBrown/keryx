@@ -141,9 +141,48 @@ export const DASHBOARD_NOT_FOUND = {
   },
 };
 
+/** 28 November 2026, 9:46 AM in Toronto, as the mocks read. */
+export const DASHBOARDS_NOW = new Date('2026-11-28T14:46:00Z');
+
+/** A metric card's data, as `GET …/cards/{cardId}/data` serves it. */
+export function metricData(
+  cardId: string,
+  name: string,
+  value: number,
+  previous: number | null,
+  window: string | null,
+) {
+  return {
+    card_id: cardId,
+    type: 'metric',
+    state: 'ready',
+    read_at: DASHBOARDS_NOW.toISOString(),
+    metric: { name, value, previous, window },
+  };
+}
+
+/** The data of the default dashboard's cards, by card id: the mocks' numbers. */
+export function defaultCardData(): Record<string, unknown> {
+  return {
+    crd_n3wart1cl002: metricData('crd_n3wart1cl002', 'new_articles', 59, 47, '24h'),
+    crd_r3v13wcnt003: metricData('crd_r3v13wcnt003', 'needs_review', 6, null, null),
+    crd_upc0m1ng3008: metricData('crd_upc0m1ng3008', 'upcoming_events', 23, 19, '30d'),
+    crd_ap1r3qu3st09: metricData('crd_ap1r3qu3st09', 'api_requests', 18_240, 19_452, '24h'),
+  };
+}
+
+/** The path of one card's data, as a pattern capturing the card id. */
+export const CARD_DATA = /^\/admin\/v1\/dashboards\/[^/]+\/cards\/([^/]+)\/data$/;
+
+/** The card id a card-data request names. */
+export function cardIdOf(url: string): string {
+  return CARD_DATA.exec(new URL(url).pathname)?.[1] ?? '';
+}
+
 /**
- * Answers the Dashboards reads: the list and "My dashboard" by its id; any other id is not
- * found, as the API answers another person's dashboard. A spec overrides any of them after.
+ * Answers the Dashboards reads: the list, "My dashboard" by its id and its cards' data; any
+ * other id is not found, as the API answers another person's dashboard. A spec overrides any of
+ * them after.
  */
 export function answerDashboards(api: ApiHandlers): void {
   api.on('GET', '/admin/v1/dashboards', () => ({ json: dashboardList() }));
@@ -152,4 +191,10 @@ export function answerDashboards(api: ApiHandlers): void {
       ? { json: dashboard(), headers: { etag: '"1"' } }
       : DASHBOARD_NOT_FOUND,
   );
+  api.on('GET', CARD_DATA, (request) => {
+    const data = defaultCardData()[cardIdOf(request.url())];
+    return data
+      ? { json: data }
+      : { status: 404, json: { status: 404, code: 'card_not_found', trace_id: 'req_0c4d5e6f' } };
+  });
 }
