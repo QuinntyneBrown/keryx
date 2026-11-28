@@ -121,6 +121,38 @@ public sealed class RespectfulFetchTests(RespectfulFetchTests.Factory factory) :
         Assert.Equal("invalid_content", body.GetProperty("reason").GetString());
     }
 
+    // L2-099 AC8, L2-023 AC2: a calendar is read as text/calendar, and only as that.
+    private const string Calendar = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" +
+        "BEGIN:VEVENT\r\nDTSTART;TZID=America/Toronto:20261205T083000\r\nSUMMARY:Church fitness night\r\nDESCRIPTION:Toronto\r\nURL:https://littletrinity.example/e/1\r\nEND:VEVENT\r\n" +
+        "BEGIN:VEVENT\r\nDTSTART:20261212T150000Z\r\nSUMMARY:Council budget\r\nDESCRIPTION:Toronto\r\nURL:https://littletrinity.example/e/2\r\nEND:VEVENT\r\n" +
+        "BEGIN:VEVENT\r\nDTSTART:20261101T150000Z\r\nSUMMARY:Faith and running club\r\nURL:https://littletrinity.example/e/0\r\nEND:VEVENT\r\n" +
+        "END:VCALENDAR\r\n";
+
+    [Fact]
+    public async Task Given_a_calendar_answered_as_text_calendar_When_it_is_tested_as_ical_Then_it_reports_its_upcoming_events()
+    {
+        factory.Web.Text("https://calendar.example/events/?ical=1", Calendar, "text/calendar");
+
+        var body = await TestAsync("ical", "https://calendar.example/events/?ical=1");
+
+        Assert.True(body.GetProperty("reachable").GetBoolean());
+        Assert.Equal((2, 1), (body.GetProperty("items_found").GetInt32(), body.GetProperty("items_relevant").GetInt32()));
+    }
+
+    [Theory]
+    [InlineData("ical", "application/rss+xml")]
+    [InlineData("ical", "text/plain")]
+    [InlineData("rss", "text/calendar")]
+    public async Task Given_a_type_the_kind_does_not_expect_When_it_is_tested_Then_it_is_invalid_content(string kind, string type)
+    {
+        var address = $"https://mismatch{Math.Abs((kind + type).GetHashCode(StringComparison.Ordinal))}.example/events";
+        factory.Web.Text(address, kind == "ical" ? Calendar : Feed, type);
+
+        var body = await TestAsync(kind, address);
+
+        Assert.Equal("invalid_content", body.GetProperty("reason").GetString());
+    }
+
     [Fact]
     public async Task Given_content_over_5_MB_When_it_is_tested_Then_it_is_invalid_content()
     {

@@ -12,7 +12,10 @@ public interface IFeedParser
 /// <summary>An item as a source published it: plain text, and a link that is http or https.</summary>
 public sealed record FeedItem(string Title, Uri Link, string Summary, DateTimeOffset? PublishedAt, ItemEvent? Event = null);
 
-/// <summary>When and where an item's event happens, as text the source published (RSS event module); bounded plain text.</summary>
+/// <summary>
+/// When and where an item's event happens, as text the source published (a calendar's event, or the
+/// RSS event module): ISO 8601 times, with an offset only when the source gave the instant; bounded plain text.
+/// </summary>
 public sealed record ItemEvent(string Start, string End, string Place);
 
 /// <summary>The items kept (at most 200, newest first) and how many were rejected.</summary>

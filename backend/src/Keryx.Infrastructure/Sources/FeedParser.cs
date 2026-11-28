@@ -7,11 +7,11 @@ using Keryx.Domain.Sources;
 namespace Keryx.Infrastructure.Sources;
 
 /// <summary>
-/// Reads RSS 2.0 and Atom feeds (L2-023). No DTD is processed and no entity or external resource
+/// Reads RSS 2.0 and Atom feeds (L2-023), and hands an <c>ical</c> source to <see cref="CalendarParser"/> (L2-099). No DTD is processed and no entity or external resource
 /// is resolved. An item whose link is not http or https is rejected; a feed of more than 200
 /// items keeps the 200 newest.
 /// </summary>
-internal sealed class FeedParser : IFeedParser
+internal sealed class FeedParser(TimeProvider time) : IFeedParser
 {
     public const int MaxItems = 200;
     public const int MaxTitleLength = 300;
@@ -26,8 +26,14 @@ internal sealed class FeedParser : IFeedParser
     /// <summary>The RSS 1.0 event module: an item's start, end and location.</summary>
     private static readonly XNamespace Ev = "http://purl.org/rss/1.0/modules/event/";
 
-    public ParsedFeed? Parse(SourceKind kind, string content) =>
-        kind == SourceKind.Rss ? ParseFeed(content) : null;
+    private readonly CalendarParser _calendar = new(time);
+
+    public ParsedFeed? Parse(SourceKind kind, string content) => kind switch
+    {
+        SourceKind.Rss => ParseFeed(content),
+        SourceKind.Ical => _calendar.Parse(content),
+        _ => null,
+    };
 
     private static ParsedFeed? ParseFeed(string content)
     {

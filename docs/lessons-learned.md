@@ -1133,3 +1133,40 @@ Lessons:
   `HostMeasurements` helper. It was needed again the same day.
 - "A presence check proves the exporter is wired": each meter's `AddMeter` has a mutant that a
   by-name export check kills.
+
+## Calendar sources (L2-099)
+
+Real church calendars publish iCalendar, not the RSS event module events were first read from, so
+Keryx collected no real dated event. A calendar is now a source of kind `ical`
+([ADR 0015](adr/0015-calendars-are-a-source-kind-of-their-own.md)). The backend slice adds the
+kind, a bounded parser of Keryx's own, and the `/v1/sources` kind list in OpenAPI.
+
+What slowed it:
+- **A time zone's rules moved under the test.** A case expected Vancouver at UTC−8 in December;
+  the platform's tz data has British Columbia on permanent UTC−7. Expected offsets came from
+  memory, not from the data the code reads.
+- **Two expected values not worked from the fixture.** Links are served in canonical form, so a
+  calendar's `…/park/` is served as `…/park`; and `event_id` is on an article's detail, not on
+  the list.
+- **The real example asks not to be indexed.** Little Trinity's calendar is answered with
+  `X-Robots-Tag: noindex, nofollow`, so under L2-080 AC4 it stores nothing. Fetching the real
+  source once, headers and all, before promising a result found this before the report did.
+
+Lessons:
+- **Read a real sample of a format before writing its parser.** The Little Trinity export showed
+  `VTIMEZONE` blocks with `DTSTART` lines, `TZID=UTC`, all-day dates, events with no
+  `LOCATION`, folded lines, and a `DTSTAMP` that changes on every export. Each became a test row.
+- **Never read a field the exporter rewrites on every export as a fact.** `DTSTAMP` would have
+  made every rerun an update; `CREATED` is stable.
+- **A rule that needs a zone the parser does not have can be made conservative.** A floating time
+  has ended only once it has ended at UTC−12, so the parser needs no region and never drops an
+  event that is still on somewhere.
+- **In a test, pick zones by rules the test can state.** Use a zone whose offset in that season is
+  not in question, or work the expected value from `TimeZoneInfo`.
+
+**How earlier lessons worked.**
+- "A test that never failed proves nothing": the acceptance test was red twice for the expected
+  reasons (`400` for an unknown kind, then 0 added), and 13 mutants of the parser and its wiring
+  were each killed by a named test.
+- "Run `dotnet format --verify-no-changes` with the Release build before every push" was run
+  before the commit and passed first time.

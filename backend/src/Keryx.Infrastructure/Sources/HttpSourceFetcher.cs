@@ -33,6 +33,7 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
     private static readonly Dictionary<SourceKind, string[]> ExpectedTypes = new Dictionary<SourceKind, string[]>
     {
         [SourceKind.Rss] = ["application/rss+xml", "application/atom+xml", "application/rdf+xml", "application/xml", "text/xml"],
+        [SourceKind.Ical] = ["text/calendar"],
         [SourceKind.Website] = ["text/html", "application/xhtml+xml"],
         [SourceKind.Instagram] = ["application/json"],
         [SourceKind.Eventbrite] = ["application/json"],

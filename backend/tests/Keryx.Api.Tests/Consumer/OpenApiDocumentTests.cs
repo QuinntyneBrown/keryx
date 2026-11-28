@@ -130,6 +130,22 @@ public sealed class OpenApiDocumentTests
             Fields("/v1/articles/{id}"));
     }
 
+    // L2-099 AC9: a source's kind lists every kind and says the list may grow (L2-025 AC3).
+    [Fact]
+    public async Task Given_the_sources_list_When_its_kind_is_read_Then_it_lists_every_kind_including_ical_and_says_more_may_come()
+    {
+        var document = await DocumentAsync();
+        var schemas = document.GetProperty("components").GetProperty("schemas");
+        var page = document.GetProperty("paths").GetProperty("/v1/sources").GetProperty("get").GetProperty("responses").GetProperty("200")
+            .GetProperty("content").GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString()!.Split('/')[^1];
+        var item = schemas.GetProperty(page).GetProperty("properties").GetProperty("data").GetProperty("items").GetProperty("$ref").GetString()!.Split('/')[^1];
+
+        var kind = schemas.GetProperty(item).GetProperty("properties").GetProperty("kind");
+
+        Assert.Equal(["rss", "ical", "website", "instagram", "eventbrite", "news_query"], kind.GetProperty("enum").EnumerateArray().Select(value => value.GetString()));
+        Assert.Contains("may grow", kind.GetProperty("description").GetString(), StringComparison.Ordinal);
+    }
+
     private static async Task<JsonElement> DocumentAsync()
     {
         using var factory = new ApiFactory();
