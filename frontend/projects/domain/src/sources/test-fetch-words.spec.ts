@@ -29,6 +29,7 @@ describe('testFetchSummary', () => {
     ['rss', reached(1, 0), 'warning', 'Test fetch found 1 item — none look relevant.'],
     ['rss', reached(1234, 2), 'success', 'Test fetch found 1,234 items — 2 look relevant.'],
     ['eventbrite', reached(3, 3), 'success', 'Test fetch found 3 events — 3 look relevant.'],
+    ['ical', reached(2, 1), 'success', 'Test fetch found 2 events — 1 looks relevant.'],
     ['instagram', reached(9, 4), 'success', 'Test fetch found 9 posts — 4 look relevant.'],
     ['rss', reached(0, 0), 'warning', 'Test fetch reached the address but found nothing to read.'],
   ] as const)('words a %s result %o as %s "%s"', (kind, result, tone, text) => {
@@ -40,6 +41,7 @@ describe('testFetchSummary', () => {
     ['rss', 'timeout', 'Test fetch timed out. Check the address, or try again later.'],
     ['rss', 'blocked_by_robots', 'This site asks robots not to read this address, so Keryx won’t.'],
     ['website', 'refused', 'The site refused the test fetch.'],
+    ['ical', 'refused', 'The site refused the test fetch.'],
     ['instagram', 'refused', 'Keryx can’t read Instagram yet: its platform access isn’t set up.'],
     ['eventbrite', 'refused', 'Keryx can’t read Eventbrite yet: its platform access isn’t set up.'],
     ['rss', 'invalid_content', 'The address answered, but not with anything Keryx can read.'],

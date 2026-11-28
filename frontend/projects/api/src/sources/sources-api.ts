@@ -2,7 +2,7 @@ import { InjectionToken } from '@angular/core';
 import type { NewSource, SourceChanges, SourceDetail, SourceSaved } from './new-source';
 
 /** The kinds of source (L2-001). Staff add every kind but `news_query`, which seed data creates. */
-export type SourceKind = 'rss' | 'website' | 'instagram' | 'eventbrite' | 'news_query';
+export type SourceKind = 'rss' | 'website' | 'instagram' | 'eventbrite' | 'ical' | 'news_query';
 
 /** A source's health, derived by the runs (L2-062). */
 export type SourceHealth = 'healthy' | 'needs_look' | 'failing';

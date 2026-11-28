@@ -8,6 +8,7 @@ export const KIND_ICONS: Readonly<Record<SourceKind, IconName>> = {
   website: 'globe',
   instagram: 'instagram',
   eventbrite: 'calendar',
+  ical: 'calendar-days',
   news_query: 'search',
 };
 

@@ -35,6 +35,7 @@ describe('Source', () => {
     ['rss', 'M4 11a9 9 0 0 1 9 9'],
     ['website', 'M2 12h20'],
     ['news_query', 'm21 21-4.3-4.3'],
+    ['ical', 'M16 18h.01'],
   ] as const)('draws a decorative %s icon in the tile', (kind, path) => {
     const icon = render({ kind }).querySelector('.source__icon svg') as SVGElement;
 

@@ -110,7 +110,7 @@ Deliberate departures from the design, for accessibility:
 7. **Export CSV** is treated as a background download of all 18,432 rows. A bounded export may
    be required.
 8. **News query sources** exist in the list but the Add a source dialog offers only RSS,
-   Website, Instagram and Eventbrite.
+   Website, Instagram, Eventbrite and iCalendar (a church's calendar export, ADR 0015).
 
 ## Checks
 

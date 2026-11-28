@@ -34,6 +34,7 @@ const KINDS: readonly { value: SourceKind; label: string; icon: IconName }[] = [
   { value: 'website', label: 'Website', icon: 'globe' },
   { value: 'instagram', label: 'Instagram', icon: 'instagram' },
   { value: 'eventbrite', label: 'Eventbrite', icon: 'calendar' },
+  { value: 'ical', label: 'iCalendar', icon: 'calendar-days' },
 ];
 
 /** A control the dialog can move focus to. */

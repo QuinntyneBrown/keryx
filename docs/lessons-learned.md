@@ -1164,6 +1164,13 @@ Lessons:
 - **In a test, pick zones by rules the test can state.** Use a zone whose offset in that season is
   not in question, or work the expected value from `TimeZoneInfo`.
 
+The admin slice offers "iCalendar" as the fifth Type choice and as a kind chip, with its own
+`calendar-days` icon. The mocks (21 states holding the chips, 5 holding the Type choices) and
+the iconography page changed first. iCalendar goes after Eventbrite in both lists, so the
+keyboard order and the positions existing specs rely on stay the same. The fifth card wraps
+onto its own row in the four-column choice grid; the design system's grid was left alone.
+The initial total is unchanged at 253.65 kB raw (+0.09 kB transferred for the new icon case).
+
 **How earlier lessons worked.**
 - "A test that never failed proves nothing": the acceptance test was red twice for the expected
   reasons (`400` for an unknown kind, then 0 added), and 13 mutants of the parser and its wiring
