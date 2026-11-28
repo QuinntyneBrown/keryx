@@ -93,6 +93,24 @@
           </div>
         </div>
       }
+      @case ('error') {
+        <div class="dash-card__body">
+          <div class="dash-card__state">
+            <p class="dash-card__state-title" data-tone="danger">
+              <kx-icon name="danger" size="sm" />This card didn’t load
+            </p>
+            <p class="dash-card__meta">
+              The rest of the dashboard is unaffected.
+              @if (shown.reference; as reference) {
+                Reference {{ reference }}
+              }
+            </p>
+            <kx-btn small (activated)="retry.emit()"
+              ><kx-icon name="refresh" size="sm" />Try again</kx-btn
+            >
+          </div>
+        </div>
+      }
       @case ('empty') {
         <div class="dash-card__body">
           <div class="dash-card__state">

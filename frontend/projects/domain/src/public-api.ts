@@ -175,3 +175,4 @@ export {
   type MetricDirection,
 } from './dashboards/metric-words';
 export { emptyEventCard, formatEventStart, linkHost } from './dashboards/event-words';
+export { RequestPool } from './dashboards/request-pool';

@@ -106,6 +106,40 @@ export class DashboardsPage {
     };
   }
 
+  /** A card's skeleton, its own "Try again", and the section that is busy while it loads. */
+  cardSkeleton(title: string): Locator {
+    return this.card(title).locator('.dash-card__skeleton');
+  }
+
+  cardRetry(title: string): Locator {
+    return this.card(title).locator('.dash-card__state .btn');
+  }
+
+  /**
+   * Records, from the first paint, whether any card skeleton is ever drawn: call before `open`.
+   * A skeleton that came and went before an assertion could look is still caught.
+   */
+  async recordSkeletons(): Promise<void> {
+    await this.page.addInitScript(() => {
+      const seen = { skeleton: false };
+      (window as unknown as { kxSkeletons: typeof seen }).kxSkeletons = seen;
+      new MutationObserver(() => {
+        if (document.querySelector('.dash-card__skeleton')) seen.skeleton = true;
+      }).observe(document, { childList: true, subtree: true });
+    });
+  }
+
+  sawSkeleton(): Promise<boolean> {
+    return this.page.evaluate(
+      () => (window as unknown as { kxSkeletons: { skeleton: boolean } }).kxSkeletons.skeleton,
+    );
+  }
+
+  /** Scrolls the page to its end, as a person scrolls to the cards below. */
+  async scrollToEnd(): Promise<void> {
+    await this.page.mouse.wheel(0, 10_000);
+  }
+
   /** How many columns the bento lays its cards in. */
   columns(): Promise<number> {
     return this.bento.evaluate(

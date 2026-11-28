@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DASHBOARDS_API } from '@kx/api';
 import { Badge, Bento, Btn, DashCard, Empty, Icon, PageBody, PageHeader } from '@kx/components';
 import { DEFAULT_LAYOUT_SIZES } from '@kx/domain';
+import { CardDataPool } from '../../dashboards/card-data-pool';
 import { DashboardsStore } from '../../dashboards/dashboards-store';
 import { HttpDashboardsApi } from '../../dashboards/http-dashboards-api';
 import { CardHost } from './card-host/card-host';
@@ -18,7 +19,11 @@ import { CardHost } from './card-host/card-host';
   imports: [Badge, Bento, Btn, CardHost, DashCard, Empty, Icon, PageBody, PageHeader],
   templateUrl: './dashboards.html',
   styleUrl: './dashboards.scss',
-  providers: [{ provide: DASHBOARDS_API, useClass: HttpDashboardsApi }, DashboardsStore],
+  providers: [
+    { provide: DASHBOARDS_API, useClass: HttpDashboardsApi },
+    DashboardsStore,
+    CardDataPool,
+  ],
 })
 export default class Dashboards {
   protected readonly store = inject(DashboardsStore);

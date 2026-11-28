@@ -1,7 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { booleanAttribute, Component, computed, input } from '@angular/core';
+import { booleanAttribute, Component, computed, input, output } from '@angular/core';
 import type { CardSize } from '@kx/api';
 import { Badge } from '../badge/badge';
+import { Btn } from '../btn/btn';
 import { Cluster } from '../cluster/cluster';
 import { Icon } from '../icon/icon';
 import { Skeleton } from '../skeleton/skeleton';
@@ -17,7 +18,7 @@ const LINE_WIDTHS = [80, 60, 80, 40, 60] as const;
  */
 @Component({
   selector: 'kx-dash-card',
-  imports: [Badge, Cluster, Icon, NgTemplateOutlet, Skeleton],
+  imports: [Badge, Btn, Cluster, Icon, NgTemplateOutlet, Skeleton],
   templateUrl: './dash-card.html',
   styleUrl: './dash-card.scss',
 })
@@ -32,6 +33,9 @@ export class DashCard {
 
   /** The decorative icon of a metric's change: the words carry the direction. */
   protected readonly trends = { up: 'trend-up', down: 'trend-down', none: 'trend-flat' } as const;
+
+  /** "Try again" on a card whose data did not load. */
+  readonly retry = output<void>();
 
   protected readonly headingId = computed(() => `${this.cardId()}-title`);
 

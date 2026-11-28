@@ -1,1 +1,7 @@
-<kx-dash-card [cardId]="card().id" [heading]="title()" [size]="card().size" [body]="body()" />
+<kx-dash-card
+  [cardId]="card().id"
+  [heading]="title()"
+  [size]="card().size"
+  [body]="body()"
+  (retry)="retry()"
+/>

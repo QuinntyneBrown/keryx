@@ -1,7 +1,23 @@
-import { Component, computed, DestroyRef, inject, input, type OnInit, signal } from '@angular/core';
-import { type CardData, type CardType, DASHBOARDS_API, type DashboardCard } from '@kx/api';
+import {
+  type AfterViewInit,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import {
+  ApiProblem,
+  type CardData,
+  type CardType,
+  DASHBOARDS_API,
+  type DashboardCard,
+} from '@kx/api';
 import { DashCard, type DashCardBody } from '@kx/components';
-import { cardTitle } from '@kx/domain';
+import { cardTitle, skeletonDelay } from '@kx/domain';
+import { CardDataPool } from '../../../dashboards/card-data-pool';
 
 /** A type's view module: it turns the card's data into the body the card draws. */
 interface CardView {
@@ -18,9 +34,12 @@ const VIEWS: Partial<Record<CardType, () => Promise<CardView>>> = {
 };
 
 /**
- * One card of the dashboard shown: its made or given title, its size and its body. It imports its
- * type's view and reads its own data by the dashboard's and its own id (L2-106 AC1). A card whose
- * type is not built yet keeps its place, reads "Not available yet" and requests nothing.
+ * One card of the dashboard shown: its made or given title, its size and its body (L2-106). The
+ * first time the card comes into view it imports its type's view and asks the page's pool for
+ * its data by the dashboard's and its own id (ADR 0018); a skeleton stands in only after 300 ms,
+ * and a failure stays in the card with "Try again". A card whose type is not built yet keeps its
+ * place, reads "Not available yet" and requests nothing (ADR 0021). Its observer, timer and
+ * request end with it.
  */
 @Component({
   selector: 'kx-card-host',
@@ -28,9 +47,13 @@ const VIEWS: Partial<Record<CardType, () => Promise<CardView>>> = {
   templateUrl: './card-host.html',
   styleUrl: './card-host.scss',
 })
-export class CardHost implements OnInit {
+export class CardHost implements AfterViewInit {
   private readonly api = inject(DASHBOARDS_API);
+  private readonly pool = inject(CardDataPool);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly controller = new AbortController();
+  private readonly skeleton = skeletonDelay();
+  private observer: IntersectionObserver | null = null;
 
   readonly dashboardId = input.required<string>();
   readonly card = input.required<DashboardCard>();
@@ -43,26 +66,60 @@ export class CardHost implements OnInit {
   );
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.controller.abort());
+    inject(DestroyRef).onDestroy(() => {
+      this.observer?.disconnect();
+      this.skeleton.cancel();
+      this.controller.abort();
+    });
   }
 
-  ngOnInit(): void {
+  ngAfterViewInit(): void {
+    if (!VIEWS[this.card().type]) return;
+    // The host and the card draw no box of their own: the card's section is what comes into view.
+    const section = this.host.nativeElement.querySelector('section');
+    if (!section) return;
+    this.observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        this.observer?.disconnect();
+        this.observer = null;
+        void this.load();
+      }
+    });
+    this.observer.observe(section);
+  }
+
+  /** Reads the card again after its error (L2-106 AC3). */
+  protected retry(): void {
+    this.shown.set(null);
     void this.load();
   }
 
-  /** Imports the type's view and reads the data together, and shows the body. */
+  /** Imports the type's view and reads the data through the pool, and shows the body. */
   private async load(): Promise<void> {
     const module = VIEWS[this.card().type];
     if (!module) return;
     const signal = this.controller.signal;
+    const card = this.card();
+    this.skeleton.run(() => this.shown.set({ kind: 'loading', lines: linesFor(card) }));
     try {
       const [view, data] = await Promise.all([
         module(),
-        this.api.cardData(this.dashboardId(), this.card().id, signal),
+        this.pool.run(() => this.api.cardData(this.dashboardId(), card.id, signal), signal),
       ]);
-      if (!signal.aborted) this.shown.set(view.view(data, new Date(), this.card()));
-    } catch {
-      // A card's failure is its own state, which arrives with the card states.
+      if (!signal.aborted) this.shown.set(view.view(data, new Date(), card));
+    } catch (error) {
+      if (signal.aborted) return;
+      this.shown.set({
+        kind: 'error',
+        reference: (error instanceof ApiProblem ? error.reference : undefined) ?? null,
+      });
+    } finally {
+      this.skeleton.cancel();
     }
   }
+}
+
+/** The skeleton's text lines: two on a short card, five on a tall one. */
+function linesFor(card: DashboardCard): number {
+  return card.size === 'small' || card.size === 'wide' ? 2 : 5;
 }

@@ -142,6 +142,11 @@ a.dash-card__event-title:hover {
   font: var(--text-label);
 }
 
+// The state's icon carries its tone; its words carry its meaning.
+.dash-card__state-title[data-tone='danger'] kx-icon {
+  color: var(--color-danger-icon);
+}
+
 .dash-card__skeleton {
   display: flex;
   flex: 1;

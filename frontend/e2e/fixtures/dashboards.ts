@@ -80,6 +80,17 @@ export function defaultCards(): FixtureCard[] {
   ];
 }
 
+/** A dashboard of `count` small "New articles · 24 hours" cards, as many as a dashboard holds. */
+export function metricCards(count: number): FixtureCard[] {
+  return Array.from({ length: count }, (_, index) => ({
+    id: `crd_m3tr1c${String(index).padStart(6, '0')}`,
+    type: 'metric',
+    title: null,
+    settings: { metric: 'new_articles', window: '24h' },
+    size: 'small' as const,
+  }));
+}
+
 /** The titles the nine default cards are made, in order. */
 export const DEFAULT_TITLES = [
   'Next event',

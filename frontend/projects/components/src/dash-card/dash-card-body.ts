@@ -9,6 +9,7 @@
  * - `event`: one event: its labels, its title (a link only when `href` is http(s)), when and
  *   where, who published it, when it was first seen, and the link to where it was found.
  * - `empty`: nothing to show, and why.
+ * - `error`: its data did not load: the reference to quote, and "Try again" (`retry`).
  */
 export type DashCardBody =
   | { readonly kind: 'waiting' }
@@ -33,4 +34,5 @@ export type DashCardBody =
       readonly firstSeen: string;
       readonly host: string | null;
     }
-  | { readonly kind: 'empty'; readonly title: string; readonly text: string };
+  | { readonly kind: 'empty'; readonly title: string; readonly text: string }
+  | { readonly kind: 'error'; readonly reference: string | null };
