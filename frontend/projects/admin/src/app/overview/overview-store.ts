@@ -16,6 +16,7 @@ import {
   type OpenIssuePage,
   type OverviewStatus,
   type Region,
+  type RunDetail,
   type RunSummary,
 } from '@kx/api';
 import { CollectionWatcher } from '../schedule/collection-watcher';
@@ -96,10 +97,29 @@ export class OverviewStore {
 
   constructor() {
     const clock = setInterval(() => this.now.set(new Date()), CLOCK_MS);
-    inject(DestroyRef).onDestroy(() => {
+    const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => {
       clearInterval(clock);
       this.controller.abort();
       this.skeleton.cancel();
+    });
+    // The run in progress advances as the watcher reads it, without reading the status again
+    // (L2-043 AC3); its end reads the status again (L2-043 AC6).
+    this.watcher.onRead((run) => this.advance(run), destroyRef);
+  }
+
+  /** The card's run in progress takes the counts of its latest read; any other run is ignored. */
+  private advance(run: RunDetail): void {
+    const status = this.status();
+    const current = status.state === 'ready' ? status.data.current_run : null;
+    if (status.state !== 'ready' || !current || current.id !== run.id) return;
+    const { added, sources_ok, sources_checked, sources_total } = run;
+    this.status.set({
+      state: 'ready',
+      data: {
+        ...status.data,
+        current_run: { ...current, added, sources_ok, sources_checked, sources_total },
+      },
     });
   }
 

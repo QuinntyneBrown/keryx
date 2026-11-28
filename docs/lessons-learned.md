@@ -1133,3 +1133,31 @@ Lessons:
   `HostMeasurements` helper. It was needed again the same day.
 - "A presence check proves the exporter is wired": each meter's `AddMeter` has a mutant that a
   by-name export check kills.
+
+## Fix: Overview defects the journey films found
+
+The films of every journey, recorded against the real running system, found three Overview
+defects that the specs had passed over. Each was one slice.
+
+### Slice 1: the status card follows a running run (L2-043 AC3)
+
+A window left on Overview read "0 of 0 sources checked" for the whole run while
+`GET /admin/v1/runs/{id}` answered 8 of 9. `OverviewStore` subscribed to the watcher's end
+(`onEnd`) but never to its reads (`onRead`), so the card showed the run as the status first served
+it. The existing spec opened Overview on a running run and checked the first answer only; nothing
+advanced the clock to a second read. The store now takes the counts of each read into its
+`current_run`, without reading the status again, and its subscription ends with the screen.
+
+What slowed it: the design said the store polled the run itself, which the code had stopped doing
+when the watcher became the only reader (journey 15); the design was corrected with the fix.
+
+Lessons:
+- **A live screen needs a test that moves time.** "Counts update without reloading" is proven
+  only by a spec that advances the clock to the next read and checks the new counts, and that
+  counts the status requests to show the update came from the read.
+- **When a shared poller hands out its reads, every screen that shows the polled thing subscribes
+  to them.** Runs did; Overview only listened for the end.
+
+How earlier lessons worked: "One poller by construction beats two that pause each other"
+(journey 15) decided the fix: take the watcher's reads rather than add a second poll of the
+status.

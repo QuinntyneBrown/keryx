@@ -57,10 +57,11 @@ The slice runs from the routed Overview page to four admin read endpoints.
   `errorCode` and `reference`. `load()` sends the four requests in parallel. A 300 ms timer sets
   `showSkeleton` only when no answer has arrived by then; the main region then carries
   `aria-busy="true"`. `retry(section)` repeats one request. `isEmpty` is true when the status
-  reports no source and no run. While `current_run` is set, it polls `RUNS_API.getRun(id)` no
-  more often than every 3 seconds, keeps only the latest response and stops when the outcome is
-  no longer `running` or the page is destroyed. When the run ends it reloads `status` and
-  `chart` and passes the final run to `CollectionWatcher`.
+  reports no source and no run. It hands the status's `current_run` to `CollectionWatcher`,
+  the one reader of the run in progress, and subscribes to its reads (`onRead`) and its end
+  (`onEnd`) until the screen is destroyed: each read replaces the current run's `added`,
+  `sources_ok`, `sources_checked` and `sources_total`, so only the latest progress is held and
+  the status is not read again; the end reloads `status` and `chart`.
 - **`CollectionWatcher`** — app-wide watcher owned by the Page states, dialogs and notifications
   design. It raises the outcome notification of `L2-076` once per run.
 - **`ScheduleStore`** — the shell's schedule state (Admin shell design). The Next run stat
@@ -170,10 +171,10 @@ in (`run_id`).
 "Current run", "Collecting news now…" and "Started 9:46 AM · 38 of 64 sources checked", with a
 spinner in place of the icon and a progress bar named "Sources checked" whose value is the
 sources checked and whose maximum is all of them; Sources OK counts only those that answered.
-Following the run live (polling `GET /admin/v1/runs/{id}`, the card returning to "Last run" when
-it ends, `L2-043` AC6, and the outcome notifications of `L2-076`) and the disabled "Collecting…"
-in place of "Run now" arrive with journey 15, "Staff starts a collection now", whose run they
-follow. Until then the card shows the run as it stood when Overview was read.
+The card follows the run live: each read `CollectionWatcher` makes of `GET /admin/v1/runs/{id}`
+(at most every 3 seconds) updates its New articles, Sources OK, meta line and progress bar
+without reading the status again, and when the run ends the card returns to "Last run"
+(`L2-043` AC6) with the outcome notification of `L2-076`.
 
 **Loading** (`L2-046` AC1) — when the first answers take over 300 ms, each section still loading
 shows skeletons drawn by its own component (`StatusCard`, `Stats`, `List` and `IssueCard` each
@@ -263,9 +264,9 @@ shows the empty state, the page error, a section error, or the full Overview.
 
 ### Behaviour — follow a running collection
 
-While a run is in progress, the store polls it at most every 3 seconds and keeps only the latest
-progress. When it ends, the card returns to "Last run" and `CollectionWatcher` reports the
-outcome once.
+While a run is in progress, `CollectionWatcher` reads it at most every 3 seconds and hands each
+read to the store, which keeps only the latest progress. When it ends, the store reads the status
+and chart again, the card returns to "Last run" and the watcher reports the outcome once.
 
 ![Sequence diagram for following a running collection](diagrams/sequence-follow-running-run.png)
 
