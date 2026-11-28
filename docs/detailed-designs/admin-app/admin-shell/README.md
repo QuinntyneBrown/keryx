@@ -139,8 +139,9 @@ one encapsulated BEM stylesheet each, selector prefix `kx-`)
   what Angular budgets measure and what `L2-088` states (decision 14 of
   [L2.md](../../../specs/L2.md)). The build fails beyond either; raising one needs a stated
   reason.
-- **Deferred content** — the run chart (Overview), the API example panel (API) and the article
-  detail panel (Articles) sit in `@defer` blocks owned by their screens' designs.
+- **Deferred content** — the API example panel (API) and the article detail panel (Articles) are
+  named for `@defer` blocks owned by their screens' designs; the run chart (Overview) is not
+  deferred (ADR 0015).
 - **Fonts** — Geist and Geist Mono `woff2` files are bundled from
   `docs/design-system/assets/fonts/` (copied to the app's `foundations/assets/fonts/`),
   declared in the global stylesheet with `@font-face` and `font-display: swap`, served from the

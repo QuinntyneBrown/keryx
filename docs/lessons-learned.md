@@ -1186,3 +1186,23 @@ Lessons:
 
 How earlier lessons worked: "Honest red" held: both new specs failed first for the expected
 reason ("Every source responded in the last run." received; the empty state not found).
+
+### Slice 3: the run chart and `@defer` (L2-088 AC4)
+
+The films noted the run chart is not in a `@defer` block, as L2-088 AC4 asked. Measured again
+against `main`: wrapping it raises the initial total from 253.65 kB to 261.94 kB, past the 260 kB
+error budget, to move about 1 kB out of Overview's lazy chunk; the build fails. The Overview
+design had already decided not to defer it (journey 9), but AGENTS.md asks for an ADR for a
+departure and there was none, and the requirement, the shell design and a sequence diagram still
+said it was deferred. ADR 0015 records the decision; L2-088 AC4 no longer names the chart, and
+the designs and diagram agree. No code changed.
+
+Lessons:
+- **A departure lives in an ADR, not only in a design.** A decision recorded in one design while
+  the requirement and two other documents still say the opposite reads as a defect to the next
+  reader. Correct the requirement and record the reason where AGENTS.md says to look.
+- **Measure before adopting a reported fix.** The first `@defer` still costs 8.3 kB of `main`
+  whatever it defers; the numbers decide, and they go in the ADR.
+
+How earlier lessons worked: "Read the initial total after each new Angular API" and "Diff
+`--stats-json` inputs against a base build" (journeys 9 and 11) settled it in two builds.

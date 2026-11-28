@@ -92,9 +92,9 @@ The slice runs from the routed Overview page to four admin read endpoints.
   beside the caption as the small `section-head` link (`L2-044` AC4, AC5; built in journey 14).
   At 360 px a bar's column is narrower than 44 px; "All runs" is the full-size way to the same
   runs (ADR 0011). The loading card's caption line is as tall as that link, so nothing shifts.
-- **Not deferred.** The run chart is not in a `@defer` block although `L2-088` AC4 names it:
-  measured, the first `@defer` in the app raises the initial total from 254.19 kB to 262.75 kB,
-  past the 255 kB budget of AC1, to defer about 1 kB of Overview's own lazy chunk. It costs more
+- **Not deferred.** The run chart is not in a `@defer` block (ADR 0015, `L2-088` AC4): measured
+  again, the first `@defer` in the app raises the initial total from 253.65 kB to 261.94 kB, past
+  the 260 kB error budget of AC1, to defer about 1 kB of Overview's own lazy chunk. It costs more
   than it saves, as the Review articles design found for the detail panel.
 - **`SectionHead`** (`section-head`, element `section-head__link`) — section title with "View
   all 18,432", "All runs" or the open count ("3 open").
