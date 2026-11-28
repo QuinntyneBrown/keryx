@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { CURRENT_STAFF, NOTIFIER } from '@kx/api';
 import {
@@ -42,6 +42,13 @@ export default class AppShell {
   protected readonly notifier = inject(NotifierStore);
   /** The signed-in person, read by the staff guard before the shell matched. */
   protected readonly staff = inject(CURRENT_STAFF).profile;
+  private readonly schedule = inject(ScheduleStore).schedule;
+  /** The sources failing, counted on the Runs link while any are (L2-042 AC3). */
+  protected readonly failing = computed(() => this.schedule()?.failing_sources ?? 0);
+  protected readonly failingLabel = computed(() => {
+    const failing = this.failing();
+    return `${failing} failing ${failing === 1 ? 'source' : 'sources'}`;
+  });
   /** The path shown, without its query or fragment; it marks the current navigation link. */
   private readonly path = signal(this.pathOf(this.router.url));
 

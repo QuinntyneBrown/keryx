@@ -76,8 +76,14 @@ person endpoint of the staff sign-in design (`L2-039`).
   refreshes on a signal from `CollectionWatcher` (Page states, dialogs and notifications design);
   any other refresh of the failing count is `<TO SUPPLY>`.
 - **`NavItem`** — view model of one link: `label`, `path`, `badge` and `badgeLabel`. The Runs
-  item carries `badge` = `failing_sources` and `badgeLabel` "2 failing sources" when the count is
-  above zero, and no badge otherwise.
+  item carries `badge` = `failing_sources` and `badgeLabel` "2 failing sources" ("1 failing
+  source") when the count is above zero, and no badge otherwise.
+
+  As built: `AppShell` passes `ScheduleStore`'s `failing_sources` to the Runs `NavLink` as
+  `count` and its words as `countLabel`. `NavLink` draws the design system's markup: the digit
+  `aria-hidden`, then the words as visually hidden text (", 2 failing sources"), so the link
+  reads "Runs, 2 failing sources". The count is as fresh as the schedule: read when the shell
+  opens and when the next collection's time passes.
 
 **Frontend — `frontend/projects/components`** (presentation only, inputs and outputs, `OnPush`,
 one encapsulated BEM stylesheet each, selector prefix `kx-`)

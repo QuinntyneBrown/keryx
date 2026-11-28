@@ -49,7 +49,7 @@ export class SourcesPage {
     this.addSource = header.locator('.page-header__actions .btn');
     this.navLink = page
       .getByRole('navigation', { name: 'Primary' })
-      .locator('a.nav-link', { hasText: 'Sources' });
+      .locator('a.nav-link[href="/sources"]');
     this.empty = page.locator('main .empty');
     this.emptyTitle = this.empty.locator('.empty__title');
     this.emptyText = this.empty.locator('.empty__text');

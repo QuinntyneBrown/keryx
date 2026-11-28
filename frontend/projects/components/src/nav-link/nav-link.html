@@ -7,6 +7,11 @@
   <span class="nav-link__icon"><ng-content select="[slot=icon]" /></span>
   <ng-content />
   @if (count(); as count) {
-    <span class="nav-link__badge" [attr.aria-label]="countLabel() ?? null">{{ count }}</span>
+    <span class="nav-link__badge"
+      ><span aria-hidden="true">{{ count }}</span>
+      @if (countLabel(); as label) {
+        <span class="visually-hidden">, {{ label }}</span>
+      }
+    </span>
   }
 </a>

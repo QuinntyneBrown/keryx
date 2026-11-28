@@ -19,7 +19,10 @@ export class NavLink {
   readonly current = input(false, { transform: booleanAttribute });
   /** A count of what needs attention there; no badge when it is 0 or absent. */
   readonly count = input<number>();
-  /** The badge's accessible name ("2 failing sources"). */
+  /**
+   * What the count means ("2 failing sources"), read with the link as hidden text after the
+   * label ("Runs, 2 failing sources"); the digit itself is hidden from assistive technology.
+   */
   readonly countLabel = input<string>();
 
   readonly navigate = output<string>();
