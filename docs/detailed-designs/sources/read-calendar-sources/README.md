@@ -32,6 +32,10 @@ and [Store records](../../catalogue/store-records/README.md) without change.
 
 - **`SourceKind.Ical`** — the kind, served as `ical`. Stored as that word, which fits the
   existing 16-character column, so no migration is needed.
+- **`ItemUrl.Keyed(canonical, key)`** — the link of an item with no page of its own: the
+  canonical link of the page it was published in, `#`, and its key escaped (RFC 3986 §3.5). Null
+  past 2,048 characters. `ArticleIngestion` uses it for an item with a `Key`, so the identity of
+  a calendar event without a `URL` is its source and its `UID`.
 
 **Application (`Keryx.Application`)**
 
@@ -77,8 +81,10 @@ and [Store records](../../catalogue/store-records/README.md) without change.
     first occurrence and the spring gap the standard offset, as `EventTime` does; an unknown
     `TZID` is read as floating. A `VTIMEZONE` definition is never consulted;
   - skips an event with no readable `DTSTART`, with `STATUS:CANCELLED`, or that has ended, and
-    counts none of them; rejects and counts under `rejected` an event whose `URL` is missing or
-    not `http` or `https`;
+    counts none of them; rejects and counts under `rejected` an event whose `URL` is not `http`
+    or `https`, or that has neither a `URL` nor a `UID` of 1 to 255 characters (`MaxUidLength`);
+  - links an event with no `URL` to the calendar it was published in (the source's address,
+    passed to `IFeedParser.Parse`) and sets the item's `Key` to its `UID`;
   - takes `CREATED` as the item's published time, and never `DTSTAMP` or `LAST-MODIFIED`, so the
     fingerprint of an unchanged event does not move between exports;
   - keeps the 200 events that start soonest.
@@ -89,8 +95,8 @@ and [Store records](../../catalogue/store-records/README.md) without change.
   `DTSTART`. `DURATION` is not read: an event with no `DTEND` ends at its start.
 - The event's own `TZID` is not served as its `time_zone`; the region's zone is, as for every
   event (L2-016).
-- `UID` is not the identity: the item's identity is the source and its `URL` (L2-009), as for
-  every item, and an event without a `URL` has no provenance and is rejected.
+- An event with its own `URL` is known by that link, as every item is (L2-009); its `UID` is not
+  read.
 
 ## Requirements
 

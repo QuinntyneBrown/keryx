@@ -91,7 +91,7 @@ public sealed class CollectionPipeline(
             var at = time.GetUtcNow();
             var parseStarted = time.GetTimestamp();
             // A page that asks not to be indexed yields nothing, and is not a failure (L2-080 AC4).
-            var feed = !result.Succeeded || result.NotModified || result.NoIndex ? null : parser.Parse(source.Kind, result.Content);
+            var feed = !result.Succeeded || result.NotModified || result.NoIndex ? null : parser.Parse(source.Kind, result.Content, new Uri(source.Address));
             parseTicks += time.GetTimestamp() - parseStarted;
             if (!result.Succeeded || (!result.NotModified && !result.NoIndex && feed is null))
             {

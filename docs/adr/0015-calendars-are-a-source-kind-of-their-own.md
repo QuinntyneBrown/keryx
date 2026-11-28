@@ -63,8 +63,15 @@ Two questions had to be settled.
   source would. Little Trinity's calendar is answered that way today (The Events Calendar sends
   the header with its export), so adding it fetches successfully and stores nothing until the
   church allows indexing.
-- A calendar whose events carry no `URL` (Google Calendar's public export) yields only
-  rejected items: an item without a link has no provenance (L2-011).
+- **An event with no page of its own is linked to the calendar it was published in.** Many
+  calendars (ChurchSuite, Google Calendar's public export) give an event a `UID` but no `URL`.
+  Keryx stores facts and a link to where they were published (L2-080); for such an event that
+  place is the calendar itself, so its link is the source's address with the `UID` as a fragment
+  (RFC 3986 §3.5: a part of that resource). Nothing is invented: the link opens what Keryx read.
+  The fragment makes each event's link distinct, so identity (source and link, L2-009) is in
+  effect source and `UID`, and a moved event is an update, not a new record. Links keep dropping
+  fragments when canonicalized for every other item; only this composed link carries one.
+  An event with neither a `URL` nor a `UID` has nothing to be known by and is rejected.
 - A weekly series written as one `VEVENT` with an `RRULE` is read at its first occurrence and
   is skipped once that has ended. Expanding recurrences is a later change, and would revisit the
   package question.

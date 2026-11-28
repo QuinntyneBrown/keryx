@@ -19,6 +19,9 @@ public sealed class CalendarParser(TimeProvider time)
     /// <summary>How deep components may nest, the calendar itself included.</summary>
     public const int MaxDepth = 8;
 
+    /// <summary>The longest <c>UID</c> kept as an event's key; a longer one is rejected.</summary>
+    public const int MaxUidLength = 255;
+
     /// <summary>The furthest behind UTC any zone is: a local time has passed everywhere this long after it has passed at UTC.</summary>
     private static readonly TimeSpan LatestZone = TimeSpan.FromHours(12);
 
@@ -51,9 +54,14 @@ public sealed class CalendarParser(TimeProvider time)
         return encoding.GetString(octets, 0, kept);
     }
 
-    public ParsedFeed? Parse(string content)
+    /// <summary>
+    /// The calendar's items. An event with no <c>URL</c> of its own is linked to
+    /// <paramref name="calendar"/>, where it was published, and keyed by its <c>UID</c> (L2-099 AC5).
+    /// </summary>
+    public ParsedFeed? Parse(string content, Uri calendar)
     {
         ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(calendar);
         var now = time.GetUtcNow();
         var open = new Stack<string>();
         var seenCalendar = false;
@@ -102,7 +110,7 @@ public sealed class CalendarParser(TimeProvider time)
                 open.Pop();
                 if (properties is not null && open.Count == 1)
                 {
-                    switch (ItemOf(properties, now))
+                    switch (ItemOf(properties, now, calendar))
                     {
                         case (Outcome.Item, var item, var order):
                             items.Add((item!, order));
@@ -148,7 +156,7 @@ public sealed class CalendarParser(TimeProvider time)
         Item,
     }
 
-    private static (Outcome, FeedItem?, DateTime) ItemOf(Dictionary<string, (string Parameters, string Value)> properties, DateTimeOffset now)
+    private static (Outcome, FeedItem?, DateTime) ItemOf(Dictionary<string, (string Parameters, string Value)> properties, DateTimeOffset now, Uri calendar)
     {
         if (!properties.TryGetValue("DTSTART", out var startProperty) || TimeOf(startProperty) is not { } start)
         {
@@ -164,8 +172,23 @@ public sealed class CalendarParser(TimeProvider time)
             return (Outcome.Skipped, null, default);
         }
 
-        var link = properties.TryGetValue("URL", out var url) ? url.Value.Trim() : null;
-        if (!Uri.TryCreate(link, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        Uri? uri;
+        string? key = null;
+        if (properties.TryGetValue("URL", out var url))
+        {
+            // A link of its own must be a web page; any other scheme is refused, not replaced.
+            if (!Uri.TryCreate(url.Value.Trim(), UriKind.Absolute, out uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            {
+                return (Outcome.Rejected, null, default);
+            }
+        }
+        else if (properties.TryGetValue("UID", out var uid) && uid.Value.Trim() is { Length: > 0 and <= MaxUidLength } id)
+        {
+            // No page of its own: the calendar it was published in, and its UID to tell it apart.
+            uri = calendar;
+            key = id;
+        }
+        else
         {
             return (Outcome.Rejected, null, default);
         }
@@ -175,7 +198,8 @@ public sealed class CalendarParser(TimeProvider time)
             uri,
             TextSanitizer.PlainText(Text(properties, "DESCRIPTION"), FeedParser.MaxSummaryLength),
             properties.TryGetValue("CREATED", out var created) && TimeOf(created) is { Utc: true } at ? new DateTimeOffset(at.Value, TimeSpan.Zero) : null,
-            new ItemEvent(start.Text(), end?.Text() ?? string.Empty, TextSanitizer.PlainText(Text(properties, "LOCATION"), FeedParser.MaxPlaceLength)));
+            new ItemEvent(start.Text(), end?.Text() ?? string.Empty, TextSanitizer.PlainText(Text(properties, "LOCATION"), FeedParser.MaxPlaceLength)),
+            key);
         return (Outcome.Item, item, start.SortKey());
     }
 

@@ -23,18 +23,19 @@ enum SourceKind {
 }
 
 interface IFeedParser {
-  +ParsedFeed? Parse(SourceKind kind, string content)
+  +ParsedFeed? Parse(SourceKind kind, string content, Uri address)
 }
 
 class FeedParser {
   -CalendarParser calendar
-  +ParsedFeed? Parse(SourceKind kind, string content)
+  +ParsedFeed? Parse(SourceKind kind, string content, Uri address)
 }
 
 class CalendarParser {
   +const int MaxDepth = 8
   -TimeProvider time
-  +ParsedFeed? Parse(string content)
+  +ParsedFeed? Parse(string content, Uri calendar)
+  +{static} string Decode(byte[] octets, int length, Encoding encoding)
   -IEnumerable<string> Unfold(string content)
   -string Unescape(string text)
   -CalendarTime? TimeOf(property)
@@ -59,6 +60,7 @@ class FeedItem <<record>> {
   +string Summary
   +DateTimeOffset? PublishedAt
   +ItemEvent? Event
+  +string? Key
 }
 
 class ItemEvent <<record>> {

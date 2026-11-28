@@ -28,10 +28,10 @@ internal sealed class FeedParser(TimeProvider time) : IFeedParser
 
     private readonly CalendarParser _calendar = new(time);
 
-    public ParsedFeed? Parse(SourceKind kind, string content) => kind switch
+    public ParsedFeed? Parse(SourceKind kind, string content, Uri address) => kind switch
     {
         SourceKind.Rss => ParseFeed(content),
-        SourceKind.Ical => _calendar.Parse(content),
+        SourceKind.Ical => _calendar.Parse(content, address),
         _ => null,
     };
 

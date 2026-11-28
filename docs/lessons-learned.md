@@ -1191,3 +1191,10 @@ The initial total is unchanged at 253.65 kB raw (+0.09 kB transferred for the ne
   fetcher now unfolds a calendar's octets before decoding. Lesson: **when a format is defined
   on octets, do its octet-level steps before decoding text.** The red came from the real fetcher,
   not the string-based parser tests, which never see the bytes.
+- *Events with no page (L2-099 AC5).* ChurchSuite's 850 events carry a `UID` and no `URL`, so the
+  first rule rejected all of them. Each is now linked to the calendar it came from, with its
+  `UID` as the fragment; the fragment keeps every link distinct, so identity by link is identity
+  by `UID` without touching canonicalization or the schema. Lesson: **when a record has no
+  page of its own, link it to the page it was read from and tell it apart there, rather than
+  inventing a page or dropping the fact.** A fixture event about "gentle fitness" was held for
+  review in `global`, so its fixture was given the words the test is not about, not the rule.

@@ -72,7 +72,7 @@ public sealed class SourceTester(
             return new SourceTestResult(true, null, 0, 0);
         }
 
-        var feed = parser.Parse(kind, fetched.Content);
+        var feed = parser.Parse(kind, fetched.Content, address);
         if (feed is null)
         {
             return SourceTestResult.Unreachable(FetchFailureReason.InvalidContent);

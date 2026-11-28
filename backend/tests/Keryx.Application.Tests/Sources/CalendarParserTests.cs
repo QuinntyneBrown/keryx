@@ -13,6 +13,9 @@ public sealed class CalendarParserTests
 
     private readonly CalendarParser _parser = new(new FakeTimeProvider(Now));
 
+    /// <summary>Where the calendar was published: the source's address.</summary>
+    private static readonly Uri Address = new("https://stmaryscheadle.example/ical/embed.ics");
+
     private static string Calendar(params string[] lines) =>
         string.Join("\r\n", ["BEGIN:VCALENDAR", "VERSION:2.0", .. lines, "END:VCALENDAR", string.Empty]);
 
@@ -24,7 +27,7 @@ public sealed class CalendarParserTests
 
     private FeedItem Single(string content)
     {
-        var feed = _parser.Parse(content);
+        var feed = _parser.Parse(content, Address);
         Assert.NotNull(feed);
         return Assert.Single(feed.Items);
     }
@@ -141,7 +144,7 @@ public sealed class CalendarParserTests
             .. Event(
                 "BEGIN:VALARM", "DTSTART:20261201T090000Z", "URL:https://alarm.example/", "SUMMARY:Alarm", "END:VALARM",
                 "DTSTART:20261205T130000Z", "URL:https://church.example/e/1", "SUMMARY:Run"),
-        ]));
+        ]), Address);
 
         Assert.NotNull(feed);
         var item = Assert.Single(feed.Items);
@@ -164,7 +167,7 @@ public sealed class CalendarParserTests
     [InlineData("DTSTART;VALUE=DATE:20261127", "", true)]
     public void Given_an_event_ending_around_now_When_read_Then_it_is_kept_only_if_it_has_not_ended(string start, string end, bool kept)
     {
-        var feed = _parser.Parse(Calendar(Event([start, .. end.Length > 0 ? [end] : Array.Empty<string>(), "URL:https://church.example/e/1", "SUMMARY:Run"])));
+        var feed = _parser.Parse(Calendar(Event([start, .. end.Length > 0 ? [end] : Array.Empty<string>(), "URL:https://church.example/e/1", "SUMMARY:Run"])), Address);
 
         Assert.NotNull(feed);
         Assert.Equal((kept ? 1 : 0, 0), (feed.Items.Count, feed.Rejected));
@@ -182,11 +185,31 @@ public sealed class CalendarParserTests
             .. Upcoming("javascript:alert(1)"),
             .. Upcoming("mailto:office@church.example"),
             .. Upcoming("https://church.example/e/kept", "STATUS:CONFIRMED"),
-        ]));
+        ]), Address);
 
         Assert.NotNull(feed);
         Assert.Equal("https://church.example/e/kept", Assert.Single(feed.Items).Link.OriginalString);
         Assert.Equal(3, feed.Rejected);
+    }
+
+    // AC5: an event with no page of its own is linked to the calendar it was published in, and
+    // known by its UID; with neither a URL nor a UID it has no identity and is rejected.
+    [Fact]
+    public void Given_events_with_no_url_When_read_Then_each_with_a_uid_links_to_the_calendar_and_the_rest_are_rejected()
+    {
+        var feed = _parser.Parse(Calendar(
+        [
+            .. Event("DTSTART:20261205T130000Z", "UID:keep-fit-2026-12-05@churchsuite.example", "SUMMARY:Keep Fit, Keep Young"),
+            .. Event("DTSTART:20261205T130000Z", "SUMMARY:No link and no UID"),
+            .. Event("DTSTART:20261205T130000Z", $"UID:{new string('u', CalendarParser.MaxUidLength + 1)}", "SUMMARY:UID too long"),
+            .. Event("DTSTART:20261206T130000Z", "UID:own-page", "URL:https://church.example/e/own", "SUMMARY:Has its own page"),
+        ]), Address);
+
+        Assert.NotNull(feed);
+        Assert.Equal(
+            [("Keep Fit, Keep Young", Address.OriginalString, "keep-fit-2026-12-05@churchsuite.example"), ("Has its own page", "https://church.example/e/own", null)],
+            feed.Items.Select(item => (item.Title, item.Link.OriginalString, item.Key)));
+        Assert.Equal(2, feed.Rejected);
     }
 
     // AC6: content that is not a well-formed calendar is not parsed.
@@ -199,7 +222,7 @@ public sealed class CalendarParserTests
     [InlineData("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nEND:VEVENT")]
     [InlineData("BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\nEND:VCALENDAR")]
     public void Given_malformed_content_When_read_Then_it_is_not_a_calendar(string content) =>
-        Assert.Null(_parser.Parse(content));
+        Assert.Null(_parser.Parse(content, Address));
 
     [Theory]
     [InlineData(8, true)]
@@ -209,13 +232,13 @@ public sealed class CalendarParserTests
         var nested = Enumerable.Range(1, depth - 1).Select(level => $"BEGIN:X-LEVEL{level}")
             .Concat(Enumerable.Range(1, depth - 1).Reverse().Select(level => $"END:X-LEVEL{level}"));
 
-        Assert.Equal(parsed, _parser.Parse(Calendar([.. nested])) is not null);
+        Assert.Equal(parsed, _parser.Parse(Calendar([.. nested]), Address) is not null);
     }
 
     [Fact]
     public void Given_a_byte_order_mark_and_bare_line_feeds_When_read_Then_it_is_a_calendar()
     {
-        var feed = _parser.Parse("﻿" + Calendar(Upcoming()).Replace("\r\n", "\n", StringComparison.Ordinal));
+        var feed = _parser.Parse("﻿" + Calendar(Upcoming()).Replace("\r\n", "\n", StringComparison.Ordinal), Address);
 
         Assert.NotNull(feed);
         Assert.Single(feed.Items);
@@ -228,7 +251,7 @@ public sealed class CalendarParserTests
         var events = Enumerable.Range(0, 205).Reverse()
             .SelectMany(day => Event($"DTSTART:{Now.AddDays(day + 1):yyyyMMdd}T130000Z", $"URL:https://church.example/e/{day}", $"SUMMARY:Day {day}"));
 
-        var feed = _parser.Parse(Calendar([.. events]));
+        var feed = _parser.Parse(Calendar([.. events]), Address);
 
         Assert.NotNull(feed);
         Assert.Equal(Enumerable.Range(0, 200).Select(day => $"https://church.example/e/{day}"), feed.Items.Select(item => item.Link.OriginalString));
