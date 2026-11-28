@@ -165,6 +165,30 @@ public sealed class RespectfulFetchTests(RespectfulFetchTests.Factory factory) :
         Assert.Equal((2, 1), (body.GetProperty("items_found").GetInt32(), body.GetProperty("items_relevant").GetInt32()));
     }
 
+    // L2-099 AC3: a calendar is unfolded as octets before it is decoded, so a fold inside a UTF-8
+    // character (C2 | CRLF SP | A0, as ChurchSuite writes a no-break space) keeps it whole.
+    [Fact]
+    public async Task Given_a_calendar_folded_inside_a_character_When_it_is_fetched_Then_the_character_arrives_whole()
+    {
+        byte[] body =
+        [
+            .. "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nLOCATION:Sports"u8,
+            0xC2, (byte)'\r', (byte)'\n', (byte)' ', 0xA0,
+            .. "hall\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"u8,
+        ];
+        factory.Web.On("https://folded.example/ical/embed.ics", () => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new ByteArrayContent(body) { Headers = { ContentType = new MediaTypeHeaderValue("text/calendar") { CharSet = "utf-8" } } },
+        });
+
+        var result = await factory.Services.GetRequiredService<ISourceFetcher>()
+            .FetchAsync(new SourceFetchRequest(Keryx.Domain.Sources.SourceKind.Ical, new Uri("https://folded.example/ical/embed.ics"), TimeSpan.FromSeconds(30)), TestContext.Current.CancellationToken);
+
+        Assert.True(result.Succeeded);
+        Assert.Contains("LOCATION:Sports\u00A0hall", result.Content, StringComparison.Ordinal);
+        Assert.DoesNotContain("\uFFFD", result.Content, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("ical", "application/rss+xml")]
     [InlineData("ical", "text/plain")]

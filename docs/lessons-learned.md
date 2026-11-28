@@ -1186,3 +1186,8 @@ The initial total is unchanged at 253.65 kB raw (+0.09 kB transferred for the ne
   by breaking the rule three ways (no `Allow`, a literal `*`, first match instead of longest),
   each failing it. Lesson: **a "verify it works" request still gets a test, and a test that
   passes at once gets its mutants before it is trusted.**
+- *A fold inside a character (L2-099 AC3).* RFC 5545 folds at octets, and ChurchSuite splits a
+  no-break space (`C2` | CRLF space | `A0`). Decoding first turned it into two `U+FFFD`; the
+  fetcher now unfolds a calendar's octets before decoding. Lesson: **when a format is defined
+  on octets, do its octet-level steps before decoding text.** The red came from the real fetcher,
+  not the string-based parser tests, which never see the bytes.

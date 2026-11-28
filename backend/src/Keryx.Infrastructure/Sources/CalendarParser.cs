@@ -24,6 +24,33 @@ public sealed class CalendarParser(TimeProvider time)
 
     private static readonly string[] DateTimeFormats = ["yyyyMMdd'T'HHmmss"];
 
+    /// <summary>
+    /// A calendar's octets as text: folds (CRLF or LF, then one space or tab) are removed before
+    /// decoding, because RFC 5545 §3.1 folds at octets and a fold may split a UTF-8 character.
+    /// The buffer's first <paramref name="length"/> octets are unfolded in place.
+    /// </summary>
+    public static string Decode(byte[] octets, int length, Encoding encoding)
+    {
+        ArgumentNullException.ThrowIfNull(octets);
+        ArgumentNullException.ThrowIfNull(encoding);
+        var kept = 0;
+        for (var index = 0; index < length; index++)
+        {
+            var fold = octets[index] == '\r' && index + 2 < length && octets[index + 1] == '\n' && octets[index + 2] is (byte)' ' or (byte)'\t' ? 3
+                : octets[index] == '\n' && index + 1 < length && octets[index + 1] is (byte)' ' or (byte)'\t' ? 2
+                : 0;
+            if (fold > 0)
+            {
+                index += fold - 1;
+                continue;
+            }
+
+            octets[kept++] = octets[index];
+        }
+
+        return encoding.GetString(octets, 0, kept);
+    }
+
     public ParsedFeed? Parse(string content)
     {
         ArgumentNullException.ThrowIfNull(content);

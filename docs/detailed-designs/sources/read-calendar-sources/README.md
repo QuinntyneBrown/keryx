@@ -53,6 +53,9 @@ and [Store records](../../catalogue/store-records/README.md) without change.
 **Infrastructure (`Keryx.Infrastructure`)**
 
 - **`HttpSourceFetcher`** — expects `text/calendar` for `ical` and nothing else (L2-023 AC2).
+  It hands a calendar's bounded octets to `CalendarParser.Decode`, which removes each fold (CRLF
+  or LF, then a space or tab) before decoding: RFC 5545 folds at octets, so a fold may split a
+  UTF-8 character, as ChurchSuite's export splits a no-break space (`C2` | fold | `A0`).
 - **`FeedParser`** — chooses the parser by kind: `rss` as before, `ical` through
   `CalendarParser`. It takes `TimeProvider` to give the calendar parser its clock.
 - **`CalendarParser`** — reads the bounded content (at most 5 MB, L2-023 AC1):

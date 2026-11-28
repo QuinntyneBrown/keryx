@@ -48,6 +48,26 @@ public sealed class CalendarParserTests
         Assert.Equal(("Sunrise run at the park", "https://church.example/e/folded", "Trinity Bellwoods"), (item.Title, item.Link.OriginalString, item.Event!.Place));
     }
 
+    // AC3: a fold may split a UTF-8 character between its octets (RFC 5545 §3.1), as ChurchSuite's
+    // export does with a no-break space (C2 A0); unfolding the octets first keeps the character.
+    [Fact]
+    public void Given_a_fold_inside_a_multi_byte_character_When_decoded_and_read_Then_the_character_is_whole()
+    {
+        byte[] bytes =
+        [
+            .. "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART:20261205T130000Z\r\nURL:https://church.example/e/1\r\nLOCATION:Sports"u8,
+            0xC2, (byte)'\r', (byte)'\n', (byte)' ', 0xA0,
+            .. "hall\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"u8,
+        ];
+
+        var text = CalendarParser.Decode(bytes, bytes.Length, System.Text.Encoding.UTF8);
+        var item = Single(text);
+
+        Assert.Contains("Sports\u00A0hall", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("\uFFFD", text, StringComparison.Ordinal);
+        Assert.Equal("Sports hall", item.Event!.Place);
+    }
+
     [Fact]
     public void Given_escaped_text_When_read_Then_it_is_unescaped_and_bounded_as_plain_text()
     {

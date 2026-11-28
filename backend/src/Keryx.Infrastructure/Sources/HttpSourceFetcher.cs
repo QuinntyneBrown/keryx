@@ -230,7 +230,7 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
             return (SourceFetchResult.Fetched(string.Empty, type) with { NoIndex = true }, false, null);
         }
 
-        var content = await ReadBoundedAsync(response.Content, cancellationToken).ConfigureAwait(false);
+        var content = await ReadBoundedAsync(response.Content, kind == SourceKind.Ical, cancellationToken).ConfigureAwait(false);
         return content is null
             ? (SourceFetchResult.Failed(FetchFailureReason.InvalidContent), false, null)
             : (SourceFetchResult.Fetched(content, type), false, null);
@@ -246,8 +246,11 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
             .Select(directive => directive.StartsWith("keryx:", StringComparison.OrdinalIgnoreCase) ? directive["keryx:".Length..].Trim() : directive)
             .Any(directive => directive.Equals("noindex", StringComparison.OrdinalIgnoreCase) || directive.Equals("none", StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>The body as text, or null past 5 MB; decompressed bytes are what is counted.</summary>
-    private static async Task<string?> ReadBoundedAsync(HttpContent content, CancellationToken cancellationToken)
+    /// <summary>
+    /// The body as text, or null past 5 MB; decompressed bytes are what is counted. A calendar is
+    /// unfolded as octets before it is decoded (L2-099 AC3).
+    /// </summary>
+    private static async Task<string?> ReadBoundedAsync(HttpContent content, bool calendar, CancellationToken cancellationToken)
     {
         var stream = await content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
         await using (stream.ConfigureAwait(false))
@@ -276,7 +279,9 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
                 encoding = Encoding.UTF8;
             }
 
-            return encoding.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
+            return calendar
+                ? CalendarParser.Decode(buffer.GetBuffer(), (int)buffer.Length, encoding)
+                : encoding.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
         }
     }
 
@@ -312,7 +317,7 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
 
             // No robots.txt (4xx) allows everything; a redirect is not followed and allows it too.
             rules = response.IsSuccessStatusCode
-                ? RobotsRules.Parse(await ReadBoundedAsync(response.Content, linked.Token).ConfigureAwait(false) ?? string.Empty, Agent)
+                ? RobotsRules.Parse(await ReadBoundedAsync(response.Content, calendar: false, linked.Token).ConfigureAwait(false) ?? string.Empty, Agent)
                 : RobotsRules.AllowAll;
         }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
