@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 28 November 2026 (Dashboards detailed designs, L2-108).
+Accepted, 28 November 2026 (journey 26 serves the admin document). Proposed in the Dashboards detailed designs (L2-108).
 
 ## Context
 

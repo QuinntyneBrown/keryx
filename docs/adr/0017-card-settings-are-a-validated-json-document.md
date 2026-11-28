@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 28 November 2026 (Dashboards detailed designs, L2-102).
+Accepted, 28 November 2026 (journey 26 built the catalogue and its validation). Proposed in the Dashboards detailed designs (L2-102).
 
 ## Context
 

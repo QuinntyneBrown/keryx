@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 28 November 2026 (Dashboards detailed designs, L2-106, L2-111).
+Accepted, 28 November 2026 (journey 26 built loading on view and the pool). Proposed in the Dashboards detailed designs (L2-106, L2-111).
 
 ## Context
 

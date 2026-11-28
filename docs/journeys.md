@@ -1,6 +1,6 @@
 # User journeys
 
-The Settings percentage includes completed slices on `journey/18-change-settings` through `4b9f506`. The observability percentage follows the [operations estimate](estimates/operations.md). Journeys 26 to 31 are Dashboards (`L1-025`, `L2-100` to `L2-111`): requirements, mocks, design-system pages and [detailed designs](detailed-designs/dashboards/) are done, no product code is, so each stands at 0. Each Dashboards journey also meets `L2-109` to `L2-111` (states, every viewport by touch and keyboard, lazy loading and a stable heap) for what it adds.
+The Settings percentage includes completed slices on `journey/18-change-settings` through `4b9f506`. The observability percentage follows the [operations estimate](estimates/operations.md). Journeys 26 to 31 are Dashboards (`L1-025`, `L2-100` to `L2-111`): requirements, mocks, design-system pages and [detailed designs](detailed-designs/dashboards/) are done; journey 26 is built (`journey/26-open-dashboard`), journeys 27 to 31 have no product code yet, so each stands at 0. Each Dashboards journey also meets `L2-109` to `L2-111` (states, every viewport by touch and keyboard, lazy loading and a stable heap) for what it adds.
 
 | # | Name | Description | Effort (days) | Complete % |
 |---|---|---|---|---|
@@ -29,7 +29,7 @@ The Settings percentage includes completed slices on `journey/18-change-settings
 | 23 | Worker applies retention | Records past the retention period are deleted | 2 | 100 |
 | 24 | Staff actions are audited | Every state-changing staff action is recorded | 2 | 100 |
 | 25 | Operator observes the system | Traces, metrics and logs exported without private data | 2 | 100 |
-| 26 | Staff opens their dashboard | Dashboards screen in the sidebar; first visit creates the default "My dashboard"; metric and latest-event cards load in the bento with loading, empty and error states | 6 | 0 |
+| 26 | Staff opens their dashboard | Dashboards screen in the sidebar; first visit creates the default "My dashboard"; metric and latest-event cards load in the bento with loading, empty and error states | 6 | 100 |
 | 27 | Staff sees events, articles and sources at a glance | Upcoming events, latest articles, source feed, failing sources and collection cards, each read from its own card data endpoint | 4 | 0 |
 | 28 | Staff adds, configures and removes cards | Add card and Configure dialogs with validated settings; Remove with Undo; every change saved with a version and audited | 5 | 0 |
 | 29 | Staff resizes and reorders cards | Edit layout with grips and resize corners, five sizes, Move earlier and later from the card menu and keyboard | 4 | 0 |

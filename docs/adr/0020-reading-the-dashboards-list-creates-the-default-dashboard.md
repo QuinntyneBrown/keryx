@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 28 November 2026 (Dashboards detailed designs, L2-100).
+Accepted, 28 November 2026 (journey 26 creates the default on the list read). Proposed in the Dashboards detailed designs (L2-100).
 
 ## Context
 
