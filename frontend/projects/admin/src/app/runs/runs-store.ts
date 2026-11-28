@@ -83,8 +83,10 @@ export class RunsStore {
       this.controller.abort();
       this.skeleton.cancel();
     });
-    // The chosen run in progress advances as the watcher reads it (L2-058 AC1).
+    // The run in progress advances as the watcher reads it, in its row and, when chosen, in its
+    // detail (L2-058 AC1).
     this.watcher.onRead((run) => {
+      this.showInList(run);
       if (run.id === this.selected()) this.detail.set(run);
     }, destroyRef);
   }
@@ -300,6 +302,37 @@ export class RunsStore {
     }
   }
 
+  /**
+   * A run read since the list: its row reads what the read said, so a row listed before the run
+   * had counted its sources does not stay at "0 of 0" beside a detail that has.
+   */
+  private showInList(run: RunDetail): void {
+    const { id, trigger, started_at, finished_at, duration_ms, outcome, added } = run;
+    const { sources_failed, sources_checked, sources_total } = run;
+    this.page.update(
+      (page) =>
+        page && {
+          ...page,
+          items: page.items.map((item) =>
+            item.id === id
+              ? {
+                  id,
+                  trigger,
+                  started_at,
+                  finished_at,
+                  duration_ms,
+                  outcome,
+                  added,
+                  sources_failed,
+                  sources_checked,
+                  sources_total,
+                }
+              : item,
+          ),
+        },
+    );
+  }
+
   private choose(id: string | null): void {
     if (!id || id === this.selected()) return;
     this.selected.set(id);
@@ -315,6 +348,7 @@ export class RunsStore {
       const detail = await this.api.get(id, this.controller.signal);
       if (!current()) return;
       this.detail.set(detail);
+      this.showInList(detail);
       this.watcher.observed(detail);
     } catch (error) {
       if (!current()) return;
