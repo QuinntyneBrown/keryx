@@ -94,7 +94,8 @@ public sealed class CollectionPipeline(
             // A page that asks not to be indexed yields nothing, and is not a failure (L2-080 AC4).
             var feed = !result.Succeeded || result.NotModified || result.NoIndex ? null : parser.Parse(source.Kind, result.Content);
             parseTicks += time.GetTimestamp() - parseStarted;
-            if (!result.Succeeded || (!result.NotModified && !result.NoIndex && feed is null))
+            var sourceFailed = !result.Succeeded || (!result.NotModified && !result.NoIndex && feed is null);
+            if (sourceFailed)
             {
                 failed++;
                 var reason = result.Failure ?? FetchFailureReason.InvalidContent;
@@ -139,7 +140,7 @@ public sealed class CollectionPipeline(
                 await issues.SucceededAsync(run, previousRunId, source, sourceHeld, settings.PublishThreshold, at, cancellationToken).ConfigureAwait(false);
             }
 
-            run.SourceChecked();
+            run.SourceChecked(succeeded: !sourceFailed);
             try
             {
                 await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

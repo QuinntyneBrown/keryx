@@ -130,8 +130,19 @@ public sealed class Run
         RetryPending = false;
     }
 
-    /// <summary>One more source finished, whatever its result (L2-019 AC2).</summary>
-    public void SourceChecked() => SourcesChecked++;
+    /// <summary>
+    /// One more source finished (L2-019 AC2), counted ok or failed as it finishes, so a run in
+    /// progress serves its sources' results as they arrive (L2-058 AC1). A retry keeps the counts
+    /// it started from until <see cref="MergeRetry"/> adds its own.
+    /// </summary>
+    public void SourceChecked(bool succeeded)
+    {
+        SourcesChecked++;
+        if (!RetryPending)
+        {
+            Counts = succeeded ? Counts with { SourcesOk = Counts.SourcesOk + 1 } : Counts with { SourcesFailed = Counts.SourcesFailed + 1 };
+        }
+    }
 
     public void RecordStage(PipelineStage stage, StageStatus status, long durationMs, IReadOnlyDictionary<string, int> counts, string? reason = null) =>
         StageOf(stage).Record(status, durationMs, counts, reason);
@@ -159,6 +170,7 @@ public sealed class Run
         StageOf(stage).Record(StageStatus.Failed, StageOf(stage).DurationMs, StageOf(stage).Counts.AsReadOnly(), reason);
         FailureReason = reason;
         Outcome = RunOutcome.Failed;
+        ForgetSourceCounts();
         End(now);
     }
 
@@ -177,7 +189,21 @@ public sealed class Run
         FailureReason = reason;
         CorrelationId = correlationId;
         Outcome = RunOutcome.Failed;
+        ForgetSourceCounts();
         End(now);
+    }
+
+    /// <summary>
+    /// A failed run contributes nothing, so it counts no source ok or failed (Overview reads
+    /// "Sources OK 0 /64", L2-043 AC4); what its sources did stays in its fetch stage. A retry
+    /// that fails keeps the counts it started from.
+    /// </summary>
+    private void ForgetSourceCounts()
+    {
+        if (!RetryPending)
+        {
+            Counts = Counts with { SourcesOk = 0, SourcesFailed = 0 };
+        }
     }
 
     private void End(DateTimeOffset now)

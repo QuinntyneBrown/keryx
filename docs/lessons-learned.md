@@ -1141,7 +1141,9 @@ Defects the journey films found in what a run records, each one slice, test firs
   too, so a run with 0 new articles read "19 new articles available at /v1/articles"; it now
   counts the articles the run made newly served there;
 - a run that failed by throwing, or was interrupted, kept its stages `running` under a Failed
-  badge; `Run.Fail` now records each unfinished stage `not_run`.
+  badge; `Run.Fail` now records each unfinished stage `not_run`;
+- a run in progress served `sources_ok` and `sources_failed` as 0 until it ended; they now count
+  each source as it finishes.
 
 What slowed it:
 - The design said what the code did ("the articles added or updated"), so neither looked wrong
@@ -1149,6 +1151,12 @@ What slowed it:
 - A thrown run has no failed stage on purpose: the alert's "failed before it finished" depends on
   it. Marking the running stages `failed` would have looked better on Runs and made the e-mail
   name a stage that did nothing wrong (the parser broke while fetch was "running").
+- A run's progress could not be read mid-run in a test: the fake fetcher answered at once. A held
+  source (`FakeSourceFetcher.Hold`) and a save hook (`SaveFault.Switch.AfterSave`) let the test
+  await "2 sources checked" reaching the store, with no sleep and no poll.
+- Counting live broke the Overview test that a failed run reads Sources OK 0: it had held only
+  because a failed run's counts were never written. L2-043 AC4 says so in words, so failing now
+  clears the source counts on purpose.
 
 Lessons:
 - **Name a count by what its reader is told.** "N new articles available at /v1/articles" is a
@@ -1157,6 +1165,8 @@ Lessons:
 - **Every way a run ends closes its stages.** `Finish`, `FailStage` and `Fail` are three exits;
   only two of them recorded the stages. When a record has a lifecycle, test each exit's end state,
   not only its outcome.
+- **A value that is right by accident becomes wrong when its neighbour changes.** Check which
+  tests pass only because a field was never written before writing it earlier.
 
 **How earlier lessons worked.**
 - "Work expected scores from the weights in the test" (journey 6) gave published, held and

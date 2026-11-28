@@ -77,7 +77,9 @@ public sealed class SaveFault(KeryxDbContext inner, SaveFault.Switch fault) : IA
             fault.ArticleDeletes.Add(deleting);
         }
 
-        return await Saved(cancellationToken).ConfigureAwait(false);
+        var saved = await Saved(cancellationToken).ConfigureAwait(false);
+        fault.AfterSave?.Invoke(inner);
+        return saved;
     }
 
     private Task<int> Saved(CancellationToken cancellationToken) =>
@@ -119,5 +121,8 @@ public sealed class SaveFault(KeryxDbContext inner, SaveFault.Switch fault) : IA
         /// save, then the save fails on the lease's concurrency token.
         /// </summary>
         public Func<Task>? LeaseRace { get; set; }
+
+        /// <summary>Called after each save that succeeds, with the context saved, so a test can await a state reaching the store.</summary>
+        public Action<KeryxDbContext>? AfterSave { get; set; }
     }
 }

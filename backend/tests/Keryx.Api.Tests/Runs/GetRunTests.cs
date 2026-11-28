@@ -30,7 +30,7 @@ public sealed class GetRunTests(ApiFactory factory) : IClassFixture<ApiFactory>
         run.BeginExecution(64);
         for (var i = 0; i < 64; i++)
         {
-            run.SourceChecked();
+            run.SourceChecked(succeeded: i < 62);
         }
 
         run.RecordStage(PipelineStage.Fetch, StageStatus.DoneWithWarnings, 41_200, new Dictionary<string, int> { ["sources_ok"] = 62, ["sources_failed"] = 2 });
@@ -85,7 +85,7 @@ public sealed class GetRunTests(ApiFactory factory) : IClassFixture<ApiFactory>
         run.BeginExecution(64);
         for (var i = 0; i < 9; i++)
         {
-            run.SourceChecked();
+            run.SourceChecked(succeeded: true);
         }
 
         await SaveAsync(run);

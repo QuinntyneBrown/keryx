@@ -118,7 +118,7 @@ public sealed class ListRunsTests
         running.BeginExecution(64);
         for (var i = 0; i < 38; i++)
         {
-            running.SourceChecked();
+            running.SourceChecked(succeeded: true);
         }
 
         await SaveAsync(factory, Finished(now.AddHours(-6), added: 4), running);

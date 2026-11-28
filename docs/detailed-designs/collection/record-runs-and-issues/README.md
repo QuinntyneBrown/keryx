@@ -37,7 +37,10 @@ checks anything itself.
   `completed_with_issues`, `failed`), `FailureReason`, `CorrelationId`, six `StageResult`
   entries, `RunCounts` and `SourcesChecked` / `SourcesTotal`. All times are UTC.
 - **`RunCounts`** — value object holding `added`, `updated`, `unchanged`, `duplicates`, `held`,
-  `off_topic`, `rejected`, `sources_ok` and `sources_failed` as integers.
+  `off_topic`, `rejected`, `sources_ok` and `sources_failed` as integers. `sources_ok` and
+  `sources_failed` advance as each source finishes, so a running run serves them (`L2-058` AC1);
+  a failed run counts no source ok or failed (Overview's "Sources OK 0 /64", `L2-043` AC4), what
+  its sources did staying in its fetch stage.
 - **`IWorkerRunCommand`** — marker implemented by `RunCollectionCommand` and by the retention
   and alert digest run commands.
 - **`RunRecordingBehavior`** — MediatR pipeline behaviour in `Keryx.Application` for every
