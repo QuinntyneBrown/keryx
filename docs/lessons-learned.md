@@ -1153,3 +1153,26 @@ Lessons:
 
 **How earlier lessons worked.** "A new field on a DTO means grepping every fixture" (journey 21)
 was the right search in reverse: the field was there, and the screen that should read it was not.
+
+## Films fix: Sign in shows the state its address names, after Back too
+
+After "Sign out" and then Back, the guard sends the browser to `/sign-in?return=/settings`, with
+no `state`, but the card still said "You’re signed out". The router reuses the Sign in page when
+only the query changes, and the page read its state through a getter on
+`route.snapshot`: the snapshot is current, but a zoneless view re-renders only when a signal it
+reads changes, so the old notice stayed. The state and reference are now signals set from
+`queryParamMap`, released with the page. L2-041 AC4 now says what Back shows, and the design
+says why the query is read again.
+
+What slowed it: nothing; the e2e test reproduced it at once (`.alert` count 1, expected 0, with
+the address already lacking `state`).
+
+Lessons:
+- **A getter in a zoneless template is a snapshot, whatever it reads.** Anything a route can
+  change while the component stays (query, params) must reach the view through a signal.
+- **Back onto the same route is a reuse, not a new page.** Test Back after any flow that ends on
+  a page the guard can also send you to.
+
+**How earlier lessons worked.** "Prove absence by exact keys" became `toHaveCount(0)` on the
+notice together with `state` being null in the address, so the test says which state is shown
+and why.
