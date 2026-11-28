@@ -19,6 +19,17 @@ public sealed record CursorPosition(string List, string Filters, string Sort, lo
             : null;
 }
 
+/// <summary>
+/// A page whose next cursor is protected afresh on every read: the same page holds the same
+/// position under a different string, so its validator is computed from the position (L2-032).
+/// </summary>
+public interface ICursorPage
+{
+    object Data { get; }
+
+    string? NextCursor { get; }
+}
+
 /// <summary>Turns a position into the opaque cursor a product sends back, and refuses any cursor Keryx did not issue.</summary>
 public interface ICursorCodec
 {

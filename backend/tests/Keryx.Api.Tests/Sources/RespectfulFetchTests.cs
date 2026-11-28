@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -147,8 +148,8 @@ public sealed class RespectfulFetchTests(RespectfulFetchTests.Factory factory) :
             Headers = { { "X-Robots-Tag", tag } },
         });
 
-        var result = await factory.Services.GetRequiredService<ISourceFetcher>()
-            .FetchAsync(new SourceFetchRequest(Keryx.Domain.Sources.SourceKind.Rss, new Uri(address), TimeSpan.FromSeconds(30)), TestContext.Current.CancellationToken);
+        var result = await SpacedAsync(factory.Services.GetRequiredService<ISourceFetcher>()
+            .FetchAsync(new SourceFetchRequest(Keryx.Domain.Sources.SourceKind.Rss, new Uri(address), TimeSpan.FromSeconds(30)), TestContext.Current.CancellationToken));
 
         Assert.True(result.Succeeded);
         Assert.True(result.NoIndex);
@@ -167,8 +168,8 @@ public sealed class RespectfulFetchTests(RespectfulFetchTests.Factory factory) :
             Headers = { { "X-Robots-Tag", tag } },
         });
 
-        var result = await factory.Services.GetRequiredService<ISourceFetcher>()
-            .FetchAsync(new SourceFetchRequest(Keryx.Domain.Sources.SourceKind.Rss, new Uri(address), TimeSpan.FromSeconds(30)), TestContext.Current.CancellationToken);
+        var result = await SpacedAsync(factory.Services.GetRequiredService<ISourceFetcher>()
+            .FetchAsync(new SourceFetchRequest(Keryx.Domain.Sources.SourceKind.Rss, new Uri(address), TimeSpan.FromSeconds(30)), TestContext.Current.CancellationToken));
 
         Assert.False(result.NoIndex);
         Assert.Contains("Church fitness night", result.Content, StringComparison.Ordinal);
@@ -187,6 +188,7 @@ public sealed class RespectfulFetchTests(RespectfulFetchTests.Factory factory) :
         using var client = await StaffClient.OpenAsync(factory);
 
         var response = client.PostAsJsonAsync(new Uri("/admin/v1/sources/test", UriKind.Relative), new { kind = "rss", address = "https://slow.example/feed" }, TestContext.Current.CancellationToken);
+        await StepPastSpacingAsync();
         for (var attempt = 1; attempt <= 3; attempt++)
         {
             await factory.Web.NextAsync("https://slow.example/feed", Within);
@@ -207,6 +209,35 @@ public sealed class RespectfulFetchTests(RespectfulFetchTests.Factory factory) :
         Assert.Equal(3, factory.Web.Requests.Count(request => request.RequestUri!.AbsoluteUri == "https://slow.example/feed"));
     }
 
+    // L2-022 AC1: robots.txt is a request to the host too, so the feed waits a second after it.
+    [Fact]
+    public async Task Given_a_host_not_yet_fetched_When_a_feed_is_tested_Then_the_feed_is_requested_at_least_1_second_after_robots_txt()
+    {
+        var sent = new ConcurrentDictionary<string, DateTimeOffset>(StringComparer.Ordinal);
+        factory.Web.On("https://spaced.example/robots.txt", () =>
+        {
+            sent["robots"] = factory.Time.GetUtcNow();
+            return new HttpResponseMessage(HttpStatusCode.NotFound);
+        });
+        factory.Web.On("https://spaced.example/feed", () =>
+        {
+            sent["feed"] = factory.Time.GetUtcNow();
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(Feed, System.Text.Encoding.UTF8, "application/rss+xml") };
+        });
+        await StaffClient.SeedAsync(factory);
+        using var client = await StaffClient.OpenAsync(factory);
+
+        var response = client.PostAsJsonAsync(new Uri("/admin/v1/sources/test", UriKind.Relative), new { kind = "rss", address = "https://spaced.example/feed" }, TestContext.Current.CancellationToken);
+        await factory.Web.NextAsync("https://spaced.example/robots.txt", Within);
+        var spacing = await factory.Time.TimerAsync(TimeSpan.FromSeconds(1), Within);
+        factory.Time.Advance(spacing);
+
+        using var answered = await response.WaitAsync(Within, TestContext.Current.CancellationToken);
+        var body = await answered.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        Assert.True(body.GetProperty("reachable").GetBoolean());
+        Assert.True(sent["feed"] - sent["robots"] >= TimeSpan.FromSeconds(1), $"The feed was requested {sent["feed"] - sent["robots"]} after robots.txt.");
+    }
+
     // L2-022: after 429 with Retry-After, the next attempt waits at least that long.
     [Fact]
     public async Task Given_429_with_retry_after_When_it_is_tested_Then_it_waits_that_long_and_tries_again()
@@ -219,6 +250,7 @@ public sealed class RespectfulFetchTests(RespectfulFetchTests.Factory factory) :
         using var client = await StaffClient.OpenAsync(factory);
 
         var response = client.PostAsJsonAsync(new Uri("/admin/v1/sources/test", UriKind.Relative), new { kind = "rss", address = "https://busy.example/feed" }, TestContext.Current.CancellationToken);
+        await StepPastSpacingAsync();
         await factory.Web.NextAsync("https://busy.example/feed", Within);
         var waited = await factory.Time.TimerAsync(TimeSpan.FromSeconds(7), Within);
         factory.Time.Advance(waited);
@@ -230,6 +262,22 @@ public sealed class RespectfulFetchTests(RespectfulFetchTests.Factory factory) :
         Assert.Equal(2, calls);
     }
 
+    /// <summary>
+    /// The read of a host not yet fetched waits a second after its robots.txt (L2-022 AC1): wait
+    /// for that timer and advance the clock past it.
+    /// </summary>
+    private async Task StepPastSpacingAsync()
+    {
+        var spacing = await factory.Time.TimerAsync(TimeSpan.FromSeconds(1), Within);
+        factory.Time.Advance(spacing);
+    }
+
+    private async Task<T> SpacedAsync<T>(Task<T> fetch)
+    {
+        await StepPastSpacingAsync();
+        return await fetch.WaitAsync(Within, TestContext.Current.CancellationToken);
+    }
+
     private static HttpResponseMessage Redirect(string location) =>
         new(HttpStatusCode.Found) { Headers = { Location = new Uri(location) } };
 
@@ -237,7 +285,7 @@ public sealed class RespectfulFetchTests(RespectfulFetchTests.Factory factory) :
     {
         await StaffClient.SeedAsync(factory);
         using var client = await StaffClient.OpenAsync(factory);
-        using var response = await client.PostAsJsonAsync(new Uri("/admin/v1/sources/test", UriKind.Relative), new { kind, address }, TestContext.Current.CancellationToken);
+        using var response = await SpacedAsync(client.PostAsJsonAsync(new Uri("/admin/v1/sources/test", UriKind.Relative), new { kind, address }, TestContext.Current.CancellationToken));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
     }

@@ -24,7 +24,10 @@ public sealed record ListArticles(string? Limit, string? Cursor, string? Region,
 }
 
 /// <summary>A page of a list: its items and the cursor of the next page, or null on the last.</summary>
-public sealed record PageDto<T>(IReadOnlyList<T> Data, string? NextCursor);
+public sealed record PageDto<T>(IReadOnlyList<T> Data, string? NextCursor) : ICursorPage
+{
+    object ICursorPage.Data => Data;
+}
 
 /// <summary>An article in a list: no tags, sources or internal field.</summary>
 public sealed record ArticleSummaryDto(

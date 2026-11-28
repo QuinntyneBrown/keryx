@@ -63,7 +63,9 @@ handler or stage opens its own connection.
   means the site is not fetched in this run, with reason `refused` (5xx) or `timeout`. A `4xx`
   `robots.txt` allows everything. A `Crawl-delay` is returned to the caller, capped at 30
   seconds. The cache is per process: the API and the Worker each read `robots.txt` once a day.
-  The `robots.txt` request is not spaced from the fetch that needed it.
+  The `robots.txt` request is an outbound read like any other: it is sent at least 1 second
+  after the last request to its host, and the fetch that needed it waits its spacing after it
+  (L2-022 AC1).
 - **`HostRateLimiter`** — keeps at most 1 request in flight per host and at least 1 second
   between successive requests to it, or the `Crawl-delay` when longer. It admits at most 8 hosts
   concurrently. It waits on `TimeProvider`, so tests advance `FakeTimeProvider` and never sleep.

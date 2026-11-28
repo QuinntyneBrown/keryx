@@ -16,8 +16,9 @@ namespace Keryx.Infrastructure.Sources;
 /// attempt the source's timeout from the injected clock; makes three attempts at most, backing
 /// off 1 then 2 seconds, or longer when the host says Retry-After (up to 60); follows at most 5
 /// redirects itself, never from https to http and never to a host that is not public; and reads
-/// at most 5 MB of a response whose type the source's kind expects. robots.txt and the hops of a
-/// redirect belong to the fetch that needed them and are not spaced from it.
+/// at most 5 MB of a response whose type the source's kind expects. robots.txt is spaced like
+/// any other request to its host; the hops of a redirect belong to the fetch that needed them
+/// and are not spaced from it.
 /// </summary>
 public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
 {
@@ -294,6 +295,8 @@ public sealed class HttpSourceFetcher : ISourceFetcher, IDisposable
             return (null, FetchFailureReason.UnsafeAddress);
         }
 
+        // robots.txt is a request to the host like any other, so it is spaced too (L2-022 AC1).
+        await SpaceAsync(address.IdnHost, null, cancellationToken).ConfigureAwait(false);
         using var deadline = new CancellationTokenSource(timeout, _time);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
         RobotsRules rules;

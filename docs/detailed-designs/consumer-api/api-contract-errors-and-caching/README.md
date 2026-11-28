@@ -105,7 +105,12 @@ command. It has no admin app part.
   hash of those bytes. It sets `ETag` and `Cache-Control: private, max-age=60`. When
   `If-None-Match` matches the current ETag, it answers `304` with the same `ETag` and
   `Cache-Control` and no body. Because the ETag hashes the content itself, any change, such as
-  an article hidden by staff, gives a new ETag and a `200`. Error responses carry no ETag. A
+  an article hidden by staff, gives a new ETag and a `200`. A page's `next_cursor` is protected
+  by Data Protection afresh on every read, so the same page carries a different cursor string
+  each time. For a page (`ICursorPage`) the filter therefore hashes its items with the position
+  its cursor holds, not the cursor's string: an unchanged page keeps its ETag and gets `304`.
+  The cursor a product cached with that page holds the same position and stays valid, so the
+  cursor's format and the contract are unchanged. Error responses carry no ETag. A
   `304` still runs the query; it saves the client's bandwidth, not the server's work.
   `If-None-Match` is compared weakly (RFC 9110), so `W/"…"`, a list holding the ETag, or `*`
   each give `304`. An error returned as a result rather than thrown, such as `[ApiController]`'s
@@ -129,9 +134,13 @@ command. It has no admin app part.
   - sources: the sources list's sort key; admin list filters are indexed by their own designs.
   The exact definitions are PostgreSQL's ([ADR 0001](../../../adr/0001-postgresql-and-the-backend-packages.md)).
 - **Response compression** — ASP.NET Core response compression with Brotli and gzip for
-  `application/json` and `application/problem+json`, enabled for HTTPS. Bodies over 1 KB are
-  compressed when the client accepts it; smaller bodies may also be compressed. Response bodies
-  carry no secret, which keeps the HTTPS compression risk (BREACH) low.
+  `application/json` and `application/problem+json`, enabled for HTTPS, outermost in the
+  pipeline and on `/v1` paths only. Brotli is chosen when the client accepts both. Bodies over
+  1 KB are compressed when the client accepts it; smaller bodies may also be compressed.
+  Consumer bodies carry no secret (the API key travels only in the request header), which keeps
+  the HTTPS compression risk (BREACH) low. Admin responses are never compressed: a body such as
+  the anti-forgery token or a newly issued API key holds a secret beside what a request can
+  reflect, and the admin app gains little from compression.
 - **Measurement** — the targets are a 95th-percentile response time of at most 200 ms and a
   99th of at most 500 ms, measured at the server, with 20,000 published articles and 50
   concurrent clients. The server-side duration histogram of L2-094 measures them. The reference
@@ -182,7 +191,7 @@ those indexes through migrations.
 
 ### Components
 
-Compression and `ProblemDetailsMapper` wrap the whole pipeline. `EtagFilter` wraps each
+Compression (for `/v1` paths) and `ProblemDetailsMapper` wrap the whole pipeline. `EtagFilter` wraps each
 successful consumer result, and `V1FallbackEndpoint` catches unmatched `/v1` paths. The OpenAPI
 document describes the consumer controllers, enriched by `ErrorCodesOperationTransformer`.
 

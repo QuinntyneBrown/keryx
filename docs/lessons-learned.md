@@ -1247,3 +1247,79 @@ Lessons:
 
 How earlier lessons worked: "Read the initial total after each new Angular API" and "Diff
 `--stats-json` inputs against a base build" (journeys 9 and 11) settled it in two builds.
+
+## Fix: API and HTTP defects found by the journey films
+
+The films ran against the real system and found three defects in this group. Each one is a
+slice with its own commit.
+
+### robots.txt is spaced like any other request (L2-022 AC1)
+
+On every host, the feed request went out 16 to 53 ms after `GET /robots.txt`. The requirement
+says "successive requests are at least 1 second apart", but the design had made robots.txt
+part of "the fetch that needed it" and left it unspaced. The design was corrected, not the
+requirement: robots.txt now waits on the host's spacing and records its send time, so the read
+that follows waits a second after it.
+
+What slowed it:
+- Every fetcher test now meets a 1-second spacing timer on a fresh host. The existing tests got
+  one helper (`StepPastSpacingAsync`) that waits for that timer and advances the clock; no test
+  was weakened.
+
+Lessons:
+- **A design's exception to a requirement's rule needs the requirement's words.** "Belongs to
+  the fetch" sounded reasonable but the criterion counts requests to a host, not fetches.
+- **A fake clock makes a missing wait visible.** The red was "No timer due in 00:00:01; created:
+  [00:00:30, ...]": the fetcher never waited at all.
+
+Left over: redirect hops are still not spaced from one another (the design says so). Spacing a
+hop inside the attempt's timeout would make a 30-second Crawl-delay time out a same-host
+redirect; that needs its own decision.
+
+**How earlier lessons worked.** "Await an event with a timeout naming what did arrive" made the
+red explain itself in one line.
+
+### An unchanged page with a next cursor answers 304 (L2-032 AC2)
+
+`GET /v1/articles?limit=3` answered `200` with a new ETag to its own ETag. The ETag hashed the
+body, and the body's `next_cursor` is protected by Data Protection, which encrypts afresh on
+every call. Single articles and last pages, which have no cursor, did answer `304`.
+
+Two fixes were weighed. A deterministic cursor would have changed the cursor's format, and the
+cursors products already hold would have needed a second decoder. Instead the ETag of a page
+(`ICursorPage`) hashes its items with the position its cursor holds. The contract and the
+cursor are unchanged, and the cursor a product cached with the page holds the same position.
+
+What slowed it: nothing much. One theory over the four paged `/v1` lists (articles, events,
+organizations, sources) failed on all four with `(OK, new ETag)` before the change.
+
+Lessons:
+- **A validator must hash what the content means, not bytes that vary by design.** Anything
+  encrypted, signed with a nonce or timestamped in a body breaks a content hash.
+- **Test caching on a page that has a next page.** The earlier test read a single-page list, so
+  the cursor never appeared.
+
+**How earlier lessons worked.** "Check a change Christian Fitness would notice": choosing the
+ETag over the cursor kept the change invisible to a product.
+
+### A consumer body over 1 KB is compressed (L2-086 AC5)
+
+`GET /v1/articles` with `Accept-Encoding: gzip, br` came back uncompressed: the design described
+response compression, but no middleware had been added. It is now ASP.NET Core's, with Brotli
+then gzip, for JSON and ProblemDetails, enabled for HTTPS, and on `/v1` only.
+
+The BREACH decision is recorded in the design: consumer bodies hold no secret, while admin
+bodies can (the anti-forgery token, a newly issued API key), so the admin API is never
+compressed. A test proves it, and it failed when compression was applied to every path.
+
+What slowed it: nothing. The test client does not decompress, so the tests read the encoded
+bytes and decompress them themselves, checking that the body really is over 1 KB.
+
+Lessons:
+- **A design that describes a behaviour is not proof that it was built.** Read the code for each
+  bullet a slice relies on; this one had no test, so nothing showed that it was missing.
+- **A test's precondition is part of its proof.** The "over 1 KB" case asserts the body's size,
+  so a smaller seed cannot pass by accident.
+
+**How earlier lessons worked.** "Break the rule and watch it fail" was applied to the exclusion
+too: a test that only checks absence passes until something puts the thing there.

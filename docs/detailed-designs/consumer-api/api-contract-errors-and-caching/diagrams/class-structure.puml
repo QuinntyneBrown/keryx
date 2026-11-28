@@ -70,6 +70,13 @@ package "Keryx.Application" {
     +string code
     +string trace_id
   }
+  interface ICursorPage {
+    +Data: object
+    +NextCursor: string?
+  }
+  interface ICursorCodec {
+    +Decode(cursor: string): CursorPosition?
+  }
 }
 
 ProblemDetailsMapper ..> KeryxException : maps Code and Status
@@ -79,6 +86,8 @@ V1FallbackEndpoint ..> ConsumerErrorCodes : not_found
 ErrorCodesOperationTransformer ..> ProducesErrorCodeAttribute : reads
 ErrorCodesOperationTransformer ..> PageLimit : documents bounds
 ValidationBehavior ..> KeryxException : throws rule's code
+EtagFilter ..> ICursorPage : hashes a page with its cursor's position
+EtagFilter ..> ICursorCodec : decodes next_cursor
 KeryxException <|-- RequestValidationException
 KeryxException <|-- InvalidLimitException
 KeryxException <|-- InvalidFilterException
