@@ -237,6 +237,27 @@ public sealed class RespectfulFetchTests(RespectfulFetchTests.Factory factory) :
         Assert.Equal(string.Empty, result.Content);
     }
 
+    // L2-002 AC5: a source that asks not to be indexed answered, without an error, so the test
+    // says it is reachable and found nothing Keryx may read (L2-080 AC4), not invalid_content.
+    [Theory]
+    [InlineData("rss", "application/rss+xml")]
+    [InlineData("ical", "text/calendar")]
+    public async Task Given_a_source_that_asks_not_to_be_indexed_When_it_is_tested_Then_it_is_reachable_with_nothing_found(string kind, string type)
+    {
+        var address = $"https://noindex-test-{kind}.example/feed";
+        factory.Web.On(address, () => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(kind == "ical" ? Calendar : Feed, new MediaTypeHeaderValue(type)),
+            Headers = { { "X-Robots-Tag", "noindex, nofollow" } },
+        });
+
+        var body = await TestAsync(kind, address);
+
+        Assert.True(body.GetProperty("reachable").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, body.GetProperty("reason").ValueKind);
+        Assert.Equal((0, 0), (body.GetProperty("items_found").GetInt32(), body.GetProperty("items_relevant").GetInt32()));
+    }
+
     [Theory]
     [InlineData("noarchive")]
     [InlineData("otherbot: noindex")]

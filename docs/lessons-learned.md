@@ -1198,3 +1198,9 @@ The initial total is unchanged at 253.65 kB raw (+0.09 kB transferred for the ne
   page of its own, link it to the page it was read from and tell it apart there, rather than
   inventing a page or dropping the fact.** A fixture event about "gentle fitness" was held for
   review in `global`, so its fixture was given the words the test is not about, not the rule.
+- *A test fetch of a `noindex` source (L2-002 AC5).* The fetcher marks such a response and
+  leaves its body unread; the test fetch then parsed the empty body and reported
+  `invalid_content`, a reason L2-002 AC2 keeps for errors and L2-023 for content of the wrong
+  type or size. It now reports the source reachable with nothing found, as a run treats it.
+  Lesson: **when a flag means "do not read the body", every reader of the result must check
+  it, not only the one that set it.**

@@ -75,7 +75,8 @@ outbound fetch.
 - **`SourceTester`** — Application service shared by both handlers and by the create and update
   handlers. It reads the per-source timeout from `Settings`, calls `ISourceFetcher`, parses with
   `IFeedParser`, scores each item with `IRelevanceScorer`, and returns `SourceTestResultDto`. It
-  writes nothing. An item counts under `items_relevant` when its score reaches the publish threshold
+  writes nothing. A source that asks not to be indexed (L2-080 AC4) is reported reachable with
+  0 items found and 0 relevant, since its body is never read. An item counts under `items_relevant` when its score reaches the publish threshold
   in `Settings`, so the number says how much a run would publish.
 - **Platform kinds** — an `instagram` or `eventbrite` test with no platform credentials
   configured returns `reachable: false` with `reason` `refused`. L2-021 says the add-source test
