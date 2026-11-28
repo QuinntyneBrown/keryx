@@ -18,7 +18,8 @@ namespace Keryx.Api.Tests.Runs;
 // Traces to: L2-019 AC3, AC5
 // Description: A run that throws is recorded failed with a generic reason and a correlation id,
 // and frees the lease so the next slot starts a run; a run left running when the worker stopped
-// is recorded failed with reason interrupted before any new run.
+// is recorded failed with reason interrupted before any new run. Either way, a stage it had not
+// finished is recorded not run, so no stage of a failed run reads as running (L2-057 AC3).
 public sealed class RunRecordingTests
 {
     private const string Toronto = "https://lifepointfit.ca/feed";
@@ -41,6 +42,8 @@ public sealed class RunRecordingTests
         var correlation = run.GetProperty("correlation_id").GetString();
         Assert.Matches("^[0-9a-f]{32}$", correlation);
         Assert.Equal(JsonValueKind.Number, run.GetProperty("duration_ms").ValueKind);
+        // The five streaming stages were running when it threw: none still reads as running.
+        Assert.Equal(Enumerable.Repeat("not_run", 6), StageStatuses(run));
         // The log names the exception's type and the correlation id, never its message.
         var logged = Assert.Single(factory.Logs.Lines, line => line.Level == LogLevel.Error && line.Message.Contains(correlation!, StringComparison.Ordinal));
         Assert.Contains("InvalidOperationException", logged.Message, StringComparison.Ordinal);
@@ -77,6 +80,7 @@ public sealed class RunRecordingTests
         Assert.Equal("failed", run.GetProperty("outcome").GetString());
         Assert.Equal("interrupted", run.GetProperty("failure_reason").GetString());
         Assert.Equal(300_000, run.GetProperty("duration_ms").GetInt64());
+        Assert.Equal(["done", "not_run", "not_run", "not_run", "not_run", "not_run"], StageStatuses(run));
         foreach (var untouched in new[] { pending, retention })
         {
             var other = await client.GetFromJsonAsync<JsonElement>(new Uri($"/admin/v1/runs/{untouched}", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -101,7 +105,13 @@ public sealed class RunRecordingTests
         var run = Run.Start(RunWorker.Collection, RunTrigger.Schedule, factory.Time.GetUtcNow());
         if (executing)
         {
+            // As the pipeline leaves it: fetch done, the other streaming stages running.
             run.BeginExecution(1);
+            run.RecordStage(PipelineStage.Fetch, StageStatus.Done, 40, new Dictionary<string, int> { ["sources_ok"] = 1, ["sources_failed"] = 0 });
+            foreach (var stage in new[] { PipelineStage.Parse, PipelineStage.Classify, PipelineStage.Deduplicate, PipelineStage.Store })
+            {
+                run.RecordStage(stage, StageStatus.Running, 0, new Dictionary<string, int>());
+            }
         }
 
         db.Runs.Add(run);
@@ -111,6 +121,9 @@ public sealed class RunRecordingTests
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
         return run.PublicId;
     }
+
+    private static IEnumerable<string?> StageStatuses(JsonElement run) =>
+        run.GetProperty("stages").EnumerateArray().Select(stage => stage.GetProperty("status").GetString());
 
     private static async Task SendAsync(ApiFactory factory, IRequest request)
     {

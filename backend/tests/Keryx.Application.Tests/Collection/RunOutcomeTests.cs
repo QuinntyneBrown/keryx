@@ -57,6 +57,28 @@ public sealed class RunOutcomeTests
         Assert.Equal(3_000, run.DurationMs);
     }
 
+    [Fact]
+    public void Given_stages_still_running_When_the_run_fails_outright_Then_they_are_not_run_and_finished_ones_keep_their_result()
+    {
+        var run = Run.Start(RunWorker.Collection, RunTrigger.Schedule, Now);
+        run.RecordStage(PipelineStage.Fetch, StageStatus.DoneWithWarnings, 10, new Dictionary<string, int> { ["sources_ok"] = 3, ["sources_failed"] = 1 });
+        run.RecordStage(PipelineStage.Parse, StageStatus.Done, 4, new Dictionary<string, int> { ["items"] = 9 });
+        run.RecordStage(PipelineStage.Classify, StageStatus.Running, 2, new Dictionary<string, int> { ["relevant"] = 1 });
+        run.RecordStage(PipelineStage.Store, StageStatus.Running, 0, new Dictionary<string, int>());
+
+        run.Fail("The run stopped unexpectedly.", null, Now.AddSeconds(3));
+
+        Assert.Equal(
+            [StageStatus.DoneWithWarnings, StageStatus.Done, StageStatus.NotRun, StageStatus.NotRun, StageStatus.NotRun, StageStatus.NotRun],
+            run.Stages.OrderBy(stage => stage.Stage).Select(stage => stage.Status));
+        // A stage not run has no time and no counts; the finished ones keep theirs.
+        var classify = run.Stages.Single(stage => stage.Stage == PipelineStage.Classify);
+        Assert.Equal((0L, 0, null), (classify.DurationMs, classify.Counts.Count, classify.Reason));
+        Assert.Equal(9, run.Stages.Single(stage => stage.Stage == PipelineStage.Parse).Counts["items"]);
+        // No stage failed: the run failed outside any stage (the alert says "before it finished").
+        Assert.DoesNotContain(run.Stages, stage => stage.Status == StageStatus.Failed);
+    }
+
     private static StageStatus Status(string word) => word switch
     {
         "done" => StageStatus.Done,

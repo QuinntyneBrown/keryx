@@ -44,14 +44,17 @@ checks anything itself.
   `IWorkerRunCommand`. The handler loads and finishes its own run. When the handler throws, the
   behaviour records the run the worker's lease names as `failed` with the reason "The run
   stopped unexpectedly." and the current trace id (or a new one) as `correlation_id`, in a scope
-  of its own, and frees the lease. It logs only the exception type and trace id, and does not
+  of its own, and frees the lease. `Run.Fail` records every stage still `running` as `not_run`
+  (`duration_ms` 0, no counts) and keeps a finished stage's result: no stage failed, since the
+  run failed outside any stage, and none reads as running. It logs only the exception type and trace id, and does not
   rethrow, so the worker's next scheduled run still starts.
 - **Worker isolation** — `CollectionScheduler`, `RetentionWorker` and `AlertDigestWorker` are
   separate hosted services with their own loops and schedules. A failure in one does not stop the
   others.
 - **`RecoverInterruptedRunsCommand`** and its handler — each worker sends it once at start,
   before any new run. It records every run of that worker still `running` with execution started
-  as `failed` with reason `interrupted`, and releases the worker's `RunLease`.
+  as `failed` with reason `interrupted` through the same `Run.Fail`, so its unfinished stages are
+  `not_run`, and releases the worker's `RunLease`.
 - **`RunIssue`** — domain entity with `PublicId` (prefix `iss`), `Severity` (`error`,
   `warning`), `Kind` (`source_not_found`, `source_timeout`, `source_blocked`, `source_invalid`,
   `items_held`, `stage_failed`, `run_skipped`), `SourceId` or `Stage`, `Detail`,

@@ -162,9 +162,18 @@ public sealed class Run
         End(now);
     }
 
-    /// <summary>The run failed outside any stage, such as an unhandled exception (L2-019 AC3).</summary>
+    /// <summary>
+    /// The run failed outside any stage, such as an unhandled exception or a stop (L2-019 AC3, AC5).
+    /// A stage it had not finished is not run, with no time and no counts, so none of a failed
+    /// run's stages reads as running (L2-057 AC3); a finished stage keeps its result.
+    /// </summary>
     public void Fail(string reason, string? correlationId, DateTimeOffset now)
     {
+        foreach (var unfinished in _stages.Where(result => result.Status == StageStatus.Running))
+        {
+            unfinished.Record(StageStatus.NotRun, 0, new Dictionary<string, int>(), null);
+        }
+
         FailureReason = reason;
         CorrelationId = correlationId;
         Outcome = RunOutcome.Failed;

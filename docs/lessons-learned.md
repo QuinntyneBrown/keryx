@@ -1139,16 +1139,24 @@ Lessons:
 Defects the journey films found in what a run records, each one slice, test first:
 - the publish stage's `published` counted every article added or updated, held and hidden ones
   too, so a run with 0 new articles read "19 new articles available at /v1/articles"; it now
-  counts the articles the run made newly served there.
+  counts the articles the run made newly served there;
+- a run that failed by throwing, or was interrupted, kept its stages `running` under a Failed
+  badge; `Run.Fail` now records each unfinished stage `not_run`.
 
 What slowed it:
 - The design said what the code did ("the articles added or updated"), so neither looked wrong
   alone; only the mock's words beside the New articles tile said what the number means.
+- A thrown run has no failed stage on purpose: the alert's "failed before it finished" depends on
+  it. Marking the running stages `failed` would have looked better on Runs and made the e-mail
+  name a stage that did nothing wrong (the parser broke while fetch was "running").
 
 Lessons:
 - **Name a count by what its reader is told.** "N new articles available at /v1/articles" is a
   claim about the consumer API, so the count is computed from the API's own rule (published and
   titled, before and after), not from the stage's row actions.
+- **Every way a run ends closes its stages.** `Finish`, `FailStage` and `Fail` are three exits;
+  only two of them recorded the stages. When a record has a lifecycle, test each exit's end state,
+  not only its outcome.
 
 **How earlier lessons worked.**
 - "Work expected scores from the weights in the test" (journey 6) gave published, held and
