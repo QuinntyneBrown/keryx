@@ -1161,3 +1161,28 @@ Lessons:
 How earlier lessons worked: "One poller by construction beats two that pause each other"
 (journey 15) decided the fix: take the watcher's reads rather than add a second poll of the
 status.
+
+### Slice 2: nothing collected before the first run (L2-046 AC2, L2-045 AC4)
+
+A fresh install has its seeded news query source and no run. L2-046 AC2 asked for "Nothing has
+been collected yet" only when no source *and* no run existed, so the install showed an empty
+Latest articles, "View all 0" and "Nothing needs attention / Every source responded in the last
+run.", a claim about a run that never happened. A spec even asserted that a source with no run
+"is not empty", with seven articles served, a state the system cannot reach: articles come only
+from runs. The empty state now stands whenever no run exists, its last sentence naming the next
+step (the first source, or the first run); and while the first run is in progress, the all-clear
+reads "No run has finished yet." The requirement, the design and a new `no-run.html` mock say so.
+
+What slowed it: the mock check's `--write` needs Python 3.10 or later (`write_text(newline=)`);
+the system `python3` is older. Use `/opt/homebrew/bin/python3.12`.
+
+Lessons:
+- **A fixture must be reachable.** Before a spec asserts a state, check that the system can be in
+  it: "a source, no run, seven articles" passed for months and hid the fresh install's state.
+- **Seed data is part of the first state.** An empty state keyed on "no source" never shows once
+  a source is seeded; key it on what the screen reports on (here, runs).
+- **Copy that names a past event needs that event.** "In the last run" is shown only when the
+  status serves a last run.
+
+How earlier lessons worked: "Honest red" held: both new specs failed first for the expected
+reason ("Every source responded in the last run." received; the empty state not found).

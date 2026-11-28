@@ -41,23 +41,39 @@ test.describe('Overview states', () => {
     await expect(overview.latest).toHaveCount(0);
   });
 
-  // L2-046 AC2: a source with no run yet, or runs whose sources were all removed, is not empty.
-  for (const [has_sources, has_runs] of [
-    [true, false],
-    [false, true],
-  ] as const) {
-    test(`is not empty with sources ${has_sources} and runs ${has_runs}`, async ({ page, api }) => {
-      api.on('GET', '/admin/v1/overview/status', () => ({
-        json: overviewStatus({ last_run: null, has_sources, has_runs }),
-      }));
-      const overview = new OverviewPage(page);
+  // L2-046 AC2: sources but no run yet, as a fresh install with its seeded source; the latest
+  // articles and issues, if any were served, are not shown.
+  test('says nothing has been collected yet before the first run', async ({ page, api }) => {
+    api.on('GET', '/admin/v1/overview/status', () => ({
+      json: overviewStatus({ last_run: null, has_sources: true, has_runs: false }),
+    }));
+    api.on('GET', '/admin/v1/issues', () => ({ json: issuePage([]) }));
+    const overview = new OverviewPage(page);
 
-      await overview.open();
+    await overview.open();
 
-      await expect(overview.latestItems).toHaveCount(7);
-      await expect(overview.pageState).toHaveCount(0);
-    });
-  }
+    await expect(overview.pageStateTitle).toHaveText('Nothing has been collected yet');
+    await expect(overview.pageStateText).toHaveText(
+      'Keryx checks every source on a schedule — every 6 hours, Toronto time — and lists what it finds here. The first run starts on schedule, or press Run now to start it.',
+    );
+    await expect(overview.pageStateActions).toHaveText(['Add a source', 'Review the schedule']);
+    await expect(overview.statusCard).toHaveCount(0);
+    await expect(overview.latest).toHaveCount(0);
+    await expect(overview.attention).toHaveCount(0);
+  });
+
+  // L2-046 AC2: runs whose sources were all removed are not empty.
+  test('is not empty with runs and no source', async ({ page, api }) => {
+    api.on('GET', '/admin/v1/overview/status', () => ({
+      json: overviewStatus({ has_sources: false, has_runs: true }),
+    }));
+    const overview = new OverviewPage(page);
+
+    await overview.open();
+
+    await expect(overview.latestItems).toHaveCount(7);
+    await expect(overview.pageState).toHaveCount(0);
+  });
 
   // L2-043 AC4: after a failed run, the articles from earlier runs are still served.
   test('notes that the API still serves earlier articles after a failed run', async ({

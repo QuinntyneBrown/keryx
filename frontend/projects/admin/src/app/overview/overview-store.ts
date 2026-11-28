@@ -89,10 +89,13 @@ export class OverviewStore {
     return null;
   });
 
-  /** No source and no run exist: the empty state stands in for the screen (L2-046 AC2). */
+  /**
+   * No run exists, so nothing has been collected: the empty state stands in for the screen
+   * (L2-046 AC2), whether or not a source does.
+   */
   readonly isEmpty = computed(() => {
     const status = this.status();
-    return status.state === 'ready' && !status.data.has_sources && !status.data.has_runs;
+    return status.state === 'ready' && !status.data.has_runs;
   });
 
   constructor() {

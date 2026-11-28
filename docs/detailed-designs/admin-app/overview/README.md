@@ -57,7 +57,7 @@ The slice runs from the routed Overview page to four admin read endpoints.
   `errorCode` and `reference`. `load()` sends the four requests in parallel. A 300 ms timer sets
   `showSkeleton` only when no answer has arrived by then; the main region then carries
   `aria-busy="true"`. `retry(section)` repeats one request. `isEmpty` is true when the status
-  reports no source and no run. It hands the status's `current_run` to `CollectionWatcher`,
+  reports no run, whether or not a source exists: with no run nothing has been collected. It hands the status's `current_run` to `CollectionWatcher`,
   the one reader of the run in progress, and subscribes to its reads (`onRead`) and its end
   (`onEnd`) until the screen is destroyed: each read replaces the current run's `added`,
   `sources_ok`, `sources_checked` and `sources_total`, so only the latest progress is held and
@@ -107,7 +107,8 @@ The slice runs from the routed Overview page to four admin read endpoints.
   12:02 PM").
 - **`Empty`** (`empty`, modifiers `--card`, `--compact`, `--error`, `--success`) — the empty
   state, the section error ("Latest articles didn't load", "Try again"), the page error, and
-  "Nothing needs attention" / "Every source responded in the last run.".
+  "Nothing needs attention" / "Every source responded in the last run." ("No run has finished
+  yet." while the first run is in progress, `L2-045` AC4).
 - **`Skeleton`** (`skeleton`) — placeholders in the shape of the final layout; no animation when
   reduced motion is preferred.
 - **`Badge`**, **`Btn`**, **`Card`**, **`Progress`** — shared blocks reused as in the mocks.
@@ -186,6 +187,13 @@ replaces it, and the stats follow the shapes of the real ones (a small value wit
 Next run). Nothing shifts from SM to XL; at XS the run headline and meta line wrap onto a second
 line, which no skeleton can foresee without the text, so the lists below move down by those
 lines. A section's slow Try again keeps its own busy button and does not mark the page loading.
+
+**Empty** (`L2-046` AC2) — when the status reports no run, "Nothing has been collected yet" with
+"Add a source" and "Review the schedule" stands in for the card, articles and issues. Its text
+says Keryx checks every source every 6 hours, Toronto time, and lists what it finds here, then
+"Add the first source to get started." with no source (`empty.html`), or "The first run starts on
+schedule, or press Run now to start it." with one (`no-run.html`): a fresh install has the seeded
+news query source and no run, and must not claim a last run that never happened.
 
 **Section errors** (`L2-045` AC5) — a section that fails shows its error in its place with a
 "Try again" that repeats its request alone, busy meanwhile, while the others stay shown. Only
