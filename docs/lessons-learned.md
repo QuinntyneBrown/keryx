@@ -1133,3 +1133,44 @@ Lessons:
   `HostMeasurements` helper. It was needed again the same day.
 - "A presence check proves the exporter is wired": each meter's `AddMeter` has a mutant that a
   by-name export check kills.
+
+## Fix: Runs screen defects found by the journey films
+
+Four slices, each from a defect the films recorded against the real system:
+- the running run's row on Runs follows every read of the run (L2-058 AC1);
+- the Runs navigation link counts the failing sources (L2-042 AC3);
+- a settings save that changes the interval reads the schedule again (new L2-071 AC9);
+- a collection's end reads the schedule again, so the badge's count is current (admin shell
+  design).
+
+The elapsed times moving only on the shell's 30-second clock were left as they are: no
+requirement says how often "running for" advances.
+
+What slowed it:
+- Prettier run over `docs/` rewrote whole Markdown tables and emphasis in a design and in
+  `L2.md`. The first commit carried that churn and had to be amended. `format:check` covers
+  `frontend/` only; docs are edited by hand.
+- The first mutant against the row's own-read path survived. `page.clock.install` lets time
+  run, so the watcher's 3-second read filled the row within the assertion's timeout.
+- The badge made the Runs link's name "Runs , 2 failing sources", which broke two page objects
+  that found links by name or by `hasText` ("Sources" matched "failing sources").
+
+Lessons:
+- **Make the other path fail when proving one of two.** To prove that Runs' own detail read
+  fills the row, the watcher's later reads answer 500; only then did the mutant die.
+- **Find navigation links by their target, not their words.** A count in a link's name changes
+  what `exact` and `hasText` match; `a.nav-link[href="/sources"]` does not.
+- **A flex item is set off by a space in the accessible name.** The badge's hidden ", 2 failing
+  sources" reads "Runs , 2 failing sources", which screen readers speak the same; the test pins
+  the computed name rather than hiding it behind a pattern.
+- **A requirement can contradict another's design.** L2-060 AC1 said a mute changes the
+  navigation badge; L2-042 AC3 and the backend count failing sources, which a mute does not
+  change. The requirement was corrected, not the code bent to it.
+
+**How earlier lessons worked.**
+- "An absence needs a barrier": the "no schedule read after a save that keeps the interval"
+  check counts only after Runs' list has answered, and an always-refresh mutant failed it.
+- "Make each fixture one consistent world": the follow helper serves the list's counts from the
+  same answer as the detail, so the row's test cannot pass on a list that disagrees.
+- "Read the initial total after each new Angular API": no new API was used; `main` stayed at
+  253.65 kB through all four slices.
