@@ -18,4 +18,19 @@ public sealed class AdminDashboardsController(ISender sender) : ControllerBase
         [FromQuery(Name = "page_size")] string? pageSize,
         CancellationToken cancellationToken) =>
         sender.Send(new ListDashboards(page, pageSize), cancellationToken);
+
+    /// <summary>One of the caller's dashboards with its cards; its version is the ETag.</summary>
+    [HttpGet("{id}")]
+    public async Task<DashboardDto> Get(string id, CancellationToken cancellationToken)
+    {
+        var dashboard = await sender.Send(new GetDashboard(id), cancellationToken);
+        Response.Headers.ETag = DashboardETag.Of(dashboard.Version);
+        return dashboard;
+    }
+}
+
+/// <summary>A dashboard's version as its entity tag: <c>"7"</c>.</summary>
+internal static class DashboardETag
+{
+    public static string Of(int version) => "\"" + version.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\"";
 }
