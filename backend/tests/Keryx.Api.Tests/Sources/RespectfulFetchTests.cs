@@ -56,6 +56,32 @@ public sealed class RespectfulFetchTests(RespectfulFetchTests.Factory factory) :
         Assert.DoesNotContain(factory.Web.Requests, request => request.RequestUri!.AbsoluteUri == $"https://{host}/feed");
     }
 
+    // L2-021 AC6: the longest matching rule wins and Allow wins a tie (RFC 9309), with * as a
+    // wildcard; a site that disallows everything but its calendars, as ChurchSuite's does.
+    [Theory]
+    [InlineData("/ical/embed.ics", true)]
+    [InlineData("/ical/embed.ics?category=7", true)]
+    [InlineData("/ical/", false)]
+    [InlineData("/events", false)]
+    [InlineData("/", false)]
+    public async Task Given_robots_that_disallow_all_but_allow_calendars_When_a_path_is_tested_Then_only_a_calendar_is_fetched(string path, bool fetched)
+    {
+        var host = $"churchsuite{Math.Abs(path.GetHashCode(StringComparison.Ordinal))}.example";
+        factory.Web.Text($"https://{host}/robots.txt", "User-agent: *\nDisallow: /\nAllow: /ical/*.ics*\n", "text/plain");
+        factory.Web.Text($"https://{host}{path}", Calendar, "text/calendar");
+
+        var body = await TestAsync("ical", $"https://{host}{path}");
+
+        Assert.Equal(fetched, body.GetProperty("reachable").GetBoolean());
+        Assert.Equal(fetched ? JsonValueKind.Null : JsonValueKind.String, body.GetProperty("reason").ValueKind);
+        if (!fetched)
+        {
+            Assert.Equal("blocked_by_robots", body.GetProperty("reason").GetString());
+        }
+
+        Assert.Equal(fetched, factory.Web.Requests.Any(request => request.RequestUri!.AbsoluteUri == $"https://{host}{path}"));
+    }
+
     [Fact]
     public async Task Given_a_404_When_it_is_tested_Then_it_is_not_found()
     {
@@ -121,6 +147,62 @@ public sealed class RespectfulFetchTests(RespectfulFetchTests.Factory factory) :
         Assert.Equal("invalid_content", body.GetProperty("reason").GetString());
     }
 
+    // L2-099 AC8, L2-023 AC2: a calendar is read as text/calendar, and only as that.
+    private const string Calendar = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" +
+        "BEGIN:VEVENT\r\nDTSTART;TZID=America/Toronto:20261205T083000\r\nSUMMARY:Church fitness night\r\nDESCRIPTION:Toronto\r\nURL:https://littletrinity.example/e/1\r\nEND:VEVENT\r\n" +
+        "BEGIN:VEVENT\r\nDTSTART:20261212T150000Z\r\nSUMMARY:Council budget\r\nDESCRIPTION:Toronto\r\nURL:https://littletrinity.example/e/2\r\nEND:VEVENT\r\n" +
+        "BEGIN:VEVENT\r\nDTSTART:20261101T150000Z\r\nSUMMARY:Faith and running club\r\nURL:https://littletrinity.example/e/0\r\nEND:VEVENT\r\n" +
+        "END:VCALENDAR\r\n";
+
+    [Fact]
+    public async Task Given_a_calendar_answered_as_text_calendar_When_it_is_tested_as_ical_Then_it_reports_its_upcoming_events()
+    {
+        factory.Web.Text("https://calendar.example/events/?ical=1", Calendar, "text/calendar");
+
+        var body = await TestAsync("ical", "https://calendar.example/events/?ical=1");
+
+        Assert.True(body.GetProperty("reachable").GetBoolean());
+        Assert.Equal((2, 1), (body.GetProperty("items_found").GetInt32(), body.GetProperty("items_relevant").GetInt32()));
+    }
+
+    // L2-099 AC3: a calendar is unfolded as octets before it is decoded, so a fold inside a UTF-8
+    // character (C2 | CRLF SP | A0, as ChurchSuite writes a no-break space) keeps it whole.
+    [Fact]
+    public async Task Given_a_calendar_folded_inside_a_character_When_it_is_fetched_Then_the_character_arrives_whole()
+    {
+        byte[] body =
+        [
+            .. "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nLOCATION:Sports"u8,
+            0xC2, (byte)'\r', (byte)'\n', (byte)' ', 0xA0,
+            .. "hall\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"u8,
+        ];
+        factory.Web.On("https://folded.example/ical/embed.ics", () => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new ByteArrayContent(body) { Headers = { ContentType = new MediaTypeHeaderValue("text/calendar") { CharSet = "utf-8" } } },
+        });
+
+        var result = await factory.Services.GetRequiredService<ISourceFetcher>()
+            .FetchAsync(new SourceFetchRequest(Keryx.Domain.Sources.SourceKind.Ical, new Uri("https://folded.example/ical/embed.ics"), TimeSpan.FromSeconds(30)), TestContext.Current.CancellationToken);
+
+        Assert.True(result.Succeeded);
+        Assert.Contains("LOCATION:Sports\u00A0hall", result.Content, StringComparison.Ordinal);
+        Assert.DoesNotContain("\uFFFD", result.Content, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("ical", "application/rss+xml")]
+    [InlineData("ical", "text/plain")]
+    [InlineData("rss", "text/calendar")]
+    public async Task Given_a_type_the_kind_does_not_expect_When_it_is_tested_Then_it_is_invalid_content(string kind, string type)
+    {
+        var address = $"https://mismatch{Math.Abs((kind + type).GetHashCode(StringComparison.Ordinal))}.example/events";
+        factory.Web.Text(address, kind == "ical" ? Calendar : Feed, type);
+
+        var body = await TestAsync(kind, address);
+
+        Assert.Equal("invalid_content", body.GetProperty("reason").GetString());
+    }
+
     [Fact]
     public async Task Given_content_over_5_MB_When_it_is_tested_Then_it_is_invalid_content()
     {
@@ -153,6 +235,27 @@ public sealed class RespectfulFetchTests(RespectfulFetchTests.Factory factory) :
         Assert.True(result.Succeeded);
         Assert.True(result.NoIndex);
         Assert.Equal(string.Empty, result.Content);
+    }
+
+    // L2-002 AC5: a source that asks not to be indexed answered, without an error, so the test
+    // says it is reachable and found nothing Keryx may read (L2-080 AC4), not invalid_content.
+    [Theory]
+    [InlineData("rss", "application/rss+xml")]
+    [InlineData("ical", "text/calendar")]
+    public async Task Given_a_source_that_asks_not_to_be_indexed_When_it_is_tested_Then_it_is_reachable_with_nothing_found(string kind, string type)
+    {
+        var address = $"https://noindex-test-{kind}.example/feed";
+        factory.Web.On(address, () => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(kind == "ical" ? Calendar : Feed, new MediaTypeHeaderValue(type)),
+            Headers = { { "X-Robots-Tag", "noindex, nofollow" } },
+        });
+
+        var body = await TestAsync(kind, address);
+
+        Assert.True(body.GetProperty("reachable").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, body.GetProperty("reason").ValueKind);
+        Assert.Equal((0, 0), (body.GetProperty("items_found").GetInt32(), body.GetProperty("items_relevant").GetInt32()));
     }
 
     [Theory]

@@ -43,7 +43,8 @@ public sealed class ArticleIngestion(IAppDbContext db)
         string? zone = null;
         foreach (var (item, score, status) in items)
         {
-            if (ItemUrl.Canonical(item.Link.OriginalString) is not { } url)
+            // An item keyed within a shared link is told apart by its key (L2-099 AC5).
+            if ((item.Key is { } key ? ItemUrl.Keyed(ItemUrl.Canonical(item.Link.OriginalString), key) : ItemUrl.Canonical(item.Link.OriginalString)) is not { } url)
             {
                 counts.Rejected++;
                 continue;

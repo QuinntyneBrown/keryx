@@ -129,6 +129,6 @@ public sealed class RunRecordingTests
 
     private sealed class BrokenParser : IFeedParser
     {
-        public ParsedFeed? Parse(SourceKind kind, string content) => throw new InvalidOperationException("The parser broke at 10.0.0.7.");
+        public ParsedFeed? Parse(SourceKind kind, string content, Uri address) => throw new InvalidOperationException("The parser broke at 10.0.0.7.");
     }
 }

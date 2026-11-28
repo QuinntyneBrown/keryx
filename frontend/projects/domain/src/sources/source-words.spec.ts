@@ -37,6 +37,7 @@ describe('sourceKindLabel', () => {
     ['website', 'Website'],
     ['instagram', 'Instagram'],
     ['eventbrite', 'Eventbrite'],
+    ['ical', 'iCalendar'],
     ['news_query', 'News query'],
   ] as const)('names %s %s', (kind, expected) => {
     expect(sourceKindLabel(kind)).toBe(expected);
@@ -100,6 +101,7 @@ describe('sourceKindOf', () => {
   it.each([
     ['rss', 'rss'],
     ['news_query', 'news_query'],
+    ['ical', 'ical'],
     ['fax', null],
     ['RSS', null],
     [null, null],
@@ -128,6 +130,12 @@ describe('sourcesNoResults', () => {
       2,
       'No website sources',
       'None of the 2 sources is a website. Show every type, or add one.',
+    ],
+    [
+      'ical',
+      64,
+      'No iCalendar sources',
+      'None of the 64 sources is a calendar. Show every type, or add one.',
     ],
     [
       'instagram',

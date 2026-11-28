@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-062 AC4, AC5
+// Traces to: L2-062 AC4, AC5; L2-099 AC10
 // Description: Kind chips narrow Sources to one kind from its first page, mark the chip pressed
 // and keep the choice in the URL; a kind with no source says so, with a way back to every type
 // and "Add source".
@@ -22,11 +22,11 @@ const source = (n: number, kind = 'rss') => ({
   last_fetched_at: null,
 });
 
-/** A page of the 64 sources, 23 of them RSS and none Eventbrite. */
+/** A page of the 64 sources, 23 of them RSS, 1 a calendar and none Eventbrite. */
 const answer = (query: URLSearchParams) => {
   const kind = query.get('kind');
   const page = Number(query.get('page'));
-  const total = kind === 'rss' ? 23 : kind === 'eventbrite' ? 0 : 64;
+  const total = kind === 'rss' ? 23 : kind === 'ical' ? 1 : kind === 'eventbrite' ? 0 : 64;
   const shown = Math.max(0, Math.min(12, total - (page - 1) * 12));
   return {
     items: Array.from({ length: shown }, (_, i) => source((page - 1) * 12 + i + 1, kind ?? 'rss')),
@@ -61,6 +61,7 @@ test.describe('Sources by kind', () => {
       'Website',
       'Instagram',
       'Eventbrite',
+      'iCalendar',
       'News query',
     ]);
     await expect(sources.chip('All')).toHaveAttribute('aria-pressed', 'true');
@@ -90,6 +91,22 @@ test.describe('Sources by kind', () => {
       'page=2&page_size=12&kind=rss',
       'page=1&page_size=12',
     ]);
+  });
+
+  test('lists calendars under their own chip, each read as an iCalendar source', async ({
+    page,
+  }) => {
+    const sources = new SourcesPage(page);
+    await sources.open();
+
+    await sources.chip('iCalendar').click();
+
+    await expect(sources.chip('iCalendar')).toHaveAttribute('aria-pressed', 'true');
+    await expect(sources.range).toHaveText('Showing 1–1 of 1 iCalendar source, failing first.');
+    await expect(sources.rows).toHaveCount(1);
+    await expect(sources.row(0).address).toHaveText('iCalendar: source1.ca/feed');
+    expect(sources.search()).toBe('?kind=ical');
+    expect(queries).toEqual(['page=1&page_size=12', 'page=1&page_size=12&kind=ical']);
   });
 
   test('opens the kind the URL names, and ignores one it does not know', async ({ page }) => {

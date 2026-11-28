@@ -8,6 +8,7 @@ const KIND_LABELS: Record<SourceKind, string> = {
   website: 'Website',
   instagram: 'Instagram',
   eventbrite: 'Eventbrite',
+  ical: 'iCalendar',
   news_query: 'News query',
 };
 
@@ -17,6 +18,7 @@ export const SOURCE_KINDS: readonly SourceKind[] = [
   'website',
   'instagram',
   'eventbrite',
+  'ical',
   'news_query',
 ];
 
@@ -26,6 +28,7 @@ const KIND_NOUNS: Record<SourceKind, string> = {
   website: 'website',
   instagram: 'Instagram',
   eventbrite: 'Eventbrite',
+  ical: 'iCalendar',
   news_query: 'news query',
 };
 
@@ -35,6 +38,7 @@ const KIND_ONE: Record<SourceKind, string> = {
   website: 'a website',
   instagram: 'an Instagram account',
   eventbrite: 'an Eventbrite organiser',
+  ical: 'a calendar',
   news_query: 'a news query',
 };
 

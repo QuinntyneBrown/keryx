@@ -21,7 +21,7 @@ export class SourcesPage {
   readonly caption: Locator;
   readonly columns: Locator;
   readonly rows: Locator;
-  /** The kind chips: All, RSS, Website, Instagram, Eventbrite, News query (L2-062 AC4). */
+  /** The kind chips: All, RSS, Website, Instagram, Eventbrite, iCalendar, News query (L2-062 AC4). */
   readonly chips: Locator;
   /** The open row menu and its items (L2-063). */
   readonly menu: Locator;
