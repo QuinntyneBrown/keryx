@@ -17,7 +17,7 @@ const WIDGET = {
   scopes: ['articles:read'],
   created_at: '2026-11-20T14:00:00Z',
   revoked_at: null,
-  requests_24h: 0,
+  requests_24h: 3402,
   errors_24h: 0,
   error_rate: 0,
   last_call_at: null,
@@ -61,7 +61,7 @@ test.describe('Revoke API key', () => {
     );
     await expect(dialog.panel).toHaveClass(/dialog__panel--sm/);
     await expect(dialog.body).toHaveText(
-      'Each new request with this key will get 401 Unauthorized. This can’t be undone — create a new key to reconnect it.',
+      `${PRODUCT} made 3,402 requests in the last 24 hours; each new one will get 401 Unauthorized. This can’t be undone — create a new key to reconnect it.`,
     );
     await expect(dialog.cancel).toBeFocused();
     await expect(dialog.confirm).toHaveText('Revoke key');

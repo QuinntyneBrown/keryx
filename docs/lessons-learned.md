@@ -1133,3 +1133,23 @@ Lessons:
   `HostMeasurements` helper. It was needed again the same day.
 - "A presence check proves the exporter is wired": each meter's `AddMeter` has a mutant that a
   by-name export check kills.
+
+## Films fix: Revoke API key dialog gives the requests in the last 24 hours
+
+The journey films found the Revoke dialog without "N requests in the last 24 hours", which
+L2-069 AC1 asks for. Journey 7's design said journey 21 would add it, and journey 21 never did.
+The row already carries `requests_24h`, so the dialog reads it from the client it is opened
+with: "<product> made 3,402 requests in the last 24 hours; …". The mocks said "The widget made",
+a noun no product name gives, so they now use the product name.
+
+What slowed it: nothing; the acceptance test's fixture had `requests_24h: 0`, so the old body
+passed it and no figure was ever asserted.
+
+Lessons:
+- **A "later journey adds it" note needs a test that fails until it does.** A deferred clause
+  in one design is invisible to the journey that should close it.
+- **Give a fixture a value only the right field can produce.** 3,402 cannot come from anything
+  but `requests_24h`; 0 could come from nothing at all.
+
+**How earlier lessons worked.** "A new field on a DTO means grepping every fixture" (journey 21)
+was the right search in reverse: the field was there, and the screen that should read it was not.

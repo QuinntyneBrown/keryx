@@ -17,8 +17,8 @@
     </kx-alert>
   }
   <p>
-    Each new request with this key will get 401 Unauthorized. This can’t be undone — create a new
-    key to reconnect it.
+    {{ client.product_name }} made {{ requests }} in the last 24 hours; each new one will get 401
+    Unauthorized. This can’t be undone — create a new key to reconnect it.
   </p>
   <kx-btn slot="actions" [disabled]="busy()" (activated)="close()">Cancel</kx-btn>
   <kx-btn slot="actions" variant="danger-solid" submit [busy]="busy()">{{

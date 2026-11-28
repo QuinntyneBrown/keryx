@@ -66,7 +66,10 @@ relational database (PostgreSQL, [ADR 0001](../../../adr/0001-postgresql-and-the
   request is in flight, and closes with the created result.
 - **`RevokeApiKeyDialog`** — CDK Dialog (`dialog__panel--sm`) titled "Revoke the key for
   <product>?", with the lead "Requests with <prefix>… stop working immediately.", a body giving
-  the requests in the last 24 hours and stating that the action cannot be undone, "Cancel" (with
+  the requests in the last 24 hours from the row's `requests_24h` and stating that the action
+  cannot be undone ("<product> made 3,402 requests in the last 24 hours; each new one will get
+  401 Unauthorized. This can’t be undone — create a new key to reconnect it.", "1 request" for
+  one), "Cancel" (with
   initial focus) and "Revoke key" (`btn--danger-solid`). While busy it reads "Revoking…", sends
   one request, and ignores Close, Cancel, Escape and the backdrop (L2-069).
 - **Notifications** — through `NOTIFIER` (`Notifier`): success "Key copied" after a copy; danger
@@ -157,7 +160,8 @@ or its hash; after the create response, only `key_prefix` is returned by any end
   endpoints, the API screen shows the header, the callout, the empty and error states, and the
   table's Product, Key, Scopes and Revoke columns. Until then the Revoke dialog's body reads
   "Each new request with this key will get 401 Unauthorized. This can’t be undone — create a new
-  key to reconnect it."; journey 21 puts the requests in the last 24 hours before it.
+  key to reconnect it."; journey 21 puts the requests in the last 24 hours before it (it was
+  missed then, and added when the journey films found it).
 - After a revoke, the row's Revoke button is gone, so focus moves to "New API key".
 - On a failed revoke the dialog shows "Keryx couldn’t revoke the key", "Nothing changed. Try
   again in a moment." and the reference, and the key stays active.
