@@ -18,31 +18,35 @@ import { OverviewPage } from '../page-objects/admin/overview.page';
 
 test.describe('Dashboards screen', () => {
   // L2-100 AC1, AC4 and AC6: the link after Overview opens the default at its own address.
-  test('opens the default dashboard from the link after Overview', async ({ page, api }) => {
-    answerDashboards(api);
-    const overview = new OverviewPage(page);
-    const screen = new DashboardsPage(page);
-    await overview.open();
-    await expect(overview.heading).toHaveText('Overview');
+  test(
+    'opens the default dashboard from the link after Overview',
+    { tag: '@critical' },
+    async ({ page, api }) => {
+      answerDashboards(api);
+      const overview = new OverviewPage(page);
+      const screen = new DashboardsPage(page);
+      await overview.open();
+      await expect(overview.heading).toHaveText('Overview');
 
-    await expect(screen.navLinks.nth(1)).toHaveText('Dashboards');
-    await expect(screen.navLink).toHaveAttribute('href', '/dashboards');
-    await screen.navLink.click();
+      await expect(screen.navLinks.nth(1)).toHaveText('Dashboards');
+      await expect(screen.navLink).toHaveAttribute('href', '/dashboards');
+      await screen.navLink.click();
 
-    await expect.poll(() => screen.path()).toBe(`/dashboards/${MY_DASHBOARD_ID}`);
-    await expect.poll(() => screen.title()).toBe('Dashboards · Keryx');
-    await expect(screen.heading).toHaveText('My dashboard');
-    await expect(screen.caption).toHaveText('Dashboards');
-    await expect(screen.defaultBadge).toHaveText('Default');
-    await expect(screen.navLink).toHaveAttribute('aria-current', 'page');
-    // The header's actions arrive with their journeys (ADR 0021).
-    await expect(screen.headerActions).toHaveCount(0);
+      await expect.poll(() => screen.path()).toBe(`/dashboards/${MY_DASHBOARD_ID}`);
+      await expect.poll(() => screen.title()).toBe('Dashboards · Keryx');
+      await expect(screen.heading).toHaveText('My dashboard');
+      await expect(screen.caption).toHaveText('Dashboards');
+      await expect(screen.defaultBadge).toHaveText('Default');
+      await expect(screen.navLink).toHaveAttribute('aria-current', 'page');
+      // The header's actions arrive with their journeys (ADR 0021).
+      await expect(screen.headerActions).toHaveCount(0);
 
-    // The bare address was replaced: Back returns to Overview.
-    await page.goBack();
-    await expect.poll(() => screen.path()).toBe('/');
-    await expect(overview.heading).toHaveText('Overview');
-  });
+      // The bare address was replaced: Back returns to Overview.
+      await page.goBack();
+      await expect.poll(() => screen.path()).toBe('/');
+      await expect(overview.heading).toHaveText('Overview');
+    },
+  );
 
   // L2-100 AC4: a dashboard of the person's opened by its address is the one shown.
   test('shows the dashboard its address names', async ({ page, api }) => {

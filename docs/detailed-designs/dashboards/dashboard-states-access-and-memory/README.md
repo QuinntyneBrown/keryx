@@ -116,15 +116,22 @@ code are lazy chunks, and everything a card acquires is released with it.
   a live feed buffer, 6 data requests in flight and one save in flight per dashboard.
 - The heap sweep (`e2e/admin/dashboards-heap.spec.ts`, run only on request) opens and leaves the
   default dashboard 20 times, and keeps it open for an hour of fake-clock time with a running
-  collection in the fixture; after garbage collection the heap stays within 10 % of its size after
-  the second visit or the first minute.
+  collection in the fixture (journey 31, with the live feed); after garbage collection the heap
+  stays within 10 % of its size after the second visit or the first minute. It reads a heap
+  snapshot through the DevTools protocol on `ng serve` (class names kept) and checks three things:
+  no instance of the screen's `RequestPool` survives leaving, no DOM node is detached, and the
+  JavaScript object heap (everything but compiled code and native records) stays within 10 %.
+  V8's raw used size is recorded but not held to 10 %: it grows about 12 % over 20 visits of any
+  screen, Runs included, as V8 compiles and optimises code and DevTools logs the fixture's
+  requests, none of which is an object the app keeps.
 
 **Acceptance tests** — page objects `DashboardsPage`, `AddCardDialogPage`,
 `ConfigureCardDialogPage`, `NewDashboardDialogPage`, `RenameDashboardDialogPage` and
 `DeleteDashboardDialogPage` in `frontend/e2e/page-objects/admin/` own every selector, using the
 mocks' classes (`bento`, `dash-card`, `dash-card__title`). The shared fixture answers the
 Dashboards endpoints; a new default or shared call means running the whole suite. One critical
-path (`@critical`) runs in CI: open Dashboards, see the default dashboard, add a card.
+path (`@critical`) runs in CI: open Dashboards, see the default dashboard (journey 26), add a
+card (journey 28).
 
 ## Requirements
 

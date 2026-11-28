@@ -140,6 +140,53 @@ export class DashboardsPage {
     await this.page.mouse.wheel(0, 10_000);
   }
 
+  /**
+   * The page's heap after a full garbage collection (Chromium's DevTools protocol), for the
+   * on-request heap sweep: V8's used size; the JavaScript objects alone, without compiled code
+   * and the browser's native records (which grow as V8 warms up and as DevTools logs the
+   * fixture's requests); the detached DOM nodes; and how many objects each named class has.
+   */
+  async heapAfterCollection(classes: readonly string[] = []): Promise<{
+    used: number;
+    objects: number;
+    detached: number;
+    instances: Record<string, number>;
+  }> {
+    const session = await this.page.context().newCDPSession(this.page);
+    try {
+      await session.send('HeapProfiler.collectGarbage');
+      await session.send('HeapProfiler.collectGarbage');
+      const { usedSize } = await session.send('Runtime.getHeapUsage');
+      let chunks = '';
+      session.on('HeapProfiler.addHeapSnapshotChunk', (event) => (chunks += event.chunk));
+      await session.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false });
+      const snapshot = JSON.parse(chunks) as {
+        snapshot: { meta: { node_fields: string[]; node_types: [string[]] } };
+        nodes: number[];
+        strings: string[];
+      };
+      const fields = snapshot.snapshot.meta.node_fields;
+      const types = snapshot.snapshot.meta.node_types[0];
+      const [type, name, size] = ['type', 'name', 'self_size'].map((field) =>
+        fields.indexOf(field),
+      );
+      const instances: Record<string, number> = Object.fromEntries(classes.map((c) => [c, 0]));
+      let objects = 0;
+      let detached = 0;
+      for (let node = 0; node < snapshot.nodes.length; node += fields.length) {
+        const kind = types[snapshot.nodes[node + type]];
+        const label = snapshot.strings[snapshot.nodes[node + name]];
+        if (label.startsWith('Detached ')) detached += 1;
+        if (kind === 'code' || kind === 'native' || kind === 'hidden') continue;
+        objects += snapshot.nodes[node + size];
+        if (kind === 'object' && label in instances) instances[label] += 1;
+      }
+      return { used: usedSize, objects, detached, instances };
+    } finally {
+      await session.detach();
+    }
+  }
+
   /** How many columns the bento lays its cards in. */
   columns(): Promise<number> {
     return this.bento.evaluate(
