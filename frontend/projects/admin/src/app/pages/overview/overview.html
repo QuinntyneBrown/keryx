@@ -27,11 +27,7 @@
       <kx-btn slot="actions" href="/runs" (navigate)="navigate($event)">Go to runs</kx-btn>
     </kx-empty>
   } @else if (store.isEmpty()) {
-    <kx-empty
-      card
-      title="Nothing has been collected yet"
-      text="Keryx checks every source on a schedule — every 6 hours, Toronto time — and lists what it finds here. Add the first source to get started."
-    >
+    <kx-empty card title="Nothing has been collected yet" [text]="emptyText()">
       <kx-icon slot="icon" name="rss" size="lg" />
       <kx-btn slot="actions" variant="primary" href="/sources" (navigate)="navigate($event)"
         ><kx-icon name="plus" size="sm" />Add a source</kx-btn
@@ -169,7 +165,7 @@
                 compact
                 tone="success"
                 title="Nothing needs attention"
-                text="Every source responded in the last run."
+                [text]="shown.allClear"
               />
             }
           }

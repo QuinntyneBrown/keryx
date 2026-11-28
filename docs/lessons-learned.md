@@ -1174,3 +1174,76 @@ Lessons:
   24) was the shape of the lease tests.
 - "A test fixed to one machine's zone hides a rule" (journey 5): the feed item is dated
   `+01:00`, which is neither UTC nor the zone of the machine that found the bug.
+
+## Fix: Overview defects the journey films found
+
+The films of every journey, recorded against the real running system, found three Overview
+defects that the specs had passed over. Each was one slice.
+
+### Slice 1: the status card follows a running run (L2-043 AC3)
+
+A window left on Overview read "0 of 0 sources checked" for the whole run while
+`GET /admin/v1/runs/{id}` answered 8 of 9. `OverviewStore` subscribed to the watcher's end
+(`onEnd`) but never to its reads (`onRead`), so the card showed the run as the status first served
+it. The existing spec opened Overview on a running run and checked the first answer only; nothing
+advanced the clock to a second read. The store now takes the counts of each read into its
+`current_run`, without reading the status again, and its subscription ends with the screen.
+
+What slowed it: the design said the store polled the run itself, which the code had stopped doing
+when the watcher became the only reader (journey 15); the design was corrected with the fix.
+
+Lessons:
+- **A live screen needs a test that moves time.** "Counts update without reloading" is proven
+  only by a spec that advances the clock to the next read and checks the new counts, and that
+  counts the status requests to show the update came from the read.
+- **When a shared poller hands out its reads, every screen that shows the polled thing subscribes
+  to them.** Runs did; Overview only listened for the end.
+
+How earlier lessons worked: "One poller by construction beats two that pause each other"
+(journey 15) decided the fix: take the watcher's reads rather than add a second poll of the
+status.
+
+### Slice 2: nothing collected before the first run (L2-046 AC2, L2-045 AC4)
+
+A fresh install has its seeded news query source and no run. L2-046 AC2 asked for "Nothing has
+been collected yet" only when no source *and* no run existed, so the install showed an empty
+Latest articles, "View all 0" and "Nothing needs attention / Every source responded in the last
+run.", a claim about a run that never happened. A spec even asserted that a source with no run
+"is not empty", with seven articles served, a state the system cannot reach: articles come only
+from runs. The empty state now stands whenever no run exists, its last sentence naming the next
+step (the first source, or the first run); and while the first run is in progress, the all-clear
+reads "No run has finished yet." The requirement, the design and a new `no-run.html` mock say so.
+
+What slowed it: the mock check's `--write` needs Python 3.10 or later (`write_text(newline=)`);
+the system `python3` is older. Use `/opt/homebrew/bin/python3.12`.
+
+Lessons:
+- **A fixture must be reachable.** Before a spec asserts a state, check that the system can be in
+  it: "a source, no run, seven articles" passed for months and hid the fresh install's state.
+- **Seed data is part of the first state.** An empty state keyed on "no source" never shows once
+  a source is seeded; key it on what the screen reports on (here, runs).
+- **Copy that names a past event needs that event.** "In the last run" is shown only when the
+  status serves a last run.
+
+How earlier lessons worked: "Honest red" held: both new specs failed first for the expected
+reason ("Every source responded in the last run." received; the empty state not found).
+
+### Slice 3: the run chart and `@defer` (L2-088 AC4)
+
+The films noted the run chart is not in a `@defer` block, as L2-088 AC4 asked. Measured again
+against `main`: wrapping it raises the initial total from 253.65 kB to 261.94 kB, past the 260 kB
+error budget, to move about 1 kB out of Overview's lazy chunk; the build fails. The Overview
+design had already decided not to defer it (journey 9), but AGENTS.md asks for an ADR for a
+departure and there was none, and the requirement, the shell design and a sequence diagram still
+said it was deferred. ADR 0015 records the decision; L2-088 AC4 no longer names the chart, and
+the designs and diagram agree. No code changed.
+
+Lessons:
+- **A departure lives in an ADR, not only in a design.** A decision recorded in one design while
+  the requirement and two other documents still say the opposite reads as a defect to the next
+  reader. Correct the requirement and record the reason where AGENTS.md says to look.
+- **Measure before adopting a reported fix.** The first `@defer` still costs 8.3 kB of `main`
+  whatever it defers; the numbers decide, and they go in the ADR.
+
+How earlier lessons worked: "Read the initial total after each new Angular API" and "Diff
+`--stats-json` inputs against a base build" (journeys 9 and 11) settled it in two builds.

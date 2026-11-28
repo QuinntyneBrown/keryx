@@ -56,7 +56,7 @@ client --> store : Section results as they arrive
 opt no answer within 300 ms
   store --> page : showSkeleton; main region aria-busy="true"
 end
-alt has_sources = false and has_runs = false
+alt has_runs = false (with or without sources, L2-046 AC2)
   page --> actor : "Nothing has been collected yet", "Add a source", "Review the schedule"
 else every request failed
   page --> actor : "The overview didn't load", Reference req_…, "Try again" (L2-073)
@@ -64,7 +64,7 @@ else latest articles failed only
   page --> actor : "Latest articles didn't load" with "Try again"; rest usable (L2-045)
 else all succeeded
   page -> page : Status card "Last run", stats 47, 62 /64; next run from ScheduleStore (L2-043)
-  page -> page : @defer RunChart, bars oldest first, labels "Today 6:00 AM: 47 new" (L2-044)
+  page -> page : RunChart (not deferred, ADR 0015), bars oldest first, labels "Today 6:00 AM: 47 new" (L2-044)
   page -> page : Latest 7 with "View all 18,432"; Needs attention "3 open" (L2-045)
   page --> actor : Overview without layout shift
 end

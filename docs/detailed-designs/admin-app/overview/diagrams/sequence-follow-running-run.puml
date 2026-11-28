@@ -30,27 +30,28 @@ end box
 box "Backend — Keryx Infrastructure" #FFF4E5
   database "Keryx database" as db
 end box
-store -> store : Status has current_run run_2419
+store -> notifier : track(current_run run_2419); onRead and onEnd until Overview is left
 store --> page : "Current run", "Collecting news now…", "Started 9:46 AM · 38 of 64 sources checked"
 page --> actor : Progress bar with accessible value; disabled "Collecting…" (L2-043)
-loop while outcome is running, at most every 3 seconds
-  store -> client : getRun(run_2419)
+loop while outcome is running, at most every 3 seconds (one poll, L2-058)
+  notifier -> client : get(run_2419)
   client -> controller : GET /admin/v1/runs/run_2419
   controller -> handler : Send GetRunQuery
   handler -> db : Read run and stage progress
-  db --> handler : sources_checked, new_articles
+  db --> handler : added, sources_ok, sources_checked, sources_total
   handler --> controller : RunDto
   controller --> client : JSON
-  client --> store : RunDto; replace progress, hold only the latest (L2-089)
-  store --> page : Counts update without reload
+  client --> notifier : RunDto
+  notifier -> store : onRead(RunDto)
+  store -> store : Replace current_run counts; hold only the latest (L2-089); status not read again
+  store --> page : "Started 9:46 AM · 52 of 64 sources checked", stats and bar update without reload
 end
 alt run finished
-  store -> client : getStatus() and listRuns(1, 14)
+  notifier -> store : onEnd(final RunDto)
+  store -> client : status() and list(1, 14)
   client --> store : New last_run and chart
-  store -> store : ScheduleStore refreshes next run
-  store --> page : Card returns to "Last run" (L2-043)
-  store -> notifier : runEnded(final RunDto)
+  store --> page : Card returns to "Last run" (L2-043 AC6)
   notifier --> actor : Outcome notification once per run (L2-076)
 end
-note over store : Polling timer and in-flight request are released when Overview is left
+note over store : Its onRead and onEnd subscriptions and in-flight requests are released when Overview is left;\nthe watcher's one poll belongs to the shell
 @enduml

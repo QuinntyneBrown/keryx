@@ -184,6 +184,19 @@ export default class Overview {
     };
   });
 
+  /**
+   * Before the first run there are no sources to point to and the empty state asks for one;
+   * after it, the first run starts on schedule or by Run now (L2-046 AC2).
+   */
+  protected readonly emptyText = computed(
+    () =>
+      `Keryx checks every source on a schedule — every 6 hours, Toronto time — and lists what it finds here. ${
+        ready(this.store.status())?.has_sources
+          ? 'The first run starts on schedule, or press Run now to start it.'
+          : 'Add the first source to get started.'
+      }`,
+  );
+
   /** Needs attention: the open count and a card per issue, most severe first (L2-045 AC2). */
   protected readonly attention = computed(() => {
     const issues = ready(this.store.issues());
@@ -192,6 +205,10 @@ export default class Overview {
     const now = this.store.now();
     return {
       note: issues.total > 0 ? `${formatCount(issues.total)} open` : null,
+      // Only a finished run can be said to have heard from every source (L2-045 AC4).
+      allClear: ready(this.store.status())?.last_run
+        ? 'Every source responded in the last run.'
+        : 'No run has finished yet.',
       // More open than the cards shown: the count leads to the runs with problems (L2-045 AC6).
       more: issues.total > issues.items.length,
       cards: issues.items.map((issue) => ({
