@@ -21,16 +21,23 @@
     },
     {
       "id": "fresh",
+      "bars": 4,
+      "lines": [
+        "Before the first run, nothing has been collected yet. The seeded source is there, so it says: press Run now to start it."
+      ]
+    },
+    {
+      "id": "running",
       "bars": 5,
       "lines": [
-        "Before the first run, the designed empty state should show. But a fresh install holds a seeded news query, so the lists show empty instead."
+        "During the first run, the card follows it: one of five sources checked, then four of five, with no reload. No run has finished yet."
       ]
     },
     {
       "id": "clear",
-      "bars": 5,
+      "bars": 4,
       "lines": [
-        "Five runs later, every source answered: all sources collected, five of five, and nothing needs attention."
+        "Five runs later, every source answered: five of five, and nothing needs attention."
       ]
     },
     {
@@ -42,9 +49,9 @@
     },
     {
       "id": "chart",
-      "bars": 6,
+      "bars": 4,
       "lines": [
-        "Below it, one bar for each run, oldest first: fourteen new, then two, five, one, three, and six for the run with problems, each labelled with its time and count."
+        "One bar for each run, oldest first: fourteen new, then two, five, one, three, and six for the run with problems."
       ]
     },
     {
@@ -56,9 +63,9 @@
     },
     {
       "id": "attention",
-      "bars": 5,
+      "bars": 4,
       "lines": [
-        "Needs attention: four open. Errors come first: a feed that's gone, two sites that turn Keryx away, then the held stories."
+        "Needs attention: four open, errors first, then the held stories. The Runs link counts three failing sources."
       ]
     },
     {
@@ -72,7 +79,7 @@
       "id": "proof",
       "bars": 4,
       "lines": [
-        "What the tests prove: the run's own numbers, the newest fourteen runs, and errors before warnings."
+        "What the tests prove: the first run in progress, the card following it, and errors before warnings."
       ]
     },
     {

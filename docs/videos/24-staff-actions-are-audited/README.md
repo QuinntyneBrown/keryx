@@ -71,7 +71,7 @@ into `proof`.
   subject, action, target id and UTC time; a repeat, a missing article, a closed issue, a duplicate
   source or a stale settings save stores none; a settings entry names `alert_email` and
   `alert_failure_streak` and holds no address; no entry holds the key's prefix. On this machine
-  `dotnet test` passes 1007 tests and `npm test` 616.
+  `dotnet test` passes 1031 tests and `npm test` 617.
 - **Not shown:** there is no screen or endpoint to show the trail on, so the film reads the table.
   Undo (`article_reverted`), unmute, restore and retry are audited too (proved by the tests, not
   filmed). AC3 (refused requests and failed sign-ins counted in a metric) and AC4 (retention

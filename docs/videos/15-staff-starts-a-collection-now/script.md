@@ -8,11 +8,15 @@ Staff can start a collection whenever they want, and follow it as it runs.
 
 ## press
 
-Run now sends one request. The API answers two oh two: the new run's id, and nine sources to check. The button reads Collecting, and a notice says the collection started.
+Run now sends one request. The API answers two oh two, with the run's id and nine sources to check. A notice says the collection started.
 
 ## follow
 
-On Runs, the new run is first. Every three seconds the screen reads it again: waiting, then seven of nine sources checked, then eight.
+On Runs, the run is read again every three seconds. Its row, stages and tiles advance together: eight of nine checked, five fine, three failed.
+
+## card
+
+Overview's card follows the same reads: zero of nine, then eight of nine, its bar almost full.
 
 ## wait
 
@@ -20,15 +24,15 @@ One kitchen's feed never answers. Keryx waits thirty seconds, three times, then 
 
 ## again
 
-A second window, opened before the run began, still offers Run now. Pressed, the API refuses: run in progress, with that run's id. The window simply shows the run, with no error.
+A second window still offers Run now. Pressed, the API refuses: run in progress, with that run's id. The window shows the run, no error.
 
 ## done
 
-After one minute forty-two, the run ends with issues: sixteen new articles, five sources fine, four failed, one of them timed out.
+After one minute forty-three, the run ends with issues: sixteen new articles, five sources fine, four failed, one of them timed out.
 
 ## overview
 
-Overview's last run card names the same run, and the API records its trigger: manual.
+Overview names the same run, the API records its trigger, manual, and the Runs link counts four failing sources.
 
 ## widths
 

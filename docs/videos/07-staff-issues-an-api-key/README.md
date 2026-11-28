@@ -10,8 +10,9 @@ first twelve characters (L2-068 AC5, L2-035 AC2); the database keeps that prefix
 SHA-256 hash, and no column holds the key. A product sends the key as a Bearer token and reads
 articles (L2-033 AC2); the same product name again is refused with `client_name_taken`
 (L2-035 AC4); a second key with only `articles:read` gets `403 insufficient_scope` on events
-(L2-034 AC1). "Revoke" opens a dialog that names the product and says it cannot be undone
-(L2-069 AC1); confirmed, the row is marked "Revoked" and a warning says "Key revoked" (AC2), and
+(L2-034 AC1). "Revoke" opens a dialog that names the product, gives its requests in the last
+24 hours ("Christian Fitness made 3 requests in the last 24 hours; each new one will get 401
+Unauthorized."), says it cannot be undone and starts on "Cancel" (L2-069 AC1); confirmed, the row is marked "Revoked" and a warning says "Key revoked" (AC2), and
 the key's very next request gets `401 invalid_api_key`, as does a request with no key
 (L2-036 AC1, L2-033 AC1).
 
@@ -33,7 +34,7 @@ the key's very next request gets `401 invalid_api_key`, as does a request with n
 | 0:23 | 5 | `created` | The screen with the key-created callout, the callout close up, and "Key copied" | Shown once, **with Copy.** |
 | 0:36 | 6 | `stored` | The `ApiClients` columns, prefix and hash; the row after a reload | Gone on reload, **a hash kept.** |
 | 0:52 | 7 | `calls` | Three real requests and their status: 200, 409 `client_name_taken`, 403 `insufficient_scope`; the name refused in the dialog | Bearer in, **status out.** |
-| 1:10 | 7 | `revoke` | The Revoke dialog, the revoked row and warning, and the next two requests: 401 | Revoked, **from the next call.** |
+| 1:10 | 7 | `revoke` | The Revoke dialog with the key's 3 requests in the last 24 hours, the revoked row and warning, and the next two requests: 401 | Revoked, **from the next call.** |
 | 1:28 | 4 | `widths` | The API screen growing from 390 through 768 and 1024 to 1440 px | Every width, **twelve characters.** |
 | 1:38 | 4 | `proof` | The local checks, and three cards: what the tests prove | Shown once, **kept as a hash.** |
 | 1:48 | 14 | `close` | The lockup and Keryx's purpose over the aurora | keryx |
@@ -64,14 +65,16 @@ Act changes: a push into `stored`, a volt wipe into `revoke`, a zoom through `wi
   returned once as `kx_live_` and 24 characters, the database holds its SHA-256 hash and the list
   never returns it; after a reload or leaving the screen the key is in neither the page, the URL
   nor storage; a revoked key's next request is `401 invalid_api_key`, with the same body as a
-  missing, unknown or malformed key. On this machine `dotnet test` passes 1007 tests and
-  `npm test` 616.
-- **Not as the requirement says:** L2-069 AC1 (and the mock `dialogs/revoke-api-key/default.html`)
-  has the Revoke dialog give the key's requests in the last 24 hours; the product's dialog does not
-  (it says "Each new request with this key will get 401 Unauthorized. This can’t be undone — create
-  a new key to reconnect it."). The film shows the dialog as it is.
-- Not shown: the usage columns read 0 in the shots because the API flushes usage on a 60-second
-  timer (journey 21's film covers usage); the blocked-clipboard notification, the failed create
+  missing, unknown or malformed key. On this machine `dotnet test` passes 1031 tests and
+  `npm test` 617.
+- **The requests in the Revoke dialog are real.** Christian Fitness's key reads the articles
+  endpoint twice and the events endpoint once (all `200`), the second key twice; the API saves
+  usage on its own 60-second timer, so `shots.ts` polls `ApiUsageHours` until those five requests
+  are saved, then reloads the screen and opens Revoke. The dialog reads the row's last-24-hours
+  count: "Christian Fitness made 3 requests in the last 24 hours" (L2-069 AC1), the same 3 the
+  database saved and the row shows.
+- Not shown: the usage summary and columns beyond the counts on screen (journey 21's film covers
+  usage); the blocked-clipboard notification, the failed create
   and the failed revoke are proved by the e2e specs above, not filmed. Keys on this stage start
   `kx_live_` because the API runs in its Production environment; elsewhere they start `kx_test_`
   (L2-035 AC5).

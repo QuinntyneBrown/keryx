@@ -61,7 +61,7 @@ Act changes: a wipe into `test`, a push into `remove`, a zoom through `widths` i
   `sources-menu.spec.ts`, `remove-source.spec.ts`): failing first, then needs a look, then
   healthy, each group by organization; a removed source is neither listed nor fetched and its
   article is served unchanged; Undo returns `200` with the same source, which the next run
-  fetches. On this machine `dotnet test` passes 1007 tests and `npm test` 616.
+  fetches. On this machine `dotnet test` passes 1031 tests and `npm test` 617.
 - **Not shown:** a removal that fails, an edit that collides with another source (`409
   source_exists`), and the skeleton and error states of L2-066: none happens on a working stage,
   and they are proved by the tests above. The row menu's keyboard behaviour (L2-063 AC2) and

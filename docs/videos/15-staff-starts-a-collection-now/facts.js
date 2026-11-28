@@ -7,13 +7,14 @@ window.FILM_FACTS = {
   "button": "Run now",
   "eyebrow": null,
   "headline": null,
-  "meta": null
+  "meta": null,
+  "badges": 0
  },
  "post": {
   "request": "POST /admin/v1/runs",
   "status": 202,
   "body": {
-   "id": "run_zd5rvtwf37wy",
+   "id": "run_4xtz2jqe5rs6",
    "sources_total": 9,
    "estimated_duration_ms": null
   }
@@ -28,13 +29,14 @@ window.FILM_FACTS = {
   "busy": "true",
   "eyebrow": "Current run",
   "headline": "Collecting news now…",
-  "meta": "Started 8:43 AM · 0 of 0 sources checked"
+  "meta": "Started 9:23 AM · 0 of 0 sources checked",
+  "allClear": "Nothing needs attention No run has finished yet."
  },
  "runningNow": {
-  "id": "run_zd5rvtwf37wy",
+  "id": "run_4xtz2jqe5rs6",
   "worker": "collection",
   "trigger": "manual",
-  "started_at": "2026-11-28T13:43:15.434376+00:00",
+  "started_at": "2026-11-28T14:23:06.004517+00:00",
   "finished_at": null,
   "duration_ms": null,
   "outcome": "running",
@@ -98,11 +100,11 @@ window.FILM_FACTS = {
   ],
   "issues": []
  },
- "watchFirst": "Started 8:43 AM · 0 of 0 sources checked",
+ "watchFirst": "Started 9:23 AM · 0 of 0 sources checked",
  "early": {
   "line": "Waiting",
-  "header": "A collection is running now · started 8:43 AM",
-  "meta": "run_zd5rvtwf37wy · Manual · running for 0m 00s",
+  "header": "A collection is running now · started 9:23 AM",
+  "meta": "run_4xtz2jqe5rs6 · Manual · running for 0m 00s",
   "steps": [
    {
     "name": "Fetch sources",
@@ -149,7 +151,7 @@ window.FILM_FACTS = {
   ],
   "list": {
    "titles": [
-    "Today, 8:43 AM"
+    "Today, 9:23 AM"
    ],
    "metas": [
     "0 of 0 sources checked · 0m 00s so far · manual"
@@ -157,14 +159,14 @@ window.FILM_FACTS = {
   }
  },
  "mid": {
-  "line": "7 of 9 sources checked",
+  "line": "0 of 9 sources checked",
   "steps": [
    {
     "name": "Fetch sources",
     "word": "Running:",
     "state": "running",
     "time": "0:00",
-    "line": "7 of 9 sources checked"
+    "line": "0 of 9 sources checked"
    },
    {
     "name": "Parse & extract",
@@ -207,7 +209,8 @@ window.FILM_FACTS = {
    "0",
    "0",
    "0"
-  ]
+  ],
+  "row": "0 of 9 sources checked · 0m 00s so far · manual"
  },
  "late": {
   "line": "8 of 9 sources checked",
@@ -258,8 +261,8 @@ window.FILM_FACTS = {
   "tiles": [
    "0",
    "0",
-   "0",
-   "0"
+   "5",
+   "3"
   ],
   "labels": [
    "New articles",
@@ -267,20 +270,20 @@ window.FILM_FACTS = {
    "Sources OK",
    "Sources failed"
   ],
-  "meta": "run_zd5rvtwf37wy · Manual · running for 0m 00s",
+  "meta": "run_4xtz2jqe5rs6 · Manual · running for 0m 00s",
   "row": {
-   "title": "Today, 8:43 AM",
-   "meta": "0 of 0 sources checked · 0m 00s so far · manual",
+   "title": "Today, 9:23 AM",
+   "meta": "8 of 9 sources checked · 0m 00s so far · manual",
    "word": "Running:"
   },
-  "header": "A collection is running now · started 8:43 AM",
+  "header": "A collection is running now · started 9:23 AM",
   "button": "Collecting…"
  },
  "serverLate": {
-  "id": "run_zd5rvtwf37wy",
+  "id": "run_4xtz2jqe5rs6",
   "worker": "collection",
   "trigger": "manual",
-  "started_at": "2026-11-28T13:43:15.434376+00:00",
+  "started_at": "2026-11-28T14:23:06.004517+00:00",
   "finished_at": null,
   "duration_ms": null,
   "outcome": "running",
@@ -293,8 +296,8 @@ window.FILM_FACTS = {
   "held": 0,
   "off_topic": 0,
   "rejected": 0,
-  "sources_ok": 0,
-  "sources_failed": 0,
+  "sources_ok": 5,
+  "sources_failed": 3,
   "sources_checked": 8,
   "sources_total": 9,
   "deleted": 0,
@@ -344,69 +347,104 @@ window.FILM_FACTS = {
   ],
   "issues": [
    {
-    "id": "iss_njpqwndmnbyh",
+    "id": "iss_hqwttc7g4vub",
     "severity": "error",
     "kind": "source_not_found",
     "subject_type": "source",
-    "subject_id": "src_w4czcxthpgsd",
+    "subject_id": "src_bug24uqhvdmo",
     "subject_name": "St. Brendan's Parish Athletics",
     "detail": "Nothing was found at https://stbrendans.example/athletics/feed.",
     "consecutive_runs": 1,
-    "since": "2026-11-28T13:43:25.050083+00:00",
+    "since": "2026-11-28T14:23:16.451623+00:00",
     "muted": false,
     "state": "open"
    },
    {
-    "id": "iss_h4jqblfbtm5q",
+    "id": "iss_pwpkitnxahbt",
     "severity": "error",
     "kind": "source_blocked",
     "subject_type": "source",
-    "subject_id": "src_yejntubsmgre",
+    "subject_id": "src_grkv4nhqt23n",
     "subject_name": "Lakeshore Wellness Collective",
     "detail": "The site's robots.txt asks Keryx not to read https://lakeshorewellness.example/feed.",
     "consecutive_runs": 1,
-    "since": "2026-11-28T13:43:25.169384+00:00",
+    "since": "2026-11-28T14:23:17.149375+00:00",
     "muted": false,
     "state": "open"
    },
    {
-    "id": "iss_jou7zmpxv5lh",
+    "id": "iss_g7sqt43d3gjf",
     "severity": "error",
     "kind": "source_blocked",
     "subject_type": "source",
-    "subject_id": "src_n6ocb6r5fa6m",
+    "subject_id": "src_ju5wvk6j4om5",
     "subject_name": "Harvest Hoops League",
     "detail": "The site refused the request for https://harvesthoops.example/feed.",
     "consecutive_runs": 1,
-    "since": "2026-11-28T13:43:27.728727+00:00",
+    "since": "2026-11-28T14:23:19.147594+00:00",
     "muted": false,
     "state": "open"
    },
    {
-    "id": "iss_5xnaegojljzo",
+    "id": "iss_sz67b4j4uajx",
     "severity": "warning",
     "kind": "items_held",
     "subject_type": "source",
-    "subject_id": "src_cohe2pit6hgo",
+    "subject_id": "src_irc35s7yasl5",
     "subject_name": "Faith & Fitness Weekly",
     "detail": "2 items held for review: their relevance score is between 0.45 and 0.60.",
     "consecutive_runs": 1,
-    "since": "2026-11-28T13:43:24.944398+00:00",
+    "since": "2026-11-28T14:23:16.14971+00:00",
     "muted": false,
     "state": "open"
    }
   ]
  },
  "watchLater": {
-  "meta": "Started 8:43 AM · 0 of 0 sources checked",
+  "meta": "Started 9:23 AM · 8 of 9 sources checked",
   "values": [
    "0",
-   "0/0",
+   "5/9",
    "12:00 PM"
   ],
-  "progress": 0,
-  "reads": 6
+  "progress": 89,
+  "reads": 4
  },
+ "watchTimeline": [
+  {
+   "meta": "Started 9:23 AM · 0 of 0 sources checked",
+   "values": [
+    "0",
+    "0/0",
+    "12:00 PM"
+   ],
+   "progress": 0,
+   "shot": "card-watch-1",
+   "afterPressMs": 1260
+  },
+  {
+   "meta": "Started 9:23 AM · 0 of 9 sources checked",
+   "values": [
+    "0",
+    "0/9",
+    "12:00 PM"
+   ],
+   "progress": 0,
+   "shot": "card-watch-2",
+   "afterPressMs": 10509
+  },
+  {
+   "meta": "Started 9:23 AM · 8 of 9 sources checked",
+   "values": [
+    "0",
+    "5/9",
+    "12:00 PM"
+   ],
+   "progress": 89,
+   "shot": "card-watch-3",
+   "afterPressMs": 13832
+  }
+ ],
  "conflict": {
   "request": "POST /admin/v1/runs",
   "status": 409,
@@ -415,16 +453,16 @@ window.FILM_FACTS = {
    "title": "A collection run is already in progress.",
    "status": 409,
    "code": "run_in_progress",
-   "run_id": "run_zd5rvtwf37wy",
-   "trace_id": "77d1472738d9bd2593a6e6c77a0ab088"
+   "run_id": "run_4xtz2jqe5rs6",
+   "trace_id": "20981ec41032b28c45b9a3918ad5989b"
   }
  },
  "secondWindow": {
-  "search": "?run=run_zd5rvtwf37wy",
+  "search": "?run=run_4xtz2jqe5rs6",
   "badge": "Running",
   "button": "Collecting…",
   "toasts": 0,
-  "header": "A collection is running now · started 8:43 AM"
+  "header": "A collection is running now · started 9:23 AM"
  },
  "widths": {
   "XS": "8 of 9 sources checked",
@@ -433,17 +471,17 @@ window.FILM_FACTS = {
   "XL": "8 of 9 sources checked"
  },
  "ticked": {
-  "meta": "run_zd5rvtwf37wy · Manual · running for 0m 21s",
+  "meta": "run_4xtz2jqe5rs6 · Manual · running for 0m 15s",
   "line": "8 of 9 sources checked",
   "times": [
-   "0:21",
-   "0:21",
-   "0:21",
-   "0:21",
-   "0:21",
+   "0:15",
+   "0:15",
+   "0:15",
+   "0:15",
+   "0:15",
    "—"
   ],
-  "row": "8 of 9 sources checked · 0m 21s so far · manual"
+  "row": "8 of 9 sources checked · 0m 15s so far · manual"
  },
  "ended": {
   "toast": {
@@ -452,7 +490,7 @@ window.FILM_FACTS = {
    "action": "View run"
   },
   "badge": "Completed with issues",
-  "meta": "run_zd5rvtwf37wy · Manual · took 1m 42s",
+  "meta": "run_4xtz2jqe5rs6 · Manual · took 1m 43s",
   "tiles": [
    "16",
    "1",
@@ -470,7 +508,7 @@ window.FILM_FACTS = {
     "name": "Fetch sources",
     "word": "Done with warnings:",
     "state": "warn",
-    "time": "1:33",
+    "time": "1:34",
     "line": "5 of 9 sources fetched · 4 failed"
    },
    {
@@ -506,17 +544,21 @@ window.FILM_FACTS = {
     "word": "Done:",
     "state": "ok",
     "time": "0:00",
-    "line": "16 new articles available at /v1/articles"
+    "line": "11 new articles available at /v1/articles"
    }
   ],
   "button": "Run now",
-  "header": "Scheduled every 6 hours · next at 12:00 PM (in 3h 16m)",
+  "header": "Scheduled every 6 hours · next at 12:00 PM (in 2h 36m)",
   "row": {
-   "title": "Today, 8:43 AM",
-   "meta": "16 new · 1m 42s · manual",
+   "title": "Today, 9:23 AM",
+   "meta": "16 new · 1m 43s · manual",
    "word": "Completed with issues:",
    "flag": "4 failed"
   }
+ },
+ "badge": {
+  "count": "4",
+  "name": "Runs 4 , 4 failing sources"
  },
  "issues": {
   "titles": [
@@ -543,16 +585,16 @@ window.FILM_FACTS = {
  },
  "reads": {
   "count": 40,
-  "minGapMs": 206,
-  "medianGapMs": 3024
+  "minGapMs": 209,
+  "medianGapMs": 3016
  },
  "finished": {
-  "id": "run_zd5rvtwf37wy",
+  "id": "run_4xtz2jqe5rs6",
   "worker": "collection",
   "trigger": "manual",
-  "started_at": "2026-11-28T13:43:15.434376+00:00",
-  "finished_at": "2026-11-28T13:44:58.069684+00:00",
-  "duration_ms": 102635,
+  "started_at": "2026-11-28T14:23:06.004517+00:00",
+  "finished_at": "2026-11-28T14:24:49.628191+00:00",
+  "duration_ms": 103623,
   "outcome": "completed_with_issues",
   "failure_reason": null,
   "correlation_id": null,
@@ -572,7 +614,7 @@ window.FILM_FACTS = {
    {
     "stage": "fetch",
     "status": "done_with_warnings",
-    "duration_ms": 93136,
+    "duration_ms": 94104,
     "counts": {
      "sources_ok": 5,
      "sources_failed": 4
@@ -582,7 +624,7 @@ window.FILM_FACTS = {
    {
     "stage": "parse",
     "status": "done",
-    "duration_ms": 13,
+    "duration_ms": 26,
     "counts": {
      "items": 17
     },
@@ -612,7 +654,7 @@ window.FILM_FACTS = {
    {
     "stage": "store",
     "status": "done",
-    "duration_ms": 247,
+    "duration_ms": 309,
     "counts": {
      "added": 16,
      "updated": 0,
@@ -623,76 +665,76 @@ window.FILM_FACTS = {
    {
     "stage": "publish",
     "status": "done",
-    "duration_ms": 297,
+    "duration_ms": 412,
     "counts": {
-     "published": 16
+     "published": 11
     },
     "reason": null
    }
   ],
   "issues": [
    {
-    "id": "iss_njpqwndmnbyh",
+    "id": "iss_hqwttc7g4vub",
     "severity": "error",
     "kind": "source_not_found",
     "subject_type": "source",
-    "subject_id": "src_w4czcxthpgsd",
+    "subject_id": "src_bug24uqhvdmo",
     "subject_name": "St. Brendan's Parish Athletics",
     "detail": "Nothing was found at https://stbrendans.example/athletics/feed.",
     "consecutive_runs": 1,
-    "since": "2026-11-28T13:43:25.050083+00:00",
+    "since": "2026-11-28T14:23:16.451623+00:00",
     "muted": false,
     "state": "open"
    },
    {
-    "id": "iss_h4jqblfbtm5q",
+    "id": "iss_pwpkitnxahbt",
     "severity": "error",
     "kind": "source_blocked",
     "subject_type": "source",
-    "subject_id": "src_yejntubsmgre",
+    "subject_id": "src_grkv4nhqt23n",
     "subject_name": "Lakeshore Wellness Collective",
     "detail": "The site's robots.txt asks Keryx not to read https://lakeshorewellness.example/feed.",
     "consecutive_runs": 1,
-    "since": "2026-11-28T13:43:25.169384+00:00",
+    "since": "2026-11-28T14:23:17.149375+00:00",
     "muted": false,
     "state": "open"
    },
    {
-    "id": "iss_jou7zmpxv5lh",
+    "id": "iss_g7sqt43d3gjf",
     "severity": "error",
     "kind": "source_blocked",
     "subject_type": "source",
-    "subject_id": "src_n6ocb6r5fa6m",
+    "subject_id": "src_ju5wvk6j4om5",
     "subject_name": "Harvest Hoops League",
     "detail": "The site refused the request for https://harvesthoops.example/feed.",
     "consecutive_runs": 1,
-    "since": "2026-11-28T13:43:27.728727+00:00",
+    "since": "2026-11-28T14:23:19.147594+00:00",
     "muted": false,
     "state": "open"
    },
    {
-    "id": "iss_zxn4s6j3lxqd",
+    "id": "iss_cw26qgqcixp6",
     "severity": "error",
     "kind": "source_timeout",
     "subject_type": "source",
-    "subject_id": "src_zuqle6swff6r",
+    "subject_id": "src_jmrab6j7woro",
     "subject_name": "Shepherd's Table Kitchen",
     "detail": "The source did not answer within 30s on 3 attempts.",
     "consecutive_runs": 1,
-    "since": "2026-11-28T13:44:57.738085+00:00",
+    "since": "2026-11-28T14:24:49.179843+00:00",
     "muted": false,
     "state": "open"
    },
    {
-    "id": "iss_5xnaegojljzo",
+    "id": "iss_sz67b4j4uajx",
     "severity": "warning",
     "kind": "items_held",
     "subject_type": "source",
-    "subject_id": "src_cohe2pit6hgo",
+    "subject_id": "src_irc35s7yasl5",
     "subject_name": "Faith & Fitness Weekly",
     "detail": "2 items held for review: their relevance score is between 0.45 and 0.60.",
     "consecutive_runs": 1,
-    "since": "2026-11-28T13:43:24.944398+00:00",
+    "since": "2026-11-28T14:23:16.14971+00:00",
     "muted": false,
     "state": "open"
    }
@@ -700,22 +742,22 @@ window.FILM_FACTS = {
  },
  "slowHits": [
   {
-   "at": "2026-11-28T13:43:24.691Z",
+   "at": "2026-11-28T14:23:15.183Z",
    "path": "/robots.txt",
    "status": 200
   },
   {
-   "at": "2026-11-28T13:43:24.718Z",
+   "at": "2026-11-28T14:23:16.139Z",
    "path": "/feed",
    "status": 0
   },
   {
-   "at": "2026-11-28T13:43:55.730Z",
+   "at": "2026-11-28T14:23:47.233Z",
    "path": "/feed",
    "status": 0
   },
   {
-   "at": "2026-11-28T13:44:27.752Z",
+   "at": "2026-11-28T14:24:19.181Z",
    "path": "/feed",
    "status": 0
   }
@@ -723,7 +765,7 @@ window.FILM_FACTS = {
  "after": {
   "eyebrow": "Last run",
   "headline": "Completed with 4 failing sources",
-  "meta": "Today, 8:43 AM · took 1m 42s · run_zd5rvtwf37wy",
+  "meta": "Today, 9:23 AM · took 1m 43s · run_4xtz2jqe5rs6",
   "labels": [
    "New articles",
    "Sources OK",
@@ -735,20 +777,23 @@ window.FILM_FACTS = {
    "12:00 PM"
   ],
   "subs": [
-   "in 3h 15m"
+   "in 2h 36m"
   ],
-  "button": "Run now"
+  "button": "Run now",
+  "badge": "4",
+  "allClear": null,
+  "openCount": "5 open"
  },
  "list": {
   "total": 1,
   "items": [
    {
-    "id": "run_zd5rvtwf37wy",
+    "id": "run_4xtz2jqe5rs6",
     "trigger": "manual",
     "outcome": "completed_with_issues",
-    "started_at": "2026-11-28T13:43:15.434376+00:00",
-    "finished_at": "2026-11-28T13:44:58.069684+00:00",
-    "duration_ms": 102635
+    "started_at": "2026-11-28T14:23:06.004517+00:00",
+    "finished_at": "2026-11-28T14:24:49.628191+00:00",
+    "duration_ms": 103623
    }
   ]
  }

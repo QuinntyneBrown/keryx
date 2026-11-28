@@ -146,10 +146,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "signout",
-   "text": "Sign out is in Settings, under Account. It ends the session on the server, and the admin API answers four oh one again.",
-   "caption": "Sign out is in Settings, under Account. It ends the session on the server, and the admin API answers four oh one again.",
+   "text": "Sign out, in Settings under Account, ends the session on the server. The admin API answers four oh one, and Back shows plain Sign in.",
+   "caption": "Sign out, in Settings under Account, ends the session on the server. The admin API answers four oh one, and Back shows plain Sign in.",
    "start": 74.847,
-   "end": 82.342,
+   "end": 83.42,
    "speed": 1.0,
    "window": [
     74.847,
@@ -277,13 +277,13 @@ window.FILM_TIMING = {
   },
   {
    "start": 74.847,
-   "end": 80.055,
-   "text": "Sign out is in Settings, under Account. It ends the session on the server, and the"
+   "end": 80.173,
+   "text": "Sign out, in Settings under Account, ends the session on the server. The admin API"
   },
   {
-   "start": 80.055,
-   "end": 82.642,
-   "text": "admin API answers four oh one again."
+   "start": 80.173,
+   "end": 83.72,
+   "text": "answers four oh one, and Back shows plain Sign in."
   },
   {
    "start": 87.751,

@@ -10,6 +10,7 @@ const { at, part, onBeat, onBrowser, closeup, pop, fact, terminal, title, pill, 
 const KICKER = 'Journey 7 · Staff issues an API key';
 const calls = facts.calls ?? [];
 const call = (n) => calls[n] ?? {};
+const more = (n) => (facts.more ?? [])[n] ?? {};
 const stored = facts.stored ?? {};
 const columns = stored.columns ?? [];
 
@@ -59,7 +60,7 @@ Film.scene('stored', (S) => `
 
 Film.scene('calls', (S) => {
   const from = onBeat(S, part('calls', 0, 0.02));
-  const every = (part('calls', 0, 0.62) - from) / 6;
+  const every = (part('calls', 0, 0.62) - from) / 7;
   return `
   <div class="fill field--blue">
   ${title(S, 'L2-033 AC2 · L2-034 AC1 · L2-035 AC4', 'Bearer in,', 'status out.', 110, 150, 540, 'headline--sm')}
@@ -68,6 +69,7 @@ Film.scene('calls', (S) => {
     [key(call(0).request ?? '')],
     [`  ${dim(`Bearer ${call(0).key ?? ''}`)}`],
     [`  ${ok(call(0).status ?? '')}  ${dim(`${call(0).items ?? 0} articles`)}`],
+    [`  ${dim(`then ${more(0).request ?? ''}`)} ${ok(more(0).status ?? '')}${dim(`, ${(more(1).request ?? '').replace('GET ', '')}`)} ${ok(more(1).status ?? '')}`],
     [key('POST /admin/v1/api-clients')],
     [`  ${dim(`product_name: ${facts.created?.firstRow ?? ''}`)}`],
     [`  ${bad(facts.taken?.status ?? '')}  ${facts.taken?.code ?? ''}`],
@@ -82,7 +84,7 @@ Film.scene('calls', (S) => {
 Film.scene('revoke', (S) => `
   <div class="fill field--white"><div class="grid-lines"></div>
   ${title(S, 'L2-069 AC1, AC2 · L2-036 AC1 · L2-033 AC1', 'Revoked,', 'from the next call.', 110, 150, 800, 'headline--sm')}
-  ${closeup('panel-revoke', `${at(110, 460, 600)}`, pop(S, onBeat(S, part('revoke', 0, 0.05)), { tilt: -1 }))}
+  ${closeup('panel-revoke', `${at(110, 395, 690)}`, pop(S, onBeat(S, part('revoke', 0, 0.05)), { tilt: -1 }))}
   ${closeup('row-revoked', `${at(110, 930, 1640)}`, pop(S, onBeat(S, part('revoke', 0, 0.3)), { tilt: 1 }))}
   ${closeup('toast-revoked', `${at(980, 560, 640)}`, pop(S, onBeat(S, part('revoke', 0, 0.4)), { tilt: -1 }))}
   ${terminal(S, 'the next requests', [
@@ -109,9 +111,9 @@ Film.scene('proof', (S) => `
   <div class="fill field--ink" ${zoomIn(S)}><div class="grid-lines"></div>
   ${terminal(S, 'every check, on this machine', [
     prompt('dotnet test'),
-    [`  ${ok('1007 passed')}`],
+    [`  ${ok('1031 passed')}`],
     prompt('npm test'),
-    [`  ${ok('616 passed')}`],
+    [`  ${ok('617 passed')}`],
   ], 0.1, `${at(80, 250, 620)};font-size:22px`, { every: S.BEAT * 0.5 })}
   ${title(S, 'What the tests prove', 'Shown once,', 'kept as a hash.', 780, 110, 1080)}
   <div style="${at(780, 470, 1040)}">

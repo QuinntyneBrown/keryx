@@ -134,10 +134,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "cache",
-   "text": "Each answer carries a tag, a private minute of cache, and its limit: six hundred a minute. Send the tag back and the answer is three oh four, with no body. But a page with a cursor gets a new tag every time.",
-   "caption": "Each answer carries a tag, a private minute of cache, and its limit: 600 a minute. Send the tag back and the answer is 304, with no body. But a page with a cursor gets a new tag every time.",
+   "text": "Each answer carries a tag, a private minute of cache, and its limit: six hundred a minute. Send the tag back: three oh four, no body, cursor or not. Asked, it compresses five kilobytes to two.",
+   "caption": "Each answer carries a tag, a private minute of cache, and its limit: 600 a minute. Send the tag back: 304, no body, cursor or not. Asked, it compresses five kilobytes to two.",
    "start": 56.78,
-   "end": 69.408,
+   "end": 68.809,
    "speed": 1.0,
    "window": [
     56.78,
@@ -282,18 +282,18 @@ window.FILM_TIMING = {
   },
   {
    "start": 56.78,
-   "end": 62.317,
+   "end": 62.515,
    "text": "Each answer carries a tag, a private minute of cache, and its limit: 600 a minute."
   },
   {
-   "start": 62.317,
-   "end": 67.99,
-   "text": "Send the tag back and the answer is 304, with no body. But a page with a cursor gets"
+   "start": 62.515,
+   "end": 68.319,
+   "text": "Send the tag back: 304, no body, cursor or not. Asked, it compresses five kilobytes"
   },
   {
-   "start": 67.99,
-   "end": 69.708,
-   "text": "a new tag every time."
+   "start": 68.319,
+   "end": 69.109,
+   "text": "to two."
   },
   {
    "start": 72.266,

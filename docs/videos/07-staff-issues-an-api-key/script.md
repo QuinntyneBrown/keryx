@@ -24,7 +24,7 @@ Sent as a bearer token, the key reads two articles. The same name twice is refus
 
 ## revoke
 
-Revoke asks first, and says it can't be undone. Confirmed, the row is marked revoked. The key's very next request gets 401, and so does a request with no key.
+Revoke asks first: Christian Fitness made three requests in the last day, and it can't be undone. Confirmed, the row reads revoked. Its very next request gets 401, as does one with no key.
 
 ## widths
 

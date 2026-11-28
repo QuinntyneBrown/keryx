@@ -99,6 +99,7 @@ Film.scene('metrics', (S) => {
   const items = Object.fromEntries(metric('keryx.run.items').points.map((p) => [p.attributes.result, p.value]));
   const failed = metric('keryx.run.sources_failed').points[0]?.value ?? '';
   const fetches = metric('keryx.fetch.duration').points;
+  const slowest = Math.max(...fetches.map((p) => p.sum));
   return `
   <div class="fill field--blue" ${push(S)}><div class="grid-lines"></div>
   ${title(S, 'L2-094 AC3', 'Each run,', 'counted.', 110, 130, 820, 'headline--sm')}
@@ -113,7 +114,7 @@ Film.scene('metrics', (S) => {
   ], onBeat(S, part('metrics', 0, 0.05)), `${at(110, 400, 840)};font-size:22px`, { every: S.BEAT * 0.5 })}
   ${terminal(S, 'keryx.fetch.duration · s · histogram', [
     [dim('keryx.source.id        count   sum')],
-    ...fetches.map((p) => [`${pad(p.attributes['keryx.source.id'], 22)} ${pad(p.count, 7)} ${p.sum >= 1 ? warn(secs(p.sum)) : secs(p.sum)}`]),
+    ...fetches.map((p) => [`${pad(p.attributes['keryx.source.id'], 22)} ${pad(p.count, 7)} ${p.sum === slowest ? warn(secs(p.sum)) : secs(p.sum)}`]),
   ], onBeat(S, part('metrics', 0, 0.72)), `${at(1010, 170, 800)};font-size:22px`, { every: S.BEAT * 0.25 })}
   </div>`;
 }, { before: 0.6 });
@@ -168,9 +169,9 @@ Film.scene('proof', (S) => `
   <div class="fill field--ink" ${zoomIn(S)}><div class="grid-lines"></div>
   ${terminal(S, 'every check, on this machine', [
     prompt('dotnet test'),
-    [`  ${ok('1007 passed')}`],
+    [`  ${ok('1031 passed')}`],
     prompt('npm test'),
-    [`  ${ok('616 passed')}`],
+    [`  ${ok('617 passed')}`],
   ], 0.1, `${at(80, 250, 620)};font-size:22px`, { every: S.BEAT * 0.5 })}
   ${title(S, 'What the tests prove', 'Templates only,', 'nothing private.', 780, 110, 1080)}
   <div style="${at(780, 470, 1040)}">

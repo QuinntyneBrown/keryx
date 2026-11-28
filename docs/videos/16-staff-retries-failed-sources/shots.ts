@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { RunsPage } from '../../../frontend/e2e/page-objects/admin/runs.page';
+import { ShellPage } from '../../../frontend/e2e/page-objects/admin/shell.page';
 import { addSource, adminCall, adminGet, collect, detail, fact, frame, runFinished, shot, signIn, stage, type Size } from '../../../tools/video-record/shots';
 
 // Journey 16 · Staff retries failed sources. Everything here is the real admin app on a recording
@@ -21,6 +22,9 @@ const brief = (run: Run) => ({
 
 test('journey 16: staff retries failed sources', async ({ page }) => {
   const runs = new RunsPage(page);
+  const shell = new ShellPage(page);
+  // The Runs link's failing-sources badge (L2-042 AC3): its digit, and the words read with the link.
+  const badge = async () => ((await shell.runsBadge.count()) ? { count: (await shell.runsBadgeCount.innerText()).trim(), text: (await shell.runsBadge.innerText()).replace(/\s+/g, ' ').trim() } : null);
   const issues = runs.detail.locator('section[aria-labelledby="issues-title"]');
   const card = runs.detail.locator('.card').first();
   const fetchStep = runs.steps.first();
@@ -30,6 +34,8 @@ test('journey 16: staff retries failed sources', async ({ page }) => {
     values: await text(runs.tileValues),
     retry: (await runs.retry.count()) ? (await runs.retry.innerText()).trim() : null,
     fetch: { word: (await runs.stepWords.first().innerText()).trim(), time: (await runs.stepTimes.first().innerText()).trim(), detail: (await runs.stepDetails.first().innerText()).replace(/\s+/g, ' ').trim() },
+    publish: (await runs.stepDetails.last().innerText()).replace(/\s+/g, ' ').trim(),
+    nav: await badge(),
     steps: await runs.stepStates(),
     issues: await text(runs.issueTitles),
     details: await text(runs.issueDetails),
@@ -59,6 +65,8 @@ test('journey 16: staff retries failed sources', async ({ page }) => {
   await detail(card, 'card-before', 10);
   await detail(runs.retry, 'retry-button', 14);
   await detail(fetchStep, 'fetch-before', 10);
+  await expect(shell.runsBadgeCount).toHaveText('3');
+  await detail(shell.runsLink, 'nav-before', 10);
   await issues.scrollIntoViewIfNeeded();
   await shot(page, 'failed-issues');
   await detail(issues, 'issues-before', 10);
@@ -81,13 +89,16 @@ test('journey 16: staff retries failed sources', async ({ page }) => {
   await shot(page, 'retrying');
   await detail(started, 'toast-started', 12);
   fact('started', { title: (await started.locator('.toast__title').innerText()).trim(), text: (await started.locator('.toast__text').innerText()).trim() });
-  fact('during', { badge: (await runs.detailBadge.innerText()).trim() });
+  // A retry in progress keeps its starting counts until it merges (Run.cs, f1f79d6).
+  fact('during', { badge: (await runs.detailBadge.innerText()).trim(), values: await text(runs.tileValues), nav: await badge() });
 
   const after = await runFinished(page, retried.id);
   // The app learns of the end on its own 3 s poll of the run in progress (collection-watcher.ts).
   const ended = runs.toast.filter({ hasText: 'recovered' });
   await expect(ended).toBeVisible({ timeout: 20_000 });
   await expect(runs.tileValues.nth(3)).toHaveText('1');
+  // The badge is read again when the collection ends (schedule-store.ts).
+  await expect(shell.runsBadgeCount).toHaveText('1');
   await shot(page, 'retried');
   await detail(ended, 'toast-ended', 12);
   fact('ended', {
@@ -105,6 +116,7 @@ test('journey 16: staff retries failed sources', async ({ page }) => {
   fact('runCount', { before: runsBefore.total ?? runsBefore.items.length, after: runsAfter.total ?? runsAfter.items.length });
   await detail(card, 'card-after', 10);
   await detail(fetchStep, 'fetch-after', 10);
+  await detail(shell.runsLink, 'nav-after', 10);
   await issues.scrollIntoViewIfNeeded();
   await detail(issues, 'issues-after', 10);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }));
@@ -139,6 +151,7 @@ test('journey 16: staff retries failed sources', async ({ page }) => {
   fact('clean', await readDetail());
   await shot(page, 'clean');
   await detail(card, 'card-clean', 10);
+  await detail(runs.steps.last(), 'publish-clean', 10);
   const quiet = (await stage.hits()).length;
   const refused = await adminCall(page, 'POST', `/admin/v1/runs/${clean.id}/retry`);
   fact('nothing', { method: 'POST', path: `/admin/v1/runs/${clean.id}/retry`, status: refused.status, body: refused.body });

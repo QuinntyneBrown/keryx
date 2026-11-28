@@ -11,6 +11,8 @@ const LAKESHORE = 'Lakeshore Wellness Collective';
 const lake = (issues) => (issues ?? []).find((issue) => issue.source === LAKESHORE) ?? {};
 // Needs attention with three cards leaves a quarter of the picture empty below them.
 const THREE_CARDS = 'aspect-ratio:728/760;object-fit:cover;object-view-box:inset(0 0 26.2% 0)';
+// The Runs link's badge: the digit the navigation shows (L2-042 AC3).
+const BADGE = (name) => facts[name]?.count ?? '';
 const KIND = { source_not_found: 'source_not_found', source_blocked: 'source_blocked', items_held: 'items_held' };
 
 // ── Act 1: mute, and undo ────────────────────────────────────────────────────────────────────
@@ -63,9 +65,13 @@ Film.scene('undo', (S) => {
 
 Film.scene('attention', (S) => `
   <div class="fill field--volt">
-  ${title(S, 'L2-060 AC1 · L2-045', 'Needs attention:', `${facts.attentionMuted?.note ?? ''}.`, 110, 200, 640)}
-  ${pill(S, onBeat(S, part('attention', 0, 0.2)), `before: ${facts.attentionBefore?.note ?? ''}`, 'plain', `${at(110, 660, 0)};width:auto`)}
-  ${pill(S, onBeat(S, part('attention', 0, 0.6)), `muted: ${facts.attentionMuted?.note ?? ''}`, 'plain', `${at(110, 740, 0)};width:auto`)}
+  ${title(S, 'L2-060 AC1 · L2-042 AC3', 'Needs attention:', `${facts.attentionMuted?.note ?? ''}.`, 110, 150, 640)}
+  ${terminal(S, 'before the mute, after it', [
+    [`${dim('Needs attention')}  ${facts.attentionBefore?.note ?? ''} ${dim('→')} ${warn(facts.attentionMuted?.note ?? '')}`],
+    [`${dim('Runs badge')}       ${BADGE('badgeBefore')} ${dim('→')} ${ok(BADGE('badgeMuted'))}`],
+  ], onBeat(S, part('attention', 0, 0.15)), `${at(110, 800, 640)};font-size:22px`, { every: S.BEAT * 4 })}
+  ${closeup('badge-before', `${at(875, 880, 300)}`, pop(S, onBeat(S, part('attention', 0, 0.55)), { tilt: -1 }))}
+  ${closeup('badge-muted', `${at(1395, 880, 300)}`, pop(S, onBeat(S, part('attention', 0, 0.62)), { tilt: 1 }))}
   ${closeup('attention-before', `${at(790, 170, 470)}`, pop(S, S.beat(2), { tilt: -1 }))}
   ${closeup('attention-muted', `${at(1310, 170, 470)};${THREE_CARDS}`, pop(S, onBeat(S, part('attention', 0, 0.55)), { tilt: 1 }))}
   </div>`);
@@ -93,16 +99,18 @@ Film.scene('unmute', (S) => `
   ${closeup('row-unmuted', `${at(110, 480, 1000)}`, pop(S, onBeat(S, part('unmute', 0, 0.4)), { tilt: -1 }))}
   ${closeup('attention-unmuted', `${at(1340, 150, 440)}`, pop(S, onBeat(S, part('unmute', 0, 0.55)), { tilt: 1 }))}
   ${terminal(S, 'unmuted, then the next run', [
-    [`${dim('open issues')}  ${facts.openThird?.total ?? ''} ${dim('→')} ${warn(facts.afterUnmute?.open?.total ?? '')}`],
+    [`${dim('open issues')}  ${facts.openThird?.total ?? ''} ${dim('→')} ${warn(facts.afterUnmute?.open?.total ?? '')}    ${dim('Runs badge')}  ${BADGE('badgeMuted')} ${dim('→')} ${ok(BADGE('badgeUnmuted'))}`],
     [`${dim('e-mail')}  ${warn((facts.mailAfter ?? [])[0]?.subject ?? '')}`],
   ], onBeat(S, part('unmute', 0, 0.65)), `${at(110, 760, 1180)};font-size:22px`, { every: S.BEAT })}
   </div>`);
 
 Film.scene('over', (S) => `
   <div class="fill field--blue" ${zoomOut(S, 600, 640)}>
-  ${title(S, 'L2-020 AC4', 'Over is over:', 'nothing to mute.', 110, 150, 820)}
+  ${title(S, 'L2-020 AC4 · L2-042 AC3', 'Over is over:', 'nothing to mute.', 110, 150, 820)}
   ${closeup('row-closed', `${at(110, 560, 960)}`, pop(S, onBeat(S, part('over', 0, 0.1)), { tilt: -1 }))}
   ${pill(S, onBeat(S, part('over', 0, 0.3)), `state: ${facts.brendanOnThird?.state ?? ''}`, 'plain', `${at(110, 770, 0)};width:auto`)}
+  ${closeup('badge-recovered', `${at(110, 860, 330)}`, pop(S, onBeat(S, part('over', 0, 0.4)), { tilt: -1 }))}
+  ${pill(S, onBeat(S, part('over', 0, 0.45)), `Runs badge: ${facts.badgeRecovered?.before?.count ?? ''} → ${facts.badgeRecovered?.after?.count ?? ''}`, 'volt', `${at(480, 885, 0)};width:auto`)}
   ${terminal(S, 'the API, asked anyway', [
     prompt(facts.closedMute?.request ?? ''),
     [`${bad(String(facts.closedMute?.status ?? ''))}`],
@@ -114,9 +122,9 @@ Film.scene('proof', (S) => `
   <div class="fill field--ink" ${zoomIn(S)}><div class="grid-lines"></div>
   ${terminal(S, 'every check, on this machine', [
     prompt('dotnet test'),
-    [`  ${ok('1007 passed')}`],
+    [`  ${ok('1031 passed')}`],
     prompt('npm test'),
-    [`  ${ok('616 passed')}`],
+    [`  ${ok('617 passed')}`],
   ], 0.1, `${at(80, 250, 620)};font-size:22px`, { every: S.BEAT * 0.5 })}
   ${title(S, 'What the tests prove', 'Muted, listed,', 'silent.', 780, 110, 1080)}
   <div style="${at(780, 470, 1040)}">

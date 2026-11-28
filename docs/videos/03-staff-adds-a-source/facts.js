@@ -31,7 +31,7 @@ window.FILM_FACTS = {
   "text": "Redeemed Run Club will be checked on the next run."
  },
  "saved": {
-  "id": "src_4yg2wbt2yn6h",
+  "id": "src_crlhmenc3cts",
   "kind": "rss",
   "address": "https://redeemedrun.example/feed",
   "organization": "Redeemed Run Club",

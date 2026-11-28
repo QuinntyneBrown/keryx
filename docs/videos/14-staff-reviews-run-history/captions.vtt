@@ -1,7 +1,10 @@
 WEBVTT
 
-00:00:02.581 --> 00:00:06.654
-Every run is kept. Staff open Runs to read what each one did.
+00:00:02.581 --> 00:00:07.978
+Every run is kept. Staff open Runs, its link counting three failing sources, to read
+
+00:00:07.978 --> 00:00:09.435
+what each run did.
 
 00:00:10.324 --> 00:00:15.367
 Runs lists each collection, newest first: when it started, what was new, how long it
@@ -9,17 +12,17 @@ Runs lists each collection, newest first: when it started, what was new, how lon
 00:00:15.367 --> 00:00:18.549
 took, started by hand, and three sources failed.
 
-00:00:23.228 --> 00:00:28.208
-The newest opens beside the list: completed with issues, in twelve seconds. Four
+00:00:23.228 --> 00:00:28.428
+The newest opens beside the list: completed with issues, in fourteen seconds. Four
 
-00:00:28.208 --> 00:00:32.803
+00:00:28.428 --> 00:00:33.103
 tiles: nothing new, none skipped, six sources answered, three failed.
 
-00:00:36.133 --> 00:00:41.048
+00:00:36.133 --> 00:00:41.139
 Then the six stages, each with its word, time and summary: six of nine fetched,
 
-00:00:41.048 --> 00:00:43.899
-fifteen relevant, two held, one rejected.
+00:00:41.139 --> 00:00:45.431
+fifteen relevant, two held, one rejected, none newly published.
 
 00:00:49.038 --> 00:00:54.171
 Issues in this run: a feed that's gone, a site that blocks Keryx, one that refused,
@@ -27,23 +30,26 @@ Issues in this run: a feed that's gone, a site that blocks Keryx, one that refus
 00:00:54.171 --> 00:00:58.243
 two items held. Muting and editing are journeys of their own.
 
-00:01:04.523 --> 00:01:09.193
-With problems keeps the one run that had one. Choose a run: the address names it,
+00:01:04.523 --> 00:01:09.286
+With problems keeps the two runs that had one. Choose the failed one: the address
 
-00:01:09.193 --> 00:01:11.453
-and opening that address shows it.
+00:01:09.286 --> 00:01:11.879
+names it, and opening it anew shows it.
 
-00:01:17.428 --> 00:01:21.622
-The admin runs endpoint serves the same run, every count a number.
+00:01:17.428 --> 00:01:22.754
+The admin runs endpoint serves the same run: failed, interrupted, every stage not
+
+00:01:22.754 --> 00:01:24.764
+run, every count a number.
 
 00:01:27.751 --> 00:01:31.471
 On a phone, the run stands alone, with a way back to the list.
 
-00:01:38.075 --> 00:01:42.900
-What the tests prove: newest runs first, every count a number, and a run the address
+00:01:38.075 --> 00:01:43.033
+What the tests prove: newest runs first, every count a number, a run cut short, and
 
-00:01:42.900 --> 00:01:43.545
-names.
+00:01:43.033 --> 00:01:44.767
+a run the address names.
 
 00:01:48.399 --> 00:01:53.536
 Keryx is a news aggregator for everything Christian and fitness (events, new

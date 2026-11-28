@@ -104,10 +104,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "started",
-   "text": "At noon a run starts on its own, its trigger the schedule. Under six seconds later, it is done.",
-   "caption": "At noon a run starts on its own, its trigger the schedule. Under six seconds later, it is done.",
+   "text": "At noon a run starts on its own, its trigger the schedule. Five seconds later, it is done.",
+   "caption": "At noon a run starts on its own, its trigger the schedule. Five seconds later, it is done.",
    "start": 36.133,
-   "end": 41.9,
+   "end": 41.574,
    "speed": 1.0,
    "window": [
     36.133,
@@ -116,10 +116,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "pipeline",
-   "text": "Six stages, in order. Six of nine sources fetched. Nineteen items parsed. Fourteen relevant, two held, three off topic. One duplicate merged, one rejected. Eighteen new articles, stored and published.",
-   "caption": "Six stages, in order. Six of nine sources fetched. Nineteen items parsed. Fourteen relevant, two held, three off topic. One duplicate merged, one rejected. Eighteen new articles, stored and published.",
+   "text": "Six stages, in order. Six of nine sources fetched. Nineteen items parsed. Fourteen relevant, two held, three off topic. One duplicate merged, one rejected. Eighteen new articles stored, thirteen published.",
+   "caption": "Six stages, in order. Six of nine sources fetched. Nineteen items parsed. Fourteen relevant, two held, three off topic. One duplicate merged, one rejected. Eighteen new articles stored, thirteen published.",
    "start": 49.038,
-   "end": 62.397,
+   "end": 62.772,
    "speed": 1.0,
    "window": [
     49.038,
@@ -128,10 +128,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "polite",
-   "text": "Each site is asked for its robots file first, by a client that names itself, one request at a time. A failing feed is tried again, one second, then two seconds later.",
-   "caption": "Each site is asked for its robots file first, by a client that names itself, one request at a time. A failing feed is tried again, one second, then two seconds later.",
+   "text": "Each site is asked for its robots file first, by a client that names itself. Requests to a site come a second apart. A failing feed is tried again, one, then two seconds later.",
+   "caption": "Each site is asked for its robots file first, by a client that names itself. Requests to a site come a second apart. A failing feed is tried again, one, then two seconds later.",
    "start": 67.104,
-   "end": 77.665,
+   "end": 78.094,
    "speed": 1.0,
    "window": [
     67.104,
@@ -244,43 +244,43 @@ window.FILM_TIMING = {
   },
   {
    "start": 36.133,
-   "end": 41.225,
-   "text": "At noon a run starts on its own, its trigger the schedule. Under six seconds later,"
+   "end": 41.268,
+   "text": "At noon a run starts on its own, its trigger the schedule. Five seconds later, it is"
   },
   {
-   "start": 41.225,
-   "end": 42.2,
-   "text": "it is done."
+   "start": 41.268,
+   "end": 41.874,
+   "text": "done."
   },
   {
    "start": 49.038,
-   "end": 54.571,
+   "end": 54.586,
    "text": "Six stages, in order. Six of nine sources fetched. Nineteen items parsed. Fourteen"
   },
   {
-   "start": 54.571,
-   "end": 60.036,
+   "start": 54.586,
+   "end": 60.066,
    "text": "relevant, two held, three off topic. One duplicate merged, one rejected. Eighteen"
   },
   {
-   "start": 60.036,
-   "end": 62.697,
-   "text": "new articles, stored and published."
+   "start": 60.066,
+   "end": 63.072,
+   "text": "new articles stored, thirteen published."
   },
   {
    "start": 67.104,
-   "end": 72.256,
-   "text": "Each site is asked for its robots file first, by a client that names itself, one"
+   "end": 71.904,
+   "text": "Each site is asked for its robots file first, by a client that names itself."
   },
   {
-   "start": 72.256,
-   "end": 77.279,
-   "text": "request at a time. A failing feed is tried again, one second, then two seconds"
+   "start": 71.904,
+   "end": 77.21,
+   "text": "Requests to a site come a second apart. A failing feed is tried again, one, then two"
   },
   {
-   "start": 77.279,
-   "end": 77.965,
-   "text": "later."
+   "start": 77.21,
+   "end": 78.394,
+   "text": "seconds later."
   },
   {
    "start": 82.59,

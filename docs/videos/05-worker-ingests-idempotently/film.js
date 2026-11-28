@@ -1,6 +1,6 @@
 // Journey 5 · Worker ingests idempotently. Nine scenes on the 93 BPM grid of Beautiful Boom Bap (a
 // bar is 2.58 s). The pictures are the running admin app on a recording stage, taken by shots.ts
-// after five real runs of the worker; every count, id, time and address a terminal prints is read
+// after six real runs of the worker; every count, id, time and address a terminal prints is read
 // from facts.js, which the recording wrote from the admin API and the stage's database. Every
 // position is a pure function of the scene's time (docs/videos/README.md).
 const { facts } = Film;
@@ -109,19 +109,23 @@ Film.scene('provenance', (S) => `
   </div>`);
 
 Film.scene('ledger', (S) => {
-  const added = [n.after1, n.after2, n.after3, n.after4, n.after5];
-  const rows = runs.map((r, i) => [`${dim(`run ${i + 1}`)}  ${pad(r.added, 5)}  ${pad(r.updated, 7)}  ${pad(r.unchanged, 9)}  ${pad(r.duplicates, 4)}  ${pad(r.rejected, 8)}  ${key(pad(added[i], 8))}`]);
+  const stored = [n.after1, n.after2, n.after3, n.after4, n.after5, n.after6];
+  const rows = runs.map((r, i) => [`${dim(`run ${i + 1}`)}  ${pad(r.added, 5)}  ${pad(r.updated, 7)}  ${pad(r.unchanged, 9)}  ${i === 5 ? volt(pad(r.duplicates, 4)) : pad(r.duplicates, 4)}  ${pad(r.rejected, 8)}  ${key(pad(stored[i], 8))}`]);
+  const ps = facts.provenanceStudio ?? {};
+  const links = (ps.provenance ?? []).map((entry) => [`  ${new URL(entry.url).pathname.padEnd(27)} ${dim('first')} ${clock(entry.first_seen_at)}`]);
   return `
   <div class="fill field--white" ${zoomOut(S, 560, 700)}><div class="grid-lines"></div>
-  ${title(S, 'L2-010 AC2 · L2-009 AC1', 'Five runs,', 'real changes only.', 110, 110, 1500, 'headline--sm')}
-  ${terminal(S, 'five runs, as the admin API serves them', [
+  ${title(S, 'L2-010 AC2 · L2-011 AC1 · L2-009 AC1', 'Six runs,', 'real changes only.', 110, 110, 1500, 'headline--sm')}
+  ${terminal(S, 'six runs, as the admin API serves them', [
     [`${dim(`${again.title ?? ''}`)}`],
     [`  ${dim('merge duplicates')} ${ok(again.merge ? 'on' : 'off')}  ${dim('rows at its address')} ${volt(again.rows)}`],
-    [''],
+    [`${dim('provenance of')} ${key(ps.id ?? '')}  ${(ps.provenance ?? [])[0]?.source_name ?? ''}`],
+    ...links,
     [`${dim('       added  updated  unchanged   dup  rejected  articles')}`],
     ...rows,
-  ], onBeat(S, part('ledger', 0, 0.05)), `${at(110, 400, 1000)};font-size:22px`, { every: S.BEAT * 0.5 })}
-  ${closeup('dedupe-run5', `${at(1170, 470, 640)};${STAGES}`, pop(S, onBeat(S, part('ledger', 0, 0.3)), { tilt: 2 }))}
+  ], onBeat(S, part('ledger', 0, 0.05)), `${at(110, 390, 1000)};font-size:22px`, { every: S.BEAT * 0.5 })}
+  ${closeup('tiles-run6', `${at(1170, 420, 640)}`, pop(S, onBeat(S, part('ledger', 0, 0.55)), { tilt: 2 }))}
+  ${closeup('dedupe-run6', `${at(1170, 560, 640)};${STAGES}`, pop(S, onBeat(S, part('ledger', 0, 0.62)), { tilt: 2 }))}
   </div>`;
 }, { after: 0.7 });
 
@@ -129,15 +133,15 @@ Film.scene('proof', (S) => `
   <div class="fill field--ink" ${zoomIn(S)}><div class="grid-lines"></div>
   ${terminal(S, 'every check, on this machine', [
     prompt('dotnet test'),
-    [`  ${ok('1007 passed')}`],
+    [`  ${ok('1031 passed')}`],
     prompt('npm test'),
-    [`  ${ok('616 passed')}`],
+    [`  ${ok('617 passed')}`],
   ], 0.1, `${at(80, 250, 620)};font-size:22px`, { every: S.BEAT * 0.5 })}
   ${title(S, 'What the tests prove', 'Nothing twice,', 'every source kept.', 780, 110, 1080)}
   <div style="${at(780, 470, 1040)}">
     ${fact(S, 1, onBeat(S, part('proof', 0, 0.25)), 'Two runs over the same five items: added 0, updated 0, unchanged 5, five articles')}
     ${fact(S, 2, onBeat(S, part('proof', 0, 0.5)), 'A link with tracking parameters and a fragment matches the article it names')}
-    ${fact(S, 3, onBeat(S, part('proof', 0, 0.75)), 'The same link from another source adds no article; the article lists both sources')}
+    ${fact(S, 3, onBeat(S, part('proof', 0, 0.75)), 'A headline republished at a new link merges; its rerun counts nothing; both links are kept')}
   </div>
   </div>`, { before: 0.7 });
 

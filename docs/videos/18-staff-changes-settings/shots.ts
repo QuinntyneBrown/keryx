@@ -127,6 +127,11 @@ test('journey 18: staff changes settings', async ({ page }) => {
   await shot(page, 'dirty-ready');
   await detail(settings.saveBar, 'dirty-bar', 0);
   fact('dirtyBar', await text(settings.saveBarText));
+  // Every schedule read the app sends from the save on (the shell's, Overview's and Runs' one store).
+  const scheduleReads: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'GET' && request.url().includes('/admin/v1/overview/schedule')) scheduleReads.push(request.url());
+  });
   const saving = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().endsWith('/admin/v1/settings'));
   await settings.save.click();
   const saved = await saving;
@@ -142,19 +147,15 @@ test('journey 18: staff changes settings', async ({ page }) => {
   fact('changed', Object.keys(keep(after)).filter((k) => JSON.stringify(after[k]) !== JSON.stringify(before[k])));
   fact('versionChanged', after.version !== before.version);
 
-  // ── After: Runs reads the new interval ───────────────────────────────────────────────────────
-  // Opened from the confirmation's "View runs", in the same visit: the shell read the schedule once
-  // when the visit began, so the header is the one it read then (a product defect, in the README).
+  // ── After: Runs reads the new interval, in the same visit (L2-071 AC9) ─────────────────────
+  // Opened from the confirmation's "View runs": no page load, so the document marked here is kept.
+  await page.evaluate(() => document.documentElement.setAttribute('data-film-kept', ''));
   await settings.viewRuns.click();
   await expect(runs.heading).toHaveText('Runs');
-  await expect(runs.description).toContainText('Scheduled every');
-  fact('runsStale', await text(runs.description));
-  await shot(page, 'runs-stale');
-  await detail(page.locator('main header.page-header'), 'runs-header-stale', 14);
-  // Loaded again, the app reads the schedule again.
-  await runs.open();
   await expect(runs.description).toContainText('every 3 hours');
   fact('runsAfter', await text(runs.description));
+  fact('sameVisit', await page.evaluate(() => document.documentElement.hasAttribute('data-film-kept')));
+  fact('scheduleReads', scheduleReads.length);
   await shot(page, 'runs-after');
   await detail(page.locator('main header.page-header'), 'runs-header-after', 14);
   fact('schedule', await adminGet(page, '/admin/v1/overview/schedule'));

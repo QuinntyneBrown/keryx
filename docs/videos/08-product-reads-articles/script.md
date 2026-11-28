@@ -24,7 +24,7 @@ One article adds its tags, its event, and every source that reported it: two her
 
 ## cache
 
-Each answer carries a tag, a private minute of cache, and its limit: 600 a minute. Send the tag back and the answer is 304, with no body. But a page with a cursor gets a new tag every time.
+Each answer carries a tag, a private minute of cache, and its limit: 600 a minute. Send the tag back: 304, no body, cursor or not. Asked, it compresses five kilobytes to two.
 
 ## refused
 

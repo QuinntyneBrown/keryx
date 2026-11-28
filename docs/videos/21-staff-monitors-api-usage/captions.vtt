@@ -24,11 +24,11 @@ The API counts in memory and saves once a minute. Right after the traffic, the
 00:00:40.934 --> 00:00:46.405
 screen still reads three. At the next flush, all three hundred and thirty are saved.
 
-00:00:49.038 --> 00:00:53.977
+00:00:49.038 --> 00:00:54.036
 Now the tiles read three hundred and thirty requests in twenty-four hours, a p
 
-00:00:53.977 --> 00:00:59.469
-ninety-five of thirty-one milliseconds, and no errors: the numbers the API serves.
+00:00:54.036 --> 00:00:59.142
+ninety-five of ten milliseconds, and no errors: the numbers the API serves.
 
 00:01:01.942 --> 00:01:07.337
 Each product has its own row: two hundred and seventy, and sixty, exactly what each

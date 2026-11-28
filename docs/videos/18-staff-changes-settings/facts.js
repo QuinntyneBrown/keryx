@@ -2,7 +2,7 @@
 window.FILM_FACTS = {
  "web": "localhost:4318",
  "api": "localhost:5218",
- "runsBefore": "Scheduled every 6 hours · next at 12:00 PM (in 3h 21m)",
+ "runsBefore": "Scheduled every 6 hours · next at 12:00 PM (in 2h 38m)",
  "before": {
   "interval_hours": 6,
   "timeout_seconds": 30,
@@ -94,7 +94,7 @@ window.FILM_FACTS = {
  },
  "scheduleChosen": {
   "pressed": "3 hours",
-  "schedule": "cron: 0 */3 * * * · next 9:00 AM",
+  "schedule": "cron: 0 */3 * * * · next 12:00 PM",
   "bar": "You have unsaved changes."
  },
  "keywordDialog": {
@@ -142,7 +142,7 @@ window.FILM_FACTS = {
  },
  "dirtyBar": "2 fields need fixing before you can save.",
  "saveResponse": 200,
- "savedBar": "Saved at 8:39 AM. Keryx now collects every 3 hours — the next run is at 9:00 AM.",
+ "savedBar": "Saved at 9:22 AM. Keryx now collects every 3 hours — the next run is at 12:00 PM.",
  "savedNew": 0,
  "after": {
   "interval_hours": 3,
@@ -191,10 +191,11 @@ window.FILM_FACTS = {
   "alert_email"
  ],
  "versionChanged": true,
- "runsStale": "Scheduled every 6 hours · next at 12:00 PM (in 3h 21m)",
- "runsAfter": "Scheduled every 3 hours · next at 9:00 AM (in 21m)",
+ "runsAfter": "Scheduled every 3 hours · next at 12:00 PM (in 2h 38m)",
+ "sameVisit": true,
+ "scheduleReads": 1,
  "schedule": {
-  "next_run_at": "2026-11-28T14:00:00+00:00",
+  "next_run_at": "2026-11-28T17:00:00+00:00",
   "interval_hours": 3,
   "time_zone": "America/Toronto",
   "failing_sources": 0
@@ -246,7 +247,7 @@ window.FILM_FACTS = {
    "Gyms & Studios",
    "Mississauga",
    "1d ago",
-   "Today, 8:39 AM",
+   "Today, 9:22 AM",
    "0.10",
    ""
   ]

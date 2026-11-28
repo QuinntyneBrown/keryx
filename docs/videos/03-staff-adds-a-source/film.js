@@ -95,9 +95,9 @@ Film.scene('proof', (S) => `
   <div class="fill field--ink" ${zoomIn(S)}><div class="grid-lines"></div>
   ${terminal(S, 'every check, on this machine', [
     prompt('dotnet test'),
-    [`  ${ok('1007 passed')}`],
+    [`  ${ok('1031 passed')}`],
     prompt('npm test'),
-    [`  ${ok('616 passed')}`],
+    [`  ${ok('617 passed')}`],
   ], 0.1, `${at(80, 250, 620)};font-size:22px`, { every: S.BEAT * 0.5 })}
   ${title(S, 'What the tests prove', 'Every reason,', 'nothing stored.', 780, 110, 1080)}
   <div style="${at(780, 470, 1040)}">

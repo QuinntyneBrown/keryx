@@ -8,23 +8,27 @@ When something breaks, Keryx doesn't wait to be checked. It e-mails staff.
 
 ## address
 
-In Settings, under Alerts, Miriam types her address and saves. A source alerts after three failed runs in a row.
+In Settings, under Alerts, Miriam types her address and saves. A source alerts after three failed runs.
 
 ## streak
 
-Nine sources, three runs, and three sites fail every time. The first two runs send nothing. On the third, one e-mail for each failing source: three in all.
+Nine sources, three runs, and three sites fail every time. The first two runs send nothing. The third sends one e-mail per failing source.
 
 ## mail
 
-Plain text, to the alert address: the source, the reason, the streak, and a link that opens the run.
+Plain text, to the alert address: the source, the reason, the streak, and a link to the run.
 
 ## failed
 
-Now the database drops a run's connection mid-run. The run stops, it is recorded as failed, and one e-mail says so, with a plain reason and a reference. The sources still failing get no second e-mail.
+Now the database drops a run's connection. The run fails, its unfinished stages read not run, and one e-mail says so. None again about the failing sources.
+
+## stopped
+
+Then the worker is stopped in the middle of a run, and started again. It records that run as interrupted, and e-mails that too.
 
 ## digest
 
-At eight each morning, Toronto time, comes a digest. With the stage clock moved to just before eight: one e-mail, two articles need review, their titles, and a link to them. Its run is recorded too.
+At eight each morning, Toronto time, comes a digest. With the stage clock moved to just before eight: two articles need review, their titles, and a link.
 
 ## widths
 

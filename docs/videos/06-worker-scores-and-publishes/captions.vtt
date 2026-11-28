@@ -27,11 +27,11 @@ Each status says why: held, below the publish threshold; hidden, below point fou
 00:00:54.021 --> 00:00:54.629
 five.
 
-00:01:01.942 --> 00:01:06.992
-The run counts nine relevant, two held, three off-topic, and warns about the source
+00:01:01.942 --> 00:01:06.702
+The run counts nine relevant, two held, three off-topic, publishes nine new
 
-00:01:06.992 --> 00:01:08.205
-that held them.
+00:01:06.702 --> 00:01:10.302
+articles, and warns about the source that held them.
 
 00:01:14.847 --> 00:01:20.098
 A product asking for every article gets nine back, not one held or hidden; and a

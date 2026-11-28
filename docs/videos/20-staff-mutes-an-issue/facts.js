@@ -7,14 +7,14 @@ window.FILM_FACTS = {
   "streak": 3
  },
  "first": {
-  "id": "run_cgyu423lvbiw",
+  "id": "run_wqwkct5wrnv4",
   "outcome": "completed_with_issues",
   "sources_ok": 6,
   "sources_failed": 3
  },
  "firstIssues": [
   {
-   "id": "iss_6ff7a6vtt5ni",
+   "id": "iss_i4k6clfj7hu5",
    "kind": "source_not_found",
    "source": "St. Brendan's Parish Athletics",
    "consecutive_runs": 1,
@@ -22,7 +22,7 @@ window.FILM_FACTS = {
    "state": "open"
   },
   {
-   "id": "iss_zry5c3b4d5pt",
+   "id": "iss_mbavxahw4dfp",
    "kind": "source_blocked",
    "source": "Lakeshore Wellness Collective",
    "consecutive_runs": 1,
@@ -30,7 +30,7 @@ window.FILM_FACTS = {
    "state": "open"
   },
   {
-   "id": "iss_vod2xo6vdvhc",
+   "id": "iss_j6jqpt3cnq2e",
    "kind": "source_blocked",
    "source": "Harvest Hoops League",
    "consecutive_runs": 1,
@@ -38,7 +38,7 @@ window.FILM_FACTS = {
    "state": "open"
   },
   {
-   "id": "iss_r2m44oo3rle2",
+   "id": "iss_kze3yxrf64ny",
    "kind": "items_held",
    "source": "Faith & Fitness Weekly",
    "consecutive_runs": 1,
@@ -70,11 +70,15 @@ window.FILM_FACTS = {
    "Faith & Fitness Weekly"
   ],
   "metas": [
-   "Today, 8:36 AM",
-   "Today, 8:36 AM",
-   "Today, 8:36 AM",
-   "Today, 8:36 AM"
+   "Today, 9:23 AM",
+   "Today, 9:23 AM",
+   "Today, 9:23 AM",
+   "Today, 9:23 AM"
   ]
+ },
+ "badgeBefore": {
+  "count": "3",
+  "read": "- link \"Runs , 3 failing sources\":\n  - /url: /runs"
  },
  "issuesBefore": {
   "titles": [
@@ -105,7 +109,7 @@ window.FILM_FACTS = {
   "focused": true,
   "issues": [
    {
-    "id": "iss_6ff7a6vtt5ni",
+    "id": "iss_i4k6clfj7hu5",
     "kind": "source_not_found",
     "source": "St. Brendan's Parish Athletics",
     "consecutive_runs": 1,
@@ -113,7 +117,7 @@ window.FILM_FACTS = {
     "state": "open"
    },
    {
-    "id": "iss_zry5c3b4d5pt",
+    "id": "iss_mbavxahw4dfp",
     "kind": "source_blocked",
     "source": "Lakeshore Wellness Collective",
     "consecutive_runs": 1,
@@ -121,7 +125,7 @@ window.FILM_FACTS = {
     "state": "muted"
    },
    {
-    "id": "iss_vod2xo6vdvhc",
+    "id": "iss_j6jqpt3cnq2e",
     "kind": "source_blocked",
     "source": "Harvest Hoops League",
     "consecutive_runs": 1,
@@ -129,7 +133,7 @@ window.FILM_FACTS = {
     "state": "open"
    },
    {
-    "id": "iss_r2m44oo3rle2",
+    "id": "iss_kze3yxrf64ny",
     "kind": "items_held",
     "source": "Faith & Fitness Weekly",
     "consecutive_runs": 1,
@@ -151,7 +155,7 @@ window.FILM_FACTS = {
   "mutes": 4,
   "issues": [
    {
-    "id": "iss_6ff7a6vtt5ni",
+    "id": "iss_i4k6clfj7hu5",
     "kind": "source_not_found",
     "source": "St. Brendan's Parish Athletics",
     "consecutive_runs": 1,
@@ -159,7 +163,7 @@ window.FILM_FACTS = {
     "state": "open"
    },
    {
-    "id": "iss_zry5c3b4d5pt",
+    "id": "iss_mbavxahw4dfp",
     "kind": "source_blocked",
     "source": "Lakeshore Wellness Collective",
     "consecutive_runs": 1,
@@ -167,7 +171,7 @@ window.FILM_FACTS = {
     "state": "open"
    },
    {
-    "id": "iss_vod2xo6vdvhc",
+    "id": "iss_j6jqpt3cnq2e",
     "kind": "source_blocked",
     "source": "Harvest Hoops League",
     "consecutive_runs": 1,
@@ -175,7 +179,7 @@ window.FILM_FACTS = {
     "state": "open"
    },
    {
-    "id": "iss_r2m44oo3rle2",
+    "id": "iss_kze3yxrf64ny",
     "kind": "items_held",
     "source": "Faith & Fitness Weekly",
     "consecutive_runs": 1,
@@ -196,7 +200,7 @@ window.FILM_FACTS = {
  "mutedAgain": {
   "issues": [
    {
-    "id": "iss_6ff7a6vtt5ni",
+    "id": "iss_i4k6clfj7hu5",
     "kind": "source_not_found",
     "source": "St. Brendan's Parish Athletics",
     "consecutive_runs": 1,
@@ -204,7 +208,7 @@ window.FILM_FACTS = {
     "state": "open"
    },
    {
-    "id": "iss_zry5c3b4d5pt",
+    "id": "iss_mbavxahw4dfp",
     "kind": "source_blocked",
     "source": "Lakeshore Wellness Collective",
     "consecutive_runs": 1,
@@ -212,7 +216,7 @@ window.FILM_FACTS = {
     "state": "muted"
    },
    {
-    "id": "iss_vod2xo6vdvhc",
+    "id": "iss_j6jqpt3cnq2e",
     "kind": "source_blocked",
     "source": "Harvest Hoops League",
     "consecutive_runs": 1,
@@ -220,7 +224,7 @@ window.FILM_FACTS = {
     "state": "open"
    },
    {
-    "id": "iss_r2m44oo3rle2",
+    "id": "iss_kze3yxrf64ny",
     "kind": "items_held",
     "source": "Faith & Fitness Weekly",
     "consecutive_runs": 1,
@@ -250,24 +254,28 @@ window.FILM_FACTS = {
    "Faith & Fitness Weekly"
   ],
   "metas": [
-   "Today, 8:36 AM",
-   "Today, 8:36 AM",
-   "Today, 8:36 AM"
+   "Today, 9:23 AM",
+   "Today, 9:23 AM",
+   "Today, 9:23 AM"
   ]
+ },
+ "badgeMuted": {
+  "count": "3",
+  "read": "- link \"Runs , 3 failing sources\":\n  - /url: /runs"
  },
  "later": [
   {
-   "id": "run_trwpukxuoi2t",
+   "id": "run_cjbgptudkmlr",
    "outcome": "completed_with_issues"
   },
   {
-   "id": "run_bvehklk6icyj",
+   "id": "run_4zkpez3sc7h3",
    "outcome": "completed_with_issues"
   }
  ],
  "thirdIssues": [
   {
-   "id": "iss_6ff7a6vtt5ni",
+   "id": "iss_i4k6clfj7hu5",
    "kind": "source_not_found",
    "source": "St. Brendan's Parish Athletics",
    "consecutive_runs": 3,
@@ -275,7 +283,7 @@ window.FILM_FACTS = {
    "state": "open"
   },
   {
-   "id": "iss_zry5c3b4d5pt",
+   "id": "iss_mbavxahw4dfp",
    "kind": "source_blocked",
    "source": "Lakeshore Wellness Collective",
    "consecutive_runs": 3,
@@ -283,7 +291,7 @@ window.FILM_FACTS = {
    "state": "muted"
   },
   {
-   "id": "iss_vod2xo6vdvhc",
+   "id": "iss_j6jqpt3cnq2e",
    "kind": "source_blocked",
    "source": "Harvest Hoops League",
    "consecutive_runs": 3,
@@ -291,7 +299,7 @@ window.FILM_FACTS = {
    "state": "open"
   },
   {
-   "id": "iss_r2m44oo3rle2",
+   "id": "iss_kze3yxrf64ny",
    "kind": "items_held",
    "source": "Faith & Fitness Weekly",
    "consecutive_runs": 3,
@@ -313,9 +321,9 @@ window.FILM_FACTS = {
    "subject": "Keryx: St. Brendan's Parish Athletics has failed 3 runs in a row",
    "lakeshore": false,
    "first": [
-    "St. Brendan's Parish Athletics has failed 3 collection runs in a row, since Sat 28 Nov, 8:36 AM.",
+    "St. Brendan's Parish Athletics has failed 3 collection runs in a row, since Sat 28 Nov, 9:23 AM.",
     "Reason: Feed returned 404. Nothing was found at https://stbrendans.example/athletics/feed.",
-    "See the latest run: http://localhost:4320/runs?run=run_bvehklk6icyj",
+    "See the latest run: http://localhost:4320/runs?run=run_4zkpez3sc7h3",
     "You won't get another e-mail about this until the source recovers and fails again. To stop these e-mails for this problem, mute the issue on the run."
    ]
   },
@@ -324,9 +332,9 @@ window.FILM_FACTS = {
    "subject": "Keryx: Harvest Hoops League has failed 3 runs in a row",
    "lakeshore": false,
    "first": [
-    "Harvest Hoops League has failed 3 collection runs in a row, since Sat 28 Nov, 8:36 AM.",
+    "Harvest Hoops League has failed 3 collection runs in a row, since Sat 28 Nov, 9:23 AM.",
     "Reason: Source blocked Keryx. The site refused the request for https://harvesthoops.example/feed.",
-    "See the latest run: http://localhost:4320/runs?run=run_bvehklk6icyj",
+    "See the latest run: http://localhost:4320/runs?run=run_4zkpez3sc7h3",
     "You won't get another e-mail about this until the source recovers and fails again. To stop these e-mails for this problem, mute the issue on the run."
    ]
   }
@@ -361,16 +369,16 @@ window.FILM_FACTS = {
    "Faith & Fitness Weekly"
   ],
   "metas": [
-   "3 runs in a row · since Today, 8:36 AM",
-   "3 runs in a row · since Today, 8:36 AM",
-   "3 runs in a row · since Today, 8:36 AM"
+   "3 runs in a row · since Today, 9:23 AM",
+   "3 runs in a row · since Today, 9:23 AM",
+   "3 runs in a row · since Today, 9:23 AM"
   ]
  },
  "afterUnmute": {
   "toasts": 0,
   "issues": [
    {
-    "id": "iss_6ff7a6vtt5ni",
+    "id": "iss_i4k6clfj7hu5",
     "kind": "source_not_found",
     "source": "St. Brendan's Parish Athletics",
     "consecutive_runs": 3,
@@ -378,7 +386,7 @@ window.FILM_FACTS = {
     "state": "open"
    },
    {
-    "id": "iss_zry5c3b4d5pt",
+    "id": "iss_mbavxahw4dfp",
     "kind": "source_blocked",
     "source": "Lakeshore Wellness Collective",
     "consecutive_runs": 3,
@@ -386,7 +394,7 @@ window.FILM_FACTS = {
     "state": "open"
    },
    {
-    "id": "iss_vod2xo6vdvhc",
+    "id": "iss_j6jqpt3cnq2e",
     "kind": "source_blocked",
     "source": "Harvest Hoops League",
     "consecutive_runs": 3,
@@ -394,7 +402,7 @@ window.FILM_FACTS = {
     "state": "open"
    },
    {
-    "id": "iss_r2m44oo3rle2",
+    "id": "iss_kze3yxrf64ny",
     "kind": "items_held",
     "source": "Faith & Fitness Weekly",
     "consecutive_runs": 3,
@@ -427,21 +435,39 @@ window.FILM_FACTS = {
    "Faith & Fitness Weekly"
   ],
   "metas": [
-   "3 runs in a row · since Today, 8:36 AM",
-   "3 runs in a row · since Today, 8:36 AM",
-   "3 runs in a row · since Today, 8:36 AM",
-   "3 runs in a row · since Today, 8:36 AM"
+   "3 runs in a row · since Today, 9:23 AM",
+   "3 runs in a row · since Today, 9:23 AM",
+   "3 runs in a row · since Today, 9:23 AM",
+   "3 runs in a row · since Today, 9:23 AM"
+  ]
+ },
+ "badgeUnmuted": {
+  "count": "3",
+  "read": "- link \"Runs , 3 failing sources\":\n  - /url: /runs"
+ },
+ "badgeRecovered": {
+  "before": {
+   "count": "3",
+   "read": "- link \"Runs , 3 failing sources\":\n  - /url: /runs"
+  },
+  "after": {
+   "count": "2",
+   "read": "- link \"Runs , 2 failing sources\":\n  - /url: /runs"
+  },
+  "reloaded": false,
+  "toast": [
+   "Collection finished with 2 failing sources"
   ]
  },
  "fourth": {
-  "id": "run_2x5vie72a5vd",
+  "id": "run_q42ojcriqhu4",
   "outcome": "completed_with_issues",
   "sources_ok": 7,
   "sources_failed": 2
  },
  "fourthIssues": [
   {
-   "id": "iss_zry5c3b4d5pt",
+   "id": "iss_mbavxahw4dfp",
    "kind": "source_blocked",
    "source": "Lakeshore Wellness Collective",
    "consecutive_runs": 4,
@@ -449,7 +475,7 @@ window.FILM_FACTS = {
    "state": "open"
   },
   {
-   "id": "iss_vod2xo6vdvhc",
+   "id": "iss_j6jqpt3cnq2e",
    "kind": "source_blocked",
    "source": "Harvest Hoops League",
    "consecutive_runs": 4,
@@ -457,7 +483,7 @@ window.FILM_FACTS = {
    "state": "open"
   },
   {
-   "id": "iss_r2m44oo3rle2",
+   "id": "iss_kze3yxrf64ny",
    "kind": "items_held",
    "source": "Faith & Fitness Weekly",
    "consecutive_runs": 4,
@@ -466,7 +492,7 @@ window.FILM_FACTS = {
   }
  ],
  "brendanOnThird": {
-  "id": "iss_6ff7a6vtt5ni",
+  "id": "iss_i4k6clfj7hu5",
   "kind": "source_not_found",
   "source": "St. Brendan's Parish Athletics",
   "consecutive_runs": 3,
@@ -474,14 +500,14 @@ window.FILM_FACTS = {
   "state": "closed"
  },
  "closedMute": {
-  "request": "POST /admin/v1/issues/iss_6ff7a6vtt5ni/mute",
+  "request": "POST /admin/v1/issues/iss_i4k6clfj7hu5/mute",
   "status": 409,
   "body": {
    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.10",
    "title": "The issue is over.",
    "status": 409,
    "code": "issue_closed",
-   "trace_id": "16a496da5467eec45477080c29ecae89"
+   "trace_id": "bf8d4d35d8ef20271b36da671a6df506"
   }
  },
  "mailAfter": [

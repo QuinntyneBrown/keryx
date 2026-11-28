@@ -47,7 +47,7 @@ window.FILM_FACTS = {
  "created": {
   "callout": "Key created for “Christian Fitness”. Copy it now — it won’t be shown again.",
   "copy": "Copy",
-  "prefix": "kx_live_lVqY",
+  "prefix": "kx_live_oouP",
   "length": 32,
   "shape": "kx_live_ + 24 letters and digits",
   "badge": "New",
@@ -72,15 +72,15 @@ window.FILM_FACTS = {
    "RevokedAt",
    "LastCallAt"
   ],
-  "prefix": "kx_live_lVqY",
-  "hash": "657c248b7340…",
+  "prefix": "kx_live_oouP",
+  "hash": "8cc5367679a7…",
   "hashLength": 64,
   "hashIsSha256OfTheKey": true,
   "rowsHoldingTheKey": 0
  },
  "reloaded": {
   "callouts": 0,
-  "keyCell": "kx_live_lVqY…",
+  "keyCell": "kx_live_oouP…",
   "keyInThePage": false,
   "keyKeptOutsideTheScreen": false
  },
@@ -90,7 +90,7 @@ window.FILM_FACTS = {
   "code": "client_name_taken"
  },
  "second": {
-  "prefix": "kx_live_SeVm",
+  "prefix": "kx_live_CIV4",
   "length": 32,
   "scopes": [
    "articles:read"
@@ -100,10 +100,57 @@ window.FILM_FACTS = {
    "Christian Fitness"
   ]
  },
+ "more": [
+  {
+   "request": "GET /v1/events",
+   "key": "kx_live_oouP…",
+   "status": 200,
+   "code": null,
+   "items": 3,
+   "titles": [
+    "Youth cycling clinic teaches road safety",
+    "Redeemer 5K returns to the Toronto waterfront",
+    "Ride for Refuge: a 50 km charity challenge through Oakville"
+   ]
+  },
+  {
+   "request": "GET /v1/articles?limit=5",
+   "key": "kx_live_oouP…",
+   "status": 200,
+   "code": null,
+   "items": 5,
+   "titles": [
+    "Redeemer 5K returns to the Toronto waterfront",
+    "Temple Fit opens a second studio in Mississauga",
+    "Ride for Refuge: a 50 km charity challenge through Oakville",
+    "Sunrise running group now meets twice a week",
+    "Couch to 5K training plan starts in Toronto this month"
+   ]
+  }
+ ],
+ "usage": {
+  "requestsSaved": 3,
+  "cells": [
+   [
+    "2",
+    "0%",
+    "just now"
+   ],
+   [
+    "3",
+    "0%",
+    "just now"
+   ]
+  ],
+  "products": [
+   "Covenant Cycling site",
+   "Christian Fitness"
+  ]
+ },
  "revokeDialog": {
   "title": "Revoke the key for Christian Fitness?",
-  "description": "Requests with kx_live_lVqY… stop working immediately.",
-  "body": "Each new request with this key will get 401 Unauthorized. This can’t be undone — create a new key to reconnect it.",
+  "description": "Requests with kx_live_oouP… stop working immediately.",
+  "body": "Christian Fitness made 3 requests in the last 24 hours; each new one will get 401 Unauthorized. This can’t be undone — create a new key to reconnect it.",
   "confirm": "Revoke key",
   "focused": "Cancel"
  },
@@ -120,7 +167,7 @@ window.FILM_FACTS = {
  "calls": [
   {
    "request": "GET /v1/articles?limit=2",
-   "key": "kx_live_lVqY…",
+   "key": "kx_live_oouP…",
    "status": 200,
    "code": null,
    "items": 2,
@@ -131,7 +178,7 @@ window.FILM_FACTS = {
   },
   {
    "request": "GET /v1/articles?limit=2",
-   "key": "kx_live_SeVm…",
+   "key": "kx_live_CIV4…",
    "status": 200,
    "code": null,
    "items": 2,
@@ -142,14 +189,14 @@ window.FILM_FACTS = {
   },
   {
    "request": "GET /v1/events",
-   "key": "kx_live_SeVm…",
+   "key": "kx_live_CIV4…",
    "status": 403,
    "code": "insufficient_scope",
    "required_scope": "events:read"
   },
   {
    "request": "GET /v1/articles?limit=2",
-   "key": "kx_live_lVqY…",
+   "key": "kx_live_oouP…",
    "status": 401,
    "code": "invalid_api_key",
    "wwwAuthenticate": "Bearer"

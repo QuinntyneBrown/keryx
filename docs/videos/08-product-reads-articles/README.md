@@ -10,8 +10,13 @@ published articles, each once, and the last `next_cursor` is `null`. The filters
 story, reported by Redeemed Run Club and reposted by the Toronto Church Sports Network, is one
 record with two sources, and its `url` is the source's own page (L2-027 AC3). Every success
 carries an `ETag`, `Cache-Control: private, max-age=60` and `RateLimit-Limit/Remaining/Reset`
-(L2-032, L2-038 AC5); sending the `ETag` back gives `304` with no body for an article and for a
-list without a next page. A wrong request is a ProblemDetails body with a `code`
+(L2-032 AC1, L2-038 AC5); sending the `ETag` back gives `304` with no body for an article, for a
+list without a next page and for a page with a `next_cursor` (L2-032 AC2: "Given the same request
+with `If-None-Match` equal to the current `ETag`, when nothing has changed, then the response is
+`304` with no body"). The cursor's text differs on every read, but the page keeps its `ETag`.
+A `/v1` body over 1 KB is compressed for a client that accepts it (L2-086 AC5): the 5176-byte
+`GET /v1/articles` went as 2110 bytes of `br` to `Accept-Encoding: gzip, br`, as 2275 bytes of
+`gzip` to `gzip` alone, and as it is with no `Accept-Encoding`, with `Vary: Accept-Encoding`. A wrong request is a ProblemDetails body with a `code`
 (L2-031, L2-033, L2-034): `invalid_api_key`, `invalid_limit`, `invalid_cursor`,
 `insufficient_scope`. An article held for review, hidden or unknown is the same `404`
 `article_not_found` (L2-027 AC2). The API serves its OpenAPI document at `/openapi/v1.json`,
@@ -24,7 +29,7 @@ which lists both articles paths and the bounds of `limit` (L2-025 AC2).
 - **Music:** *Beautiful Boom Bap* by Music_Unlimited, from Pixabay
   ([credits](../assets/music/CREDITS.md)). 93 BPM; a bar is 2.58 s.
 - **Requirements shown:** L2-025 AC2; L2-026 AC1, AC3, AC5, AC6; L2-027 AC1, AC2, AC3;
-  L2-031 AC1; L2-032 AC1, AC2; L2-033 AC1; L2-034; L2-038 AC5.
+  L2-031 AC1; L2-032 AC1, AC2; L2-033 AC1; L2-034; L2-038 AC5; L2-086 AC5.
 
 ## Run sheet
 
@@ -35,7 +40,7 @@ which lists both articles paths and the bounds of `limit` (L2-025 AC2).
 | 0:21 | 5 | `pages` | The first page of three, and the five pages that following `next_cursor` reads | Three at a time, **newest first.** |
 | 0:34 | 4 | `filters` | Each filter with its real value, and both together | Narrow it by place, **kind, who, when.** |
 | 0:44 | 5 | `article` | One article's body: its two sources and its link to the source's page | One article, **every source.** |
-| 0:57 | 6 | `cache` | The headers of a success, and the same requests sent with `If-None-Match` | A tag to ask again, **a minute to keep.** |
+| 0:57 | 6 | `cache` | The headers of a success; the same three requests sent with `If-None-Match`, each `304`; one list sent with and without `Accept-Encoding`, with the bytes sent | A tag to ask again, **a minute to keep.** |
 | 1:12 | 6 | `refused` | Four refusals and their codes; the whole ProblemDetails body of the first | Refused, **with a code.** |
 | 1:28 | 4 | `served` | Articles on its Published tab (13), and the same 404 for held, hidden and unknown | Published is **what is served.** |
 | 1:38 | 4 | `proof` | The local checks, and three cards: what the tests prove | Every page, **every refusal.** |
@@ -62,16 +67,14 @@ Act changes: a wipe into `filters`, a push into `cache`, a zoom through the Arti
   25 published articles read 10 a page come back in three pages, each once, newest first, and the
   last `next_cursor` is `null`; a held, hidden, unknown or malformed id is the same `404`
   `article_not_found`; no key, another scheme, an unknown or a revoked key is `401`
-  `invalid_api_key`. On this machine `dotnet test` passes 1007 tests and `npm test` 616.
-- **Defect shown, not hidden:** a list page that has a `next_cursor` never answers `304`. The
-  cursor is encrypted afresh on every request, so the page's body, and with it its `ETag`, differ
-  each time; `GET /v1/articles?limit=3` sent with the `ETag` it just returned is `200` with a new
-  `ETag`. The film prints that row in the `cache` scene and says so in the narration.
+  `invalid_api_key`. On this machine `dotnet test` passes 1031 tests and `npm test` 617.
+- **Caching and compression are measured, not described.** Each conditional request is sent twice
+  to the API, once plainly and once with the first answer's `ETag`; the compressed sizes are the
+  bytes on the wire, read with `node:http` (which does not decompress) and decompressed again to
+  check they hold the same 5176 bytes. Admin responses are never compressed (BREACH); this journey
+  does not call them as a product, so the film does not show that.
 - **Not shown:** the rate limit itself (`429 rate_limited`) is not reached; the film prints the
-  headers only. Response compression (L2-086 AC5) is not on screen because the API does not
-  compress: a 5 KB `GET /v1/articles` sent with `Accept-Encoding: gzip, br` came back with no
-  `Content-Encoding` (recorded as `compression` in `facts.js`). The performance targets of
-  L2-086 AC1 to AC4 are not a film's to show.
+  headers only. The performance targets of L2-086 AC1 to AC4 are not a film's to show.
 
 ## Build it again
 

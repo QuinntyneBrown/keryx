@@ -10,7 +10,7 @@ window.FILM_FACTS = {
  },
  "held": {
   "title": "Why strength training belongs in your faith routine",
-  "id": "art_4oin4mk3ht6r",
+  "id": "art_d6tn4l2rbhm7",
   "status": "needs_review",
   "actions": [
    "Publish",
@@ -37,17 +37,17 @@ window.FILM_FACTS = {
   "code": "article_not_found"
  },
  "published": {
-  "request": "POST /admin/v1/articles/art_4oin4mk3ht6r/publish",
+  "request": "POST /admin/v1/articles/art_d6tn4l2rbhm7/publish",
   "sent": {},
   "http": 200,
   "body": {
-   "id": "art_4oin4mk3ht6r",
+   "id": "art_d6tn4l2rbhm7",
    "status": "published",
    "decided_by": "staff",
    "previous_status": "needs_review"
   },
   "panel": {
-   "id": "art_4oin4mk3ht6r",
+   "id": "art_d6tn4l2rbhm7",
    "status": "Published",
    "actions": [
     "Hide from API"
@@ -82,7 +82,7 @@ window.FILM_FACTS = {
  "noticeStayedSeconds": 8,
  "served": {
   "title": "Nutrition night: meal prep for busy families",
-  "id": "art_lrlp3b6npjjb",
+  "id": "art_lscjqcknmedm",
   "status": "published",
   "actions": [
    "Hide from API"
@@ -102,17 +102,17 @@ window.FILM_FACTS = {
   "code": null
  },
  "hidden": {
-  "request": "POST /admin/v1/articles/art_lrlp3b6npjjb/hide",
+  "request": "POST /admin/v1/articles/art_lscjqcknmedm/hide",
   "sent": {},
   "http": 200,
   "body": {
-   "id": "art_lrlp3b6npjjb",
+   "id": "art_lscjqcknmedm",
    "status": "hidden",
    "decided_by": "staff",
    "previous_status": "published"
   },
   "panel": {
-   "id": "art_lrlp3b6npjjb",
+   "id": "art_lscjqcknmedm",
    "status": "Hidden",
    "actions": [
     "Publish"
@@ -145,19 +145,19 @@ window.FILM_FACTS = {
   "code": "article_not_found"
  },
  "undone": {
-  "request": "POST /admin/v1/articles/art_lrlp3b6npjjb/revert",
+  "request": "POST /admin/v1/articles/art_lscjqcknmedm/revert",
   "sent": {
    "previous_status": "published"
   },
   "http": 200,
   "body": {
-   "id": "art_lrlp3b6npjjb",
+   "id": "art_lscjqcknmedm",
    "status": "published",
    "decided_by": "system",
    "previous_status": null
   },
   "panel": {
-   "id": "art_lrlp3b6npjjb",
+   "id": "art_lscjqcknmedm",
    "status": "Published",
    "actions": [
     "Hide from API"
@@ -185,7 +185,7 @@ window.FILM_FACTS = {
   "code": null
  },
  "undoneAgain": {
-  "request": "POST /admin/v1/articles/art_lrlp3b6npjjb/revert",
+  "request": "POST /admin/v1/articles/art_lscjqcknmedm/revert",
   "sent": {
    "previous_status": "published"
   },
@@ -194,7 +194,7 @@ window.FILM_FACTS = {
   "after": "published"
  },
  "otherSession": {
-  "request": "POST /admin/v1/articles/art_4oin4mk3ht6r/revert",
+  "request": "POST /admin/v1/articles/art_d6tn4l2rbhm7/revert",
   "sent": {
    "previous_status": "needs_review"
   },
@@ -217,8 +217,8 @@ window.FILM_FACTS = {
  "nextRun": {
   "outcome": "succeeded",
   "added": 0,
-  "updated": 12,
-  "unchanged": 0,
+  "updated": 1,
+  "unchanged": 11,
   "held": 2
  },
  "afterRun": {
@@ -242,5 +242,27 @@ window.FILM_FACTS = {
   "Needs review 1",
   "Published 8",
   "Hidden 3"
- ]
+ ],
+ "layoutXL": {
+  "columns": [
+   "Article",
+   "Relevance",
+   "Status"
+  ],
+  "context": "Global · Faith & Wellness",
+  "brokenWords": [],
+  "tableOverflow": 0,
+  "pageOverflow": 0
+ },
+ "layoutL": {
+  "columns": [
+   "Article",
+   "Relevance",
+   "Status"
+  ],
+  "context": "Global · Faith & Wellness",
+  "brokenWords": [],
+  "tableOverflow": 6,
+  "pageOverflow": 0
+ }
 };

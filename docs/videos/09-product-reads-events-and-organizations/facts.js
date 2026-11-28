@@ -8,19 +8,19 @@ window.FILM_FACTS = {
   "items": 5
  },
  "run": {
-  "id": "run_chy3hjhm4z2u",
+  "id": "run_25sxo7zk4s2g",
   "outcome": "succeeded",
   "added": 19,
   "sources_ok": 6,
   "sources_total": 6
  },
- "key": "kx_live_CVNf…",
+ "key": "kx_live_FBFV…",
  "scopes": [
   "articles:read",
   "events:read",
   "sources:read"
  ],
- "now": "2026-11-28T13:39:05.682Z",
+ "now": "2026-11-28T14:22:10.907Z",
  "siteEvents": [
   {
    "host": "redeemedrun.example",
@@ -80,7 +80,7 @@ window.FILM_FACTS = {
   "body": {
    "data": [
     {
-     "id": "evt_i4fx6jvn43wn",
+     "id": "evt_htat4ex3ph7j",
      "title": "Youth cycling clinic teaches road safety",
      "starts_at": "2026-12-10T15:00:00+00:00",
      "ends_at": "2026-12-10T17:00:00+00:00",
@@ -88,14 +88,14 @@ window.FILM_FACTS = {
      "place_name": "Bronte Athletic Park, Oakville",
      "region": "oakville",
      "organization": {
-      "id": "org_32cligtpf6ij",
+      "id": "org_v6hl3572qlgv",
       "name": "Covenant Cycling"
      },
      "url": "https://covenantcycling.example/news/youth-clinic",
-     "article_id": "art_aqw3tk74mqey"
+     "article_id": "art_fiws7uvp5cup"
     },
     {
-     "id": "evt_wtzsoctcfmac",
+     "id": "evt_oldcsalbr2qc",
      "title": "Redeemer 5K returns to the Toronto waterfront",
      "starts_at": "2026-12-19T13:00:00+00:00",
      "ends_at": "2026-12-19T16:00:00+00:00",
@@ -103,14 +103,14 @@ window.FILM_FACTS = {
      "place_name": "Sunnyside Park, Toronto",
      "region": "toronto",
      "organization": {
-      "id": "org_ktmghg2dkucs",
+      "id": "org_s2pa66w2heym",
       "name": "Redeemed Run Club"
      },
      "url": "https://redeemedrun.example/news/redeemer-5k",
-     "article_id": "art_g4ymwo36pctj"
+     "article_id": "art_phndzj2j4lgk"
     },
     {
-     "id": "evt_bhcs4piy6u5w",
+     "id": "evt_umeqqyevfual",
      "title": "Ride for Refuge: a 50 km charity challenge through Oakville",
      "starts_at": "2027-01-02T14:00:00+00:00",
      "ends_at": "2027-01-02T18:00:00+00:00",
@@ -118,11 +118,11 @@ window.FILM_FACTS = {
      "place_name": "Coronation Park, Oakville",
      "region": "oakville",
      "organization": {
-      "id": "org_32cligtpf6ij",
+      "id": "org_v6hl3572qlgv",
       "name": "Covenant Cycling"
      },
      "url": "https://covenantcycling.example/news/ride-for-refuge",
-     "article_id": "art_pz4c4thzxzpk"
+     "article_id": "art_jeatbw3uchf6"
     }
    ],
    "next_cursor": null
@@ -170,7 +170,7 @@ window.FILM_FACTS = {
   "allUpcoming": true
  },
  "fiveK": {
-  "id": "evt_wtzsoctcfmac",
+  "id": "evt_oldcsalbr2qc",
   "title": "Redeemer 5K returns to the Toronto waterfront",
   "starts_at": "2026-12-19T13:00:00+00:00",
   "ends_at": "2026-12-19T16:00:00+00:00",
@@ -178,14 +178,14 @@ window.FILM_FACTS = {
   "place_name": "Sunnyside Park, Toronto",
   "region": "toronto",
   "organization": {
-   "id": "org_ktmghg2dkucs",
+   "id": "org_s2pa66w2heym",
    "name": "Redeemed Run Club"
   },
   "url": "https://redeemedrun.example/news/redeemer-5k",
-  "article_id": "art_g4ymwo36pctj"
+  "article_id": "art_phndzj2j4lgk"
  },
  "fiveKArticle": {
-  "request": "GET /v1/articles/art_g4ymwo36pctj",
+  "request": "GET /v1/articles/art_phndzj2j4lgk",
   "status": 200,
   "title": "Redeemer 5K returns to the Toronto waterfront",
   "url": "https://redeemedrun.example/news/redeemer-5k"
@@ -200,7 +200,7 @@ window.FILM_FACTS = {
   "body": {
    "data": [
     {
-     "id": "org_32cligtpf6ij",
+     "id": "org_v6hl3572qlgv",
      "name": "Covenant Cycling",
      "kind": "other",
      "region": "oakville",
@@ -208,7 +208,7 @@ window.FILM_FACTS = {
      "article_count": 3
     },
     {
-     "id": "org_4zpuabarzfih",
+     "id": "org_tctzf7bddj3n",
      "name": "Faith & Fitness Weekly",
      "kind": "gym",
      "region": "global",
@@ -216,7 +216,7 @@ window.FILM_FACTS = {
      "article_count": 1
     },
     {
-     "id": "org_ktmghg2dkucs",
+     "id": "org_s2pa66w2heym",
      "name": "Redeemed Run Club",
      "kind": "club",
      "region": "toronto",
@@ -224,7 +224,7 @@ window.FILM_FACTS = {
      "article_count": 3
     },
     {
-     "id": "org_dld6gpumsmzo",
+     "id": "org_s5m2h6er7h5p",
      "name": "Shepherd's Table Kitchen",
      "kind": "other",
      "region": "markham",
@@ -232,7 +232,7 @@ window.FILM_FACTS = {
      "article_count": 2
     },
     {
-     "id": "org_47qd63rv4jp2",
+     "id": "org_pdqpznwasfrl",
      "name": "Temple Fit Studio",
      "kind": "gym",
      "region": "mississauga",
@@ -240,7 +240,7 @@ window.FILM_FACTS = {
      "article_count": 3
     },
     {
-     "id": "org_uvgqka5mofoe",
+     "id": "org_zvp456g7qvae",
      "name": "Toronto Church Sports Network",
      "kind": "church",
      "region": "toronto",
@@ -275,7 +275,7 @@ window.FILM_FACTS = {
    ]
   },
   {
-   "request": "GET /v1/events?org=org_32cligtpf6ij",
+   "request": "GET /v1/events?org=org_v6hl3572qlgv",
    "status": 200,
    "titles": [
     "Youth cycling clinic teaches road safety",
@@ -310,27 +310,27 @@ window.FILM_FACTS = {
      "Give a to that is not earlier than from."
     ]
    },
-   "trace_id": "e8dfc889e108acbc9f6cb0755535bc9f"
+   "trace_id": "1b88a9f30a03daa257be4fe956fa911e"
   }
  },
  "pastRow": [
-  "evt_k7tpn34mczhe",
+  "evt_rdqqqqjgofue",
   "Harvest fun run brings 60 church runners to High Park",
   "2026-11-25 09:00:00-05",
   "High Park, Toronto"
  ],
  "pastArticle": {
-  "id": "art_3mnzdudtzdyn",
+  "id": "art_sdnemb2dydcp",
   "title": "Harvest fun run brings 60 church runners to High Park"
  },
  "pastListed": false,
  "pastRead": {
-  "request": "GET /v1/events/evt_k7tpn34mczhe",
+  "request": "GET /v1/events/evt_rdqqqqjgofue",
   "status": 200,
   "starts_at": "2026-11-25T14:00:00+00:00",
   "title": "Harvest fun run brings 60 church runners to High Park",
   "place_name": "High Park, Toronto",
-  "article_id": "art_3mnzdudtzdyn"
+  "article_id": "art_sdnemb2dydcp"
  },
  "orgsBrief": [
   {
@@ -394,7 +394,7 @@ window.FILM_FACTS = {
   "body": {
    "data": [
     {
-     "id": "org_4zpuabarzfih",
+     "id": "org_tctzf7bddj3n",
      "name": "Faith & Fitness Weekly",
      "kind": "gym",
      "region": "global",
@@ -402,7 +402,7 @@ window.FILM_FACTS = {
      "article_count": 1
     },
     {
-     "id": "org_47qd63rv4jp2",
+     "id": "org_pdqpznwasfrl",
      "name": "Temple Fit Studio",
      "kind": "gym",
      "region": "mississauga",
@@ -426,7 +426,7 @@ window.FILM_FACTS = {
      "name": "Covenant Cycling",
      "kind": "rss",
      "organization": {
-      "id": "org_32cligtpf6ij",
+      "id": "org_v6hl3572qlgv",
       "name": "Covenant Cycling"
      },
      "region": "oakville"
@@ -435,7 +435,7 @@ window.FILM_FACTS = {
      "name": "Faith & Fitness Weekly",
      "kind": "rss",
      "organization": {
-      "id": "org_4zpuabarzfih",
+      "id": "org_tctzf7bddj3n",
       "name": "Faith & Fitness Weekly"
      },
      "region": "global"
@@ -444,7 +444,7 @@ window.FILM_FACTS = {
      "name": "Redeemed Run Club",
      "kind": "rss",
      "organization": {
-      "id": "org_ktmghg2dkucs",
+      "id": "org_s2pa66w2heym",
       "name": "Redeemed Run Club"
      },
      "region": "toronto"
@@ -453,7 +453,7 @@ window.FILM_FACTS = {
      "name": "Shepherd's Table Kitchen",
      "kind": "rss",
      "organization": {
-      "id": "org_dld6gpumsmzo",
+      "id": "org_s5m2h6er7h5p",
       "name": "Shepherd's Table Kitchen"
      },
      "region": "markham"
@@ -462,7 +462,7 @@ window.FILM_FACTS = {
      "name": "Temple Fit Studio",
      "kind": "rss",
      "organization": {
-      "id": "org_47qd63rv4jp2",
+      "id": "org_pdqpznwasfrl",
       "name": "Temple Fit Studio"
      },
      "region": "mississauga"
@@ -477,7 +477,7 @@ window.FILM_FACTS = {
      "name": "Toronto Church Sports Network",
      "kind": "rss",
      "organization": {
-      "id": "org_uvgqka5mofoe",
+      "id": "org_zvp456g7qvae",
       "name": "Toronto Church Sports Network"
      },
      "region": "toronto"
@@ -498,7 +498,7 @@ window.FILM_FACTS = {
   "hasQueryText": false
  },
  "narrow": {
-  "key": "kx_live_6Vak…",
+  "key": "kx_live_8f0J…",
   "scopes": [
    "articles:read"
   ],
@@ -638,7 +638,7 @@ window.FILM_FACTS = {
   }
  ],
  "panel": {
-  "id": "art_g4ymwo36pctj",
+  "id": "art_phndzj2j4lgk",
   "title": "Redeemer 5K returns to the Toronto waterfront",
   "terms": [
    "Organisation",
@@ -656,7 +656,7 @@ window.FILM_FACTS = {
    "Races & Challenges",
    "Toronto",
    "2h ago",
-   "Today, 8:38 AM",
+   "Today, 9:21 AM",
    "0.80",
    ""
   ]
@@ -671,13 +671,13 @@ window.FILM_FACTS = {
    "Actions"
   ],
   "rows": [
-   "Faith & Fitness Weekly RSS: faithfitnessweekly.example/rss Needs a look: 2 held for review Global 4 Today, 8:39 AM",
-   "Covenant Cycling RSS: covenantcycling.example/feed Healthy Oakville 3 Today, 8:39 AM",
-   "Redeemed Run Club RSS: redeemedrun.example/feed Healthy Toronto 5 Today, 8:39 AM",
-   "Shepherd's Table Kitchen RSS: shepherdstable.example/feed Healthy Markham 2 Today, 8:39 AM",
-   "Temple Fit Studio RSS: templefit.example/news/rss.xml Healthy Mississauga 4 Today, 8:39 AM",
+   "Faith & Fitness Weekly RSS: faithfitnessweekly.example/rss Needs a look: 2 held for review Global 4 Today, 9:22 AM",
+   "Covenant Cycling RSS: covenantcycling.example/feed Healthy Oakville 3 Today, 9:22 AM",
+   "Redeemed Run Club RSS: redeemedrun.example/feed Healthy Toronto 5 Today, 9:22 AM",
+   "Shepherd's Table Kitchen RSS: shepherdstable.example/feed Healthy Markham 2 Today, 9:22 AM",
+   "Temple Fit Studio RSS: templefit.example/news/rss.xml Healthy Mississauga 4 Today, 9:22 AM",
    "Toronto church fitness News query: \"church\" AND (fitness OR run) near:Toronto Healthy Greater Toronto Area 0 Not yet",
-   "Toronto Church Sports Network RSS: tcsn.example/feed Healthy Toronto 2 Today, 8:39 AM"
+   "Toronto Church Sports Network RSS: tcsn.example/feed Healthy Toronto 2 Today, 9:22 AM"
   ]
  }
 };

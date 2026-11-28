@@ -19,38 +19,44 @@ window.FILM_TIMING = {
   {
    "id": "fresh",
    "start": 10.3237,
+   "length": 10.3237,
+   "bars": 4
+  },
+  {
+   "id": "running",
+   "start": 20.6474,
    "length": 12.9046,
    "bars": 5
   },
   {
    "id": "clear",
-   "start": 23.2283,
-   "length": 12.9046,
-   "bars": 5
+   "start": 33.552,
+   "length": 10.3237,
+   "bars": 4
   },
   {
    "id": "card",
-   "start": 36.1329,
+   "start": 43.8757,
    "length": 12.9046,
    "bars": 5
   },
   {
    "id": "chart",
-   "start": 49.0375,
-   "length": 15.4855,
-   "bars": 6
+   "start": 56.7803,
+   "length": 10.3237,
+   "bars": 4
   },
   {
    "id": "latest",
-   "start": 64.5231,
+   "start": 67.104,
    "length": 10.3237,
    "bars": 4
   },
   {
    "id": "attention",
-   "start": 74.8468,
-   "length": 12.9046,
-   "bars": 5
+   "start": 77.4277,
+   "length": 10.3237,
+   "bars": 4
   },
   {
    "id": "widths",
@@ -86,73 +92,85 @@ window.FILM_TIMING = {
   },
   {
    "scene": "fresh",
-   "text": "Before the first run, the designed empty state should show. But a fresh install holds a seeded news query, so the lists show empty instead.",
-   "caption": "Before the first run, the designed empty state should show. But a fresh install holds a seeded news query, so the lists show empty instead.",
+   "text": "Before the first run, nothing has been collected yet. The seeded source is there, so it says: press Run now to start it.",
+   "caption": "Before the first run, nothing has been collected yet. The seeded source is there, so it says: press Run now to start it.",
    "start": 10.324,
-   "end": 18.648,
+   "end": 17.008,
    "speed": 1.0,
    "window": [
     10.324,
-    22.583
+    20.002
+   ]
+  },
+  {
+   "scene": "running",
+   "text": "During the first run, the card follows it: one of five sources checked, then four of five, with no reload. No run has finished yet.",
+   "caption": "During the first run, the card follows it: one of five sources checked, then four of five, with no reload. No run has finished yet.",
+   "start": 20.647,
+   "end": 28.594,
+   "speed": 1.0,
+   "window": [
+    20.647,
+    32.907
    ]
   },
   {
    "scene": "clear",
-   "text": "Five runs later, every source answered: all sources collected, five of five, and nothing needs attention.",
-   "caption": "Five runs later, every source answered: all sources collected, five of five, and nothing needs attention.",
-   "start": 23.228,
-   "end": 29.64,
+   "text": "Five runs later, every source answered: five of five, and nothing needs attention.",
+   "caption": "Five runs later, every source answered: five of five, and nothing needs attention.",
+   "start": 33.552,
+   "end": 38.264,
    "speed": 1.0,
    "window": [
-    23.228,
-    35.488
+    33.552,
+    43.23
    ]
   },
   {
    "scene": "card",
    "text": "Then three sites in trouble join. The last run: completed with three failing sources. Six new articles, six of nine sources, next run at noon.",
    "caption": "Then three sites in trouble join. The last run: completed with three failing sources. Six new articles, six of nine sources, next run at noon.",
-   "start": 36.133,
-   "end": 45.356,
+   "start": 43.876,
+   "end": 53.099,
    "speed": 1.0,
    "window": [
-    36.133,
-    48.392
+    43.876,
+    56.135
    ]
   },
   {
    "scene": "chart",
-   "text": "Below it, one bar for each run, oldest first: fourteen new, then two, five, one, three, and six for the run with problems, each labelled with its time and count.",
-   "caption": "Below it, one bar for each run, oldest first: fourteen new, then two, five, one, three, and six for the run with problems, each labelled with its time and count.",
-   "start": 49.038,
-   "end": 59.24,
+   "text": "One bar for each run, oldest first: fourteen new, then two, five, one, three, and six for the run with problems.",
+   "caption": "One bar for each run, oldest first: fourteen new, then two, five, one, three, and six for the run with problems.",
+   "start": 56.78,
+   "end": 63.972,
    "speed": 1.0,
    "window": [
-    49.038,
-    63.878
+    56.78,
+    66.459
    ]
   },
   {
    "scene": "latest",
    "text": "Latest articles: the seven newest of any status. The three held ones are marked Review.",
    "caption": "Latest articles: the seven newest of any status. The three held ones are marked Review.",
-   "start": 64.523,
-   "end": 69.766,
+   "start": 67.104,
+   "end": 72.347,
    "speed": 1.0,
    "window": [
-    64.523,
-    74.202
+    67.104,
+    76.782
    ]
   },
   {
    "scene": "attention",
-   "text": "Needs attention: four open. Errors come first: a feed that's gone, two sites that turn Keryx away, then the held stories.",
-   "caption": "Needs attention: four open. Errors come first: a feed that's gone, two sites that turn Keryx away, then the held stories.",
-   "start": 74.847,
-   "end": 82.703,
+   "text": "Needs attention: four open, errors first, then the held stories. The Runs link counts three failing sources.",
+   "caption": "Needs attention: four open, errors first, then the held stories. The Runs link counts three failing sources.",
+   "start": 77.428,
+   "end": 84.145,
    "speed": 1.0,
    "window": [
-    74.847,
+    77.428,
     87.106
    ]
   },
@@ -170,10 +188,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "proof",
-   "text": "What the tests prove: the run's own numbers, the newest fourteen runs, and errors before warnings.",
-   "caption": "What the tests prove: the run's own numbers, the newest fourteen runs, and errors before warnings.",
+   "text": "What the tests prove: the first run in progress, the card following it, and errors before warnings.",
+   "caption": "What the tests prove: the first run in progress, the card following it, and errors before warnings.",
    "start": 98.075,
-   "end": 103.6,
+   "end": 103.379,
    "speed": 1.0,
    "window": [
     98.075,
@@ -237,63 +255,68 @@ window.FILM_TIMING = {
   },
   {
    "start": 10.324,
-   "end": 15.089,
-   "text": "Before the first run, the designed empty state should show. But a fresh install"
+   "end": 15.042,
+   "text": "Before the first run, nothing has been collected yet. The seeded source is there, so"
   },
   {
-   "start": 15.089,
-   "end": 18.948,
-   "text": "holds a seeded news query, so the lists show empty instead."
+   "start": 15.042,
+   "end": 17.308,
+   "text": "it says: press Run now to start it."
   },
   {
-   "start": 23.228,
-   "end": 28.16,
-   "text": "Five runs later, every source answered: all sources collected, five of five, and"
+   "start": 20.647,
+   "end": 25.782,
+   "text": "During the first run, the card follows it: one of five sources checked, then four of"
   },
   {
-   "start": 28.16,
-   "end": 29.94,
-   "text": "nothing needs attention."
+   "start": 25.782,
+   "end": 28.894,
+   "text": "five, with no reload. No run has finished yet."
   },
   {
-   "start": 36.133,
-   "end": 41.104,
+   "start": 33.552,
+   "end": 38.564,
+   "text": "Five runs later, every source answered: five of five, and nothing needs attention."
+  },
+  {
+   "start": 43.876,
+   "end": 48.847,
    "text": "Then three sites in trouble join. The last run: completed with three failing"
   },
   {
-   "start": 41.104,
-   "end": 45.656,
+   "start": 48.847,
+   "end": 53.399,
    "text": "sources. Six new articles, six of nine sources, next run at noon."
   },
   {
-   "start": 49.038,
-   "end": 54.139,
-   "text": "Below it, one bar for each run, oldest first: fourteen new, then two, five, one,"
+   "start": 56.78,
+   "end": 62.028,
+   "text": "One bar for each run, oldest first: fourteen new, then two, five, one, three, and"
   },
   {
-   "start": 54.139,
-   "end": 59.54,
-   "text": "three, and six for the run with problems, each labelled with its time and count."
+   "start": 62.028,
+   "end": 64.272,
+   "text": "six for the run with problems."
   },
   {
-   "start": 64.523,
-   "end": 69.339,
+   "start": 67.104,
+   "end": 71.92,
    "text": "Latest articles: the seven newest of any status. The three held ones are marked"
   },
   {
-   "start": 69.339,
-   "end": 70.066,
+   "start": 71.92,
+   "end": 72.647,
    "text": "Review."
   },
   {
-   "start": 74.847,
-   "end": 80.15,
-   "text": "Needs attention: four open. Errors come first: a feed that's gone, two sites that"
+   "start": 77.428,
+   "end": 82.325,
+   "text": "Needs attention: four open, errors first, then the held stories. The Runs link"
   },
   {
-   "start": 80.15,
-   "end": 83.003,
-   "text": "turn Keryx away, then the held stories."
+   "start": 82.325,
+   "end": 84.445,
+   "text": "counts three failing sources."
   },
   {
    "start": 87.751,
@@ -302,12 +325,12 @@ window.FILM_TIMING = {
   },
   {
    "start": 98.075,
-   "end": 102.689,
-   "text": "What the tests prove: the run's own numbers, the newest fourteen runs, and errors"
+   "end": 102.513,
+   "text": "What the tests prove: the first run in progress, the card following it, and errors"
   },
   {
-   "start": 102.689,
-   "end": 103.9,
+   "start": 102.513,
+   "end": 103.679,
    "text": "before warnings."
   },
   {

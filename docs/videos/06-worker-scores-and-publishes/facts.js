@@ -34,7 +34,7 @@ window.FILM_FACTS = {
   "include_national": false
  },
  "run": {
-  "id": "run_ixta5hdj42xz",
+  "id": "run_n6qxaiwtyhiz",
   "outcome": "succeeded",
   "added": 14,
   "held": 2,
@@ -64,80 +64,42 @@ window.FILM_FACTS = {
  },
  "articles": [
   {
-   "title": "Casino night fundraisers: do they fit a wellness ministry?",
-   "organization": "Faith & Fitness Weekly",
-   "place": "Global",
+   "title": "Faith and food: a cooking program for newcomers",
+   "organization": "Shepherd's Table Kitchen",
+   "place": "Markham",
    "topics": [
-    "wellness"
-   ],
-   "counted": 1,
-   "excluded": [
-    "casino"
-   ],
-   "focus": [],
-   "geography": 0.2,
-   "byRule": 0.1,
-   "relevance": 0.1,
-   "status": "hidden",
-   "status_reason": "below_review_floor",
-   "threshold": 0.6,
-   "decided_by": "system"
-  },
-  {
-   "title": "A runner's devotional for race week",
-   "organization": "Faith & Fitness Weekly",
-   "place": "Global",
-   "topics": [
-    "fitness",
-    "running",
     "faith"
    ],
-   "counted": 3,
+   "counted": 1,
    "excluded": [],
-   "focus": [],
-   "geography": 0.2,
-   "byRule": 0.68,
-   "relevance": 0.68,
+   "focus": [
+    "Markham"
+   ],
+   "geography": 1,
+   "byRule": 0.6,
+   "relevance": 0.6,
    "status": "published",
    "status_reason": null,
    "threshold": 0.6,
    "decided_by": "system"
   },
   {
-   "title": "Why strength training belongs in your faith routine",
-   "organization": "Faith & Fitness Weekly",
-   "place": "Global",
+   "title": "Community kitchen serves 400 healthy meals a week",
+   "organization": "Shepherd's Table Kitchen",
+   "place": "Markham",
    "topics": [
-    "strength",
-    "faith"
+    "nutrition"
    ],
-   "counted": 2,
+   "counted": 1,
    "excluded": [],
-   "focus": [],
-   "geography": 0.2,
-   "byRule": 0.48,
-   "relevance": 0.48,
-   "status": "needs_review",
-   "status_reason": "below_publish_threshold",
-   "threshold": 0.6,
-   "decided_by": "system"
-  },
-  {
-   "title": "How one church built a wellness habit that lasts",
-   "organization": "Faith & Fitness Weekly",
-   "place": "Global",
-   "topics": [
-    "wellness",
-    "church"
+   "focus": [
+    "Markham"
    ],
-   "counted": 2,
-   "excluded": [],
-   "focus": [],
-   "geography": 0.2,
-   "byRule": 0.48,
-   "relevance": 0.48,
-   "status": "needs_review",
-   "status_reason": "below_publish_threshold",
+   "geography": 1,
+   "byRule": 0.6,
+   "relevance": 0.6,
+   "status": "published",
+   "status_reason": null,
    "threshold": 0.6,
    "decided_by": "system"
   },
@@ -224,42 +186,80 @@ window.FILM_FACTS = {
    "decided_by": "system"
   },
   {
-   "title": "Faith and food: a cooking program for newcomers",
-   "organization": "Shepherd's Table Kitchen",
-   "place": "Markham",
+   "title": "Casino night fundraisers: do they fit a wellness ministry?",
+   "organization": "Faith & Fitness Weekly",
+   "place": "Global",
    "topics": [
-    "faith"
+    "wellness"
    ],
    "counted": 1,
-   "excluded": [],
-   "focus": [
-    "Markham"
+   "excluded": [
+    "casino"
    ],
-   "geography": 1,
-   "byRule": 0.6,
-   "relevance": 0.6,
+   "focus": [],
+   "geography": 0.2,
+   "byRule": 0.1,
+   "relevance": 0.1,
+   "status": "hidden",
+   "status_reason": "below_review_floor",
+   "threshold": 0.6,
+   "decided_by": "system"
+  },
+  {
+   "title": "A runner's devotional for race week",
+   "organization": "Faith & Fitness Weekly",
+   "place": "Global",
+   "topics": [
+    "fitness",
+    "running",
+    "faith"
+   ],
+   "counted": 3,
+   "excluded": [],
+   "focus": [],
+   "geography": 0.2,
+   "byRule": 0.68,
+   "relevance": 0.68,
    "status": "published",
    "status_reason": null,
    "threshold": 0.6,
    "decided_by": "system"
   },
   {
-   "title": "Community kitchen serves 400 healthy meals a week",
-   "organization": "Shepherd's Table Kitchen",
-   "place": "Markham",
+   "title": "Why strength training belongs in your faith routine",
+   "organization": "Faith & Fitness Weekly",
+   "place": "Global",
    "topics": [
-    "nutrition"
+    "strength",
+    "faith"
    ],
-   "counted": 1,
+   "counted": 2,
    "excluded": [],
-   "focus": [
-    "Markham"
+   "focus": [],
+   "geography": 0.2,
+   "byRule": 0.48,
+   "relevance": 0.48,
+   "status": "needs_review",
+   "status_reason": "below_publish_threshold",
+   "threshold": 0.6,
+   "decided_by": "system"
+  },
+  {
+   "title": "How one church built a wellness habit that lasts",
+   "organization": "Faith & Fitness Weekly",
+   "place": "Global",
+   "topics": [
+    "wellness",
+    "church"
    ],
-   "geography": 1,
-   "byRule": 0.6,
-   "relevance": 0.6,
-   "status": "published",
-   "status_reason": null,
+   "counted": 2,
+   "excluded": [],
+   "focus": [],
+   "geography": 0.2,
+   "byRule": 0.48,
+   "relevance": 0.48,
+   "status": "needs_review",
+   "status_reason": "below_publish_threshold",
    "threshold": 0.6,
    "decided_by": "system"
   },
@@ -355,7 +355,7 @@ window.FILM_FACTS = {
  ],
  "description": "Everything Keryx has collected. Only published articles are served by the API.",
  "panel-review": {
-  "id": "art_tfv7lyje4rdu",
+  "id": "art_2hvn7lkbrodl",
   "status": "Needs review",
   "title": "Why strength training belongs in your faith routine",
   "relevance": "0.48",
@@ -363,7 +363,7 @@ window.FILM_FACTS = {
   "says": "Held because its relevance score is below the 0.60 publish threshold."
  },
  "panel-published": {
-  "id": "art_mdwnje3skp2a",
+  "id": "art_qioxpbapvbkm",
   "status": "Published",
   "title": "A runner's devotional for race week",
   "relevance": "0.68",
@@ -371,7 +371,7 @@ window.FILM_FACTS = {
   "says": null
  },
  "panel-hidden": {
-  "id": "art_jrls2tavt5gc",
+  "id": "art_ufiopo3gyao7",
   "status": "Hidden",
   "title": "Casino night fundraisers: do they fit a wellness ministry?",
   "relevance": "0.10",
@@ -381,6 +381,16 @@ window.FILM_FACTS = {
  "stage": {
   "name": "Done with warnings: Classify relevance",
   "detail": "9 relevant · 2 held for review · 3 off-topic"
+ },
+ "publish": {
+  "name": "Done: Publish to API",
+  "detail": "9 new articles available at /v1/articles",
+  "published": 9,
+  "publishedArticles": 9
+ },
+ "runsBadge": {
+  "count": 0,
+  "link": "Runs"
  },
  "issue": {
   "title": "Warning: Items held for review · Faith & Fitness Weekly",

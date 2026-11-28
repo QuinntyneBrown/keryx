@@ -146,10 +146,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "alive",
-   "text": "Signed in, the app is alive: no articles and no runs yet, and on Sources, the one seeded news query.",
-   "caption": "Signed in, the app is alive: no articles and no runs yet, and on Sources, the one seeded news query.",
+   "text": "Signed in, Overview says nothing has been collected yet, until the first run, on schedule or by Run now. Sources lists the seeded news query.",
+   "caption": "Signed in, Overview says nothing has been collected yet, until the first run, on schedule or by Run now. Sources lists the seeded news query.",
    "start": 72.266,
-   "end": 78.555,
+   "end": 81.371,
    "speed": 1.0,
    "window": [
     72.266,
@@ -282,13 +282,13 @@ window.FILM_TIMING = {
   },
   {
    "start": 72.266,
-   "end": 77.412,
-   "text": "Signed in, the app is alive: no articles and no runs yet, and on Sources, the one"
+   "end": 77.469,
+   "text": "Signed in, Overview says nothing has been collected yet, until the first run, on"
   },
   {
-   "start": 77.412,
-   "end": 78.855,
-   "text": "seeded news query."
+   "start": 77.469,
+   "end": 81.671,
+   "text": "schedule or by Run now. Sources lists the seeded news query."
   },
   {
    "start": 85.17,

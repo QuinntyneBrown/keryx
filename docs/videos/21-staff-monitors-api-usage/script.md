@@ -20,7 +20,7 @@ The API counts in memory and saves once a minute. Right after the traffic, the s
 
 ## counted
 
-Now the tiles read three hundred and thirty requests in twenty-four hours, a p ninety-five of thirty-one milliseconds, and no errors: the numbers the API serves.
+Now the tiles read three hundred and thirty requests in twenty-four hours, a p ninety-five of ten milliseconds, and no errors: the numbers the API serves.
 
 ## products
 

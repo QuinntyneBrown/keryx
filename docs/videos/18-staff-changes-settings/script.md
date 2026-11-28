@@ -20,7 +20,7 @@ A timeout of zero, and an address with no domain: nothing is sent.
 
 ## saved
 
-Save changes: one request, and the bar confirms every three hours, next at nine. Runs, opened from that bar, still said six hours, until the page was reloaded.
+Save changes: one request, and the bar confirms every three hours, next at twelve. View runs, in the same visit, already reads every three hours.
 
 ## effect
 
@@ -36,7 +36,7 @@ On a phone, each section's description stacks above its fields.
 
 ## proof
 
-What the tests prove: the new schedule is served, and a stale save overwrites nothing.
+What the tests prove: the new schedule is read at once, and a stale save overwrites nothing.
 
 ## close
 

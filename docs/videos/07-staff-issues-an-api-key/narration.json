@@ -17,7 +17,7 @@
     { "id": "created", "bars": 5, "lines": ["Christian Fitness gets articles and events. The whole key appears this once, with Copy beside it."] },
     { "id": "stored", "bars": 6, "lines": ["Reload, and it's gone. The list shows its first twelve characters; the database keeps those and a hash, and no column holds the key."] },
     { "id": "calls", "bars": 7, "lines": ["Sent as a bearer token, the key reads two articles. The same name twice is refused. A second key, for articles only, asks for events: four oh three, insufficient scope."] },
-    { "id": "revoke", "bars": 7, "lines": ["Revoke asks first, and says it can't be undone. Confirmed, the row is marked revoked. The key's very next request gets four oh one, and so does a request with no key."] },
+    { "id": "revoke", "bars": 7, "lines": ["Revoke asks first: Christian Fitness made three requests in the last day, and it can't be undone. Confirmed, the row reads revoked. Its very next request gets four oh one, as does one with no key."] },
     { "id": "widths", "bars": 4, "lines": ["On a phone, each row keeps its key's first characters."] },
     { "id": "proof", "bars": 4, "lines": ["What the tests prove: shown once, stored as a hash, refused when revoked."] },
     { "id": "close", "bars": 14, "lines": [

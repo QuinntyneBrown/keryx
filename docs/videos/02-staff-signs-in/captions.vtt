@@ -27,11 +27,11 @@ Daniel Reyes is not on the list. The API answers four oh three, not staff, and t
 00:01:07.420 --> 00:01:10.660
 app shows Access denied, with no navigation.
 
-00:01:14.847 --> 00:01:20.055
-Sign out is in Settings, under Account. It ends the session on the server, and the
+00:01:14.847 --> 00:01:20.173
+Sign out, in Settings under Account, ends the session on the server. The admin API
 
-00:01:20.055 --> 00:01:22.642
-admin API answers four oh one again.
+00:01:20.173 --> 00:01:23.720
+answers four oh one, and Back shows plain Sign in.
 
 00:01:27.751 --> 00:01:32.373
 From a phone to a desktop, Sign in is the same card, its button in reach.

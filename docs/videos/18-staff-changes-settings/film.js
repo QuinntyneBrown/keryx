@@ -68,16 +68,15 @@ Film.scene('invalid', (S) => {
 
 Film.scene('saved', (S) => `
   <div class="fill field--volt">
-  ${title(S, 'L2-071 AC4 · L2-005 AC3', 'Saved once,', 'read by Runs.', 110, 150, 760)}
+  ${title(S, 'L2-071 AC4, AC9 · L2-005 AC3', 'Saved once,', 'read by Runs.', 110, 150, 760)}
   ${terminal(S, 'the settings, before → after', [
     ...(facts.changed ?? []).map((k) => [`${key(k.padEnd(18))}${dim(show(before[k], 'before'))} → ${ok(show(after[k], 'after'))}`]),
     [`${key('version'.padEnd(18))}${facts.versionChanged ? ok('new') : warn('same')}`],
   ], onBeat(S, part('saved', 0, 0.05)), `${at(940, 130, 840)};font-size:22px`, { every: S.BEAT * 0.5 })}
-  ${closeup('saved-bar', `${at(110, 450, 1100)};${BAR}`, pop(S, onBeat(S, part('saved', 0, 0.12)), { tilt: -1 }))}
-  ${closeup('runs-header-stale', `${at(110, 610, 1000)};${HEADER}`, pop(S, onBeat(S, part('saved', 0, 0.55)), { tilt: 1 }))}
-  ${pill(S, onBeat(S, part('saved', 0, 0.6)), 'from View runs, same visit', 'warn', `${at(1160, 680, 0)};width:auto`)}
-  ${closeup('runs-header-after', `${at(110, 820, 1000)};${HEADER}`, pop(S, onBeat(S, part('saved', 0, 0.9)), { tilt: -1 }))}
-  ${pill(S, onBeat(S, part('saved', 0, 0.92)), 'after a reload', 'ok', `${at(1160, 890, 0)};width:auto`)}
+  ${closeup('saved-bar', `${at(110, 460, 1100)};${BAR}`, pop(S, onBeat(S, part('saved', 0, 0.12)), { tilt: -1 }))}
+  ${closeup('runs-header-after', `${at(110, 620, 1000)};${HEADER}`, pop(S, onBeat(S, part('saved', 0, 0.55)), { tilt: 1 }))}
+  ${pill(S, onBeat(S, part('saved', 0, 0.62)), `from View runs, ${facts.sameVisit ? 'same visit, no reload' : 'page reloaded'}`, facts.sameVisit ? 'ok' : 'warn', `${at(110, 840, 0)};width:auto`)}
+  ${pill(S, onBeat(S, part('saved', 0, 0.7)), `${facts.scheduleReads ?? ''} schedule request after the save`, 'plain', `${at(110, 910, 0)};width:auto`)}
   </div>`);
 
 // ── Act 2: what they change, and what keeps them safe ────────────────────────────────────────
@@ -117,13 +116,13 @@ Film.scene('proof', (S) => `
   <div class="fill field--ink" ${zoomIn(S)}><div class="grid-lines"></div>
   ${terminal(S, 'every check, on this machine', [
     prompt('dotnet test'),
-    [`  ${ok('1007 passed')}`],
+    [`  ${ok('1031 passed')}`],
     prompt('npm test'),
-    [`  ${ok('616 passed')}`],
+    [`  ${ok('617 passed')}`],
   ], 0.1, `${at(80, 250, 620)};font-size:22px`, { every: S.BEAT * 0.5 })}
   ${title(S, 'What the tests prove', 'Saved, served,', 'never overwritten.', 780, 110, 1000)}
   <div style="${at(780, 470, 1040)}">
-    ${fact(S, 1, onBeat(S, part('proof', 0, 0.25)), 'A saved interval of 3 hours is the schedule the API serves next')}
+    ${fact(S, 1, onBeat(S, part('proof', 0, 0.25)), 'After a save to 3 hours, Runs reads every 3 hours without a reload')}
     ${fact(S, 2, onBeat(S, part('proof', 0, 0.5)), 'A save from an old version: 409 settings_changed, nothing overwritten')}
     ${fact(S, 3, onBeat(S, part('proof', 0, 0.75)), 'Each value out of range: 400 validation_failed, naming that field alone')}
   </div>

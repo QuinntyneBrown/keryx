@@ -7,11 +7,11 @@ window.FILM_FACTS = {
   "alert_email": "miriam.okafor@keryx.example"
  },
  "run": {
-  "id": "run_cknk5yaivoln",
+  "id": "run_kpyc3tnykgp6",
   "outcome": "completed_with_issues",
   "trigger": "manual",
-  "started_at": "2026-11-28T13:45:16.768662+00:00",
-  "finished_at": "2026-11-28T13:45:30.445591+00:00",
+  "started_at": "2026-11-28T14:31:55.39472+00:00",
+  "finished_at": "2026-11-28T14:32:09.416552+00:00",
   "added": 18,
   "updated": 0,
   "unchanged": 0,
@@ -20,8 +20,8 @@ window.FILM_FACTS = {
   "sources_total": 9
  },
  "client": {
-  "id": "cli_qz2xk4hgz7bk",
-  "prefix": "kx_live_hmVk…"
+  "id": "cli_meeowqfkbn2m",
+  "prefix": "kx_live_3Ywq…"
  },
  "requests": [
   {
@@ -31,7 +31,7 @@ window.FILM_FACTS = {
    "count": 2
   },
   {
-   "request": "GET /v1/articles/art_r2twlkdakbof",
+   "request": "GET /v1/articles/art_hqpiq7nvkjrd",
    "key": true,
    "status": 200
   },
@@ -46,13 +46,13 @@ window.FILM_FACTS = {
    "key": false,
    "status": 401,
    "code": "invalid_api_key",
-   "trace_id": "efab15599ee8d289affafa3f5801e362"
+   "trace_id": "844687f7a459d8461e437b2f4a9b374d"
   }
  ],
  "screen": {
-  "heading": "Today, 8:45 AM",
+  "heading": "Today, 9:31 AM",
   "badge": "Completed with issues",
-  "meta": "run_cknk5yaivoln · Manual · took 0m 13s"
+  "meta": "run_kpyc3tnykgp6 · Manual · took 0m 14s"
  },
  "tiles": [
   [
@@ -73,7 +73,7 @@ window.FILM_FACTS = {
   ]
  ],
  "trace": {
-  "traceId": "33436335305eabd10ba4d7b38cf4fa9a",
+  "traceId": "9196791483a53ad7e173d6e6384ef387",
   "service": "keryx-worker",
   "scope": "Keryx.Runs",
   "spans": [
@@ -81,12 +81,12 @@ window.FILM_FACTS = {
     "name": "collection.run",
     "kind": "internal",
     "depth": 0,
-    "spanId": "fbe1e7ff97e64ae9",
+    "spanId": "e6e1f3a0e49353a8",
     "parent": null,
     "startMs": 0,
-    "durationMs": 4624.2,
+    "durationMs": 6162.6,
     "attributes": {
-     "keryx.run.id": "run_cknk5yaivoln"
+     "keryx.run.id": "run_kpyc3tnykgp6"
     },
     "host": null
    },
@@ -94,10 +94,10 @@ window.FILM_FACTS = {
     "name": "collection.fetch",
     "kind": "internal",
     "depth": 1,
-    "spanId": "f96b0c15b5551bf8",
+    "spanId": "896cbca9aabeaf33",
     "parent": "collection.run",
-    "startMs": 606,
-    "durationMs": 3158.8,
+    "startMs": 681,
+    "durationMs": 4123.3,
     "attributes": {
      "keryx.stage": "fetch"
     },
@@ -107,10 +107,10 @@ window.FILM_FACTS = {
     "name": "collection.parse",
     "kind": "internal",
     "depth": 1,
-    "spanId": "627697d0770c7614",
+    "spanId": "a07143fcdc19a277",
     "parent": "collection.run",
-    "startMs": 606,
-    "durationMs": 3158.8,
+    "startMs": 681,
+    "durationMs": 4123.3,
     "attributes": {
      "keryx.stage": "parse"
     },
@@ -120,10 +120,10 @@ window.FILM_FACTS = {
     "name": "collection.classify",
     "kind": "internal",
     "depth": 1,
-    "spanId": "54ecd27593d5c6c5",
+    "spanId": "402123b4bf3e8acb",
     "parent": "collection.run",
-    "startMs": 606,
-    "durationMs": 3158.8,
+    "startMs": 681,
+    "durationMs": 4123.3,
     "attributes": {
      "keryx.stage": "classify"
     },
@@ -133,10 +133,10 @@ window.FILM_FACTS = {
     "name": "collection.deduplicate",
     "kind": "internal",
     "depth": 1,
-    "spanId": "4bd4b8b57803dcee",
+    "spanId": "bcb6edc88da16ca5",
     "parent": "collection.run",
-    "startMs": 606,
-    "durationMs": 3158.8,
+    "startMs": 681,
+    "durationMs": 4123.3,
     "attributes": {
      "keryx.stage": "deduplicate"
     },
@@ -146,10 +146,10 @@ window.FILM_FACTS = {
     "name": "collection.store",
     "kind": "internal",
     "depth": 1,
-    "spanId": "a4fa0ecef88ddf3a",
+    "spanId": "78e219f1509af148",
     "parent": "collection.run",
-    "startMs": 606,
-    "durationMs": 3158.8,
+    "startMs": 681,
+    "durationMs": 4123.3,
     "attributes": {
      "keryx.stage": "store"
     },
@@ -159,12 +159,12 @@ window.FILM_FACTS = {
     "name": "source.fetch",
     "kind": "client",
     "depth": 2,
-    "spanId": "8ee01fc8405e4273",
+    "spanId": "6f4e0326edd32f9e",
     "parent": "collection.fetch",
-    "startMs": 612,
-    "durationMs": 136.3,
+    "startMs": 686,
+    "durationMs": 1075.5,
     "attributes": {
-     "keryx.source.id": "src_kby42grtbe4d"
+     "keryx.source.id": "src_aw6m6ekmpaam"
     },
     "host": "redeemedrun.example"
    },
@@ -172,51 +172,12 @@ window.FILM_FACTS = {
     "name": "source.fetch",
     "kind": "client",
     "depth": 2,
-    "spanId": "b40e1697d238f5df",
+    "spanId": "a3a1b4d1467cbb52",
     "parent": "collection.fetch",
-    "startMs": 613,
-    "durationMs": 122.7,
+    "startMs": 688,
+    "durationMs": 1073.7,
     "attributes": {
-     "keryx.source.id": "src_h7pjmrfnnfhk"
-    },
-    "host": "stbrendans.example"
-   },
-   {
-    "name": "source.fetch",
-    "kind": "client",
-    "depth": 2,
-    "spanId": "61ac0d793e014c13",
-    "parent": "collection.fetch",
-    "startMs": 613,
-    "durationMs": 123.1,
-    "attributes": {
-     "keryx.source.id": "src_5y5xoho7crzo"
-    },
-    "host": "shepherdstable.example"
-   },
-   {
-    "name": "source.fetch",
-    "kind": "client",
-    "depth": 2,
-    "spanId": "6f9bb763541e0432",
-    "parent": "collection.fetch",
-    "startMs": 613,
-    "durationMs": 123.1,
-    "attributes": {
-     "keryx.source.id": "src_6xmd2tokimql"
-    },
-    "host": "faithfitnessweekly.example"
-   },
-   {
-    "name": "source.fetch",
-    "kind": "client",
-    "depth": 2,
-    "spanId": "428d8fd991588056",
-    "parent": "collection.fetch",
-    "startMs": 613,
-    "durationMs": 123.3,
-    "attributes": {
-     "keryx.source.id": "src_lrc6wgavppfm"
+     "keryx.source.id": "src_slywollj7ewm"
     },
     "host": "templefit.example"
    },
@@ -224,25 +185,25 @@ window.FILM_FACTS = {
     "name": "source.fetch",
     "kind": "client",
     "depth": 2,
-    "spanId": "781b4e947a8e5d84",
+    "spanId": "78b72de3dd2b199a",
     "parent": "collection.fetch",
-    "startMs": 613,
-    "durationMs": 135.3,
+    "startMs": 688,
+    "durationMs": 1073.4,
     "attributes": {
-     "keryx.source.id": "src_wjeukf6vmlch"
+     "keryx.source.id": "src_4ckdrvalofid"
     },
-    "host": "tcsn.example"
+    "host": "shepherdstable.example"
    },
    {
     "name": "source.fetch",
     "kind": "client",
     "depth": 2,
-    "spanId": "7c519c28a793ad77",
+    "spanId": "9f8fc0c21ca0853c",
     "parent": "collection.fetch",
-    "startMs": 613,
-    "durationMs": 135.7,
+    "startMs": 688,
+    "durationMs": 1073.7,
     "attributes": {
-     "keryx.source.id": "src_ksnqmf6b5fj3"
+     "keryx.source.id": "src_we56nmfronxp"
     },
     "host": "covenantcycling.example"
    },
@@ -250,12 +211,51 @@ window.FILM_FACTS = {
     "name": "source.fetch",
     "kind": "client",
     "depth": 2,
-    "spanId": "af7b4fa059569f0c",
+    "spanId": "086f5d46970dbd8f",
     "parent": "collection.fetch",
-    "startMs": 624,
-    "durationMs": 3125,
+    "startMs": 689,
+    "durationMs": 1073.4,
     "attributes": {
-     "keryx.source.id": "src_ynbodqktqqk3"
+     "keryx.source.id": "src_4ti3gqel6qn4"
+    },
+    "host": "faithfitnessweekly.example"
+   },
+   {
+    "name": "source.fetch",
+    "kind": "client",
+    "depth": 2,
+    "spanId": "f1eef2a818f5ce25",
+    "parent": "collection.fetch",
+    "startMs": 689,
+    "durationMs": 1072.3,
+    "attributes": {
+     "keryx.source.id": "src_qjfzq2lidunw"
+    },
+    "host": "tcsn.example"
+   },
+   {
+    "name": "source.fetch",
+    "kind": "client",
+    "depth": 2,
+    "spanId": "587e833097aa10ff",
+    "parent": "collection.fetch",
+    "startMs": 690,
+    "durationMs": 1071.6,
+    "attributes": {
+     "keryx.source.id": "src_jalnb6zpv3nh"
+    },
+    "host": "stbrendans.example"
+   },
+   {
+    "name": "source.fetch",
+    "kind": "client",
+    "depth": 2,
+    "spanId": "9d26bcceb807d38a",
+    "parent": "collection.fetch",
+    "startMs": 690,
+    "durationMs": 4086.8,
+    "attributes": {
+     "keryx.source.id": "src_jrzxq5tph3px"
     },
     "host": "harvesthoops.example"
    },
@@ -263,12 +263,12 @@ window.FILM_FACTS = {
     "name": "source.fetch",
     "kind": "client",
     "depth": 2,
-    "spanId": "4d63bf248ffbb426",
+    "spanId": "a98c6bb8835e8142",
     "parent": "collection.fetch",
-    "startMs": 750,
-    "durationMs": 15.2,
+    "startMs": 1769,
+    "durationMs": 1002.6,
     "attributes": {
-     "keryx.source.id": "src_aph6upvcm3f3"
+     "keryx.source.id": "src_jjnr6jbs6ll3"
     },
     "host": "lakeshorewellness.example"
    },
@@ -276,10 +276,10 @@ window.FILM_FACTS = {
     "name": "collection.publish",
     "kind": "internal",
     "depth": 1,
-    "spanId": "f8547fe6cfeb069e",
+    "spanId": "b5c5897768cb9b62",
     "parent": "collection.run",
-    "startMs": 3772,
-    "durationMs": 722.1,
+    "startMs": 4816,
+    "durationMs": 904.3,
     "attributes": {
      "keryx.stage": "publish"
     },
@@ -299,7 +299,7 @@ window.FILM_FACTS = {
      "attributes": {
       "aspnetcore.memory_pool.owner": "kestrel"
      },
-     "value": 40960
+     "value": 28672
     }
    ]
   },
@@ -314,7 +314,7 @@ window.FILM_FACTS = {
      "attributes": {
       "aspnetcore.memory_pool.owner": "kestrel"
      },
-     "value": 57344
+     "value": 45056
     }
    ]
   },
@@ -329,7 +329,7 @@ window.FILM_FACTS = {
      "attributes": {
       "aspnetcore.memory_pool.owner": "kestrel"
      },
-     "value": 839680
+     "value": 843776
     }
    ]
   },
@@ -347,7 +347,7 @@ window.FILM_FACTS = {
       "server.address": "::1",
       "server.port": 5225
      },
-     "value": 2
+     "value": 0
     },
     {
      "attributes": {
@@ -356,7 +356,7 @@ window.FILM_FACTS = {
       "server.address": "127.0.0.1",
       "server.port": 5225
      },
-     "value": 2
+     "value": 1
     }
    ]
   },
@@ -433,7 +433,7 @@ window.FILM_FACTS = {
       "url.scheme": "http"
      },
      "count": 1,
-     "sum": 1.6847314
+     "sum": 2.585429
     },
     {
      "attributes": {
@@ -444,7 +444,7 @@ window.FILM_FACTS = {
       "url.scheme": "http"
      },
      "count": 1,
-     "sum": 0.0844212
+     "sum": 0.2697985
     },
     {
      "attributes": {
@@ -454,7 +454,7 @@ window.FILM_FACTS = {
       "url.scheme": "http"
      },
      "count": 1,
-     "sum": 1.0849776
+     "sum": 1.3503506
     },
     {
      "attributes": {
@@ -465,7 +465,7 @@ window.FILM_FACTS = {
       "url.scheme": "http"
      },
      "count": 2,
-     "sum": 0.1873021
+     "sum": 0.1998631
     },
     {
      "attributes": {
@@ -476,18 +476,7 @@ window.FILM_FACTS = {
       "url.scheme": "http"
      },
      "count": 1,
-     "sum": 0.0864633
-    },
-    {
-     "attributes": {
-      "http.request.method": "GET",
-      "http.response.status_code": 200,
-      "http.route": "/admin/v1/auth/antiforgery",
-      "network.protocol.version": "1.1",
-      "url.scheme": "http"
-     },
-     "count": 13,
-     "sum": 0.1280093
+     "sum": 0.0789176
     },
     {
      "attributes": {
@@ -498,7 +487,18 @@ window.FILM_FACTS = {
       "url.scheme": "http"
      },
      "count": 2,
-     "sum": 0.3255163
+     "sum": 0.2484786
+    },
+    {
+     "attributes": {
+      "http.request.method": "GET",
+      "http.response.status_code": 200,
+      "http.route": "/admin/v1/auth/antiforgery",
+      "network.protocol.version": "1.1",
+      "url.scheme": "http"
+     },
+     "count": 13,
+     "sum": 0.1814062
     },
     {
      "attributes": {
@@ -509,7 +509,7 @@ window.FILM_FACTS = {
       "url.scheme": "http"
      },
      "count": 2,
-     "sum": 0.5498236999999999
+     "sum": 0.3386301
     },
     {
      "attributes": {
@@ -520,7 +520,7 @@ window.FILM_FACTS = {
       "url.scheme": "http"
      },
      "count": 1,
-     "sum": 0.2652753
+     "sum": 0.3578231
     },
     {
      "attributes": {
@@ -531,7 +531,7 @@ window.FILM_FACTS = {
       "url.scheme": "http"
      },
      "count": 9,
-     "sum": 0.36000270000000006
+     "sum": 0.3306799
     },
     {
      "attributes": {
@@ -542,7 +542,7 @@ window.FILM_FACTS = {
       "url.scheme": "http"
      },
      "count": 1,
-     "sum": 0.1130265
+     "sum": 0.2475415
     },
     {
      "attributes": {
@@ -552,8 +552,8 @@ window.FILM_FACTS = {
       "network.protocol.version": "1.1",
       "url.scheme": "http"
      },
-     "count": 28,
-     "sum": 0.6971623
+     "count": 26,
+     "sum": 1.4446021
     },
     {
      "attributes": {
@@ -564,43 +564,43 @@ window.FILM_FACTS = {
       "url.scheme": "http"
      },
      "count": 1,
-     "sum": 0.1113955
+     "sum": 0.0636065
     },
     {
      "attributes": {
       "http.request.method": "GET",
       "http.response.status_code": 200,
       "http.route": "v1/articles",
-      "keryx.client.id": "cli_qz2xk4hgz7bk",
+      "keryx.client.id": "cli_meeowqfkbn2m",
       "network.protocol.version": "1.1",
       "url.scheme": "http"
      },
      "count": 1,
-     "sum": 0.0721297
+     "sum": 0.0535217
     },
     {
      "attributes": {
       "http.request.method": "GET",
       "http.response.status_code": 200,
       "http.route": "v1/articles/{id}",
-      "keryx.client.id": "cli_qz2xk4hgz7bk",
+      "keryx.client.id": "cli_meeowqfkbn2m",
       "network.protocol.version": "1.1",
       "url.scheme": "http"
      },
      "count": 1,
-     "sum": 0.052916
+     "sum": 0.1222818
     },
     {
      "attributes": {
       "http.request.method": "GET",
       "http.response.status_code": 404,
       "http.route": "v1/articles/{id}",
-      "keryx.client.id": "cli_qz2xk4hgz7bk",
+      "keryx.client.id": "cli_meeowqfkbn2m",
       "network.protocol.version": "1.1",
       "url.scheme": "http"
      },
      "count": 1,
-     "sum": 0.0452377
+     "sum": 0.0260241
     },
     {
      "attributes": {
@@ -611,7 +611,7 @@ window.FILM_FACTS = {
       "url.scheme": "http"
      },
      "count": 1,
-     "sum": 0.0064428
+     "sum": 0.0141031
     }
    ]
   },
@@ -656,17 +656,17 @@ window.FILM_FACTS = {
      "attributes": {
       "aspnetcore.routing.is_fallback": false,
       "aspnetcore.routing.match_status": "success",
-      "http.route": "admin/v1/runs"
+      "http.route": "admin/v1/overview/schedule"
      },
-     "value": 3
+     "value": 2
     },
     {
      "attributes": {
       "aspnetcore.routing.is_fallback": false,
       "aspnetcore.routing.match_status": "success",
-      "http.route": "admin/v1/overview/schedule"
+      "http.route": "admin/v1/runs"
      },
-     "value": 2
+     "value": 3
     },
     {
      "attributes": {
@@ -698,7 +698,7 @@ window.FILM_FACTS = {
       "aspnetcore.routing.match_status": "success",
       "http.route": "admin/v1/runs/{id}"
      },
-     "value": 28
+     "value": 26
     },
     {
      "attributes": {
@@ -739,15 +739,15 @@ window.FILM_FACTS = {
       "aspnetcore.authentication.scheme": "Cookies"
      },
      "count": 6,
-     "sum": 0.0026844999999999994
+     "sum": 0.0030334
     },
     {
      "attributes": {
       "aspnetcore.authentication.result": "success",
       "aspnetcore.authentication.scheme": "Cookies"
      },
-     "count": 107,
-     "sum": 0.6515964000000004
+     "count": 103,
+     "sum": 0.6928430000000001
     },
     {
      "attributes": {
@@ -755,7 +755,7 @@ window.FILM_FACTS = {
       "aspnetcore.authentication.scheme": "ApiKey"
      },
      "count": 6,
-     "sum": 0.0217522
+     "sum": 0.0282653
     },
     {
      "attributes": {
@@ -763,7 +763,40 @@ window.FILM_FACTS = {
       "aspnetcore.authentication.scheme": "ApiKey"
      },
      "count": 2,
-     "sum": 0.0000159
+     "sum": 0.000013899999999999999
+    }
+   ]
+  },
+  {
+   "service": "keryx-api",
+   "scope": "Microsoft.AspNetCore.Server.Kestrel",
+   "name": "kestrel.connection.duration",
+   "unit": "s",
+   "kind": "histogram",
+   "points": [
+    {
+     "attributes": {
+      "network.protocol.name": "http",
+      "network.protocol.version": "1.1",
+      "network.transport": "tcp",
+      "network.type": "ipv6",
+      "server.address": "::1",
+      "server.port": 5225
+     },
+     "count": 2,
+     "sum": 10.9115782
+    },
+    {
+     "attributes": {
+      "network.protocol.name": "http",
+      "network.protocol.version": "1.1",
+      "network.transport": "tcp",
+      "network.type": "ipv4",
+      "server.address": "127.0.0.1",
+      "server.port": 5225
+     },
+     "count": 3,
+     "sum": 33.5759229
     }
    ]
   },
@@ -785,39 +818,6 @@ window.FILM_FACTS = {
       "aspnetcore.authentication.scheme": "ApiKey"
      },
      "value": 1
-    }
-   ]
-  },
-  {
-   "service": "keryx-api",
-   "scope": "Microsoft.AspNetCore.Server.Kestrel",
-   "name": "kestrel.connection.duration",
-   "unit": "s",
-   "kind": "histogram",
-   "points": [
-    {
-     "attributes": {
-      "network.protocol.name": "http",
-      "network.protocol.version": "1.1",
-      "network.transport": "tcp",
-      "network.type": "ipv6",
-      "server.address": "::1",
-      "server.port": 5225
-     },
-     "count": 1,
-     "sum": 5.7341685
-    },
-    {
-     "attributes": {
-      "network.protocol.name": "http",
-      "network.protocol.version": "1.1",
-      "network.transport": "tcp",
-      "network.type": "ipv4",
-      "server.address": "127.0.0.1",
-      "server.port": 5225
-     },
-     "count": 2,
-     "sum": 12.2865517
     }
    ]
   },
@@ -848,7 +848,7 @@ window.FILM_FACTS = {
       "aspnetcore.authorization.result": "success",
       "aspnetcore.user.is_authenticated": true
      },
-     "value": 63
+     "value": 61
     },
     {
      "attributes": {
@@ -868,122 +868,66 @@ window.FILM_FACTS = {
    "points": [
     {
      "attributes": {
-      "keryx.source.id": "src_h7pjmrfnnfhk"
+      "keryx.source.id": "src_jalnb6zpv3nh"
      },
      "count": 1,
-     "sum": 0.1245224
+     "sum": 1.072791
     },
     {
      "attributes": {
-      "keryx.source.id": "src_lrc6wgavppfm"
+      "keryx.source.id": "src_4ckdrvalofid"
      },
      "count": 1,
-     "sum": 0.1248346
+     "sum": 1.0750567
     },
     {
      "attributes": {
-      "keryx.source.id": "src_5y5xoho7crzo"
+      "keryx.source.id": "src_aw6m6ekmpaam"
      },
      "count": 1,
-     "sum": 0.1246305
+     "sum": 1.0773452
     },
     {
      "attributes": {
-      "keryx.source.id": "src_wjeukf6vmlch"
+      "keryx.source.id": "src_we56nmfronxp"
      },
      "count": 1,
-     "sum": 0.1353186
+     "sum": 1.0756502
     },
     {
      "attributes": {
-      "keryx.source.id": "src_kby42grtbe4d"
+      "keryx.source.id": "src_4ti3gqel6qn4"
      },
      "count": 1,
-     "sum": 0.1363754
+     "sum": 1.0747455
     },
     {
      "attributes": {
-      "keryx.source.id": "src_ksnqmf6b5fj3"
+      "keryx.source.id": "src_qjfzq2lidunw"
      },
      "count": 1,
-     "sum": 0.1357007
+     "sum": 1.0744469
     },
     {
      "attributes": {
-      "keryx.source.id": "src_6xmd2tokimql"
+      "keryx.source.id": "src_slywollj7ewm"
      },
      "count": 1,
-     "sum": 0.1246226
+     "sum": 1.0751228
     },
     {
      "attributes": {
-      "keryx.source.id": "src_aph6upvcm3f3"
+      "keryx.source.id": "src_jjnr6jbs6ll3"
      },
      "count": 1,
-     "sum": 0.0152547
+     "sum": 1.0026436
     },
     {
      "attributes": {
-      "keryx.source.id": "src_ynbodqktqqk3"
+      "keryx.source.id": "src_jrzxq5tph3px"
      },
      "count": 1,
-     "sum": 3.1251025
-    }
-   ]
-  },
-  {
-   "service": "keryx-worker",
-   "scope": "Keryx.Runs",
-   "name": "keryx.run.duration",
-   "unit": "s",
-   "kind": "histogram",
-   "points": [
-    {
-     "attributes": {
-      "keryx.run.outcome": "completed_with_issues"
-     },
-     "count": 1,
-     "sum": 13.676929
-    }
-   ]
-  },
-  {
-   "service": "keryx-worker",
-   "scope": "Keryx.Runs",
-   "name": "keryx.run.items",
-   "unit": "{item}",
-   "kind": "sum",
-   "points": [
-    {
-     "attributes": {
-      "result": "added"
-     },
-     "value": 18
-    },
-    {
-     "attributes": {
-      "result": "updated"
-     },
-     "value": 0
-    },
-    {
-     "attributes": {
-      "result": "unchanged"
-     },
-     "value": 0
-    }
-   ]
-  },
-  {
-   "service": "keryx-worker",
-   "scope": "Keryx.Runs",
-   "name": "keryx.run.sources_failed",
-   "unit": "{source}",
-   "kind": "sum",
-   "points": [
-    {
-     "attributes": {},
-     "value": 3
+     "sum": 4.0869385
     }
    ]
   },
@@ -1035,46 +979,102 @@ window.FILM_FACTS = {
      "value": 1
     }
    ]
+  },
+  {
+   "service": "keryx-worker",
+   "scope": "Keryx.Runs",
+   "name": "keryx.run.duration",
+   "unit": "s",
+   "kind": "histogram",
+   "points": [
+    {
+     "attributes": {
+      "keryx.run.outcome": "completed_with_issues"
+     },
+     "count": 1,
+     "sum": 14.021832
+    }
+   ]
+  },
+  {
+   "service": "keryx-worker",
+   "scope": "Keryx.Runs",
+   "name": "keryx.run.items",
+   "unit": "{item}",
+   "kind": "sum",
+   "points": [
+    {
+     "attributes": {
+      "result": "added"
+     },
+     "value": 18
+    },
+    {
+     "attributes": {
+      "result": "updated"
+     },
+     "value": 0
+    },
+    {
+     "attributes": {
+      "result": "unchanged"
+     },
+     "value": 0
+    }
+   ]
+  },
+  {
+   "service": "keryx-worker",
+   "scope": "Keryx.Runs",
+   "name": "keryx.run.sources_failed",
+   "unit": "{source}",
+   "kind": "sum",
+   "points": [
+    {
+     "attributes": {},
+     "value": 3
+    }
+   ]
   }
  ],
  "consumerSpans": [
   {
    "name": "GET v1/articles",
-   "traceId": "02217c91c0b3efb4932e59f0fe446937",
-   "durationMs": 72.1,
+   "traceId": "3bc78733e08a5a429d14096971f0e13a",
+   "durationMs": 53.5,
    "attributes": {
     "http.request.method": "GET",
-    "keryx.client.id": "cli_qz2xk4hgz7bk",
+    "keryx.client.id": "cli_meeowqfkbn2m",
     "http.route": "v1/articles",
     "http.response.status_code": 200
    }
   },
   {
    "name": "GET v1/articles/{id}",
-   "traceId": "81ac7a4ed01ec4ce79ba004a8a61f096",
-   "durationMs": 52.9,
+   "traceId": "3e8e5c95dc563aed237ed47fd20564fc",
+   "durationMs": 122.3,
    "attributes": {
     "http.request.method": "GET",
-    "keryx.client.id": "cli_qz2xk4hgz7bk",
+    "keryx.client.id": "cli_meeowqfkbn2m",
     "http.route": "v1/articles/{id}",
     "http.response.status_code": 200
    }
   },
   {
    "name": "GET v1/articles/{id}",
-   "traceId": "1e1bdfd904117d34ec769e0d48b9fe75",
-   "durationMs": 45.2,
+   "traceId": "eed989e179224afdf5666b671d00f015",
+   "durationMs": 26,
    "attributes": {
     "http.request.method": "GET",
-    "keryx.client.id": "cli_qz2xk4hgz7bk",
+    "keryx.client.id": "cli_meeowqfkbn2m",
     "http.route": "v1/articles/{id}",
     "http.response.status_code": 404
    }
   },
   {
    "name": "GET v1/articles",
-   "traceId": "efab15599ee8d289affafa3f5801e362",
-   "durationMs": 6.5,
+   "traceId": "844687f7a459d8461e437b2f4a9b374d",
+   "durationMs": 14.1,
    "attributes": {
     "http.request.method": "GET",
     "http.route": "v1/articles",
@@ -1107,7 +1107,7 @@ window.FILM_FACTS = {
    "attributes": {
     "AuthenticationScheme": "ApiKey"
    },
-   "traceId": "efab15599ee8d289affafa3f5801e362"
+   "traceId": "844687f7a459d8461e437b2f4a9b374d"
   },
   {
    "service": "keryx-api",
@@ -1119,7 +1119,7 @@ window.FILM_FACTS = {
     "Reason": "invalid_api_key",
     "Route": "v1/articles"
    },
-   "traceId": "efab15599ee8d289affafa3f5801e362"
+   "traceId": "844687f7a459d8461e437b2f4a9b374d"
   }
  ],
  "logScopes": [
@@ -1132,10 +1132,10 @@ window.FILM_FACTS = {
   "keryx-api Keryx.Api.Session.AccessRefusals"
  ],
  "refusal": {
-  "responseTraceId": "efab15599ee8d289affafa3f5801e362",
+  "responseTraceId": "844687f7a459d8461e437b2f4a9b374d",
   "span": {
    "name": "GET v1/articles",
-   "traceId": "efab15599ee8d289affafa3f5801e362",
+   "traceId": "844687f7a459d8461e437b2f4a9b374d",
    "attributes": {
     "http.request.method": "GET",
     "http.route": "v1/articles",
@@ -1150,14 +1150,14 @@ window.FILM_FACTS = {
     "Reason": "invalid_api_key",
     "Route": "v1/articles"
    },
-   "traceId": "efab15599ee8d289affafa3f5801e362"
+   "traceId": "844687f7a459d8461e437b2f4a9b374d"
   }
  },
  "received": {
-  "spans": 83,
+  "spans": 81,
   "metrics": 20,
   "logs": 12,
-  "characters": 44005,
+  "characters": 43288,
   "services": [
    "keryx-api",
    "keryx-worker"
@@ -1176,12 +1176,12 @@ window.FILM_FACTS = {
   },
   {
    "what": "the API key",
-   "shown": "kx_live_hmVk…",
+   "shown": "kx_live_3Ywq…",
    "found": 0
   },
   {
    "what": "its prefix",
-   "shown": "kx_live_hmVk",
+   "shown": "kx_live_3Ywq",
    "found": 0
   },
   {
@@ -1196,7 +1196,7 @@ window.FILM_FACTS = {
   },
   {
    "what": "the article id in the path",
-   "shown": "art_r2twlkdakbof",
+   "shown": "art_hqpiq7nvkjrd",
    "found": 0
   },
   {

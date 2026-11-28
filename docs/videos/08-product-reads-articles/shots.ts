@@ -1,3 +1,6 @@
+import http from 'node:http';
+import https from 'node:https';
+import zlib from 'node:zlib';
 import { expect, test } from '@playwright/test';
 import { ApiPage } from '../../../frontend/e2e/page-objects/admin/api.page';
 import { ArticlesPage } from '../../../frontend/e2e/page-objects/admin/articles.page';
@@ -145,14 +148,41 @@ test('journey 8: product reads articles', async ({ page }) => {
     lastPage: await conditional('/v1/articles'),
     pagedList: await conditional('/v1/articles?limit=3'),
   });
+  // The cursor's text is protected afresh on every read; the page, and so its ETag, stay the same.
+  const reads = [await product('/v1/articles?limit=3', key), await product('/v1/articles?limit=3', key)];
+  fact('cursorReads', {
+    reads: reads.map((r) => ({ status: r.status, etag: r.headers['etag'], next_cursor: short(r.json.next_cursor) })),
+    sameEtag: reads[0].headers['etag'] === reads[1].headers['etag'],
+    sameCursor: reads[0].json.next_cursor === reads[1].json.next_cursor,
+  });
 
   // ── The rate limit, as headers on every success (the limit itself is not hit) ─────────────
   const limited = await product('/v1/articles?limit=1', key);
   fact('rate', { request: 'GET /v1/articles?limit=1', status: limited.status, limit: limited.headers['ratelimit-limit'] ?? null, remaining: limited.headers['ratelimit-remaining'] ?? null, reset: limited.headers['ratelimit-reset'] ?? null });
 
   // ── Compression of a body over 1 KB (L2-086 AC5) ──────────────────────────────────────────
-  const zipped = await product('/v1/articles', key, { 'Accept-Encoding': 'gzip, br' });
-  fact('compression', { request: 'GET /v1/articles', acceptEncoding: 'gzip, br', status: zipped.status, bytes: zipped.text.length, contentEncoding: zipped.headers['content-encoding'] ?? null, vary: zipped.headers['vary'] ?? null });
+  // fetch() decompresses on its own, so the bytes on the wire are read with node:http instead.
+  const wire = (route: string, acceptEncoding?: string) => new Promise<{ status: number; contentEncoding: string | null; vary: string | null; bytes: number; decoded: number }>((resolve, reject) => {
+    const url = new URL(`${stage.api}${route}`);
+    const request = (url.protocol === 'https:' ? https : http).get(url, { headers: { Authorization: `Bearer ${key}`, ...(acceptEncoding ? { 'Accept-Encoding': acceptEncoding } : {}) }, rejectUnauthorized: false, timeout: 10_000 }, (response) => {
+      const chunks: Buffer[] = [];
+      response.on('data', (chunk: Buffer) => chunks.push(chunk));
+      response.on('end', () => {
+        const body = Buffer.concat(chunks);
+        const encoding = (response.headers['content-encoding'] as string | undefined) ?? null;
+        const decoded = encoding === 'br' ? zlib.brotliDecompressSync(body) : encoding === 'gzip' ? zlib.gunzipSync(body) : body;
+        resolve({ status: response.statusCode ?? 0, contentEncoding: encoding, vary: (response.headers['vary'] as string | undefined) ?? null, bytes: body.length, decoded: decoded.length });
+      });
+    });
+    request.on('timeout', () => request.destroy(new Error(`${route} timed out`)));
+    request.on('error', reject);
+  });
+  fact('compression', {
+    request: 'GET /v1/articles',
+    plain: await wire('/v1/articles'),
+    brotli: { acceptEncoding: 'gzip, br', ...(await wire('/v1/articles', 'gzip, br')) },
+    gzip: { acceptEncoding: 'gzip', ...(await wire('/v1/articles', 'gzip')) },
+  });
 
   // ── Refusals: a ProblemDetails body with a code to branch on ──────────────────────────────
   const strip = (answer: Answer, route: string) => ({ ...told(route, answer), traceId: Boolean(answer.json?.trace_id) });

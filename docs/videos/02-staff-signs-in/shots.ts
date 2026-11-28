@@ -132,6 +132,8 @@ test('journey 2: staff signs in', async ({ page, browser }) => {
     me: await ask(page, '/admin/v1/me'), profile: await adminGet(page, '/admin/v1/me'),
     shell: { initials: words(await shell.avatar.innerText()), name: await shell.userName.innerText(), role: await shell.userRole.innerText() },
     cookies: await cookies(page), sessions: await count('StaffSessions'),
+    // No source of this film fails, so the Runs link carries no failing-sources badge (L2-042 AC3).
+    badges: await shell.badges.count(),
     // What a script in the page can reach: cookie names it can read, and the keys of both storages.
     scriptReads: await page.evaluate(() => ({
       cookies: document.cookie.split('; ').filter(Boolean).map((pair) => pair.split('=')[0]),
@@ -158,8 +160,17 @@ test('journey 2: staff signs in', async ({ page, browser }) => {
   await page.waitForURL((url) => url.searchParams.has('return'));
   await expect(screen.heading).toHaveText('Sign in to Keryx');
   await expect(settings.form).toHaveCount(0);
+  // The address names no state, so the card is plain Sign in, not "You're signed out" (L2-041 AC4).
+  await expect(screen.notice).toHaveCount(0);
   await shot(page, 'back');
-  fact('signOut', { ...signedOut, back: { shown: where(page), adminForm: await settings.form.count(), notice: (await screen.notice.count()) ? words(await screen.notice.innerText()) : null } });
+  await detail(card, 'card-back', 20);
+  fact('signOut', {
+    ...signedOut,
+    back: {
+      shown: where(page), state: new URL(page.url()).searchParams.get('state'), adminForm: await settings.form.count(),
+      notices: await screen.notice.count(), heading: await screen.heading.innerText(), button: words(await screen.button.innerText()),
+    },
+  });
 
   // ── 5. A deep link is kept through sign-in ─────────────────────────────────────────────────
   await page.goto('/runs');

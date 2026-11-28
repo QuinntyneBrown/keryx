@@ -1,4 +1,4 @@
-// Journey 13 · Staff checks the Overview. Ten scenes on the 93 BPM grid of Beautiful Boom Bap (a bar is 2.58 s).
+// Journey 13 · Staff checks the Overview. Eleven scenes on the 93 BPM grid of Beautiful Boom Bap (a bar is 2.58 s).
 // The pictures are the running admin app on a recording stage, taken by shots.ts after real runs of
 // the real worker over stand-in sites; every line a terminal prints is read from facts.js, which the
 // recording wrote from the admin API serving the same screen. Every position is a pure function of
@@ -11,6 +11,7 @@ const fresh = facts.fresh ?? {};
 const served = facts.served ?? {};
 const screen = facts.screen ?? {};
 const clear = facts.clear?.screen ?? {};
+const run = facts.running ?? {};
 const short = (text, n) => (text.length > n ? `${text.slice(0, n - 1)}…` : text);
 const pad = (text, n) => text.padEnd(n, ' ');
 
@@ -25,15 +26,23 @@ opening('hook', {
 
 Film.scene('fresh', (S) => `
   <div class="fill field--paper"><div class="grid-lines"></div>
-  ${title(S, 'L2-046 AC2', 'Before the first run,', 'empty lists.', 110, 170, 800)}
+  ${title(S, 'L2-046 AC2', 'Before the first run,', 'nothing collected yet.', 110, 170, 860, 'headline--sm')}
+  ${closeup('fresh-empty', `${at(110, 540, 860)}`, pop(S, onBeat(S, part('fresh', 0, 0.4)), { tilt: -1 }))}
   ${terminal(S, 'what the admin API served', [
-    [`${key('has_sources')}  ${warn(String(fresh.served?.has_sources))}`],
-    [`  ${dim('source:')} ${(fresh.sources ?? []).map(([kind, name]) => `${kind} “${name}”`).join(', ')}`],
-    [`${key('has_runs')}     ${String(fresh.served?.has_runs)}`],
-    [`${key('articles')}     ${fresh.served?.articles ?? ''}   ${key('issues')} ${fresh.served?.issues ?? ''}`],
-    [`${dim('“Nothing has been collected yet”')} ${warn('not shown')}`],
-  ], onBeat(S, part('fresh', 0, 0.45)), `${at(110, 560, 800)};font-size:22px`, { every: S.BEAT })}
-  ${onBrowser(S, 'fresh', 980, 260, 820, S.beat(2), { tilt: 2 })}
+    [`${key('has_sources')} ${ok(String(fresh.served?.has_sources))}  ${dim((fresh.sources ?? []).map(([kind, name]) => `${kind} “${name}”`).join(', '))}`],
+    [`${key('has_runs')}    ${warn(String(fresh.served?.has_runs))}   ${key('last_run')} ${String(fresh.served?.last_run)}`],
+  ], onBeat(S, part('fresh', 0, 0.7)), `${at(110, 860, 860)};font-size:22px`, { every: S.BEAT })}
+  ${onBrowser(S, 'fresh', 1000, 260, 800, S.beat(2), { tilt: 2 })}
+  </div>`);
+
+Film.scene('running', (S) => `
+  <div class="fill field--ink"><div class="grid-lines"></div>
+  ${title(S, 'L2-043 AC3 · L2-045 AC4', 'The first run,', 'followed as it runs.', 110, 150, 860, 'headline--sm')}
+  ${onBrowser(S, 'running-late', 1000, 230, 800, S.beat(1), { tilt: -2 })}
+  ${closeup('running-mid-card', `${at(110, 470, 820)}`, pop(S, onBeat(S, part('running', 0, 0.2)), { tilt: -1 }))}
+  ${closeup('running-late-card', `${at(110, 620, 820)}`, pop(S, onBeat(S, part('running', 0, 0.45)), { tilt: 1 }))}
+  ${pill(S, onBeat(S, part('running', 0, 0.55)), `${run.late?.meta?.split(' · ')[1] ?? ''} · ${run.kept ? 'same page, not reloaded' : 'page reloaded'}`, 'volt', `${at(110, 780, 0)};width:auto`)}
+  ${closeup('running-attention', `${at(1180, 770, 546)}`, pop(S, onBeat(S, part('running', 0, 0.85)), { tilt: -1 }))}
   </div>`);
 
 Film.scene('clear', (S) => `
@@ -77,10 +86,12 @@ Film.scene('latest', (S) => `
 
 Film.scene('attention', (S) => `
   <div class="fill field--white"><div class="grid-lines"></div>
-  ${title(S, 'L2-045 AC2, AC6', 'Errors first,', 'then warnings.', 110, 170, 800)}
+  ${title(S, 'L2-045 AC2 · L2-042 AC3', 'Errors first,', 'then warnings.', 110, 170, 800)}
   ${terminal(S, `open issues: ${served.issuesTotal ?? ''}, at most 5 shown`, (served.issues ?? []).map(({ severity, kind, subject_name }) => [`${severity === 'error' ? bad(pad(severity, 8)) : warn(pad(severity, 8))}${pad(kind, 18)}${dim(short(subject_name ?? '', 28))}`]),
     onBeat(S, part('attention', 0, 0.3)), `${at(110, 560, 900)};font-size:22px`, { every: S.BEAT })}
   ${closeup('attention', `${at(1180, 150, 546)}`, pop(S, onBeat(S, part('attention', 0, 0.15)), { tilt: -1 }))}
+  ${closeup('runs-badge', `${at(110, 850, 378)}`, pop(S, onBeat(S, part('attention', 0, 0.75)), { tilt: 1 }))}
+  ${pill(S, onBeat(S, part('attention', 0, 0.8)), `badge ${facts.badge?.digit ?? ''}, read as “Runs, ${(facts.badge?.read ?? '').replace(/^\d+,\s*/, '')}”`, 'warn', `${at(110, 990, 0)};width:auto`)}
   </div>`);
 
 Film.scene('widths', (S) => {
@@ -97,14 +108,14 @@ Film.scene('proof', (S) => `
   <div class="fill field--ink" ${zoomIn(S)}><div class="grid-lines"></div>
   ${terminal(S, 'every check, on this machine', [
     prompt('dotnet test'),
-    [`  ${ok('1007 passed')}`],
+    [`  ${ok('1031 passed')}`],
     prompt('npm test'),
-    [`  ${ok('616 passed')}`],
+    [`  ${ok('617 passed')}`],
   ], 0.1, `${at(80, 250, 620)};font-size:22px`, { every: S.BEAT * 0.5 })}
-  ${title(S, 'What the tests prove', 'The run’s numbers,', 'errors first.', 780, 110, 1000)}
+  ${title(S, 'What the tests prove', 'The run followed,', 'errors first.', 780, 110, 1000)}
   <div style="${at(780, 470, 1040)}">
-    ${fact(S, 1, onBeat(S, part('proof', 0, 0.3)), 'A run with 2 failing sources is the last run, with its added, sources OK and total')}
-    ${fact(S, 2, onBeat(S, part('proof', 0, 0.55)), 'Of 16 collection runs and a retention run, the newest 14 collection runs come, newest first')}
+    ${fact(S, 1, onBeat(S, part('proof', 0, 0.3)), 'With only the first run in progress, a run exists and there is no last run')}
+    ${fact(S, 2, onBeat(S, part('proof', 0, 0.55)), 'The card goes from 38 to 52 of 64 sources checked as the run is read, the status read once')}
     ${fact(S, 3, onBeat(S, part('proof', 0, 0.8)), 'Open issues: errors first, then the longest streak; muted and closed ones left out')}
   </div>
   </div>`, { before: 0.7 });

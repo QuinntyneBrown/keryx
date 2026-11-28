@@ -80,6 +80,7 @@ window.FILM_FACTS = {
    }
   ],
   "sessions": 1,
+  "badges": 0,
   "scriptReads": {
    "cookies": [],
    "localStorage": [],
@@ -119,8 +120,11 @@ window.FILM_FACTS = {
   },
   "back": {
    "shown": "/sign-in?return=%2Fsettings",
+   "state": null,
    "adminForm": 0,
-   "notice": "You’re signed out On a shared computer, close this tab as well."
+   "notices": 0,
+   "heading": "Sign in to Keryx",
+   "button": "Sign in"
   }
  },
  "deepLink": {

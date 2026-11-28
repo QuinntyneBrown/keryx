@@ -18,7 +18,7 @@
     { "id": "landed", "bars": 6, "lines": ["Miriam Okafor is on the staff list, so she lands on Overview, her name and role in the sidebar. Her session is one cookie no script can read."] },
     { "id": "deeplink", "bars": 4, "lines": ["A link to Runs, opened signed out, waits through sign-in and lands on Runs."] },
     { "id": "refused", "bars": 5, "lines": ["Daniel Reyes is not on the list. The API answers four oh three, not staff, and the app shows Access denied, with no navigation."] },
-    { "id": "signout", "bars": 5, "lines": ["Sign out is in Settings, under Account. It ends the session on the server, and the admin API answers four oh one again."] },
+    { "id": "signout", "bars": 5, "lines": ["Sign out, in Settings under Account, ends the session on the server. The admin API answers four oh one, and Back shows plain Sign in."] },
     { "id": "widths", "bars": 4, "lines": ["From a phone to a desktop, Sign in is the same card, its button in reach."] },
     { "id": "proof", "bars": 4, "lines": ["What the tests prove: the challenge, the cookie, the refusal, and the hour a session may sit idle."] },
     { "id": "close", "bars": 14, "lines": [

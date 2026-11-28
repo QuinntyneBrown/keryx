@@ -34,6 +34,9 @@ const sourceMail = facts.sourceMail ?? [];
 const failedMail = (facts.failedMail ?? [])[0];
 const streakAgain = (facts.failedMail ?? []).filter((m) => / has failed /.test(m.subject)).length;
 const digestRun = (facts.digestRuns ?? [])[0] ?? {};
+const cutRun = facts.interruptedRun ?? {};
+const cutMail = (facts.interruptedMail ?? []).find((m) => m.lines.some((line) => line.includes(cutRun.id))) ?? (facts.interruptedMail ?? [])[0];
+const cutAgain = (facts.interruptedMail ?? []).filter((m) => / has failed /.test(m.subject)).length;
 
 // ── Act 1: who hears about problems ──────────────────────────────────────────────────────────
 opening('hook', {
@@ -81,14 +84,26 @@ Film.scene('mail', (S) => `
 // ── Act 3: a whole run fails ─────────────────────────────────────────────────────────────────
 Film.scene('failed', (S) => `
   <div class="fill field--paper" ${push(S)}><div class="grid-lines"></div>
-  ${title(S, 'L2-077 AC4 · L2-019 AC3', 'A whole run fails,', 'one e-mail says so.', 110, 140, 800, 'headline--sm')}
-  ${closeup('card-failed', `${at(110, 500, 792)}`, pop(S, onBeat(S, part('failed', 0, 0.25)), { tilt: -1 }))}
+  ${title(S, 'L2-077 AC4 · L2-019 AC3', 'A whole run fails,', 'one e-mail says so.', 110, 140, 860, 'headline--sm')}
+  ${closeup('pipeline-failed', `${at(110, 450, 660)}`, pop(S, onBeat(S, part('failed', 0, 0.3)), { tilt: -1 }))}
   ${terminal(S, 'the mail sink received', letter(failedMail), onBeat(S, part('failed', 0, 0.45)), `${at(980, 150, 860)};font-size:22px`, { every: S.BEAT * 0.25 })}
   ${terminal(S, 'the sources still failing', [
     [`${dim('streak now')}  ${warn((facts.failedView?.streaks ?? []).find(Boolean) ?? '')}`],
     [`${dim('e-mails about them')}  ${ok(streakAgain)}`],
-  ], onBeat(S, part('failed', 0, 0.82)), `${at(110, 810, 792)};font-size:22px`, { every: S.BEAT * 0.5 })}
+  ], onBeat(S, part('failed', 0, 0.82)), `${at(110, 860, 660)};font-size:22px`, { every: S.BEAT * 0.5 })}
   </div>`, { before: 0.6 });
+
+Film.scene('stopped', (S) => `
+  <div class="fill field--ink"><div class="grid-lines"></div>
+  ${title(S, 'L2-077 AC4 · L2-019 AC5', 'Stopped mid-run,', 'interrupted.', 110, 140, 800, 'headline--sm')}
+  ${closeup('card-interrupted', `${at(110, 450, 792)}`, pop(S, onBeat(S, part('stopped', 0, 0.45)), { tilt: 1 }))}
+  ${terminal(S, 'the stage', [
+    [`${dim('worker stopped; the run reads')}  ${warn(facts.stopped?.outcomeWhileStopped ?? '')}`],
+    [`${dim('worker started; the run reads')}  ${bad(cutRun.outcome ?? '')}`],
+    [`${dim('reason')}  ${esc(cutRun.failure_reason ?? '')}  ${dim('· e-mails about sources')} ${ok(cutAgain)}`],
+  ], onBeat(S, part('stopped', 0, 0.05)), `${at(110, 720, 792)};font-size:22px`, { every: S.BEAT * 0.5 })}
+  ${terminal(S, 'the mail sink received', letter(cutMail), onBeat(S, part('stopped', 0, 0.6)), `${at(980, 150, 860)};font-size:22px`, { every: S.BEAT * 0.25 })}
+  </div>`);
 
 // ── Act 4: the morning digest ────────────────────────────────────────────────────────────────
 Film.scene('digest', (S) => `
@@ -117,14 +132,14 @@ Film.scene('proof', (S) => `
   <div class="fill field--ink" ${zoomIn(S)}><div class="grid-lines"></div>
   ${terminal(S, 'every check, on this machine', [
     prompt('dotnet test'),
-    [`  ${ok('1007 passed')}`],
+    [`  ${ok('1031 passed')}`],
     prompt('npm test'),
-    [`  ${ok('616 passed')}`],
+    [`  ${ok('617 passed')}`],
   ], 0.1, `${at(80, 250, 620)};font-size:22px`, { every: S.BEAT * 0.5 })}
   ${title(S, 'What the tests prove', 'One e-mail,', 'once per streak.', 780, 110, 1000)}
   <div style="${at(780, 470, 1040)}">
     ${fact(S, 1, onBeat(S, part('proof', 0, 0.25)), 'The third failure sends one e-mail; the fourth, and a muted issue, send none')}
-    ${fact(S, 2, onBeat(S, part('proof', 0, 0.5)), 'A failed run sends one, with its stage or a generic reason; with the switch off, none')}
+    ${fact(S, 2, onBeat(S, part('proof', 0, 0.5)), 'A run that fails, throws or is interrupted alerts once; with the switch off, none')}
     ${fact(S, 3, onBeat(S, part('proof', 0, 0.75)), 'The digest gives the count, the newest 20 titles and a link; nothing held, no e-mail')}
   </div>
   </div>`, { before: 0.7 });

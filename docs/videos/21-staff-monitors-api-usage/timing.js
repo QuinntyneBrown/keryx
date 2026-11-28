@@ -122,10 +122,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "counted",
-   "text": "Now the tiles read three hundred and thirty requests in twenty-four hours, a p ninety-five of thirty-one milliseconds, and no errors: the numbers the API serves.",
-   "caption": "Now the tiles read three hundred and thirty requests in twenty-four hours, a p ninety-five of thirty-one milliseconds, and no errors: the numbers the API serves.",
+   "text": "Now the tiles read three hundred and thirty requests in twenty-four hours, a p ninety-five of ten milliseconds, and no errors: the numbers the API serves.",
+   "caption": "Now the tiles read three hundred and thirty requests in twenty-four hours, a p ninety-five of ten milliseconds, and no errors: the numbers the API serves.",
    "start": 49.038,
-   "end": 59.169,
+   "end": 58.842,
    "speed": 1.0,
    "window": [
     49.038,
@@ -272,13 +272,13 @@ window.FILM_TIMING = {
   },
   {
    "start": 49.038,
-   "end": 53.977,
+   "end": 54.036,
    "text": "Now the tiles read three hundred and thirty requests in twenty-four hours, a p"
   },
   {
-   "start": 53.977,
-   "end": 59.469,
-   "text": "ninety-five of thirty-one milliseconds, and no errors: the numbers the API serves."
+   "start": 54.036,
+   "end": 59.142,
+   "text": "ninety-five of ten milliseconds, and no errors: the numbers the API serves."
   },
   {
    "start": 61.942,

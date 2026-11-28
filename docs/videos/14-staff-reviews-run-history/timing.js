@@ -74,10 +74,10 @@ window.FILM_TIMING = {
  "lines": [
   {
    "scene": "hook",
-   "text": "Every run is kept. Staff open Runs to read what each one did.",
-   "caption": "Every run is kept. Staff open Runs to read what each one did.",
+   "text": "Every run is kept. Staff open Runs, its link counting three failing sources, to read what each run did.",
+   "caption": "Every run is kept. Staff open Runs, its link counting three failing sources, to read what each run did.",
    "start": 2.581,
-   "end": 6.354,
+   "end": 9.135,
    "speed": 1.0,
    "window": [
     2.581,
@@ -98,10 +98,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "detail",
-   "text": "The newest opens beside the list: completed with issues, in twelve seconds. Four tiles: nothing new, none skipped, six sources answered, three failed.",
-   "caption": "The newest opens beside the list: completed with issues, in twelve seconds. Four tiles: nothing new, none skipped, six sources answered, three failed.",
+   "text": "The newest opens beside the list: completed with issues, in fourteen seconds. Four tiles: nothing new, none skipped, six sources answered, three failed.",
+   "caption": "The newest opens beside the list: completed with issues, in fourteen seconds. Four tiles: nothing new, none skipped, six sources answered, three failed.",
    "start": 23.228,
-   "end": 32.503,
+   "end": 32.803,
    "speed": 1.0,
    "window": [
     23.228,
@@ -110,10 +110,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "pipeline",
-   "text": "Then the six stages, each with its word, time and summary: six of nine fetched, fifteen relevant, two held, one rejected.",
-   "caption": "Then the six stages, each with its word, time and summary: six of nine fetched, fifteen relevant, two held, one rejected.",
+   "text": "Then the six stages, each with its word, time and summary: six of nine fetched, fifteen relevant, two held, one rejected, none newly published.",
+   "caption": "Then the six stages, each with its word, time and summary: six of nine fetched, fifteen relevant, two held, one rejected, none newly published.",
    "start": 36.133,
-   "end": 43.599,
+   "end": 45.131,
    "speed": 1.0,
    "window": [
     36.133,
@@ -134,10 +134,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "address",
-   "text": "With problems keeps the one run that had one. Choose a run: the address names it, and opening that address shows it.",
-   "caption": "With problems keeps the one run that had one. Choose a run: the address names it, and opening that address shows it.",
+   "text": "With problems keeps the two runs that had one. Choose the failed one: the address names it, and opening it anew shows it.",
+   "caption": "With problems keeps the two runs that had one. Choose the failed one: the address names it, and opening it anew shows it.",
    "start": 64.523,
-   "end": 71.153,
+   "end": 71.579,
    "speed": 1.0,
    "window": [
     64.523,
@@ -146,10 +146,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "api",
-   "text": "The admin runs endpoint serves the same run, every count a number.",
-   "caption": "The admin runs endpoint serves the same run, every count a number.",
+   "text": "The admin runs endpoint serves the same run: failed, interrupted, every stage not run, every count a number.",
+   "caption": "The admin runs endpoint serves the same run: failed, interrupted, every stage not run, every count a number.",
    "start": 77.428,
-   "end": 81.322,
+   "end": 84.464,
    "speed": 1.0,
    "window": [
     77.428,
@@ -170,10 +170,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "proof",
-   "text": "What the tests prove: newest runs first, every count a number, and a run the address names.",
-   "caption": "What the tests prove: newest runs first, every count a number, and a run the address names.",
+   "text": "What the tests prove: newest runs first, every count a number, a run cut short, and a run the address names.",
+   "caption": "What the tests prove: newest runs first, every count a number, a run cut short, and a run the address names.",
    "start": 98.075,
-   "end": 103.245,
+   "end": 104.467,
    "speed": 1.0,
    "window": [
     98.075,
@@ -232,8 +232,13 @@ window.FILM_TIMING = {
  "captions": [
   {
    "start": 2.581,
-   "end": 6.654,
-   "text": "Every run is kept. Staff open Runs to read what each one did."
+   "end": 7.978,
+   "text": "Every run is kept. Staff open Runs, its link counting three failing sources, to read"
+  },
+  {
+   "start": 7.978,
+   "end": 9.435,
+   "text": "what each run did."
   },
   {
    "start": 10.324,
@@ -247,23 +252,23 @@ window.FILM_TIMING = {
   },
   {
    "start": 23.228,
-   "end": 28.208,
-   "text": "The newest opens beside the list: completed with issues, in twelve seconds. Four"
+   "end": 28.428,
+   "text": "The newest opens beside the list: completed with issues, in fourteen seconds. Four"
   },
   {
-   "start": 28.208,
-   "end": 32.803,
+   "start": 28.428,
+   "end": 33.103,
    "text": "tiles: nothing new, none skipped, six sources answered, three failed."
   },
   {
    "start": 36.133,
-   "end": 41.048,
+   "end": 41.139,
    "text": "Then the six stages, each with its word, time and summary: six of nine fetched,"
   },
   {
-   "start": 41.048,
-   "end": 43.899,
-   "text": "fifteen relevant, two held, one rejected."
+   "start": 41.139,
+   "end": 45.431,
+   "text": "fifteen relevant, two held, one rejected, none newly published."
   },
   {
    "start": 49.038,
@@ -277,18 +282,23 @@ window.FILM_TIMING = {
   },
   {
    "start": 64.523,
-   "end": 69.193,
-   "text": "With problems keeps the one run that had one. Choose a run: the address names it,"
+   "end": 69.286,
+   "text": "With problems keeps the two runs that had one. Choose the failed one: the address"
   },
   {
-   "start": 69.193,
-   "end": 71.453,
-   "text": "and opening that address shows it."
+   "start": 69.286,
+   "end": 71.879,
+   "text": "names it, and opening it anew shows it."
   },
   {
    "start": 77.428,
-   "end": 81.622,
-   "text": "The admin runs endpoint serves the same run, every count a number."
+   "end": 82.754,
+   "text": "The admin runs endpoint serves the same run: failed, interrupted, every stage not"
+  },
+  {
+   "start": 82.754,
+   "end": 84.764,
+   "text": "run, every count a number."
   },
   {
    "start": 87.751,
@@ -297,13 +307,13 @@ window.FILM_TIMING = {
   },
   {
    "start": 98.075,
-   "end": 102.9,
-   "text": "What the tests prove: newest runs first, every count a number, and a run the address"
+   "end": 103.033,
+   "text": "What the tests prove: newest runs first, every count a number, a run cut short, and"
   },
   {
-   "start": 102.9,
-   "end": 103.545,
-   "text": "names."
+   "start": 103.033,
+   "end": 104.767,
+   "text": "a run the address names."
   },
   {
    "start": 108.399,

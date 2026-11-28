@@ -3,47 +3,47 @@ window.FILM_FACTS = {
  "web": "localhost:4323",
  "api": "localhost:5223",
  "firstRun": {
-  "id": "run_evo4nkpctt76",
+  "id": "run_gp5gkkvueqbe",
   "trigger": "manual",
   "outcome": "succeeded",
-  "started_at": "2026-11-28T13:42:09.265912+00:00"
+  "started_at": "2026-11-28T14:26:37.720394+00:00"
  },
  "oldArticles": [
   {
    "title": "Community kitchen serves 400 healthy meals a week",
-   "collected": "2026-11-28 13:42"
+   "collected": "2026-11-28 14:26"
   },
   {
    "title": "Couch to 5K training plan starts in Toronto this month",
-   "collected": "2026-11-28 13:42"
+   "collected": "2026-11-28 14:26"
   },
   {
    "title": "Faith and food: a cooking program for newcomers",
-   "collected": "2026-11-28 13:42"
+   "collected": "2026-11-28 14:26"
   },
   {
    "title": "Redeemer 5K returns to the Toronto waterfront",
-   "collected": "2026-11-28 13:42"
+   "collected": "2026-11-28 14:26"
   },
   {
    "title": "Ride for Refuge: a 50 km charity challenge through Oakville",
-   "collected": "2026-11-28 13:42"
+   "collected": "2026-11-28 14:26"
   },
   {
    "title": "Sunrise running group now meets twice a week",
-   "collected": "2026-11-28 13:42"
+   "collected": "2026-11-28 14:26"
   },
   {
    "title": "Thursday recovery spins move indoors",
-   "collected": "2026-11-28 13:42"
+   "collected": "2026-11-28 14:26"
   },
   {
    "title": "Volunteers needed for the fall relay",
-   "collected": "2026-11-28 13:42"
+   "collected": "2026-11-28 14:26"
   },
   {
    "title": "Youth cycling clinic teaches road safety",
-   "collected": "2026-11-28 13:42"
+   "collected": "2026-11-28 14:26"
   }
  ],
  "tabs-old": [
@@ -53,27 +53,27 @@ window.FILM_FACTS = {
   "Hidden 1"
  ],
  "titles-old": [
-  "Youth cycling clinic teaches road safety",
-  "Thursday recovery spins move indoors",
-  "Ride for Refuge: a 50 km charity challenge through Oakville",
+  "Faith and food: a cooking program for newcomers",
+  "Community kitchen serves 400 healthy meals a week",
   "Volunteers needed for the fall relay",
   "Couch to 5K training plan starts in Toronto this month",
   "Sunrise running group now meets twice a week",
   "Redeemer 5K returns to the Toronto waterfront",
-  "Faith and food: a cooking program for newcomers",
-  "Community kitchen serves 400 healthy meals a week"
+  "Youth cycling clinic teaches road safety",
+  "Thursday recovery spins move indoors",
+  "Ride for Refuge: a 50 km charity challenge through Oakville"
  ],
  "history-old": {
   "titles": [
-   "Today, 8:42 AM"
+   "Today, 9:26 AM"
   ],
   "metas": [
-   "9 new · 0m 10s · manual"
+   "9 new · 0m 11s · manual"
   ]
  },
  "retentionBefore": "24",
  "saveBarEdited": "You have unsaved changes.",
- "saveBarSaved": "Saved at 8:42 AM. Keryx now collects every 6 hours — the next run is at 12:00 PM.",
+ "saveBarSaved": "Saved at 9:26 AM. Keryx now collects every 6 hours — the next run is at 12:00 PM.",
  "field": {
   "label": "Keep articles for",
   "value": "1",
@@ -81,54 +81,54 @@ window.FILM_FACTS = {
  },
  "savedMonths": 1,
  "clock": {
-  "from": "2026-11-28T13:42:22.303Z",
-  "to": "2027-01-07T07:56:00.000Z",
+  "from": "2026-11-28T14:26:52.040Z",
+  "to": "2027-01-07T07:56:00.002Z",
   "days": 39,
   "toronto": "Jan 7, 2027, 02:56"
  },
  "secondRun": {
-  "id": "run_fsajblan26r3",
+  "id": "run_54ceox7h6xto",
   "trigger": "schedule",
   "outcome": "succeeded",
-  "started_at": "2027-01-07T07:56:01.489352+00:00",
+  "started_at": "2027-01-07T07:56:05.924417+00:00",
   "added": 4
  },
  "allArticles": [
   {
    "title": "Community kitchen serves 400 healthy meals a week",
-   "collected": "2026-11-28 13:42"
+   "collected": "2026-11-28 14:26"
   },
   {
    "title": "Couch to 5K training plan starts in Toronto this month",
-   "collected": "2026-11-28 13:42"
+   "collected": "2026-11-28 14:26"
   },
   {
    "title": "Faith and food: a cooking program for newcomers",
-   "collected": "2026-11-28 13:42"
+   "collected": "2026-11-28 14:26"
   },
   {
    "title": "Redeemer 5K returns to the Toronto waterfront",
-   "collected": "2026-11-28 13:42"
+   "collected": "2026-11-28 14:26"
   },
   {
    "title": "Ride for Refuge: a 50 km charity challenge through Oakville",
-   "collected": "2026-11-28 13:42"
+   "collected": "2026-11-28 14:26"
   },
   {
    "title": "Sunrise running group now meets twice a week",
-   "collected": "2026-11-28 13:42"
+   "collected": "2026-11-28 14:26"
   },
   {
    "title": "Thursday recovery spins move indoors",
-   "collected": "2026-11-28 13:42"
+   "collected": "2026-11-28 14:26"
   },
   {
    "title": "Volunteers needed for the fall relay",
-   "collected": "2026-11-28 13:42"
+   "collected": "2026-11-28 14:26"
   },
   {
    "title": "Youth cycling clinic teaches road safety",
-   "collected": "2026-11-28 13:42"
+   "collected": "2026-11-28 14:26"
   },
   {
    "title": "Indoor trainer series raises funds for the Oakville food bank",
@@ -160,7 +160,7 @@ window.FILM_FACTS = {
  "runsBefore": {
   "collection": 2
  },
- "stageBefore": "2027-01-07T07:56:03.130Z",
+ "stageBefore": "2027-01-07T07:56:20.109Z",
  "tabs-both": [
   "All 13",
   "Needs review 0",
@@ -168,35 +168,35 @@ window.FILM_FACTS = {
   "Hidden 1"
  ],
  "titles-both": [
-  "Indoor trainer series raises funds for the Oakville food bank",
-  "Winter soup nights bring healthy meals to Markham families",
   "New year running group starts at the Toronto church",
   "Winter trail run along the Humber for church runners",
-  "Youth cycling clinic teaches road safety",
-  "Thursday recovery spins move indoors",
-  "Ride for Refuge: a 50 km charity challenge through Oakville",
+  "Winter soup nights bring healthy meals to Markham families",
+  "Indoor trainer series raises funds for the Oakville food bank",
+  "Faith and food: a cooking program for newcomers",
+  "Community kitchen serves 400 healthy meals a week",
   "Volunteers needed for the fall relay",
   "Couch to 5K training plan starts in Toronto this month",
-  "Sunrise running group now meets twice a week"
+  "Sunrise running group now meets twice a week",
+  "Redeemer 5K returns to the Toronto waterfront"
  ],
  "history-both": {
   "titles": [
    "Today, 2:56 AM",
-   "Sat, Nov 28, 2026, 8:42 AM"
+   "Sat, Nov 28, 2026, 9:26 AM"
   ],
   "metas": [
-   "4 new · 0m 01s",
-   "9 new · 0m 10s · manual"
+   "4 new · 0m 13s",
+   "9 new · 0m 11s · manual"
   ]
  },
  "retentionRun": {
-  "request": "GET /admin/v1/runs/run_rv2s2beip36e",
-  "id": "run_rv2s2beip36e",
+  "request": "GET /admin/v1/runs/run_2gxlsojl3xk7",
+  "id": "run_2gxlsojl3xk7",
   "worker": "retention",
   "trigger": "schedule",
-  "started_at": "2027-01-07T08:00:00.055442+00:00",
-  "finished_at": "2027-01-07T08:00:00.564105+00:00",
-  "duration_ms": 508,
+  "started_at": "2027-01-07T08:00:00.108836+00:00",
+  "finished_at": "2027-01-07T08:00:00.7448+00:00",
+  "duration_ms": 635,
   "outcome": "succeeded",
   "deleted": 18,
   "added": 0,
@@ -253,21 +253,21 @@ window.FILM_FACTS = {
   "Hidden 0"
  ],
  "titles-after": [
-  "Indoor trainer series raises funds for the Oakville food bank",
-  "Winter soup nights bring healthy meals to Markham families",
   "New year running group starts at the Toronto church",
-  "Winter trail run along the Humber for church runners"
+  "Winter trail run along the Humber for church runners",
+  "Winter soup nights bring healthy meals to Markham families",
+  "Indoor trainer series raises funds for the Oakville food bank"
  ],
  "history-after": {
   "titles": [
    "Today, 2:56 AM"
   ],
   "metas": [
-   "4 new · 0m 01s"
+   "4 new · 0m 13s"
   ]
  },
  "oldRunStatus": {
-  "request": "GET /admin/v1/runs/run_evo4nkpctt76",
+  "request": "GET /admin/v1/runs/run_gp5gkkvueqbe",
   "status": 404
  }
 };

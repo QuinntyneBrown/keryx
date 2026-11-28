@@ -20,7 +20,7 @@ The sites received two requests: one feed each from the two that came back. The 
 
 ## recovered
 
-When it ends, the screen says two of three recovered, and Lakeshore is still blocked. Twenty new articles; eight sources OK, one failed.
+When it ends, two of three recovered, and Lakeshore is still blocked. Eight sources OK, one failed; the Runs badge drops from three to one.
 
 ## same
 

@@ -28,11 +28,11 @@ Undo is offered once, in the session that decided. Left alone, the notification 
 
 ## outlasts
 
-The next run collects that story again, still under the threshold. Staff's decision stands: published.
+The next run updates that one story and leaves eleven unchanged. Still under the threshold, it stays published.
 
 ## widths
 
-On a phone or a tablet the panel fills the screen, its two actions at the bottom.
+On a phone or tablet the panel fills the screen. Beside the list, region and category move under the title.
 
 ## proof
 

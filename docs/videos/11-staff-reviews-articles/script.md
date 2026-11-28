@@ -28,7 +28,7 @@ A held article says why, with Publish and Hide from API. A hidden one offers onl
 
 ## widths
 
-On a phone or a tablet the panel covers the screen; from 1024, it sits beside the list.
+A phone or tablet gets the panel over the list. From 1024 it sits beside it, region and category under each title; at 1024 the table still scrolls a little.
 
 ## proof
 

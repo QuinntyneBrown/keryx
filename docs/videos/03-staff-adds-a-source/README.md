@@ -55,7 +55,7 @@ Act changes: a wipe into `saved`, a push into `refused`, a zoom through `widths`
   `items_relevant` as numbers and stores nothing; each failure of the fixed list (`not_found`,
   `timeout`, `blocked_by_robots`, `refused`, `invalid_content`) is `200` with `reachable: false`
   and its reason; a host that is not public is `unsafe_address` and nothing is requested. On this
-  machine `dotnet test` passes 1007 tests and `npm test` 616.
+  machine `dotnet test` passes 1031 tests and `npm test` 617.
 - Not shown, because not built: a Website source is fetched but no page parser reads it yet, so
   its test reports that the address answered with nothing Keryx can read; Instagram and Eventbrite
   report that platform access is not set up (L2-021 AC4). The time-out and the remaining reasons

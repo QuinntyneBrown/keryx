@@ -8,11 +8,15 @@ Overview tells staff how the runs went, and when the next one is.
 
 ## fresh
 
-Before the first run, the designed empty state should show. But a fresh install holds a seeded news query, so the lists show empty instead.
+Before the first run, nothing has been collected yet. The seeded source is there, so it says: press Run now to start it.
+
+## running
+
+During the first run, the card follows it: one of five sources checked, then four of five, with no reload. No run has finished yet.
 
 ## clear
 
-Five runs later, every source answered: all sources collected, five of five, and nothing needs attention.
+Five runs later, every source answered: five of five, and nothing needs attention.
 
 ## card
 
@@ -20,7 +24,7 @@ Then three sites in trouble join. The last run: completed with three failing sou
 
 ## chart
 
-Below it, one bar for each run, oldest first: fourteen new, then two, five, one, three, and six for the run with problems, each labelled with its time and count.
+One bar for each run, oldest first: fourteen new, then two, five, one, three, and six for the run with problems.
 
 ## latest
 
@@ -28,7 +32,7 @@ Latest articles: the seven newest of any status. The three held ones are marked 
 
 ## attention
 
-Needs attention: four open. Errors come first: a feed that's gone, two sites that turn Keryx away, then the held stories.
+Needs attention: four open, errors first, then the held stories. The Runs link counts three failing sources.
 
 ## widths
 
@@ -36,7 +40,7 @@ On a phone, the three stats keep one row, and the lists stack.
 
 ## proof
 
-What the tests prove: the run's own numbers, the newest fourteen runs, and errors before warnings.
+What the tests prove: the first run in progress, the card following it, and errors before warnings.
 
 ## close
 

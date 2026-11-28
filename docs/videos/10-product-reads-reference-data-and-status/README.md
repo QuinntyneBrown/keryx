@@ -57,8 +57,8 @@ Act changes: a wipe into `filter`, a push into `status`, a zoom from `nokey` int
   fourteen regions come in order with their published counts, Toronto first and Global last; after
   a run with a failing source, status is `completed_with_issues` at the run's start and names no
   source, feed or reason; a failed run reads `failed` while articles are still served; no valid key
-  is `401 invalid_api_key` on each of the three. On this machine `dotnet test` passes 1007 tests and
-  `npm test` 616.
+  is `401 invalid_api_key` on each of the three. On this machine `dotnet test` passes 1031 tests and
+  `npm test` 617.
 - Not shown: a failed or running last run (L2-030 AC4), proved by the tests above, not filmed. The
   API screen's example response is the screen's own illustration, not a recorded answer, so the
   film does not show it.

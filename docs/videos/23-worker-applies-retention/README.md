@@ -23,7 +23,7 @@ start of every run, so a shortened one applies the next night.
 |---|---|---|---|---|
 | 0:00 | 4 | `hook` | Settings with "Keep articles for" saved at 1 month, in a browser, over the aurora | Kept for a while, **then let go.** |
 | 0:10 | 5 | `collected` | Articles after the first collection, its tabs (All 9), and the run's line | Nine articles, **one run on record.** |
-| 0:23 | 5 | `period` | Storage at 24 months, then at 1 month with "Saved at 8:42 AM" | One month, **set on Settings.** |
+| 0:23 | 5 | `period` | Storage at 24 months, then at 1 month with "Saved at 9:26 AM" | One month, **set on Settings.** |
 | 0:36 | 6 | `later` | The stage's clock, before and after; the scheduled collection; Articles with All 13 | A month on, **new stories in.** |
 | 0:52 | 6 | `night` | The retention run as `GET /admin/v1/runs/{id}` serves it, and the rows before and after | At three, **retention runs.** |
 | 1:07 | 5 | `after` | Articles with the four new ones; Runs with the new collection only; the old run's 404 | November’s gone, **January’s kept.** |
@@ -42,7 +42,7 @@ no `widths` scene: retention has no screen of its own.
   for" is changed and saved through the Settings screen.
 - **The stage's clock was moved forward; nothing else was faked.** To reach a month later without
   waiting one, the stage's clock (shared by the API, the worker and the stand-in sites) was moved
-  from 28 November 2026, 08:42 to 7 January 2027, 02:56 Toronto time, and the worker was
+  from 28 November 2026, 09:26 to 7 January 2027, 02:56 Toronto time, and the worker was
   restarted so that its sleep was computed on the new time. The worker's own schedule then
   collected, and its own retention loop ran at 03:00:00 Toronto time; nobody started either.
 - **The sites are stand-ins.** `redeemedrun.example`, `covenantcycling.example` and
@@ -64,7 +64,7 @@ no `widths` scene: retention has no screen of its own.
   `retention` and `deleted` as a number; an event goes with its expired article and an
   organization is kept while an article, an event or a source refers to it; at 03:00 Toronto the
   worker runs retention on its own and the next run waits a day. On this machine `dotnet test`
-  passes 1007 tests and `npm test` 616.
+  passes 1031 tests and `npm test` 617.
 - Not shown, because the tests prove them: batches of at most 1,000 and a failed batch keeping
   the ones saved, usage hours after 30 days, and the 1 to 120 range of the field.
 

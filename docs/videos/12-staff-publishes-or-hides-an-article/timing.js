@@ -146,10 +146,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "outlasts",
-   "text": "The next run collects that story again, still under the threshold. Staff's decision stands: published.",
-   "caption": "The next run collects that story again, still under the threshold. Staff's decision stands: published.",
+   "text": "The next run updates that one story and leaves eleven unchanged. Still under the threshold, it stays published.",
+   "caption": "The next run updates that one story and leaves eleven unchanged. Still under the threshold, it stays published.",
    "start": 77.428,
-   "end": 83.246,
+   "end": 83.997,
    "speed": 1.0,
    "window": [
     77.428,
@@ -158,10 +158,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "widths",
-   "text": "On a phone or a tablet the panel fills the screen, its two actions at the bottom.",
-   "caption": "On a phone or a tablet the panel fills the screen, its two actions at the bottom.",
+   "text": "On a phone or tablet the panel fills the screen. Beside the list, region and category move under the title.",
+   "caption": "On a phone or tablet the panel fills the screen. Beside the list, region and category move under the title.",
    "start": 87.751,
-   "end": 92.304,
+   "end": 94.188,
    "speed": 1.0,
    "window": [
     87.751,
@@ -297,18 +297,23 @@ window.FILM_TIMING = {
   },
   {
    "start": 77.428,
-   "end": 82.209,
-   "text": "The next run collects that story again, still under the threshold. Staff's decision"
+   "end": 82.205,
+   "text": "The next run updates that one story and leaves eleven unchanged. Still under the"
   },
   {
-   "start": 82.209,
-   "end": 83.546,
-   "text": "stands: published."
+   "start": 82.205,
+   "end": 84.297,
+   "text": "threshold, it stays published."
   },
   {
    "start": 87.751,
-   "end": 92.604,
-   "text": "On a phone or a tablet the panel fills the screen, its two actions at the bottom."
+   "end": 92.366,
+   "text": "On a phone or tablet the panel fills the screen. Beside the list, region and"
+  },
+  {
+   "start": 92.366,
+   "end": 94.488,
+   "text": "category move under the title."
   },
   {
    "start": 98.075,

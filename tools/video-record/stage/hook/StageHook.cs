@@ -189,9 +189,16 @@ namespace Keryx.Stage.Hook
                     _readAt = now;
                     try
                     {
-                        _offset = File.Exists(file) && double.TryParse(File.ReadAllText(file).Trim(), global::System.Globalization.CultureInfo.InvariantCulture, out var seconds)
-                            ? TimeSpan.FromSeconds(seconds)
-                            : TimeSpan.Zero;
+                        if (!File.Exists(file))
+                        {
+                            _offset = TimeSpan.Zero;
+                        }
+                        else if (double.TryParse(File.ReadAllText(file).Trim(), global::System.Globalization.CultureInfo.InvariantCulture, out var seconds))
+                        {
+                            _offset = TimeSpan.FromSeconds(seconds);
+                        }
+                        // Otherwise the file was read mid-write: keep the offset read last, never fall to
+                        // zero (a session stamped at real time would read as expired once the clock moves).
                     }
                     catch (IOException)
                     {

@@ -128,10 +128,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "revoke",
-   "text": "Revoke asks first, and says it can't be undone. Confirmed, the row is marked revoked. The key's very next request gets four oh one, and so does a request with no key.",
-   "caption": "Revoke asks first, and says it can't be undone. Confirmed, the row is marked revoked. The key's very next request gets four oh one, and so does a request with no key.",
+   "text": "Revoke asks first: Christian Fitness made three requests in the last day, and it can't be undone. Confirmed, the row reads revoked. Its very next request gets four oh one, as does one with no key.",
+   "caption": "Revoke asks first: Christian Fitness made three requests in the last day, and it can't be undone. Confirmed, the row reads revoked. Its very next request gets four oh one, as does one with no key.",
    "start": 69.685,
-   "end": 80.54,
+   "end": 82.649,
    "speed": 1.0,
    "window": [
     69.685,
@@ -259,18 +259,18 @@ window.FILM_TIMING = {
   },
   {
    "start": 69.685,
-   "end": 74.715,
-   "text": "Revoke asks first, and says it can't be undone. Confirmed, the row is marked"
+   "end": 75.031,
+   "text": "Revoke asks first: Christian Fitness made three requests in the last day, and it"
   },
   {
-   "start": 74.715,
-   "end": 80.275,
-   "text": "revoked. The key's very next request gets four oh one, and so does a request with no"
+   "start": 75.031,
+   "end": 80.511,
+   "text": "can't be undone. Confirmed, the row reads revoked. Its very next request gets four"
   },
   {
-   "start": 80.275,
-   "end": 80.84,
-   "text": "key."
+   "start": 80.511,
+   "end": 82.949,
+   "text": "oh one, as does one with no key."
   },
   {
    "start": 87.751,

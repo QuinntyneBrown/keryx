@@ -13,7 +13,7 @@ window.FILM_FACTS = {
   "sources_failed": 3
  },
  "today": {
-  "utc": "2026-11-28T13:40:10.634Z",
+  "utc": "2026-11-28T14:26:05.777Z",
   "toronto": "2026-11-28"
  },
  "list": {
@@ -61,11 +61,11 @@ window.FILM_FACTS = {
   "bytes": 1285,
   "lines": [
    "\"id\",\"title\",\"organization\",\"category\",\"region\",\"relevance\",\"status\",\"published_at\",\"collected_at\",\"url\"",
-   "\"art_7k2oig4yf2gy\",\"Couch to 5K training plan starts in Toronto this month\",\"Redeemed Run Club\",\"races-challenges\",\"toronto\",\"0.60\",\"published\",\"2026-11-27T10:40:06Z\",\"2026-11-28T13:39:56Z\",\"https://redeemedrun.example/news/couch-to-5k\"",
-   "\"art_5b3zkapag2qc\",\"Sunrise running group now meets twice a week\",\"Redeemed Run Club\",\"faith-wellness\",\"toronto\",\"1.00\",\"published\",\"2026-11-28T04:40:06Z\",\"2026-11-28T13:39:56Z\",\"https://redeemedrun.example/news/sunrise-running-group\"",
-   "\"art_y2hklkfe4l5m\",\"'=HYPERLINK(\"\"https://example.com\"\",\"\"click\"\")\",\"Redeemed Run Club\",\"faith-wellness\",\"toronto\",\"1.00\",\"published\",\"2026-11-28T12:40:06Z\",\"2026-11-28T13:39:56Z\",\"https://redeemedrun.example/news/formula-title\"",
-   "\"art_4uwfgrv43uri\",\"Harvest Hoops tips off in Pickering church gyms\",\"Toronto Church Sports Network\",\"gyms-studios\",\"toronto\",\"0.60\",\"published\",\"2026-11-27T22:40:06Z\",\"2026-11-28T13:39:56Z\",\"https://tcsn.example/news/hoops-tip-off\"",
-   "\"art_pxodrp5fnnx6\",\"Redeemer 5K returns to the Toronto waterfront\",\"Toronto Church Sports Network\",\"races-challenges\",\"toronto\",\"0.80\",\"published\",\"2026-11-28T11:40:06Z\",\"2026-11-28T13:39:56Z\",\"https://redeemedrun.example/news/redeemer-5k\""
+   "\"art_sxnsafs3lko6\",\"Couch to 5K training plan starts in Toronto this month\",\"Redeemed Run Club\",\"races-challenges\",\"toronto\",\"0.60\",\"published\",\"2026-11-27T11:25:27Z\",\"2026-11-28T14:25:51Z\",\"https://redeemedrun.example/news/couch-to-5k\"",
+   "\"art_4jw5owgh43g2\",\"Sunrise running group now meets twice a week\",\"Redeemed Run Club\",\"faith-wellness\",\"toronto\",\"1.00\",\"published\",\"2026-11-28T05:25:27Z\",\"2026-11-28T14:25:51Z\",\"https://redeemedrun.example/news/sunrise-running-group\"",
+   "\"art_ozaol5od7zbe\",\"'=HYPERLINK(\"\"https://example.com\"\",\"\"click\"\")\",\"Redeemed Run Club\",\"faith-wellness\",\"toronto\",\"1.00\",\"published\",\"2026-11-28T13:25:27Z\",\"2026-11-28T14:25:51Z\",\"https://redeemedrun.example/news/formula-title\"",
+   "\"art_uue46uczemce\",\"Harvest Hoops tips off in Pickering church gyms\",\"Toronto Church Sports Network\",\"gyms-studios\",\"toronto\",\"0.60\",\"published\",\"2026-11-27T23:25:27Z\",\"2026-11-28T14:25:51Z\",\"https://tcsn.example/news/hoops-tip-off\"",
+   "\"art_oew2fnwg5wwg\",\"Redeemer 5K returns to the Toronto waterfront\",\"Toronto Church Sports Network\",\"races-challenges\",\"toronto\",\"0.80\",\"published\",\"2026-11-28T12:25:27Z\",\"2026-11-28T14:25:51Z\",\"https://redeemedrun.example/news/redeemer-5k\""
   ],
   "header": [
    "id",
@@ -110,11 +110,11 @@ window.FILM_FACTS = {
   "bytes": 4581,
   "lines": [
    "\"id\",\"title\",\"organization\",\"category\",\"region\",\"relevance\",\"status\",\"published_at\",\"collected_at\",\"url\"",
-   "\"art_ovaylhh6gvwh\",\"Volunteers needed for the fall relay\",\"Redeemed Run Club\",\"races-challenges\",\"toronto\",\"0.30\",\"hidden\",\"2026-11-26T11:40:06Z\",\"2026-11-28T13:39:56Z\",\"https://redeemedrun.example/news/relay-volunteers\"",
-   "\"art_7k2oig4yf2gy\",\"Couch to 5K training plan starts in Toronto this month\",\"Redeemed Run Club\",\"races-challenges\",\"toronto\",\"0.60\",\"published\",\"2026-11-27T10:40:06Z\",\"2026-11-28T13:39:56Z\",\"https://redeemedrun.example/news/couch-to-5k\"",
-   "\"art_5b3zkapag2qc\",\"Sunrise running group now meets twice a week\",\"Redeemed Run Club\",\"faith-wellness\",\"toronto\",\"1.00\",\"published\",\"2026-11-28T04:40:06Z\",\"2026-11-28T13:39:56Z\",\"https://redeemedrun.example/news/sunrise-running-group\"",
-   "\"art_y2hklkfe4l5m\",\"'=HYPERLINK(\"\"https://example.com\"\",\"\"click\"\")\",\"Redeemed Run Club\",\"faith-wellness\",\"toronto\",\"1.00\",\"published\",\"2026-11-28T12:40:06Z\",\"2026-11-28T13:39:56Z\",\"https://redeemedrun.example/news/formula-title\"",
-   "\"art_tc2ujlfhz63k\",\"Casino night fundraisers: do they fit a wellness ministry?\",\"Faith & Fitness Weekly\",\"ministry-programs\",\"global\",\"0.10\",\"hidden\",\"2026-11-25T19:40:06Z\",\"2026-11-28T13:39:56Z\",\"https://faithfitnessweekly.example/news/casino-night\""
+   "\"art_kcsqdc5jhe66\",\"Sponsored: win a year of protein powder\",\"Temple Fit Studio\",\"faith-wellness\",\"mississauga\",\"0.10\",\"hidden\",\"2026-11-26T02:25:27Z\",\"2026-11-28T14:25:51Z\",\"https://templefit.example/news/win-supplements\"",
+   "\"art_26viabg2venw\",\"Nutrition night: meal prep for busy families\",\"Temple Fit Studio\",\"nutrition\",\"mississauga\",\"0.80\",\"published\",\"2026-11-26T08:25:27Z\",\"2026-11-28T14:25:51Z\",\"https://templefit.example/news/nutrition-night\"",
+   "\"art_63cvrkvwonhi\",\"Strength for every body: a six week bootcamp\",\"Temple Fit Studio\",\"gyms-studios\",\"mississauga\",\"0.80\",\"published\",\"2026-11-27T08:25:27Z\",\"2026-11-28T14:25:51Z\",\"https://templefit.example/news/six-week-bootcamp\"",
+   "\"art_iosn7wlicyl5\",\"Temple Fit opens a second studio in Mississauga\",\"Temple Fit Studio\",\"gyms-studios\",\"mississauga\",\"0.80\",\"published\",\"2026-11-28T09:25:27Z\",\"2026-11-28T14:25:51Z\",\"https://templefit.example/news/second-studio\"",
+   "\"art_74guhzvpm4fa\",\"Casino night fundraisers: do they fit a wellness ministry?\",\"Faith & Fitness Weekly\",\"ministry-programs\",\"global\",\"0.10\",\"hidden\",\"2026-11-25T20:25:27Z\",\"2026-11-28T14:25:51Z\",\"https://faithfitnessweekly.example/news/casino-night\""
   ],
   "header": [
    "id",
@@ -137,7 +137,7 @@ window.FILM_FACTS = {
   }
  },
  "formulaCsv": {
-  "line": "\"art_y2hklkfe4l5m\",\"'=HYPERLINK(\"\"https://example.com\"\",\"\"click\"\")\",\"Redeemed Run Club\",\"faith-wellness\",\"toronto\",\"1.00\",\"published\",\"2026-11-28T12:40:06Z\",\"2026-11-28T13:39:56Z\",\"https://redeemedrun.example/news/formula-title\"",
+  "line": "\"art_ozaol5od7zbe\",\"'=HYPERLINK(\"\"https://example.com\"\",\"\"click\"\")\",\"Redeemed Run Club\",\"faith-wellness\",\"toronto\",\"1.00\",\"published\",\"2026-11-28T13:25:27Z\",\"2026-11-28T14:25:51Z\",\"https://redeemedrun.example/news/formula-title\"",
   "title": "'=HYPERLINK(\"https://example.com\",\"click\")",
   "startsWithQuote": true,
   "cells": 10

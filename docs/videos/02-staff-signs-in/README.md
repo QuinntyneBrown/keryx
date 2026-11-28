@@ -10,8 +10,10 @@ only a path inside the app, otherwise Overview). The shell shows the person's in
 role (L2-042 AC1). A person the provider signs in who is not on the staff list gets `403` with
 `code` `not_staff` and the Access denied screen, "This account can’t open Keryx admin", with no
 navigation (L2-040 AC2). "Sign out", in Settings › Account, ends the session on the server and
-clears the cookie; the admin API answers `401` again, and Back shows Sign in, no admin data
-(L2-041 AC3, AC4). A session also ends after 60 idle minutes or 12 hours (both configurable,
+clears the cookie; the admin API answers `401` again. Back then lands on
+`/sign-in?return=%2Fsettings` with no admin data, and, as L2-041 AC4 now reads, "the Sign in screen
+it lands on shows the state its address names (the default state, not “You’re signed out”)": the
+plain Sign in card, with no notice (L2-041 AC3, AC4). A session also ends after 60 idle minutes or 12 hours (both configurable,
 L2-041 AC1); the film states it in its proof and does not film it.
 
 - **Film:** [`02-staff-signs-in.mp4`](02-staff-signs-in.mp4), 1920×1080, 30 fps, 2 min 25 s,
@@ -32,7 +34,7 @@ L2-041 AC1); the film states it in its proof and does not film it.
 | 0:36 | 6 | `landed` | Overview as Miriam Okafor, her name and role, `/admin/v1/me` and the cookie's flags | Miriam is in, **by name.** |
 | 0:52 | 4 | `deeplink` | `/runs` asked signed out, Sign in keeping it, and Runs after sign-in | Asked for Runs, **back on Runs.** |
 | 1:02 | 5 | `refused` | Access denied for Daniel Reyes, and `403 not_staff` from the admin API | Not on the list, **not let in.** |
-| 1:15 | 5 | `signout` | Settings › Account, the signed-out card, sessions 1 → 0 and `401` again | Sign out, **and the door shuts.** |
+| 1:15 | 5 | `signout` | Settings › Account, the signed-out card, sessions 1 → 0, `401` again, then the plain Sign in card Back lands on (0 notices) | Sign out, **and the door shuts.** |
 | 1:28 | 4 | `widths` | Sign in growing from 390 through 768 and 1024 to 1440 px | One card, **every width.** |
 | 1:38 | 4 | `proof` | The local checks, and three cards: what the tests prove | Staff in, **others out.** |
 | 1:48 | 14 | `close` | The lockup and Keryx's purpose over the aurora | keryx |
@@ -61,24 +63,23 @@ into `proof`.
   the page, no body kept but the profile's three fields); every document hop of the sign-in
   (status, host and path, never a query); what the provider was sent, with `state`, `nonce` and
   the challenge as lengths, never values; each cookie's name and flags, never a value; the rows of
-  `StaffSessions` before and after sign-out.
+  `StaffSessions` before and after sign-out; after Back, the address, its `state` (none) and the
+number of notices on the card (0).
 - **What the tests prove** (`SignInTests`, `StaffCallbackTests`, `SignOutTests`,
   `CurrentStaffTests`, `sign-in.spec.ts`, `forbidden.spec.ts`): the provider receives
   `response_type=code`, an S256 challenge, a `state` and a `nonce`; the callback returns to the
   route asked for with a cookie that is `HttpOnly`, `Secure` and `SameSite=Lax`; after 60 idle
   minutes the same cookie gets `401 session_expired`; after sign-out the old cookie gets `401`;
   without the staff role `/admin/v1/me` is `403 not_staff`, and the app signs that account out
-  before asking the provider to offer the choice again. On this machine `dotnet test` passes 1007
-  tests and `npm test` 616.
+  before asking the provider to offer the choice again. On this machine `dotnet test` passes 1031
+  tests and `npm test` 617.
 - **Not filmed:** the button's busy state ("Redirecting…"): it lasts only until the browser
   leaves the page, and holding the request freezes the page for every screenshot call, so it is
   proved by `sign-in.spec.ts` instead. The provider's error and a mismatched `state` (L2-039 AC3),
   the session-expired screen (L2-041 AC1, AC2) and antiforgery (L2-040 AC3) are proved by tests,
   not filmed.
-- **Seen while recording:** after sign-out, Back lands on `/sign-in?return=%2Fsettings` (no admin
-  data, as L2-041 AC4 asks) but the card still shows the "You’re signed out" notice, because the
-  router reuses the Sign in screen and it does not redraw when only its query changes. The film shows the address,
-  not that card.
+- **No failing-sources badge:** the Runs link carries a badge while sources fail (L2-042 AC3); the
+  four feeds collected for this film all succeed, so the shell shows none (recorded: 0 badges).
 
 ## Build it again
 

@@ -13,11 +13,12 @@
   },
   "scenes": [
     { "id": "hook", "bars": 4, "lines": ["When something breaks, Keryx doesn't wait to be checked. It e-mails staff."] },
-    { "id": "address", "bars": 5, "lines": ["In Settings, under Alerts, Miriam types her address and saves. A source alerts after three failed runs in a row."] },
-    { "id": "streak", "bars": 6, "lines": ["Nine sources, three runs, and three sites fail every time. The first two runs send nothing. On the third, one e-mail for each failing source: three in all."] },
-    { "id": "mail", "bars": 5, "lines": ["Plain text, to the alert address: the source, the reason, the streak, and a link that opens the run."] },
-    { "id": "failed", "bars": 7, "lines": ["Now the database drops a run's connection mid-run. The run stops, it is recorded as failed, and one e-mail says so, with a plain reason and a reference. The sources still failing get no second e-mail."] },
-    { "id": "digest", "bars": 7, "lines": ["At eight each morning, Toronto time, comes a digest. With the stage clock moved to just before eight: one e-mail, two articles need review, their titles, and a link to them. Its run is recorded too."] },
+    { "id": "address", "bars": 4, "lines": ["In Settings, under Alerts, Miriam types her address and saves. A source alerts after three failed runs."] },
+    { "id": "streak", "bars": 5, "lines": ["Nine sources, three runs, and three sites fail every time. The first two runs send nothing. The third sends one e-mail per failing source."] },
+    { "id": "mail", "bars": 4, "lines": ["Plain text, to the alert address: the source, the reason, the streak, and a link to the run."] },
+    { "id": "failed", "bars": 6, "lines": ["Now the database drops a run's connection. The run fails, its unfinished stages read not run, and one e-mail says so. None again about the failing sources."] },
+    { "id": "stopped", "bars": 5, "lines": ["Then the worker is stopped in the middle of a run, and started again. It records that run as interrupted, and e-mails that too."] },
+    { "id": "digest", "bars": 6, "lines": ["At eight each morning, Toronto time, comes a digest. With the stage clock moved to just before eight: two articles need review, their titles, and a link."] },
     { "id": "widths", "bars": 4, "lines": ["The Alerts section, from a phone to a wide screen."] },
     { "id": "proof", "bars": 4, "lines": ["What the tests prove: one e-mail per streak, one per failed run, and a digest only when articles wait."] },
     { "id": "close", "bars": 14, "lines": [

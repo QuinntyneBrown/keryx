@@ -18,8 +18,8 @@
     { "id": "hide", "bars": 5, "lines": ["Hide from API works the other way. A published Temple Fit story is hidden: the product's list drops to seven, and its id answers not found."] },
     { "id": "undo", "bars": 5, "lines": ["Undo, pressed while the notification is up, puts it back as it was: published, decided by the system, served again."] },
     { "id": "once", "bars": 6, "lines": ["Undo is offered once, in the session that decided. Left alone, the notification goes after eight seconds. A second undo is refused, and another session is never offered one."] },
-    { "id": "outlasts", "bars": 4, "lines": ["The next run collects that story again, still under the threshold. Staff's decision stands: published."] },
-    { "id": "widths", "bars": 4, "lines": ["On a phone or a tablet the panel fills the screen, its two actions at the bottom."] },
+    { "id": "outlasts", "bars": 4, "lines": ["The next run updates that one story and leaves eleven unchanged. Still under the threshold, it stays published."] },
+    { "id": "widths", "bars": 4, "lines": ["On a phone or tablet the panel fills the screen. Beside the list, region and category move under the title."] },
     { "id": "proof", "bars": 4, "lines": ["What the tests prove: every decision, its one undo, and that a run never overrules staff."] },
     { "id": "close", "bars": 14, "lines": [
       { "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",

@@ -103,9 +103,10 @@ Film.scene('three', (S) => {
 // ── Act 2: the run and the sources say so ────────────────────────────────────────────────────
 Film.scene('run', (S) => `
   <div class="fill field--volt" ${push(S)}>
-  ${title(S, 'L2-007 AC4 · L2-020 · L2-004 AC3', 'Counted in the run,', 'flagged on its source.', 110, 150, 620, 'headline--sm')}
+  ${title(S, 'L2-007 AC4 · L2-057 AC2 · L2-020 · L2-004 AC3', 'Counted in the run,', 'flagged on its source.', 110, 150, 620, 'headline--sm')}
   ${closeup('stage-classify', `${at(800, 150, 980)}`, pop(S, onBeat(S, part('run', 0, 0.05)), { tilt: -1 }))}
-  ${closeup('run-issue', `${at(760, 370, 1060)}`, pop(S, onBeat(S, part('run', 0, 0.6)), { tilt: 1 }))}
+  ${closeup('stage-publish', `${at(800, 275, 980)}`, pop(S, onBeat(S, part('run', 0, 0.35)), { tilt: 1 }))}
+  ${closeup('run-issue', `${at(760, 410, 1060)}`, pop(S, onBeat(S, part('run', 0, 0.6)), { tilt: -0.5 }))}
   ${closeup('overview-issue', `${at(110, 540, 520)}`, pop(S, onBeat(S, part('run', 0, 0.75)), { tilt: -2 }))}
   ${closeup('source-weekly', `${at(160, 820, 1600)}`, pop(S, onBeat(S, part('run', 0, 0.9)), { tilt: 0.5 }))}
   </div>`, { after: 0.6 });
@@ -138,9 +139,9 @@ Film.scene('proof', (S) => `
   <div class="fill field--ink" ${zoomIn(S)}><div class="grid-lines"></div>
   ${terminal(S, 'every check, on this machine', [
     prompt('dotnet test'),
-    [`  ${ok('1007 passed')}`],
+    [`  ${ok('1031 passed')}`],
     prompt('npm test'),
-    [`  ${ok('616 passed')}`],
+    [`  ${ok('617 passed')}`],
   ], 0.1, `${at(80, 250, 620)};font-size:22px`, { every: S.BEAT * 0.5 })}
   ${title(S, 'What the tests prove', 'Each decision kept,', 'only published served.', 780, 110, 1080)}
   <div style="${at(780, 470, 1040)}">

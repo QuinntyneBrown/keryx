@@ -145,6 +145,8 @@ test('journey 7: staff issues an API key', async ({ page }) => {
   const shown = `${key.slice(0, 12)}…`;
   const calls: ReturnType<typeof told>[] = [];
   calls.push(told('/v1/articles?limit=2', await product('/v1/articles?limit=2', key), shown));
+  // Two more reads with the same key, so the Revoke dialog has real requests to count.
+  const more = [told('/v1/events', await product('/v1/events', key), shown), told('/v1/articles?limit=5', await product('/v1/articles?limit=5', key), shown)];
 
   // ── The same name again, then a second key with one scope ───────────────────────────────
   await api.newKey.click();
@@ -170,9 +172,17 @@ test('journey 7: staff issues an API key', async ({ page }) => {
   calls.push(told('/v1/articles?limit=2', await product('/v1/articles?limit=2', second), secondShown));
   calls.push(told('/v1/events', await product('/v1/events', second), secondShown));
 
+  fact('more', more);
+
   // ── Revoke, through its dialog ──────────────────────────────────────────────────────────
+  // The API saves usage on its own 60 s timer: this waits, polling the database, for the five
+  // product requests above to be saved, so the screen's last-24-hours counts are real.
+  const flushed = async () => Number((await stage.sql(`select coalesce(sum("Requests"), 0) from "ApiUsageHours"`))[0][0]);
+  await expect.poll(flushed, { timeout: 90_000, intervals: [500] }).toBe(calls.length + more.length);
+  const [[usedFirst]] = await stage.sql(`select coalesce(sum(h."Requests"), 0) from "ApiUsageHours" h join "ApiClients" c on c."Id" = h."ClientId" where c."ProductName" = '${PRODUCT}'`);
   await page.reload();
   await expect(api.products).toHaveCount(2);
+  fact('usage', { requestsSaved: Number(usedFirst), cells: await api.usageCells(), products: await api.products.allInnerTexts() });
   await api.revoke(PRODUCT).click();
   await expect(revoke.root).toBeVisible();
   await expect(revoke.cancel).toBeFocused();

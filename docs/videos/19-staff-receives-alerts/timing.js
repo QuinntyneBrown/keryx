@@ -19,32 +19,38 @@ window.FILM_TIMING = {
   {
    "id": "address",
    "start": 10.3237,
+   "length": 10.3237,
+   "bars": 4
+  },
+  {
+   "id": "streak",
+   "start": 20.6474,
    "length": 12.9046,
    "bars": 5
   },
   {
-   "id": "streak",
-   "start": 23.2283,
+   "id": "mail",
+   "start": 33.552,
+   "length": 10.3237,
+   "bars": 4
+  },
+  {
+   "id": "failed",
+   "start": 43.8757,
    "length": 15.4855,
    "bars": 6
   },
   {
-   "id": "mail",
-   "start": 38.7138,
+   "id": "stopped",
+   "start": 59.3612,
    "length": 12.9046,
    "bars": 5
   },
   {
-   "id": "failed",
-   "start": 51.6185,
-   "length": 18.0665,
-   "bars": 7
-  },
-  {
    "id": "digest",
-   "start": 69.6849,
-   "length": 18.0665,
-   "bars": 7
+   "start": 72.2658,
+   "length": 15.4855,
+   "bars": 6
   },
   {
    "id": "widths",
@@ -80,61 +86,73 @@ window.FILM_TIMING = {
   },
   {
    "scene": "address",
-   "text": "In Settings, under Alerts, Miriam types her address and saves. A source alerts after three failed runs in a row.",
-   "caption": "In Settings, under Alerts, Miriam types her address and saves. A source alerts after three failed runs in a row.",
+   "text": "In Settings, under Alerts, Miriam types her address and saves. A source alerts after three failed runs.",
+   "caption": "In Settings, under Alerts, Miriam types her address and saves. A source alerts after three failed runs.",
    "start": 10.324,
-   "end": 17.678,
+   "end": 17.058,
    "speed": 1.0,
    "window": [
     10.324,
-    22.583
+    20.002
    ]
   },
   {
    "scene": "streak",
-   "text": "Nine sources, three runs, and three sites fail every time. The first two runs send nothing. On the third, one e-mail for each failing source: three in all.",
-   "caption": "Nine sources, three runs, and three sites fail every time. The first two runs send nothing. On the third, one e-mail for each failing source: three in all.",
-   "start": 23.228,
-   "end": 32.965,
+   "text": "Nine sources, three runs, and three sites fail every time. The first two runs send nothing. The third sends one e-mail per failing source.",
+   "caption": "Nine sources, three runs, and three sites fail every time. The first two runs send nothing. The third sends one e-mail per failing source.",
+   "start": 20.647,
+   "end": 29.41,
    "speed": 1.0,
    "window": [
-    23.228,
-    38.069
+    20.647,
+    32.907
    ]
   },
   {
    "scene": "mail",
-   "text": "Plain text, to the alert address: the source, the reason, the streak, and a link that opens the run.",
-   "caption": "Plain text, to the alert address: the source, the reason, the streak, and a link that opens the run.",
-   "start": 38.714,
-   "end": 44.458,
+   "text": "Plain text, to the alert address: the source, the reason, the streak, and a link to the run.",
+   "caption": "Plain text, to the alert address: the source, the reason, the streak, and a link to the run.",
+   "start": 33.552,
+   "end": 38.518,
    "speed": 1.0,
    "window": [
-    38.714,
-    50.973
+    33.552,
+    43.23
    ]
   },
   {
    "scene": "failed",
-   "text": "Now the database drops a run's connection mid-run. The run stops, it is recorded as failed, and one e-mail says so, with a plain reason and a reference. The sources still failing get no second e-mail.",
-   "caption": "Now the database drops a run's connection mid-run. The run stops, it is recorded as failed, and one e-mail says so, with a plain reason and a reference. The sources still failing get no second e-mail.",
-   "start": 51.618,
-   "end": 64.539,
+   "text": "Now the database drops a run's connection. The run fails, its unfinished stages read not run, and one e-mail says so. None again about the failing sources.",
+   "caption": "Now the database drops a run's connection. The run fails, its unfinished stages read not run, and one e-mail says so. None again about the failing sources.",
+   "start": 43.876,
+   "end": 54.134,
    "speed": 1.0,
    "window": [
-    51.618,
-    69.04
+    43.876,
+    58.716
+   ]
+  },
+  {
+   "scene": "stopped",
+   "text": "Then the worker is stopped in the middle of a run, and started again. It records that run as interrupted, and e-mails that too.",
+   "caption": "Then the worker is stopped in the middle of a run, and started again. It records that run as interrupted, and e-mails that too.",
+   "start": 59.361,
+   "end": 66.631,
+   "speed": 1.0,
+   "window": [
+    59.361,
+    71.621
    ]
   },
   {
    "scene": "digest",
-   "text": "At eight each morning, Toronto time, comes a digest. With the stage clock moved to just before eight: one e-mail, two articles need review, their titles, and a link to them. Its run is recorded too.",
-   "caption": "At eight each morning, Toronto time, comes a digest. With the stage clock moved to just before eight: one e-mail, two articles need review, their titles, and a link to them. Its run is recorded too.",
-   "start": 69.685,
-   "end": 82.446,
+   "text": "At eight each morning, Toronto time, comes a digest. With the stage clock moved to just before eight: two articles need review, their titles, and a link.",
+   "caption": "At eight each morning, Toronto time, comes a digest. With the stage clock moved to just before eight: two articles need review, their titles, and a link.",
+   "start": 72.266,
+   "end": 81.912,
    "speed": 1.0,
    "window": [
-    69.685,
+    72.266,
     87.106
    ]
   },
@@ -219,63 +237,63 @@ window.FILM_TIMING = {
   },
   {
    "start": 10.324,
-   "end": 15.889,
+   "end": 15.87,
    "text": "In Settings, under Alerts, Miriam types her address and saves. A source alerts after"
   },
   {
-   "start": 15.889,
-   "end": 17.978,
-   "text": "three failed runs in a row."
+   "start": 15.87,
+   "end": 17.358,
+   "text": "three failed runs."
   },
   {
-   "start": 23.228,
-   "end": 28.413,
+   "start": 20.647,
+   "end": 25.892,
    "text": "Nine sources, three runs, and three sites fail every time. The first two runs send"
   },
   {
-   "start": 28.413,
-   "end": 33.265,
-   "text": "nothing. On the third, one e-mail for each failing source: three in all."
+   "start": 25.892,
+   "end": 29.71,
+   "text": "nothing. The third sends one e-mail per failing source."
   },
   {
-   "start": 38.714,
-   "end": 43.356,
-   "text": "Plain text, to the alert address: the source, the reason, the streak, and a link"
+   "start": 33.552,
+   "end": 38.081,
+   "text": "Plain text, to the alert address: the source, the reason, the streak, and a link to"
   },
   {
-   "start": 43.356,
-   "end": 44.758,
-   "text": "that opens the run."
+   "start": 38.081,
+   "end": 38.818,
+   "text": "the run."
   },
   {
-   "start": 51.618,
-   "end": 57.034,
-   "text": "Now the database drops a run's connection mid-run. The run stops, it is recorded as"
+   "start": 43.876,
+   "end": 49.471,
+   "text": "Now the database drops a run's connection. The run fails, its unfinished stages read"
   },
   {
-   "start": 57.034,
-   "end": 62.255,
-   "text": "failed, and one e-mail says so, with a plain reason and a reference. The sources"
+   "start": 49.471,
+   "end": 54.434,
+   "text": "not run, and one e-mail says so. None again about the failing sources."
   },
   {
-   "start": 62.255,
-   "end": 64.839,
-   "text": "still failing get no second e-mail."
+   "start": 59.361,
+   "end": 63.977,
+   "text": "Then the worker is stopped in the middle of a run, and started again. It records"
   },
   {
-   "start": 69.685,
-   "end": 75.024,
+   "start": 63.977,
+   "end": 66.931,
+   "text": "that run as interrupted, and e-mails that too."
+  },
+  {
+   "start": 72.266,
+   "end": 77.47,
    "text": "At eight each morning, Toronto time, comes a digest. With the stage clock moved to"
   },
   {
-   "start": 75.024,
-   "end": 80.493,
-   "text": "just before eight: one e-mail, two articles need review, their titles, and a link to"
-  },
-  {
-   "start": 80.493,
-   "end": 82.746,
-   "text": "them. Its run is recorded too."
+   "start": 77.47,
+   "end": 82.212,
+   "text": "just before eight: two articles need review, their titles, and a link."
   },
   {
    "start": 87.751,

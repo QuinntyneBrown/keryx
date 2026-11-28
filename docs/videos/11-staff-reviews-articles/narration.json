@@ -17,8 +17,8 @@
     { "id": "search", "bars": 6, "lines": ["Search waits for a pause, and one letter sends nothing. Five K finds two. Pickleball finds none, and the screen says so, with a way back."] },
     { "id": "filters", "bars": 6, "lines": ["Region and category combine with the tab, and the address bar keeps each choice: Mississauga, gyms and studios, two articles. Back restores the list before."] },
     { "id": "panel", "bars": 6, "lines": ["Open one, and a panel sits beside the list: the original link, the source, when it was published and collected, and its relevance. Two sources found it; Keryx keeps one record."] },
-    { "id": "held", "bars": 6, "lines": ["A held article says why, with Publish and Hide from API. A hidden one offers only Publish. Every stored link is a web address, and opens in a new tab."] },
-    { "id": "widths", "bars": 4, "lines": ["On a phone or a tablet the panel covers the screen; from ten twenty-four, it sits beside the list."] },
+    { "id": "held", "bars": 5, "lines": ["A held article says why, with Publish and Hide from API. A hidden one offers only Publish. Every stored link is a web address, and opens in a new tab."] },
+    { "id": "widths", "bars": 5, "lines": ["A phone or tablet gets the panel over the list. From ten twenty-four it sits beside it, region and category under each title; at ten twenty-four the table still scrolls a little."] },
     { "id": "proof", "bars": 4, "lines": ["What the tests prove: real totals, filters that combine, and hostile text shown as text."] },
     { "id": "close", "bars": 14, "lines": [
       { "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",

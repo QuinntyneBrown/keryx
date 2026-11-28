@@ -19,6 +19,8 @@ const READY = said.api.line ?? '';
 const [readyHead, readyTail] = [READY.slice(0, READY.indexOf(':') + 1), READY.slice(READY.indexOf(':') + 2)];
 // The seeded source's row, cut to its name, query, health and region (a 2316 × 172 detail).
 const ROW = 'aspect-ratio:1600/172;object-fit:cover;object-view-box:inset(0 30.9% 0 0)';
+// Overview's empty state, cut to its icon, words and buttons (a 2320 × 668 detail).
+const EMPTY = 'aspect-ratio:1044/561;object-fit:cover;object-view-box:inset(10% 27.5% 6% 27.5%)';
 
 // ── Act 1: the parts, and the database they share ───────────────────────────────────────────
 opening('hook', {
@@ -125,6 +127,7 @@ Film.scene('alive', (S) => `
   <div class="fill field--white" ${zoomOut(S, 1350, 850)}>
   ${title(S, 'L2-039 AC5 · L2-046 AC2', 'Signed in,', 'still empty.', 110, 140, 800)}
   ${onBrowser(S, 'overview', 110, 430, 780, onBeat(S, part('alive', 0, 0.1)), { tilt: -1 })}
+  ${closeup('overview-empty', `${at(170, 620, 680)};${EMPTY}`, pop(S, onBeat(S, part('alive', 0, 0.3)), { tilt: 1 }))}
   ${onBrowser(S, 'sources', 960, 150, 850, onBeat(S, part('alive', 0, 0.6)), { tilt: 1 })}
   ${closeup('sources-row', `${at(910, 790, 900)};${ROW}`, pop(S, onBeat(S, part('alive', 0, 0.8)), { tilt: -1 }))}
   </div>`, { after: 0.7 });
@@ -158,9 +161,9 @@ Film.scene('proof', (S) => `
   <div class="fill field--ink"><div class="grid-lines"></div>
   ${terminal(S, 'every check, on this machine', [
     prompt('dotnet test'),
-    [`  ${ok('1007 passed')}`],
+    [`  ${ok('1031 passed')}`],
     prompt('npm test'),
-    [`  ${ok('616 passed')}`],
+    [`  ${ok('617 passed')}`],
   ], 0.1, `${at(80, 250, 620)};font-size:22px`, { every: S.BEAT * 0.5 })}
   ${title(S, 'What the tests prove', 'Twice is once,', 'ready means ready.', 780, 110, 1000)}
   <div style="${at(780, 470, 1040)}">

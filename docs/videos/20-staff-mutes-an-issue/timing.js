@@ -19,26 +19,26 @@ window.FILM_TIMING = {
   {
    "id": "issues",
    "start": 10.3237,
-   "length": 12.9046,
-   "bars": 5
+   "length": 10.3237,
+   "bars": 4
   },
   {
    "id": "mute",
-   "start": 23.2283,
+   "start": 20.6474,
    "length": 12.9046,
    "bars": 5
   },
   {
    "id": "undo",
-   "start": 36.1329,
+   "start": 33.552,
    "length": 10.3237,
    "bars": 4
   },
   {
    "id": "attention",
-   "start": 46.4566,
-   "length": 10.3237,
-   "bars": 4
+   "start": 43.8757,
+   "length": 12.9046,
+   "bars": 5
   },
   {
    "id": "quiet",
@@ -86,49 +86,49 @@ window.FILM_TIMING = {
   },
   {
    "scene": "issues",
-   "text": "The first run over nine sources finds four issues. Lakeshore's site asks robots to stay out: a known state, nothing to fix today.",
-   "caption": "The first run over nine sources finds four issues. Lakeshore's site asks robots to stay out: a known state, nothing to fix today.",
+   "text": "The first run over nine sources finds four issues. Lakeshore's site asks robots to stay out: a known state.",
+   "caption": "The first run over nine sources finds four issues. Lakeshore's site asks robots to stay out: a known state.",
    "start": 10.324,
-   "end": 18.642,
+   "end": 17.051,
    "speed": 1.0,
    "window": [
     10.324,
-    22.583
+    20.002
    ]
   },
   {
    "scene": "mute",
    "text": "Mute marks it muted, and a notice says it no longer raises alerts, with Undo. Open issues go from four to three.",
    "caption": "Mute marks it muted, and a notice says it no longer raises alerts, with Undo. Open issues go from four to three.",
-   "start": 23.228,
-   "end": 30.378,
+   "start": 20.647,
+   "end": 27.797,
    "speed": 1.0,
    "window": [
-    23.228,
-    35.488
+    20.647,
+    32.907
    ]
   },
   {
    "scene": "undo",
    "text": "Undo opens it again, four open. Staff mute it once more, and leave it.",
    "caption": "Undo opens it again, four open. Staff mute it once more, and leave it.",
-   "start": 36.133,
-   "end": 40.35,
+   "start": 33.552,
+   "end": 37.769,
    "speed": 1.0,
    "window": [
-    36.133,
-    45.811
+    33.552,
+    43.23
    ]
   },
   {
    "scene": "attention",
-   "text": "On Overview, Needs attention drops Lakeshore: three open, not four.",
-   "caption": "On Overview, Needs attention drops Lakeshore: three open, not four.",
-   "start": 46.457,
-   "end": 50.482,
+   "text": "On Overview, Needs attention drops Lakeshore: three open, not four. The Runs badge stays at three: it counts failing sources, not issues.",
+   "caption": "On Overview, Needs attention drops Lakeshore: three open, not four. The Runs badge stays at three: it counts failing sources, not issues.",
+   "start": 43.876,
+   "end": 52.716,
    "speed": 1.0,
    "window": [
-    46.457,
+    43.876,
     56.135
    ]
   },
@@ -158,10 +158,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "over",
-   "text": "When a source recovers, its issue is over, and any mute goes with it. Asked to mute it, the API says: issue closed.",
-   "caption": "When a source recovers, its issue is over, and any mute goes with it. Asked to mute it, the API says: issue closed.",
+   "text": "When St. Brendan's recovers, its issue is over, and the Runs badge drops to two. Asked to mute that issue, the API says: issue closed.",
+   "caption": "When St. Brendan's recovers, its issue is over, and the Runs badge drops to two. Asked to mute that issue, the API says: issue closed.",
    "start": 85.17,
-   "end": 92.088,
+   "end": 93.742,
    "speed": 1.0,
    "window": [
     85.17,
@@ -237,33 +237,38 @@ window.FILM_TIMING = {
   },
   {
    "start": 10.324,
-   "end": 15.653,
+   "end": 15.528,
    "text": "The first run over nine sources finds four issues. Lakeshore's site asks robots to"
   },
   {
-   "start": 15.653,
-   "end": 18.942,
-   "text": "stay out: a known state, nothing to fix today."
+   "start": 15.528,
+   "end": 17.351,
+   "text": "stay out: a known state."
   },
   {
-   "start": 23.228,
-   "end": 28.51,
+   "start": 20.647,
+   "end": 25.929,
    "text": "Mute marks it muted, and a notice says it no longer raises alerts, with Undo. Open"
   },
   {
-   "start": 28.51,
-   "end": 30.678,
+   "start": 25.929,
+   "end": 28.097,
    "text": "issues go from four to three."
   },
   {
-   "start": 36.133,
-   "end": 40.65,
+   "start": 33.552,
+   "end": 38.069,
    "text": "Undo opens it again, four open. Staff mute it once more, and leave it."
   },
   {
-   "start": 46.457,
-   "end": 50.782,
-   "text": "On Overview, Needs attention drops Lakeshore: three open, not four."
+   "start": 43.876,
+   "end": 49.206,
+   "text": "On Overview, Needs attention drops Lakeshore: three open, not four. The Runs badge"
+  },
+  {
+   "start": 49.206,
+   "end": 53.016,
+   "text": "stays at three: it counts failing sources, not issues."
   },
   {
    "start": 56.78,
@@ -287,13 +292,13 @@ window.FILM_TIMING = {
   },
   {
    "start": 85.17,
-   "end": 90.207,
-   "text": "When a source recovers, its issue is over, and any mute goes with it. Asked to mute"
+   "end": 90.326,
+   "text": "When St. Brendan's recovers, its issue is over, and the Runs badge drops to two."
   },
   {
-   "start": 90.207,
-   "end": 92.388,
-   "text": "it, the API says: issue closed."
+   "start": 90.326,
+   "end": 94.042,
+   "text": "Asked to mute that issue, the API says: issue closed."
   },
   {
    "start": 98.075,

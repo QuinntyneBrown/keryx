@@ -122,10 +122,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "recovered",
-   "text": "When it ends, the screen says two of three recovered, and Lakeshore is still blocked. Twenty new articles; eight sources OK, one failed.",
-   "caption": "When it ends, the screen says two of three recovered, and Lakeshore is still blocked. Twenty new articles; eight sources OK, one failed.",
+   "text": "When it ends, two of three recovered, and Lakeshore is still blocked. Eight sources OK, one failed; the Runs badge drops from three to one.",
+   "caption": "When it ends, two of three recovered, and Lakeshore is still blocked. Eight sources OK, one failed; the Runs badge drops from three to one.",
    "start": 54.199,
-   "end": 62.043,
+   "end": 62.564,
    "speed": 1.0,
    "window": [
     54.199,
@@ -277,13 +277,13 @@ window.FILM_TIMING = {
   },
   {
    "start": 54.199,
-   "end": 58.615,
-   "text": "When it ends, the screen says two of three recovered, and Lakeshore is still"
+   "end": 59.23,
+   "text": "When it ends, two of three recovered, and Lakeshore is still blocked. Eight sources"
   },
   {
-   "start": 58.615,
-   "end": 62.343,
-   "text": "blocked. Twenty new articles; eight sources OK, one failed."
+   "start": 59.23,
+   "end": 62.864,
+   "text": "OK, one failed; the Runs badge drops from three to one."
   },
   {
    "start": 67.104,

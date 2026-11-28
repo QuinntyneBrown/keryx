@@ -3,41 +3,41 @@ WEBVTT
 00:00:02.581 --> 00:00:06.899
 When something breaks, Keryx doesn't wait to be checked. It e-mails staff.
 
-00:00:10.324 --> 00:00:15.889
+00:00:10.324 --> 00:00:15.870
 In Settings, under Alerts, Miriam types her address and saves. A source alerts after
 
-00:00:15.889 --> 00:00:17.978
-three failed runs in a row.
+00:00:15.870 --> 00:00:17.358
+three failed runs.
 
-00:00:23.228 --> 00:00:28.413
+00:00:20.647 --> 00:00:25.892
 Nine sources, three runs, and three sites fail every time. The first two runs send
 
-00:00:28.413 --> 00:00:33.265
-nothing. On the third, one e-mail for each failing source: three in all.
+00:00:25.892 --> 00:00:29.710
+nothing. The third sends one e-mail per failing source.
 
-00:00:38.714 --> 00:00:43.356
-Plain text, to the alert address: the source, the reason, the streak, and a link
+00:00:33.552 --> 00:00:38.081
+Plain text, to the alert address: the source, the reason, the streak, and a link to
 
-00:00:43.356 --> 00:00:44.758
-that opens the run.
+00:00:38.081 --> 00:00:38.818
+the run.
 
-00:00:51.618 --> 00:00:57.034
-Now the database drops a run's connection mid-run. The run stops, it is recorded as
+00:00:43.876 --> 00:00:49.471
+Now the database drops a run's connection. The run fails, its unfinished stages read
 
-00:00:57.034 --> 00:01:02.255
-failed, and one e-mail says so, with a plain reason and a reference. The sources
+00:00:49.471 --> 00:00:54.434
+not run, and one e-mail says so. None again about the failing sources.
 
-00:01:02.255 --> 00:01:04.839
-still failing get no second e-mail.
+00:00:59.361 --> 00:01:03.977
+Then the worker is stopped in the middle of a run, and started again. It records
 
-00:01:09.685 --> 00:01:15.024
+00:01:03.977 --> 00:01:06.931
+that run as interrupted, and e-mails that too.
+
+00:01:12.266 --> 00:01:17.470
 At eight each morning, Toronto time, comes a digest. With the stage clock moved to
 
-00:01:15.024 --> 00:01:20.493
-just before eight: one e-mail, two articles need review, their titles, and a link to
-
-00:01:20.493 --> 00:01:22.746
-them. Its run is recorded too.
+00:01:17.470 --> 00:01:22.212
+just before eight: two articles need review, their titles, and a link.
 
 00:01:27.751 --> 00:01:30.779
 The Alerts section, from a phone to a wide screen.

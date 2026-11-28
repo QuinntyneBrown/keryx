@@ -172,6 +172,29 @@ test('journey 19: staff receives alerts', async ({ page, browser }) => {
   await shot(page, 'runs-list');
   await detail(runs.history, 'history', 8);
 
+  // ── A run the worker is stopped in the middle of: recovered as interrupted when it starts ──
+  const hitsBeforeStop = (await stage.hits()).length;
+  const cutShort = await adminCall<{ id: string }>(page, 'POST', '/admin/v1/runs');
+  expect(cutShort.status).toBe(202);
+  // Once the run has fetched two feeds, the worker process is stopped (SIGTERM), then started again.
+  await expect.poll(async () => (await stage.hits()).slice(hitsBeforeStop).filter((hit) => !hit.path.endsWith('robots.txt')).length, { timeout: 30_000, intervals: [100] }).toBeGreaterThanOrEqual(2);
+  const stopped = await stage.process('worker', 'stop');
+  const whileStopped = await adminGet<RunView>(page, `/admin/v1/runs/${cutShort.body.id}`);
+  fact('stopped', { running: stopped.running, outcomeWhileStopped: whileStopped.outcome });
+  await stage.process('worker', 'start');
+  const interrupted = await runFinished(page, cutShort.body.id, 60_000);
+  fact('interruptedRun', { id: interrupted.id, outcome: interrupted.outcome, failure_reason: interrupted['failure_reason'] ?? null, sources_ok: interrupted['sources_ok'], sources_failed: interrupted['sources_failed'] });
+  await expect.poll(async () => (await stage.mail()).slice(seen).filter((m) => m.text.includes(interrupted.id)).length, { timeout: 30_000 }).toBeGreaterThan(0);
+  const afterStop = (await stage.mail()).slice(seen);
+  fact('interruptedMail', afterStop.map(letter));
+  seen += afterStop.length;
+  await page.goto(linkIn(afterStop.find((m) => m.text.includes(interrupted.id))!, 'See the run:'));
+  await expect(runs.detailMeta).toContainText(interrupted.id);
+  await shot(page, 'runs-interrupted');
+  await detail(runs.detail.locator('.card').first(), 'card-interrupted', 10);
+  await detail(runs.detail.locator('section[aria-labelledby="pipeline-title"]'), 'pipeline-interrupted', 10);
+  fact('interruptedView', await runFacts(runs));
+
   // ── The daily digest, at 08:00 Toronto time ─────────────────────────────────────────────────
   const held = await adminGet<{ items: { title: string }[]; total?: number }>(page, '/admin/v1/articles?status=needs_review');
   fact('held', held.items.map((item) => item.title));

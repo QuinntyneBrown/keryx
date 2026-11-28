@@ -25,8 +25,8 @@ again updates its facts and leaves staff's status alone (L2-014 AC3).
 | 0:36 | 5 | `hide` | After Hide from API on a Temple Fit story: the notification, counts, the product's 7 and a 404 | Hidden, **and not served.** |
 | 0:49 | 5 | `undo` | After Undo: the revert request, published and decided by the system again, served again | Undo: **as it was.** |
 | 1:02 | 6 | `once` | The notification gone after 8 s; a second Undo and a second session's Undo, both 409 | One Undo, **in one session.** |
-| 1:17 | 4 | `outlasts` | The published story after the next run: score 0.48, still published by staff, its corrected summary | The next run **leaves it published.** |
-| 1:28 | 4 | `widths` | The panel growing from 390 through 768 and 1024 to 1440 px | Full screen below 1024, **beside the list above.** |
+| 1:17 | 4 | `outlasts` | The published story after the next run (updated 1, unchanged 11): score 0.48, still published by staff, its corrected summary | The next run **leaves it published.** |
+| 1:28 | 4 | `widths` | The panel growing from 390 through 768 and 1024 to 1440 px, then the list's row beside it: "Global · Faith & Wellness" under the title | Full screen below 1024, **beside the list above.** |
 | 1:38 | 4 | `proof` | The local checks, and three cards: what the tests prove | Staff decide, **the run respects it.** |
 | 1:48 | 14 | `close` | The lockup and Keryx's purpose over the aurora | keryx |
 
@@ -47,20 +47,23 @@ Act changes: a wipe into `hide`, a push from `undo` into `once`, a zoom through 
   `409 revert_unavailable`; so is a revert from a second session of the same person, whose screen
   offers no Undo. Both calls are made with `adminCall` (the screen has no button for them) and their
   answers are printed as recorded.
-- **The next run** follows a correction of the story on the stand-in site. The run reports every
-  item as updated, because the stand-in feeds give each item a publish time relative to "now", so
-  every fetch differs; the film does not print that count.
+- **The next run** follows a correction of the story on the stand-in site. It reports 1 updated
+  (the corrected story) and 11 unchanged, as recorded; the film prints those counts.
 - **The sites are stand-ins**, served on this machine by the stage (`tools/video-record/stage/world.mjs`).
 - **What the tests prove** (`DecideOnArticleTests`, `RevertArticleDecisionTests`,
   `PublishDecisionsTests`, `articles-decide.spec.ts`, `articles-decide-hide.spec.ts`): a held article
   staff publish is served on the next request; a hidden one is absent from lists and its id is 404;
   a revert from another session, to another status or a second time is `409 revert_unavailable`;
   when the source changes a decided article, its facts update and its status stays. On this machine
-  `dotnet test` passes 1007 tests and `npm test` 616.
+  `dotnet test` passes 1031 tests and `npm test` 617.
 - Not filmed: a decision that fails (L2-052 AC4) and a second press while one is in flight (AC5);
   the e2e specs above prove them with a fixture.
-- The `widths` scene shows the 1024 px layout as it is: with the panel open, the article column is
-  so narrow that titles break inside words.
+- **Beside the panel** (1024 to 1535 px), the list shows Article, Relevance and Status; Category
+  and Region move to a line under the title ("Global · Faith & Wellness"), and titles break only
+  between words. Measured at 1024 and 1440 px: no word split, the page never scrolls sideways. At
+  exactly 1024 px the table is still 6 px wider than its wrapper (the "Needs review" badge), so
+  the wrapper scrolls sideways by that much; at 1440 px it fits. The film shows this as recorded.
+- No source is failing on this stage, so the Runs link carries no failing-sources badge in any shot.
 
 ## Build it again
 

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { OverviewPage } from '../../../frontend/e2e/page-objects/admin/overview.page';
-import { addSource, adminGet, collect, detail, detailAll, fact, frame, shot, signIn, stage, type SiteItem, type Size } from '../../../tools/video-record/shots';
+import { ShellPage } from '../../../frontend/e2e/page-objects/admin/shell.page';
+import { addSource, adminCall, adminGet, collect, detail, detailAll, fact, frame, runFinished, shot, signIn, stage, type SiteItem, type Size } from '../../../tools/video-record/shots';
 
 // Journey 13 · Staff checks the Overview. Everything here is the real admin app on a recording
 // stage: each run is the real worker collecting stand-in sites (tools/video-record/stage/world.mjs)
@@ -50,6 +51,9 @@ const words = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 test('journey 13: staff checks the overview', async ({ page }) => {
   const overview = new OverviewPage(page);
+  const shell = new ShellPage(page);
+  /** The Runs link's failing-sources badge (L2-042 AC3): its digit and the words read with it, or null. */
+  const badge = async () => ((await shell.runsBadge.count()) ? { digit: words(await shell.runsBadgeCount.innerText()), read: words((await shell.runsBadge.textContent()) ?? '') } : null);
   const shown = async () => {
     await overview.open();
     await expect(overview.heading).toHaveText('Overview');
@@ -100,7 +104,9 @@ test('journey 13: staff checks the overview', async ({ page }) => {
   await frame(page, 'XL');
   await signIn(page, 'staff', '/');
   await shown();
+  await expect(overview.pageStateTitle).toBeVisible();
   await shot(page, 'fresh');
+  await detail(overview.pageState, 'fresh-empty', 12);
   const fresh = await served(page);
   fact('fresh', {
     served: { last_run: fresh.last_run, has_sources: fresh.has_sources, has_runs: fresh.has_runs, runs: fresh.runsTotal, articles: fresh.articlesTotal, issues: fresh.issuesTotal },
@@ -108,15 +114,56 @@ test('journey 13: staff checks the overview', async ({ page }) => {
     pageState: (await overview.pageState.count()) ? { title: words(await overview.pageStateTitle.innerText()), text: words(await overview.pageStateText.innerText()), actions: (await overview.pageStateActions.allInnerTexts()).map(words) } : null,
     statusCard: await overview.statusCard.count(),
     latestItems: await overview.latestItems.count(),
-    viewAll: words(await overview.viewAll.innerText()),
-    allClear: (await overview.allClear.count()) ? words(await overview.allClear.innerText()) : null,
+    latest: await overview.latest.count(),
+    attention: await overview.attention.count(),
+    badge: await badge(),
   });
 
-  // ── The day's runs, off camera: six healthy sources, then the sites publish between runs ───
+  // ── The first run, followed on screen while it runs ─────────────────────────────────────────
+  // Five healthy sources are added off camera. To give the card time to be seen advancing, the
+  // sites answer at their own pace, as real ones do: three ask for a Crawl-delay in robots.txt,
+  // and Redeemed Run Club's feed does not answer at first; it is answered again before the
+  // fetcher's second attempt, so the run still hears from every source.
   for (const host of HEALTHY) await addSource(page, host);
+  await stage.site('templefit.example', { crawlDelay: 4 });
+  await stage.site('covenantcycling.example', { crawlDelay: 8 });
+  await stage.site('shepherdstable.example', { crawlDelay: 12 });
+  await stage.site('redeemedrun.example', { mode: 'slow' });
+  const started = await adminCall<{ id: string }>(page, 'POST', '/admin/v1/runs');
+  expect(started.status).toBe(202);
+  await shown();
+  await expect(overview.eyebrow).toHaveText('Current run');
+  const checked = async () => Number(/(\d+) of \d+ sources checked/.exec(await overview.meta.innerText())?.[1] ?? -1);
+  const running = async () => ({
+    ...(await read()),
+    progress: await overview.progress.getAttribute('aria-valuenow'),
+    progressMax: await overview.progress.getAttribute('aria-valuemax'),
+    runNow: words(await overview.runNow.innerText()),
+    runNowDisabled: await overview.runNow.isDisabled(),
+    badge: await badge(),
+  });
+  const early = await running();
+  await shot(page, 'running-early');
+  await detail(overview.statusCard.locator('.status-card__summary'), 'running-early-card', 12);
+  await overview.markDocument();
+  const first = await checked();
+  // The watcher reads the run every 3 seconds; the card advances with each read, with no reload.
+  await expect.poll(checked, { timeout: 30_000 }).toBeGreaterThan(first);
+  const mid = await running();
+  await detail(overview.statusCard.locator('.status-card__summary'), 'running-mid-card', 12);
+  await expect.poll(checked, { timeout: 30_000 }).toBe(4);
+  const late = await running();
+  await shot(page, 'running-late');
+  await detail(overview.statusCard.locator('.status-card__summary'), 'running-late-card', 12);
+  await detail(overview.attention, 'running-attention', 12);
+  fact('running', { early, mid, late, kept: await overview.documentWasKept(), served: await adminGet(page, `/admin/v1/runs/${started.body.id}`) });
+  await stage.site('redeemedrun.example', { mode: 'ok' });
   const runs: { id: string; outcome: string; added: number }[] = [];
   const keep = (run: Run) => runs.push({ id: run.id, outcome: run.outcome, added: run.added });
-  keep(await collect(page) as Run);
+  keep(await runFinished(page, started.body.id) as Run);
+  expect(runs[0].outcome).toBe('succeeded');
+
+  // ── The day's other runs, off camera: the sites publish between runs ─────────────────────────
   for (const batch of LATER) {
     for (const { host, item } of batch) await stage.site(host, { addItem: item });
     keep(await collect(page) as Run);
@@ -130,7 +177,7 @@ test('journey 13: staff checks the overview', async ({ page }) => {
   await detail(overview.allClear, 'all-clear-card', 12);
   await detail(overview.statusCard.locator('.status-card__stats'), 'clear-stats', 12);
   const clear = await read();
-  fact('clear', { screen: clear, served: await served(page) });
+  fact('clear', { screen: clear, served: await served(page), badge: await badge() });
 
   // ── The newsletter and the sites in trouble join, and one more run ──────────────────────────────────────────
   for (const host of LATE) await addSource(page, host);
@@ -148,6 +195,7 @@ test('journey 13: staff checks the overview', async ({ page }) => {
   const api = await served(page);
   fact('screen', now);
   fact('served', api);
+  fact('badge', await badge());
 
   // The screen's numbers are the API's: the recording stops if they differ.
   expect(now.values[0]).toBe(String(api.last_run!.added));
@@ -167,6 +215,7 @@ test('journey 13: staff checks the overview', async ({ page }) => {
   await detail(overview.latest, 'latest', 12);
   await detail(overview.attention, 'attention', 12);
   await detail(overview.runNow, 'run-now', 10);
+  await detail(shell.runsLink, 'runs-badge', 10);
 
   // One screen at four widths.
   for (const size of ['XS', 'M', 'L'] as Size[]) {

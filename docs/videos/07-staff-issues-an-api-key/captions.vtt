@@ -27,14 +27,14 @@ Sent as a bearer token, the key reads two articles. The same name twice is refus
 00:00:57.238 --> 00:01:03.225
 A second key, for articles only, asks for events: four oh three, insufficient scope.
 
-00:01:09.685 --> 00:01:14.715
-Revoke asks first, and says it can't be undone. Confirmed, the row is marked
+00:01:09.685 --> 00:01:15.031
+Revoke asks first: Christian Fitness made three requests in the last day, and it
 
-00:01:14.715 --> 00:01:20.275
-revoked. The key's very next request gets four oh one, and so does a request with no
+00:01:15.031 --> 00:01:20.511
+can't be undone. Confirmed, the row reads revoked. Its very next request gets four
 
-00:01:20.275 --> 00:01:20.840
-key.
+00:01:20.511 --> 00:01:22.949
+oh one, as does one with no key.
 
 00:01:27.751 --> 00:01:31.055
 On a phone, each row keeps its key's first characters.

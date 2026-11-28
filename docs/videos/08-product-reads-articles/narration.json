@@ -52,8 +52,8 @@
       "bars": 6,
       "lines": [
         {
-          "text": "Each answer carries a tag, a private minute of cache, and its limit: six hundred a minute. Send the tag back and the answer is three oh four, with no body. But a page with a cursor gets a new tag every time.",
-          "caption": "Each answer carries a tag, a private minute of cache, and its limit: 600 a minute. Send the tag back and the answer is 304, with no body. But a page with a cursor gets a new tag every time."
+          "text": "Each answer carries a tag, a private minute of cache, and its limit: six hundred a minute. Send the tag back: three oh four, no body, cursor or not. Asked, it compresses five kilobytes to two.",
+          "caption": "Each answer carries a tag, a private minute of cache, and its limit: 600 a minute. Send the tag back: 304, no body, cursor or not. Asked, it compresses five kilobytes to two."
         }
       ]
     },

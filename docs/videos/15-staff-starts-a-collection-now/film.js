@@ -1,4 +1,4 @@
-// Journey 15 · Staff starts a collection now. Ten scenes on the 93 BPM grid of Beautiful Boom Bap
+// Journey 15 · Staff starts a collection now. Eleven scenes on the 93 BPM grid of Beautiful Boom Bap
 // (a bar is 2.58 s). The pictures are the running admin app on a recording stage, taken by
 // shots.ts: "Run now" is the app's own request, the run is the real worker's over the stand-in
 // sites, and the screen follows it with its own 3-second reads. Every line a terminal prints is
@@ -10,6 +10,12 @@ const { at, part, onBeat, onBrowser, closeup, pop, fact, terminal, title, pill, 
 const KICKER = 'Journey 15 · Staff starts a collection now';
 const clock = (iso) => (iso ? iso.slice(11, 19) : '');
 const slow = facts.slowHits ?? [];
+// A row's line up to its time: "8 of 9 sources checked · 0m 00s so far · manual" → "8 of 9 sources checked".
+const checked = (meta) => (meta ?? '').split(' · ')[0];
+// The Overview card's line without its start time: "Started 9:23 AM · 8 of 9 sources checked".
+const cardLine = (meta) => (meta ?? '').split(' · ').slice(1).join(' · ');
+const timeline = facts.watchTimeline ?? [];
+const tiles = (values) => `${dim('Sources OK')} ${ok(values?.[2] ?? '')}  ${dim('failed')} ${bad(values?.[3] ?? '')}`;
 
 // ── Act 1: press ─────────────────────────────────────────────────────────────────────────────
 opening('hook', {
@@ -34,20 +40,41 @@ Film.scene('press', (S) => `
 
 // ── Act 2: follow ────────────────────────────────────────────────────────────────────────────
 Film.scene('follow', (S) => {
-  const seven = onBeat(S, part('follow', 0, 0.62));
-  const eight = onBeat(S, part('follow', 0, 0.9));
-  const states = [['runs-running-early', 0, seven], ['runs-running-mid', seven, eight], ['runs-running-late', eight, Infinity]];
+  const later = onBeat(S, part('follow', 0, 0.3));
+  const late = onBeat(S, part('follow', 0, 0.6));
+  const states = [['runs-running-early', 0, later], ['runs-running-mid', later, late], ['runs-running-late', late, Infinity]];
   return `
   <div class="fill field--ink"><div class="grid-lines"></div>
-  ${title(S, 'L2-058 AC1, AC2', 'Read again,', 'every 3 seconds.', 110, 170, 720)}
+  ${title(S, 'L2-058 AC1, AC2 · L2-019 AC2', 'Read again,', 'every 3 seconds.', 110, 170, 720)}
   ${states.map(([src, from, until]) => onBrowser(S, src, 860, 210, 960, S.beat(1), { tilt: 1, show: (t) => t >= from && t < until })).join('')}
   ${terminal(S, 'what the screen drew', [
-    [`${dim('fetch ')} ${facts.early?.line ?? ''}`],
-    [`${dim('fetch ')} ${facts.mid?.line ?? ''}`],
-    [`${dim('fetch ')} ${volt(facts.late?.line ?? '')}`],
+    [`${dim('row  ')} ${checked(facts.early?.list?.metas?.[0])}`],
+    [`${dim('row  ')} ${checked(facts.mid?.row)}`],
+    [`${dim('row  ')} ${volt(checked(facts.late?.row?.meta))}`],
+    [`${dim('tiles')} ${tiles(facts.mid?.tiles)}`],
+    [`${dim('tiles')} ${tiles(facts.late?.tiles)}`],
     [`${dim('reads while running')} ${ok(facts.reads?.count ?? '')}`],
     [`${dim('usual gap')} ${ok(`${facts.reads?.medianGapMs ?? ''} ms`)}`],
-  ], onBeat(S, part('follow', 0, 0.55)), `${at(110, 560, 680)};font-size:22px`, { every: S.BEAT })}
+  ], onBeat(S, part('follow', 0, 0.2)), `${at(110, 590, 700)};font-size:22px`, { every: S.BEAT * 0.5 })}
+  ${closeup('row-running', `${at(1360, 110, 440)}`, pop(S, onBeat(S, part('follow', 0, 0.7)), { tilt: -2 }))}
+  ${closeup('card-late', `${at(900, 700, 880)}`, pop(S, onBeat(S, part('follow', 0, 0.85)), { tilt: 1 }))}
+  </div>`;
+});
+
+Film.scene('card', (S) => {
+  // The card changes as the line says "zero of nine, then eight of nine"; each terminal row prints with it.
+  const nine = onBeat(S, part('card', 0, 0.45));
+  const every = Math.max(S.BEAT, onBeat(S, part('card', 0, 0.62)) - nine);
+  const steps = [nine - every, nine, nine + every];
+  return `
+  <div class="fill field--blue"><div class="grid-lines"></div>
+  ${title(S, 'L2-043 AC3 · L2-045 AC4', 'Overview,', 'counting too.', 110, 150, 720)}
+  ${terminal(S, 'what the Overview card drew', [
+    ...timeline.map((step) => [`${dim(`+${(step.afterPressMs / 1000).toFixed(1)} s`)}  ${cardLine(step.meta)}  ${ok(step.values?.[1] ?? '')}`]),
+    [`${dim('Needs attention:')} ${(facts.started?.allClear ?? '').replace('Nothing needs attention ', '')}`],
+  ], steps[0], `${at(110, 520, 720)};font-size:22px`, { every })}
+  ${timeline.map((step, i) => closeup(step.shot, `${at(790, 200, 990)}`, pop(S, steps[i] ?? steps[2], { tilt: 1, until: steps[i + 1] ?? Infinity }))).join('')}
+  ${closeup('attention-first', `${at(1300, 560, 480)}`, pop(S, onBeat(S, part('card', 0, 0.8)), { tilt: -2 }))}
   </div>`;
 });
 
@@ -69,13 +96,13 @@ Film.scene('again', (S) => `
     [`${key(facts.conflict?.request ?? '')}  ${bad(facts.conflict?.status ?? '')}`],
     ...json(facts.conflict?.body ?? {}, { only: ['title', 'status', 'code', 'run_id'] }),
     [`${dim('notifications shown:')} ${ok(facts.secondWindow?.toasts ?? '')}`],
-  ], onBeat(S, part('again', 0, 0.4)), `${at(110, 520, 760)};font-size:22px`, { every: S.BEAT * 0.5 })}
+  ], onBeat(S, part('again', 0, 0.4)), `${at(110, 560, 760)};font-size:22px`, { every: S.BEAT * 0.5 })}
   ${onBrowser(S, 'second-window', 920, 200, 880, S.beat(2), { tilt: 1 })}
   ${pill(S, onBeat(S, part('again', 0, 0.8)), facts.secondWindow?.search ?? '', 'plain', `${at(920, 820, 0)};width:auto`)}
   </div>`, { before: 0.6 });
 
 Film.scene('done', (S) => `
-  <div class="fill field--blue">
+  <div class="fill field--panel">
   ${title(S, 'L2-058 AC3 · L2-076 AC3', 'It ends,', 'and says so.', 110, 160, 720)}
   ${onBrowser(S, 'runs-finished', 860, 170, 940, S.beat(1), { tilt: -1 })}
   ${pill(S, onBeat(S, part('done', 0, 0.2)), facts.ended?.meta ?? '', 'plain', `${at(110, 450, 0)};width:auto`)}
@@ -87,11 +114,12 @@ Film.scene('overview', (S) => {
   const last = facts.list?.items?.[0] ?? {};
   return `
   <div class="fill field--white"><div class="grid-lines"></div>
-  ${title(S, 'L2-043 AC6 · L2-006 AC1', 'Last run,', 'started by hand.', 110, 150, 760)}
+  ${title(S, 'L2-043 AC6 · L2-006 AC1 · L2-042 AC3', 'Last run,', 'started by hand.', 110, 150, 760)}
   ${terminal(S, 'the runs list, as the API serves it', [
     ...json(last, { only: ['id', 'trigger', 'outcome', 'duration_ms'] }),
   ], onBeat(S, part('overview', 0, 0.6)), `${at(1000, 150, 760)};font-size:22px`, { every: S.BEAT * 0.5 })}
   ${closeup('card-last', `${at(110, 560, 1300)}`, pop(S, onBeat(S, part('overview', 0, 0.15)), { tilt: -1 }))}
+  ${closeup('nav-badge', `${at(1440, 610, 380)}`, pop(S, onBeat(S, part('overview', 0, 0.75)), { tilt: 2 }))}
   </div>`;
 });
 
@@ -109,15 +137,15 @@ Film.scene('proof', (S) => `
   <div class="fill field--ink" ${zoomIn(S)}><div class="grid-lines"></div>
   ${terminal(S, 'every check, on this machine', [
     prompt('dotnet test'),
-    [`  ${ok('1007 passed')}`],
+    [`  ${ok('1031 passed')}`],
     prompt('npm test'),
-    [`  ${ok('616 passed')}`],
+    [`  ${ok('617 passed')}`],
   ], 0.1, `${at(80, 250, 620)};font-size:22px`, { every: S.BEAT * 0.5 })}
   ${title(S, 'What the tests prove', 'One at a time,', 'followed live.', 780, 110, 1000)}
   <div style="${at(780, 470, 1040)}">
     ${fact(S, 1, onBeat(S, part('proof', 0, 0.25)), 'A start while one runs: 409 run_in_progress with its id, and no run made')}
     ${fact(S, 2, onBeat(S, part('proof', 0, 0.5)), 'Two starts at the same moment make exactly one run')}
-    ${fact(S, 3, onBeat(S, part('proof', 0, 0.75)), 'A running run is read no sooner than every 3 seconds; the reads stop when it ends')}
+    ${fact(S, 3, onBeat(S, part('proof', 0, 0.75)), 'Mid-run, Sources OK and failed count each finished source; Runs and Overview advance with each read')}
   </div>
   </div>`, { before: 0.7 });
 

@@ -7,8 +7,10 @@ every migration and `seed` adds the reference data; run again, both change nothi
 `/health/live` and `/health/ready` with one word and no credential, and the API and the worker each
 log that the schema is at the version their build expects. Every other endpoint needs a credential:
 `/v1/articles` without a key is `401` with `code` `invalid_api_key`, and `/admin/v1/me` signed out is
-`401`. Signed in, the admin app shows the new database as it is: no runs, no articles, and the one
-seeded news query on Sources.
+`401`. Signed in, the admin app shows the new database as it is: with the seeded source and no run
+yet, Overview shows its empty state, "Nothing has been collected yet", whose text ends "The first
+run starts on schedule, or press Run now to start it." (L2-046 AC2), and Sources lists the one
+seeded news query.
 
 - **Film:** [`01-scaffolding.mp4`](01-scaffolding.mp4), 1920×1080, 30 fps, 2 min 25 s, H.264 at
   CRF 25 and AAC. No captions in the picture; [`captions.vtt`](captions.vtt) is beside it for a
@@ -29,7 +31,7 @@ seeded news query on Sources.
 | 0:36 | 4 | `again` | `seed` and `migrate` run again, and the row counts before and after | Run it again, **nothing changes.** |
 | 0:46 | 5 | `health` | `/health/live` and `/health/ready`, and the ready line from the API's and the worker's logs | Alive, **and ready.** |
 | 0:59 | 5 | `locked` | `/v1/articles` with no key and `/admin/v1/me` signed out, both `401`; the Sign in screen | Locked **by default.** |
-| 1:12 | 5 | `alive` | Overview and Sources after signing in, and the seeded source's row | Signed in, **still empty.** |
+| 1:12 | 5 | `alive` | Overview after signing in, with its empty state close up ("Nothing has been collected yet"), Sources, and the seeded source's row | Signed in, **still empty.** |
 | 1:25 | 5 | `ci` | The triggers and the steps of `.github/workflows/ci.yml`, as the file names them | Every push, **under five minutes.** |
 | 1:38 | 4 | `proof` | The local checks, and three cards: what the tests prove | Twice is once, **ready means ready.** |
 | 1:48 | 14 | `close` | The lockup and Keryx's purpose over the aurora | keryx |
@@ -80,14 +82,12 @@ The film names these steps as the file names them. It shows no CI run: none was 
   and the news query source exactly once; `/health/live` answers `200` without touching the
   database, and `/health/ready` is `200 Healthy` only at the expected version and `503 Unhealthy`
   behind, ahead, never migrated or unreachable; the API never migrates, and the worker runs no
-  worker until the database is ready. On this machine `dotnet test` passes 1007 tests and
-  `npm test` 616.
+  worker until the database is ready. On this machine `dotnet test` passes 1031 tests and
+  `npm test` 617.
 - **Not shown:** a database behind the build (the API's warning to run `migrate`, `503` on ready),
   a missing required setting stopping startup (L2-096 AC2), the worker's shutdown during a run
   (L2-095 AC6) and `tools/deploy/configuration.md` (L2-096 AC1). They are proved by the tests named
   above and `StartupValidationAcceptanceTests`, not filmed. A CI run is not shown (see above).
-- **On the Overview of a new database**, "Nothing needs attention" reads "Every source responded in
-  the last run." although no run has happened yet; the film shows the screen as it is.
 
 ## Build it again
 

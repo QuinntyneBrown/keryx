@@ -43,14 +43,14 @@ window.FILM_TIMING = {
   {
    "id": "provenance",
    "start": 69.6849,
-   "length": 12.9046,
-   "bars": 5
+   "length": 10.3237,
+   "bars": 4
   },
   {
    "id": "ledger",
-   "start": 82.5895,
-   "length": 15.4855,
-   "bars": 6
+   "start": 80.0086,
+   "length": 18.0665,
+   "bars": 7
   },
   {
    "id": "proof",
@@ -135,27 +135,27 @@ window.FILM_TIMING = {
    "speed": 1.0,
    "window": [
     69.685,
-    81.944
+    79.363
    ]
   },
   {
    "scene": "ledger",
-   "text": "The same headline at a new address merges into the story it repeats. Five runs side by side: after the first, only real changes count.",
-   "caption": "The same headline at a new address merges into the story it repeats. Five runs side by side: after the first, only real changes count.",
-   "start": 82.59,
-   "end": 91.37,
+   "text": "The same headline at a new address merges into its story, and the provenance keeps both links. Run six changes nothing: zero duplicates. After the first run, only real changes count.",
+   "caption": "The same headline at a new address merges into its story, and the provenance keeps both links. Run six changes nothing: zero duplicates. After the first run, only real changes count.",
+   "start": 80.009,
+   "end": 91.843,
    "speed": 1.0,
    "window": [
-    82.59,
+    80.009,
     97.43
    ]
   },
   {
    "scene": "proof",
-   "text": "What the tests prove: reruns change nothing, tracking is ignored, and every record keeps its sources.",
-   "caption": "What the tests prove: reruns change nothing, tracking is ignored, and every record keeps its sources.",
+   "text": "What the tests prove: reruns change nothing, tracking is ignored, and every record keeps its links.",
+   "caption": "What the tests prove: reruns change nothing, tracking is ignored, and every record keeps its links.",
    "start": 98.075,
-   "end": 103.902,
+   "end": 103.756,
    "speed": 1.0,
    "window": [
     98.075,
@@ -268,24 +268,29 @@ window.FILM_TIMING = {
    "text": "address it read and when."
   },
   {
-   "start": 82.59,
-   "end": 88.069,
-   "text": "The same headline at a new address merges into the story it repeats. Five runs side"
+   "start": 80.009,
+   "end": 85.4,
+   "text": "The same headline at a new address merges into its story, and the provenance keeps"
   },
   {
-   "start": 88.069,
-   "end": 91.67,
-   "text": "by side: after the first, only real changes count."
+   "start": 85.4,
+   "end": 90.923,
+   "text": "both links. Run six changes nothing: zero duplicates. After the first run, only real"
+  },
+  {
+   "start": 90.923,
+   "end": 92.143,
+   "text": "changes count."
   },
   {
    "start": 98.075,
-   "end": 102.853,
+   "end": 102.828,
    "text": "What the tests prove: reruns change nothing, tracking is ignored, and every record"
   },
   {
-   "start": 102.853,
-   "end": 104.202,
-   "text": "keeps its sources."
+   "start": 102.828,
+   "end": 104.056,
+   "text": "keeps its links."
   },
   {
    "start": 108.399,

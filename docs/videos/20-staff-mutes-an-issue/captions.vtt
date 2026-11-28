@@ -3,23 +3,26 @@ WEBVTT
 00:00:02.581 --> 00:00:07.299
 A problem Keryx already knows about can be muted, with Undo one press away.
 
-00:00:10.324 --> 00:00:15.653
+00:00:10.324 --> 00:00:15.528
 The first run over nine sources finds four issues. Lakeshore's site asks robots to
 
-00:00:15.653 --> 00:00:18.942
-stay out: a known state, nothing to fix today.
+00:00:15.528 --> 00:00:17.351
+stay out: a known state.
 
-00:00:23.228 --> 00:00:28.510
+00:00:20.647 --> 00:00:25.929
 Mute marks it muted, and a notice says it no longer raises alerts, with Undo. Open
 
-00:00:28.510 --> 00:00:30.678
+00:00:25.929 --> 00:00:28.097
 issues go from four to three.
 
-00:00:36.133 --> 00:00:40.650
+00:00:33.552 --> 00:00:38.069
 Undo opens it again, four open. Staff mute it once more, and leave it.
 
-00:00:46.457 --> 00:00:50.782
-On Overview, Needs attention drops Lakeshore: three open, not four.
+00:00:43.876 --> 00:00:49.206
+On Overview, Needs attention drops Lakeshore: three open, not four. The Runs badge
+
+00:00:49.206 --> 00:00:53.016
+stays at three: it counts failing sources, not issues.
 
 00:00:56.780 --> 00:01:01.550
 Two more runs. The muted issue keeps counting, three runs in a row. Two alert
@@ -33,11 +36,11 @@ A mute has no timer: it holds until staff unmute it. Unmuted, it is open again, 
 00:01:17.837 --> 00:01:19.882
 the next run alerts on it.
 
-00:01:25.170 --> 00:01:30.207
-When a source recovers, its issue is over, and any mute goes with it. Asked to mute
+00:01:25.170 --> 00:01:30.326
+When St. Brendan's recovers, its issue is over, and the Runs badge drops to two.
 
-00:01:30.207 --> 00:01:32.388
-it, the API says: issue closed.
+00:01:30.326 --> 00:01:34.042
+Asked to mute that issue, the API says: issue closed.
 
 00:01:38.075 --> 00:01:42.802
 What the tests prove: muted, still listed, and silent. And an issue that is over

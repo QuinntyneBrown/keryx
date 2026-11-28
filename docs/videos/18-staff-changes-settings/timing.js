@@ -122,10 +122,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "saved",
-   "text": "Save changes: one request, and the bar confirms every three hours, next at nine. Runs, opened from that bar, still said six hours, until the page was reloaded.",
-   "caption": "Save changes: one request, and the bar confirms every three hours, next at nine. Runs, opened from that bar, still said six hours, until the page was reloaded.",
+   "text": "Save changes: one request, and the bar confirms every three hours, next at twelve. View runs, in the same visit, already reads every three hours.",
+   "caption": "Save changes: one request, and the bar confirms every three hours, next at twelve. View runs, in the same visit, already reads every three hours.",
    "start": 46.457,
-   "end": 57.132,
+   "end": 55.855,
    "speed": 1.0,
    "window": [
     46.457,
@@ -170,10 +170,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "proof",
-   "text": "What the tests prove: the new schedule is served, and a stale save overwrites nothing.",
-   "caption": "What the tests prove: the new schedule is served, and a stale save overwrites nothing.",
+   "text": "What the tests prove: the new schedule is read at once, and a stale save overwrites nothing.",
+   "caption": "What the tests prove: the new schedule is read at once, and a stale save overwrites nothing.",
    "start": 98.075,
-   "end": 102.857,
+   "end": 103.243,
    "speed": 1.0,
    "window": [
     98.075,
@@ -257,13 +257,13 @@ window.FILM_TIMING = {
   },
   {
    "start": 46.457,
-   "end": 51.862,
-   "text": "Save changes: one request, and the bar confirms every three hours, next at nine."
+   "end": 51.809,
+   "text": "Save changes: one request, and the bar confirms every three hours, next at twelve."
   },
   {
-   "start": 51.862,
-   "end": 57.432,
-   "text": "Runs, opened from that bar, still said six hours, until the page was reloaded."
+   "start": 51.809,
+   "end": 56.155,
+   "text": "View runs, in the same visit, already reads every three hours."
   },
   {
    "start": 61.942,
@@ -292,12 +292,12 @@ window.FILM_TIMING = {
   },
   {
    "start": 98.075,
-   "end": 102.407,
-   "text": "What the tests prove: the new schedule is served, and a stale save overwrites"
+   "end": 102.789,
+   "text": "What the tests prove: the new schedule is read at once, and a stale save overwrites"
   },
   {
-   "start": 102.407,
-   "end": 103.157,
+   "start": 102.789,
+   "end": 103.543,
    "text": "nothing."
   },
   {

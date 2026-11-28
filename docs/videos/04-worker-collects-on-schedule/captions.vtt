@@ -18,29 +18,29 @@ To film it without waiting, the stage's clock jumps to thirty seconds before noo
 00:00:28.035 --> 00:00:29.742
 Nothing else is changed.
 
-00:00:36.133 --> 00:00:41.225
-At noon a run starts on its own, its trigger the schedule. Under six seconds later,
+00:00:36.133 --> 00:00:41.268
+At noon a run starts on its own, its trigger the schedule. Five seconds later, it is
 
-00:00:41.225 --> 00:00:42.200
-it is done.
+00:00:41.268 --> 00:00:41.874
+done.
 
-00:00:49.038 --> 00:00:54.571
+00:00:49.038 --> 00:00:54.586
 Six stages, in order. Six of nine sources fetched. Nineteen items parsed. Fourteen
 
-00:00:54.571 --> 00:01:00.036
+00:00:54.586 --> 00:01:00.066
 relevant, two held, three off topic. One duplicate merged, one rejected. Eighteen
 
-00:01:00.036 --> 00:01:02.697
-new articles, stored and published.
+00:01:00.066 --> 00:01:03.072
+new articles stored, thirteen published.
 
-00:01:07.104 --> 00:01:12.256
-Each site is asked for its robots file first, by a client that names itself, one
+00:01:07.104 --> 00:01:11.904
+Each site is asked for its robots file first, by a client that names itself.
 
-00:01:12.256 --> 00:01:17.279
-request at a time. A failing feed is tried again, one second, then two seconds
+00:01:11.904 --> 00:01:17.210
+Requests to a site come a second apart. A failing feed is tried again, one, then two
 
-00:01:17.279 --> 00:01:17.965
-later.
+00:01:17.210 --> 00:01:18.394
+seconds later.
 
 00:01:22.590 --> 00:01:28.061
 Three sites fail and the run goes on: not found, blocked by robots, refused three

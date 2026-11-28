@@ -72,7 +72,7 @@ window.FILM_FACTS = {
    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.2",
    "title": "A valid API key is required.",
    "status": 401,
-   "trace_id": "80e6c2f9adba1f18872366174ada62dc",
+   "trace_id": "5db0b740d68d4d34ed16e763f496b7cd",
    "code": "invalid_api_key"
   }
  },
@@ -83,7 +83,7 @@ window.FILM_FACTS = {
    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.2",
    "title": "Unauthorized",
    "status": 401,
-   "trace_id": "4c196b7ea050943a76888262b34637fd"
+   "trace_id": "69ef07655c2b6396a816193ddfdf58d0"
   }
  },
  "signInUrl": "/sign-in",
@@ -94,11 +94,15 @@ window.FILM_FACTS = {
  "overview": {
   "heading": "Overview",
   "description": "Christian fitness news collected across Toronto & the GTA.",
-  "latest": "Latest articles",
-  "viewAll": "View all 0",
-  "latestItems": 0,
+  "title": "Nothing has been collected yet",
+  "text": "Keryx checks every source on a schedule — every 6 hours, Toronto time — and lists what it finds here. The first run starts on schedule, or press Run now to start it.",
+  "actions": [
+   "Add a source",
+   "Review the schedule"
+  ],
   "statusCards": 0,
-  "attention": "Nothing needs attention Every source responded in the last run."
+  "latestSections": 0,
+  "attentionSections": 0
  },
  "sourcesRow": {
   "name": "Toronto church fitness",

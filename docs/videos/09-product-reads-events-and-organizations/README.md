@@ -61,8 +61,8 @@ Act changes: a wipe into `filters`, a push into `organizations`, a zoom from `sc
 - **What the tests prove** (`EventsApiTests`, `OrganizationsApiTests`, `SourcesApiTests`): upcoming,
   served events only, soonest first, each once across pages; a source is listed with exactly its four
   public fields and never its health, address or query text; a key without `events:read` or
-  `sources:read` gets `403` `insufficient_scope`. On this machine `dotnet test` passes 1007 tests
-  and `npm test` 616.
+  `sources:read` gets `403` `insufficient_scope`. On this machine `dotnet test` passes 1031 tests
+  and `npm test` 617.
 - **Seen on the stage, not a requirement breach:** the Redeemer 5K story is published by Redeemed
   Run Club and reposted by Toronto Church Sports Network. The event's organization is Redeemed Run
   Club, while its article (the same link, merged as one) shows Toronto Church Sports Network as its

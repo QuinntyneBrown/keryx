@@ -93,22 +93,24 @@ test('journey 1: scaffolding', async ({ page }) => {
   await signIn(page, 'staff', '/');
   const overview = new OverviewPage(page);
   await expect(overview.heading).toBeVisible();
-  // The seeded source means the database is not empty (L2-046 AC2), but no run has happened yet:
-  // no status card, no articles, and nothing needs attention.
-  await expect(overview.allClear).toBeVisible();
-  await expect(overview.latestItems).toHaveCount(0);
+  // The seeded source exists but no run has happened yet, so Overview shows its empty state
+  // in place of the run status, articles and issues (L2-046 AC2), its text naming the next step.
+  await expect(overview.pageStateTitle).toHaveText('Nothing has been collected yet');
+  await expect(overview.pageStateText).toContainText('The first run starts on schedule, or press Run now to start it.');
   await expect(overview.statusCard).toHaveCount(0);
+  await expect(overview.latest).toHaveCount(0);
+  await expect(overview.attention).toHaveCount(0);
   await shot(page, 'overview');
-  await detail(overview.attention, 'overview-attention', 12);
-  await detail(overview.latest, 'overview-latest', 12);
+  await detail(overview.pageState, 'overview-empty', 12);
   fact('overview', {
     heading: await overview.heading.innerText(),
-    description: await page.locator(".page-header__description").first().innerText(),
-    latest: (await overview.latestHeading.innerText()).trim(),
-    viewAll: (await overview.viewAll.innerText()).replace(/\s+/g, ' ').trim(),
-    latestItems: await overview.latestItems.count(),
+    description: await page.locator('.page-header__description').first().innerText(),
+    title: await overview.pageStateTitle.innerText(),
+    text: await overview.pageStateText.innerText(),
+    actions: (await overview.pageStateActions.allInnerTexts()).map((text) => text.replace(/\s+/g, ' ').trim()),
     statusCards: await overview.statusCard.count(),
-    attention: (await overview.allClear.innerText()).replace(/\s+/g, ' ').trim(),
+    latestSections: await overview.latest.count(),
+    attentionSections: await overview.attention.count(),
   });
 
   const sources = new SourcesPage(page);

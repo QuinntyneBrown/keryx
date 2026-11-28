@@ -33,17 +33,20 @@ The 5K stays one record, and its provenance names both sources, each with the
 00:01:14.426 --> 00:01:16.265
 address it read and when.
 
-00:01:22.590 --> 00:01:28.069
-The same headline at a new address merges into the story it repeats. Five runs side
+00:01:20.009 --> 00:01:25.400
+The same headline at a new address merges into its story, and the provenance keeps
 
-00:01:28.069 --> 00:01:31.670
-by side: after the first, only real changes count.
+00:01:25.400 --> 00:01:30.923
+both links. Run six changes nothing: zero duplicates. After the first run, only real
 
-00:01:38.075 --> 00:01:42.853
+00:01:30.923 --> 00:01:32.143
+changes count.
+
+00:01:38.075 --> 00:01:42.828
 What the tests prove: reruns change nothing, tracking is ignored, and every record
 
-00:01:42.853 --> 00:01:44.202
-keeps its sources.
+00:01:42.828 --> 00:01:44.056
+keeps its links.
 
 00:01:48.399 --> 00:01:53.536
 Keryx is a news aggregator for everything Christian and fitness (events, new

@@ -2,7 +2,7 @@
 window.FILM_FACTS = {
  "web": "localhost:4304",
  "api": "localhost:5204",
- "header": "Scheduled every 6 hours · next at 12:00 PM (in 3h 18m)",
+ "header": "Scheduled every 6 hours · next at 12:00 PM (in 2h 9m)",
  "empty": {
   "title": "No runs yet",
   "text": "A run is one pass over every source. The first one starts at 12:00 PM. Each run is recorded here with what it added and what went wrong."
@@ -13,7 +13,7 @@ window.FILM_FACTS = {
   "time_zone": "America/Toronto",
   "failing_sources": 0
  },
- "realNow": "2026-11-28T13:42:07.926Z",
+ "realNow": "2026-11-28T14:51:34.277Z",
  "runEvery": {
   "options": [
    "1 hour",
@@ -39,24 +39,24 @@ window.FILM_FACTS = {
  "runsBefore": 0,
  "clock": {
   "now": "2026-11-28T16:59:30.000Z",
-  "offsetSeconds": 11841
+  "offsetSeconds": 7675
  },
  "headerWaiting": "Scheduled every 6 hours · next at 12:00 PM (in under a minute)",
  "hitsBeforeSlot": 0,
  "started": {
-  "id": "run_qmktmqtlv4eo",
+  "id": "run_7u2tgpssbc5r",
   "trigger": "schedule",
-  "started_at": "2026-11-28T17:00:00.005408+00:00",
+  "started_at": "2026-11-28T17:00:00.000888+00:00",
   "slot": "2026-11-28T17:00:00+00:00"
  },
  "sawRunning": false,
  "run": {
-  "id": "run_qmktmqtlv4eo",
+  "id": "run_7u2tgpssbc5r",
   "worker": "collection",
   "trigger": "schedule",
-  "started_at": "2026-11-28T17:00:00.005408+00:00",
-  "finished_at": "2026-11-28T17:00:05.890249+00:00",
-  "duration_ms": 5884,
+  "started_at": "2026-11-28T17:00:00.000888+00:00",
+  "finished_at": "2026-11-28T17:00:05.010961+00:00",
+  "duration_ms": 5010,
   "outcome": "completed_with_issues",
   "failure_reason": null,
   "correlation_id": null,
@@ -76,7 +76,7 @@ window.FILM_FACTS = {
    {
     "stage": "fetch",
     "status": "done_with_warnings",
-    "duration_ms": 3151,
+    "duration_ms": 4049,
     "counts": {
      "sources_ok": 6,
      "sources_failed": 3
@@ -86,7 +86,7 @@ window.FILM_FACTS = {
    {
     "stage": "parse",
     "status": "done",
-    "duration_ms": 20,
+    "duration_ms": 6,
     "counts": {
      "items": 19
     },
@@ -95,7 +95,7 @@ window.FILM_FACTS = {
    {
     "stage": "classify",
     "status": "done_with_warnings",
-    "duration_ms": 5,
+    "duration_ms": 3,
     "counts": {
      "relevant": 14,
      "held": 2,
@@ -116,7 +116,7 @@ window.FILM_FACTS = {
    {
     "stage": "store",
     "status": "done",
-    "duration_ms": 213,
+    "duration_ms": 66,
     "counts": {
      "added": 18,
      "updated": 0,
@@ -127,63 +127,63 @@ window.FILM_FACTS = {
    {
     "stage": "publish",
     "status": "done",
-    "duration_ms": 217,
+    "duration_ms": 96,
     "counts": {
-     "published": 18
+     "published": 13
     },
     "reason": null
    }
   ],
   "issues": [
    {
-    "id": "iss_qizvcil42c7k",
+    "id": "iss_6bivz5c7bre5",
     "severity": "error",
     "kind": "source_not_found",
     "subject_type": "source",
-    "subject_id": "src_nrvwav7vwft5",
+    "subject_id": "src_2odkoxlx675m",
     "subject_name": "St. Brendan's Parish Athletics",
     "detail": "Nothing was found at https://stbrendans.example/athletics/feed.",
     "consecutive_runs": 1,
-    "since": "2026-11-28T17:00:03.055543+00:00",
+    "since": "2026-11-28T17:00:02.002513+00:00",
     "muted": false,
     "state": "open"
    },
    {
-    "id": "iss_g5l7jcshgstw",
+    "id": "iss_evdum3clorrs",
     "severity": "error",
     "kind": "source_blocked",
     "subject_type": "source",
-    "subject_id": "src_et3eqy2znzx2",
+    "subject_id": "src_2kukyzr2asxi",
     "subject_name": "Lakeshore Wellness Collective",
     "detail": "The site's robots.txt asks Keryx not to read https://lakeshorewellness.example/feed.",
     "consecutive_runs": 1,
-    "since": "2026-11-28T17:00:03.064288+00:00",
+    "since": "2026-11-28T17:00:02.922493+00:00",
     "muted": false,
     "state": "open"
    },
    {
-    "id": "iss_m76uylyq4div",
+    "id": "iss_e7ammd6kbln5",
     "severity": "error",
     "kind": "source_blocked",
     "subject_type": "source",
-    "subject_id": "src_sqtk2u6ipqen",
+    "subject_id": "src_vlw3dq64545o",
     "subject_name": "Harvest Hoops League",
     "detail": "The site refused the request for https://harvesthoops.example/feed.",
     "consecutive_runs": 1,
-    "since": "2026-11-28T17:00:05.653645+00:00",
+    "since": "2026-11-28T17:00:04.91114+00:00",
     "muted": false,
     "state": "open"
    },
    {
-    "id": "iss_ys6rqbcgd5x4",
+    "id": "iss_6zt6jngmgrym",
     "severity": "warning",
     "kind": "items_held",
     "subject_type": "source",
-    "subject_id": "src_z43vtblgvogb",
+    "subject_id": "src_t27w5qrl33db",
     "subject_name": "Faith & Fitness Weekly",
     "detail": "2 items held for review: their relevance score is between 0.45 and 0.60.",
     "consecutive_runs": 1,
-    "since": "2026-11-28T17:00:02.910699+00:00",
+    "since": "2026-11-28T17:00:02.040917+00:00",
     "muted": false,
     "state": "open"
    }
@@ -204,7 +204,7 @@ window.FILM_FACTS = {
  "detail": {
   "heading": "Today, 12:00 PM",
   "badge": "Completed with issues",
-  "meta": "run_qmktmqtlv4eo · Schedule · took 0m 05s"
+  "meta": "run_7u2tgpssbc5r · Schedule · took 0m 05s"
  },
  "tiles": [
   {
@@ -228,7 +228,7 @@ window.FILM_FACTS = {
   {
    "name": "Fetch sources",
    "word": "Done with warnings:",
-   "time": "0:03",
+   "time": "0:04",
    "summary": "6 of 9 sources fetched · 3 failed"
   },
   {
@@ -259,7 +259,7 @@ window.FILM_FACTS = {
    "name": "Publish to API",
    "word": "Done:",
    "time": "0:00",
-   "summary": "18 new articles available at /v1/articles"
+   "summary": "13 new articles available at /v1/articles"
   }
  ],
  "stepStates": [
@@ -285,7 +285,7 @@ window.FILM_FACTS = {
   ]
  },
  "requests": {
-  "covenantcycling.example": [
+  "redeemedrun.example": [
    {
     "path": "/robots.txt",
     "status": 200,
@@ -294,7 +294,7 @@ window.FILM_FACTS = {
    {
     "path": "/feed",
     "status": 200,
-    "gap": 0.052
+    "gap": 1.017
    }
   ],
   "faithfitnessweekly.example": [
@@ -306,19 +306,7 @@ window.FILM_FACTS = {
    {
     "path": "/rss",
     "status": 200,
-    "gap": 0.053
-   }
-  ],
-  "shepherdstable.example": [
-   {
-    "path": "/robots.txt",
-    "status": 200,
-    "gap": null
-   },
-   {
-    "path": "/feed",
-    "status": 200,
-    "gap": 0.053
+    "gap": 1.017
    }
   ],
   "harvesthoops.example": [
@@ -330,7 +318,7 @@ window.FILM_FACTS = {
    {
     "path": "/feed",
     "status": 503,
-    "gap": 0.053
+    "gap": 1.008
    },
    {
     "path": "/feed",
@@ -340,7 +328,7 @@ window.FILM_FACTS = {
    {
     "path": "/feed",
     "status": 503,
-    "gap": 2.006
+    "gap": 2.001
    }
   ],
   "tcsn.example": [
@@ -352,10 +340,10 @@ window.FILM_FACTS = {
    {
     "path": "/feed",
     "status": 200,
-    "gap": 0.016
+    "gap": 1.016
    }
   ],
-  "redeemedrun.example": [
+  "covenantcycling.example": [
    {
     "path": "/robots.txt",
     "status": 200,
@@ -364,19 +352,7 @@ window.FILM_FACTS = {
    {
     "path": "/feed",
     "status": 200,
-    "gap": 0.051
-   }
-  ],
-  "stbrendans.example": [
-   {
-    "path": "/robots.txt",
-    "status": 200,
-    "gap": null
-   },
-   {
-    "path": "/athletics/feed",
-    "status": 404,
-    "gap": 0.052
+    "gap": 1.016
    }
   ],
   "templefit.example": [
@@ -388,7 +364,31 @@ window.FILM_FACTS = {
    {
     "path": "/news/rss.xml",
     "status": 200,
-    "gap": 0.052
+    "gap": 1.016
+   }
+  ],
+  "stbrendans.example": [
+   {
+    "path": "/robots.txt",
+    "status": 200,
+    "gap": null
+   },
+   {
+    "path": "/athletics/feed",
+    "status": 404,
+    "gap": 1.016
+   }
+  ],
+  "shepherdstable.example": [
+   {
+    "path": "/robots.txt",
+    "status": 200,
+    "gap": null
+   },
+   {
+    "path": "/feed",
+    "status": 200,
+    "gap": 1.016
    }
   ],
   "lakeshorewellness.example": [
@@ -400,22 +400,22 @@ window.FILM_FACTS = {
   ]
  },
  "requestCount": 19,
- "firstRequest": "2026-11-28T17:00:02.590Z",
- "lastRequest": "2026-11-28T17:00:05.652Z",
- "minGapSeconds": 0.016,
+ "firstRequest": "2026-11-28T17:00:00.897Z",
+ "lastRequest": "2026-11-28T17:00:04.910Z",
+ "minGapSeconds": 1.003,
  "robotsFirst": true,
  "userAgents": [
   "Keryx/1.0.0 (+https://keryx.example/about)"
  ],
  "hostsAsked": [
-  "covenantcycling.example",
+  "redeemedrun.example",
   "faithfitnessweekly.example",
-  "shepherdstable.example",
   "harvesthoops.example",
   "tcsn.example",
-  "redeemedrun.example",
-  "stbrendans.example",
+  "covenantcycling.example",
   "templefit.example",
+  "stbrendans.example",
+  "shepherdstable.example",
   "lakeshorewellness.example"
  ],
  "requestsToIntranet": 0,

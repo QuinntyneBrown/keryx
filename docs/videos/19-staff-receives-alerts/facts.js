@@ -14,7 +14,7 @@ window.FILM_FACTS = {
   }
  },
  "unsaved": "You have unsaved changes.",
- "saved": "Saved at 8:45 AM. Keryx now collects every 6 hours — the next run is at 12:00 PM.",
+ "saved": "Saved at 9:22 AM. Keryx now collects every 6 hours — the next run is at 12:00 PM.",
  "settings": {
   "alert_email": "miriam.okafor@keryx.example",
   "alert_failure_streak": 3,
@@ -23,21 +23,21 @@ window.FILM_FACTS = {
  },
  "collected": [
   {
-   "id": "run_vt7wiogqhb7u",
+   "id": "run_ppnvvzsbwdan",
    "outcome": "completed_with_issues",
    "sources_failed": 3,
    "mails": 0,
    "subjects": []
   },
   {
-   "id": "run_4m2aaqhhdntw",
+   "id": "run_agch7f2ugzd3",
    "outcome": "completed_with_issues",
    "sources_failed": 3,
    "mails": 0,
    "subjects": []
   },
   {
-   "id": "run_lqii6d23ixt7",
+   "id": "run_twfynd2mbno6",
    "outcome": "completed_with_issues",
    "sources_failed": 3,
    "mails": 3,
@@ -50,16 +50,16 @@ window.FILM_FACTS = {
  ],
  "sourceMail": [
   {
-   "at": "2026-11-28T13:46:21.799Z",
+   "at": "2026-11-28T14:23:30.819Z",
    "from": "Keryx <alerts@keryx.example>",
    "to": "miriam.okafor@keryx.example",
    "subject": "Keryx: St. Brendan's Parish Athletics has failed 3 runs in a row",
    "lines": [
-    "St. Brendan's Parish Athletics has failed 3 collection runs in a row, since Sat 28 Nov, 8:45 AM.",
+    "St. Brendan's Parish Athletics has failed 3 collection runs in a row, since Sat 28 Nov, 9:23 AM.",
     "",
     "Reason: Feed returned 404. Nothing was found at https://stbrendans.example/athletics/feed.",
     "",
-    "See the latest run: http://localhost:4319/runs?run=run_lqii6d23ixt7",
+    "See the latest run: http://localhost:4319/runs?run=run_twfynd2mbno6",
     "",
     "You won't get another e-mail about this until the source recovers and fails again. To stop these e-mails for this problem, mute the issue on the run.",
     "",
@@ -67,16 +67,16 @@ window.FILM_FACTS = {
    ]
   },
   {
-   "at": "2026-11-28T13:46:21.839Z",
+   "at": "2026-11-28T14:23:30.867Z",
    "from": "Keryx <alerts@keryx.example>",
    "to": "miriam.okafor@keryx.example",
    "subject": "Keryx: Lakeshore Wellness Collective has failed 3 runs in a row",
    "lines": [
-    "Lakeshore Wellness Collective has failed 3 collection runs in a row, since Sat 28 Nov, 8:45 AM.",
+    "Lakeshore Wellness Collective has failed 3 collection runs in a row, since Sat 28 Nov, 9:23 AM.",
     "",
     "Reason: Source blocked Keryx. The site's robots.txt asks Keryx not to read https://lakeshorewellness.example/feed.",
     "",
-    "See the latest run: http://localhost:4319/runs?run=run_lqii6d23ixt7",
+    "See the latest run: http://localhost:4319/runs?run=run_twfynd2mbno6",
     "",
     "You won't get another e-mail about this until the source recovers and fails again. To stop these e-mails for this problem, mute the issue on the run.",
     "",
@@ -84,16 +84,16 @@ window.FILM_FACTS = {
    ]
   },
   {
-   "at": "2026-11-28T13:46:21.853Z",
+   "at": "2026-11-28T14:23:30.898Z",
    "from": "Keryx <alerts@keryx.example>",
    "to": "miriam.okafor@keryx.example",
    "subject": "Keryx: Harvest Hoops League has failed 3 runs in a row",
    "lines": [
-    "Harvest Hoops League has failed 3 collection runs in a row, since Sat 28 Nov, 8:45 AM.",
+    "Harvest Hoops League has failed 3 collection runs in a row, since Sat 28 Nov, 9:23 AM.",
     "",
     "Reason: Source blocked Keryx. The site refused the request for https://harvesthoops.example/feed.",
     "",
-    "See the latest run: http://localhost:4319/runs?run=run_lqii6d23ixt7",
+    "See the latest run: http://localhost:4319/runs?run=run_twfynd2mbno6",
     "",
     "You won't get another e-mail about this until the source recovers and fails again. To stop these e-mails for this problem, mute the issue on the run.",
     "",
@@ -101,11 +101,11 @@ window.FILM_FACTS = {
    ]
   }
  ],
- "link": "http://localhost:4319/runs?run=run_lqii6d23ixt7",
+ "link": "http://localhost:4319/runs?run=run_twfynd2mbno6",
  "streakRun": {
-  "heading": "Today, 8:46 AM",
+  "heading": "Today, 9:23 AM",
   "badge": "Completed with issues",
-  "meta": "run_lqii6d23ixt7 · Manual · took 0m 12s",
+  "meta": "run_twfynd2mbno6 · Manual · took 0m 13s",
   "steps": [
    {
     "name": "Fetch sources",
@@ -164,56 +164,56 @@ window.FILM_FACTS = {
   "lastStatement": "COMMIT"
  },
  "failedRun": {
-  "id": "run_i3uyfhgkq2dl",
+  "id": "run_zcgyruqqhofx",
   "outcome": "failed"
  },
  "failedMail": [
   {
-   "at": "2026-11-28T13:46:35.118Z",
+   "at": "2026-11-28T14:23:44.226Z",
    "from": "Keryx <alerts@keryx.example>",
    "to": "miriam.okafor@keryx.example",
    "subject": "Keryx: a collection run failed",
    "lines": [
-    "The collection run that started Sat 28 Nov, 8:46 AM failed before it finished.",
+    "The collection run that started Sat 28 Nov, 9:23 AM failed before it finished.",
     "",
     "Reason: The run stopped unexpectedly.",
-    "Reference: 79c4a4269faa35b9c99dbfe52f1c451d",
+    "Reference: 67eaa99e28a6c6a3e339c0bc7b873200",
     "",
-    "See the run: http://localhost:4319/runs?run=run_i3uyfhgkq2dl",
+    "See the run: http://localhost:4319/runs?run=run_zcgyruqqhofx",
     "",
     "Change alerts in Settings: http://localhost:4319/settings"
    ]
   }
  ],
  "failedView": {
-  "heading": "Today, 8:46 AM",
+  "heading": "Today, 9:23 AM",
   "badge": "Failed",
-  "meta": "run_i3uyfhgkq2dl · Manual · took 0m 12s",
+  "meta": "run_zcgyruqqhofx · Manual · took 0m 12s",
   "steps": [
    {
     "name": "Fetch sources",
-    "word": "Running:",
-    "summary": "0 of 0 sources fetched"
+    "word": "Not run:",
+    "summary": "Skipped"
    },
    {
     "name": "Parse & extract",
-    "word": "Running:",
-    "summary": "0 candidate items from feeds, pages and posts"
+    "word": "Not run:",
+    "summary": "Skipped"
    },
    {
     "name": "Classify relevance",
-    "word": "Running:",
-    "summary": "0 relevant · 0 held for review · 0 off-topic"
+    "word": "Not run:",
+    "summary": "Skipped"
    },
    {
     "name": "Deduplicate",
-    "word": "Running:",
-    "summary": "0 duplicates merged with existing articles"
+    "word": "Not run:",
+    "summary": "Skipped"
    },
    {
     "name": "Store",
-    "word": "Running:",
-    "summary": "Saved to articles table"
+    "word": "Not run:",
+    "summary": "Skipped"
    },
    {
     "name": "Publish to API",
@@ -240,16 +240,97 @@ window.FILM_FACTS = {
  },
  "runsList": {
   "titles": [
-   "Today, 8:46 AM",
-   "Today, 8:46 AM",
-   "Today, 8:45 AM",
-   "Today, 8:45 AM"
+   "Today, 9:23 AM",
+   "Today, 9:23 AM",
+   "Today, 9:23 AM",
+   "Today, 9:22 AM"
   ],
   "words": [
    "Failed:",
    "Completed with issues:",
    "Completed with issues:",
    "Completed with issues:"
+  ]
+ },
+ "stopped": {
+  "running": false,
+  "outcomeWhileStopped": "running"
+ },
+ "interruptedRun": {
+  "id": "run_uvsnbqlwpw36",
+  "outcome": "failed",
+  "failure_reason": "interrupted",
+  "sources_ok": 0,
+  "sources_failed": 0
+ },
+ "interruptedMail": [
+  {
+   "at": "2026-11-28T14:23:55.874Z",
+   "from": "Keryx <alerts@keryx.example>",
+   "to": "miriam.okafor@keryx.example",
+   "subject": "Keryx: a collection run failed",
+   "lines": [
+    "The collection run that started Sat 28 Nov, 9:23 AM failed before it finished.",
+    "",
+    "Reason: interrupted",
+    "",
+    "See the run: http://localhost:4319/runs?run=run_uvsnbqlwpw36",
+    "",
+    "Change alerts in Settings: http://localhost:4319/settings"
+   ]
+  }
+ ],
+ "interruptedView": {
+  "heading": "Today, 9:23 AM",
+  "badge": "Failed",
+  "meta": "run_uvsnbqlwpw36 · Manual · took 0m 10s",
+  "steps": [
+   {
+    "name": "Fetch sources",
+    "word": "Not run:",
+    "summary": "Skipped"
+   },
+   {
+    "name": "Parse & extract",
+    "word": "Not run:",
+    "summary": "Skipped"
+   },
+   {
+    "name": "Classify relevance",
+    "word": "Not run:",
+    "summary": "Skipped"
+   },
+   {
+    "name": "Deduplicate",
+    "word": "Not run:",
+    "summary": "Skipped"
+   },
+   {
+    "name": "Store",
+    "word": "Not run:",
+    "summary": "Skipped"
+   },
+   {
+    "name": "Publish to API",
+    "word": "Not run:",
+    "summary": "Skipped — API still serving previous run"
+   }
+  ],
+  "issues": [
+   {
+    "title": "Error: Feed returned 404 · St. Brendan's Parish Athletics"
+   },
+   {
+    "title": "Error: Source blocked Keryx · Lakeshore Wellness Collective"
+   },
+   {
+    "title": "Warning: Items held for review · Faith & Fitness Weekly"
+   }
+  ],
+  "streaks": [
+   "Failing 5 runs in a row",
+   "Failing 5 runs in a row",
+   null
   ]
  },
  "held": [
@@ -261,7 +342,7 @@ window.FILM_FACTS = {
   "toronto": "Nov 29, 2026, 7:59:30 a.m."
  },
  "digest": {
-  "at": "2026-11-29T13:00:00.211Z",
+  "at": "2026-11-29T13:00:00.106Z",
   "from": "Keryx <alerts@keryx.example>",
   "to": "miriam.okafor@keryx.example",
   "subject": "Keryx: 2 articles need review",
@@ -279,16 +360,16 @@ window.FILM_FACTS = {
  "otherMailAfterMove": [],
  "reviewLink": "http://localhost:4319/articles?status=needs_review",
  "reviewRows": [
-  "Why strength training belongs in your faith routine Faith & Fitness Weekly · 23h ago Faith & Wellness Global 0.48 Needs review",
-  "How one church built a wellness habit that lasts Faith & Fitness Weekly · 23h ago Faith & Wellness Global 0.48 Needs review"
+  "Why strength training belongs in your faith routine Faith & Fitness Weekly · 22h ago Faith & Wellness Global 0.48 Needs review",
+  "How one church built a wellness habit that lasts Faith & Fitness Weekly · 22h ago Faith & Wellness Global 0.48 Needs review"
  ],
  "digestRuns": [
   {
-   "id": "run_pwkvmtjqz7ww",
+   "id": "run_5tfcaehhoiqr",
    "trigger": "schedule",
    "outcome": "succeeded",
-   "started_at": "2026-11-29T13:00:00.016679+00:00",
-   "finished_at": "2026-11-29T13:00:00.221413+00:00"
+   "started_at": "2026-11-29T13:00:00.007237+00:00",
+   "finished_at": "2026-11-29T13:00:00.112224+00:00"
   }
  ],
  "runsScreenListsDigest": false

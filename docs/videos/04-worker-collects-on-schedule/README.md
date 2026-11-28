@@ -19,7 +19,7 @@ counts on the Runs screen. One source failing stops no other (L2-008). Every sit
 - **Music:** *Beautiful Boom Bap* by Music_Unlimited, from Pixabay
   ([credits](../assets/music/CREDITS.md)). 93 BPM; a bar is 2.58 s.
 - **Requirements shown:** L2-005 AC1, AC2; L2-007 AC2, AC4; L2-008 AC1; L2-019 AC1; L2-021 AC1,
-  AC3; L2-022 AC1, AC2; L2-024 AC1; L2-087 (the run finished in 5.9 s).
+  AC3; L2-022 AC1, AC2; L2-024 AC1; L2-087 (the run finished in 5.0 s).
 
 ## Run sheet
 
@@ -29,8 +29,8 @@ counts on the Runs screen. One source failing stops no other (L2-008). Every sit
 | 0:10 | 5 | `slots` | Settings' "Run every" choices, the schedule as the API serves it, the Runs header before | On a grid, **from Toronto midnight.** |
 | 0:23 | 5 | `clock` | The stage's clock moved to 11:59:30 AM, and Runs saying "in under a minute" | Thirty seconds **before noon.** |
 | 0:36 | 5 | `started` | Runs with the 12:00 PM run, its row, its trigger, start, duration and outcome | At noon, **it starts.** |
-| 0:49 | 7 | `pipeline` | The six stages with the run's counts, the Pipeline and the run card | Six stages, **in order.** |
-| 1:07 | 6 | `polite` | Every request each site received during the run, with the gaps between them, and the User-Agent | Robots first, **one at a time.** |
+| 0:49 | 7 | `pipeline` | The six stages with the run's counts (18 stored, 13 published), the Pipeline and the run card | Six stages, **in order.** |
+| 1:07 | 6 | `polite` | Every request each site received during the run, with the gaps between them as recorded, and the User-Agent | Robots first, **one at a time.** |
 | 1:22 | 6 | `trouble` | The run's issues, and what the three troubled sites and `intranet.example` received | Three fail, **the run goes on.** |
 | 1:38 | 4 | `proof` | The local checks, and three cards: what the tests prove | One run a slot, **robots obeyed.** |
 | 1:48 | 14 | `close` | The lockup and Keryx's purpose over the aurora | keryx |
@@ -44,11 +44,12 @@ Act changes: a wipe into `started`, a push into `polite`, a zoom from `trouble` 
   and a PostgreSQL database made, migrated and seeded for this film. Nobody pressed "Run now": the
   run was started by the worker's own schedule, with trigger `schedule`, at 12:00:00 PM Toronto
   time, the slot the Runs header had named.
-- **The stage's clock was moved forward, and nothing else.** The recording began at about 8:40 AM.
-  To reach the noon slot without waiting three hours, the stage's clock, which the API, the worker
-  and the stand-in sites share, was moved forward by 3 h 17 m to 11:59:30 AM, and the worker was
+- **The stage's clock was moved forward, and nothing else.** The recording began at about 9:51 AM.
+  To reach the noon slot without waiting two hours, the stage's clock, which the API, the worker
+  and the stand-in sites share, was moved forward by 2 h 7 m to 11:59:30 AM, and the worker was
   restarted so its sleep was computed on the new time (its lease still named the 6:00 AM slot as
-  the last one handled, so the noon slot was due). The admin app was then opened in a new window
+  the last one handled, so the noon slot was due). After half a second, the time the stage's hook
+  takes to read a new clock, the admin app was opened in a new window
   whose clock agrees with the stage's. The schedule, the run, its stages and every request are
   the product's own.
 - **The sites are stand-ins.** The nine sources are invented organizations under `.example`,
@@ -67,14 +68,19 @@ Act changes: a wipe into `started`, a push into `polite`, a zoom from `trouble` 
   one run starts, with trigger `schedule`, and a worker started between slots waits for the next;
   with two of four sources failing, the others' items are classified, `fetch` is
   `done_with_warnings` and the run is `completed_with_issues`; a path `robots.txt` disallows is
-  `blocked_by_robots` and never requested. On this machine `dotnet test` passes 1007 tests and
-  `npm test` 616.
-- **Not as the requirement says (reported):** L2-022 asks that successive requests to one host be
-  at least a second apart. The feed retries were 1.00 s and 2.01 s apart, but each feed followed
-  its own site's `robots.txt` by only 0.02 to 0.05 s: the fetcher spaces feed requests and does not
-  count the `robots.txt` request. The film prints these gaps as recorded.
+  `blocked_by_robots` and never requested. On this machine `dotnet test` passes 1031 tests and
+  `npm test` 617.
+- **Requests to one host are a second apart (L2-022 AC1).** L2-022 AC1 reads: "at most 1 request
+  is in flight to that host at a time and successive requests are at least 1 second apart". The
+  fetcher now spaces `robots.txt` like any other request (`d6e4aa4`) and counts the second from
+  the end of the last exchange with the host (`45f72cd`). The stand-in sites received each feed
+  1.016 to 1.017 s after its `robots.txt` (Harvest Hoops' first feed request 1.008 s after it), and
+  Harvest Hoops' retries 1.003 s and 2.001 s apart: no gap under a second. The film prints the
+  gaps as recorded.
+- **The Runs link carries a badge** with the number of failing sources: none before the run, 3
+  after it (the closing pictures of the Runs screen).
 - **Not shown:** the Runs screen following the run while it was in progress (the run finished in
-  under six seconds, before the screen showed it), a skipped start while a run is still going
+  about five seconds, before the screen showed it), a skipped start while a run is still going
   (L2-005 AC5), a clock change day (AC4), the 30-second time-out, `Crawl-delay`, and the limit of
   eight hosts at once; these are proved by the tests, not filmed. Harvest Hoops' 503 is reported on
   screen as "Source blocked Keryx · The site refused the request", which is the product's wording.

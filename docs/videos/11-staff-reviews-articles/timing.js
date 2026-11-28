@@ -43,14 +43,14 @@ window.FILM_TIMING = {
   {
    "id": "held",
    "start": 72.2658,
-   "length": 15.4855,
-   "bars": 6
+   "length": 12.9046,
+   "bars": 5
   },
   {
    "id": "widths",
-   "start": 87.7514,
-   "length": 10.3237,
-   "bars": 4
+   "start": 85.1704,
+   "length": 12.9046,
+   "bars": 5
   },
   {
    "id": "proof",
@@ -135,18 +135,18 @@ window.FILM_TIMING = {
    "speed": 1.0,
    "window": [
     72.266,
-    87.106
+    84.525
    ]
   },
   {
    "scene": "widths",
-   "text": "On a phone or a tablet the panel covers the screen; from ten twenty-four, it sits beside the list.",
-   "caption": "On a phone or a tablet the panel covers the screen; from ten twenty-four, it sits beside the list.",
-   "start": 87.751,
-   "end": 93.577,
+   "text": "A phone or tablet gets the panel over the list. From ten twenty-four it sits beside it, region and category under each title; at ten twenty-four the table still scrolls a little.",
+   "caption": "A phone or tablet gets the panel over the list. From ten twenty-four it sits beside it, region and category under each title; at ten twenty-four the table still scrolls a little.",
+   "start": 85.17,
+   "end": 96.36,
    "speed": 1.0,
    "window": [
-    87.751,
+    85.17,
     97.43
    ]
   },
@@ -278,14 +278,19 @@ window.FILM_TIMING = {
    "text": "Publish. Every stored link is a web address, and opens in a new tab."
   },
   {
-   "start": 87.751,
-   "end": 92.616,
-   "text": "On a phone or a tablet the panel covers the screen; from ten twenty-four, it sits"
+   "start": 85.17,
+   "end": 90.447,
+   "text": "A phone or tablet gets the panel over the list. From ten twenty-four it sits beside"
   },
   {
-   "start": 92.616,
-   "end": 93.877,
-   "text": "beside the list."
+   "start": 90.447,
+   "end": 95.788,
+   "text": "it, region and category under each title; at ten twenty-four the table still scrolls"
+  },
+  {
+   "start": 95.788,
+   "end": 96.66,
+   "text": "a little."
   },
   {
    "start": 98.075,

@@ -15,7 +15,7 @@
 // address (json.control) that a film's shots.ts drives through tools/video-record/shots.ts.
 import { execFileSync, spawn } from 'node:child_process';
 import { X509Certificate } from 'node:crypto';
-import { createReadStream, existsSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -89,7 +89,8 @@ export async function startStage(n, { keepDatabase = false, log = console.log } 
   // The stage's clock: real time moved by `offset` seconds. The hook reads the same file.
   let offset = 0;
   const now = () => new Date(Date.now() + offset * 1000);
-  const setClock = (seconds) => { offset = seconds; writeFileSync(file('clock'), String(seconds)); };
+  // Written to a side file and renamed over, so the hook never reads a half-written clock.
+  const setClock = (seconds) => { offset = seconds; writeFileSync(`${file('clock')}.next`, String(seconds)); renameSync(`${file('clock')}.next`, file('clock')); };
   setClock(0);
 
   // One self-signed certificate for the stand-in web and the mail sink; the hook trusts exactly it.
@@ -201,6 +202,9 @@ export async function startStage(n, { keepDatabase = false, log = console.log } 
         if (request.method === 'POST') {
           const change = await body(request);
           setClock(change.now ? (new Date(change.now).getTime() - Date.now()) / 1000 : offset + (change.advanceSeconds ?? 0));
+          // The hook re-reads the clock file at most every 250 ms (StageHook.cs). Answer only once every
+          // process must have seen the move, so nothing the caller does next is stamped with the old time.
+          await new Promise((resolve) => setTimeout(resolve, 400));
         }
         return json({ offsetSeconds: offset, now: now().toISOString() });
       }

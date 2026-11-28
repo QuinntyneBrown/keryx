@@ -235,6 +235,15 @@ test('journey 11: staff reviews articles', async ({ page }) => {
     await page.goto(link);
     await expect(articles.panelTitle).toHaveText(STORY);
     await shot(page, `open-${size.toLowerCase()}`);
-    fact(`open${size}`, { dialogs: await articles.dialog.count(), tableVisible: await articles.table.isVisible(), close: await articles.panelClose.isVisible() });
+    fact(`open${size}`, { dialogs: await articles.dialog.count(), tableVisible: await articles.table.isVisible(), close: await articles.panelClose.isVisible(),
+      width: await page.evaluate(() => window.innerWidth),
+      columns: (await articles.table.isVisible()) ? await articles.visibleColumns() : [],
+      context: (await articles.row(0).context.isVisible()) ? text(await articles.row(0).context.innerText()) : null,
+      brokenWords: (await articles.table.isVisible()) ? await articles.brokenWords(articles.row(0).title) : [],
+      tableOverflow: (await articles.table.isVisible()) ? await articles.tableOverflow() : null,
+      pageOverflow: await articles.pageOverflow(),
+      tabStripScrolls: await articles.tabList.evaluate((el) => el.scrollWidth > el.clientWidth) });
+    // With the panel beside the list below 1536 px, Category and Region are a line under each title.
+    if (size === 'L') await detail(articles.table.locator('tbody tr').first(), 'row-split', 12);
   }
 });

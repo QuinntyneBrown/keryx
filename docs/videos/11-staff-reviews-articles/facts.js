@@ -3,7 +3,7 @@ window.FILM_FACTS = {
  "web": "localhost:4311",
  "api": "localhost:5211",
  "run": {
-  "id": "run_ueraxv3kgma3",
+  "id": "run_stlmx63z4lpk",
   "outcome": "completed_with_issues",
   "added": 18,
   "updated": 0,
@@ -27,16 +27,16 @@ window.FILM_FACTS = {
   "rows": 10,
   "range": "Showing 1–10 of 18 articles",
   "titles": [
-   "Faith and food: a cooking program for newcomers",
-   "Community kitchen serves 400 healthy meals a week",
    "Sponsored: win a year of protein powder",
    "Nutrition night: meal prep for busy families",
    "Strength for every body: a six week bootcamp",
    "Temple Fit opens a second studio in Mississauga",
-   "Volunteers needed for the fall relay",
-   "Couch to 5K training plan starts in Toronto this month",
-   "Sunrise running group now meets twice a week",
-   "Youth cycling clinic teaches road safety"
+   "Youth cycling clinic teaches road safety",
+   "Thursday recovery spins move indoors",
+   "Ride for Refuge: a 50 km charity challenge through Oakville",
+   "Casino night fundraisers: do they fit a wellness ministry?",
+   "A runner's devotional for race week",
+   "Why strength training belongs in your faith routine"
   ],
   "heading": "Articles",
   "description": "Everything Keryx has collected. Only published articles are served by the API.",
@@ -49,40 +49,50 @@ window.FILM_FACTS = {
    "Status"
   ],
   "subs": [
-   "Shepherd's Table Kitchen · 0m ago",
-   "Shepherd's Table Kitchen · 0m ago",
    "Temple Fit Studio · 0m ago",
+   "Mississauga · Faith & Wellness",
    "Temple Fit Studio · 0m ago",
+   "Mississauga · Nutrition",
    "Temple Fit Studio · 0m ago",
+   "Mississauga · Gyms & Studios",
    "Temple Fit Studio · 0m ago",
-   "Redeemed Run Club · 0m ago",
-   "Redeemed Run Club · 0m ago",
-   "Redeemed Run Club · 0m ago",
-   "Covenant Cycling · 0m ago"
+   "Mississauga · Gyms & Studios",
+   "Covenant Cycling · 0m ago",
+   "Oakville · Events",
+   "Covenant Cycling · 0m ago",
+   "Oakville · Faith & Wellness",
+   "Covenant Cycling · 0m ago",
+   "Oakville · Races & Challenges",
+   "Faith & Fitness Weekly · 0m ago",
+   "Global · Ministry Programs",
+   "Faith & Fitness Weekly · 0m ago",
+   "Global · Races & Challenges",
+   "Faith & Fitness Weekly · 0m ago",
+   "Global · Faith & Wellness"
   ],
   "statuses": [
-   "Published",
-   "Published",
    "Hidden",
    "Published",
    "Published",
    "Published",
+   "Published",
+   "Published",
+   "Published",
    "Hidden",
    "Published",
-   "Published",
-   "Published"
+   "Needs review"
   ],
   "relevance": [
-   "0.60",
-   "0.60",
    "0.10",
    "0.80",
    "0.80",
    "0.80",
-   "0.30",
    "0.60",
-   "1.00",
-   "0.60"
+   "0.80",
+   "0.80",
+   "0.10",
+   "0.68",
+   "0.48"
   ],
   "regions": [
    "All regions",
@@ -131,14 +141,14 @@ window.FILM_FACTS = {
   "rows": 8,
   "range": "Showing 11–18 of 18 articles",
   "titles": [
-   "Thursday recovery spins move indoors",
-   "Ride for Refuge: a 50 km charity challenge through Oakville",
-   "Casino night fundraisers: do they fit a wellness ministry?",
-   "A runner's devotional for race week",
-   "Why strength training belongs in your faith routine",
    "How one church built a wellness habit that lasts",
+   "Volunteers needed for the fall relay",
+   "Couch to 5K training plan starts in Toronto this month",
+   "Sunrise running group now meets twice a week",
    "Harvest Hoops tips off in Pickering church gyms",
-   "Redeemer 5K returns to the Toronto waterfront"
+   "Redeemer 5K returns to the Toronto waterfront",
+   "Faith and food: a cooking program for newcomers",
+   "Community kitchen serves 400 healthy meals a week"
   ],
   "requests": [
    "GET /admin/v1/articles?page=2&page_size=10",
@@ -159,16 +169,16 @@ window.FILM_FACTS = {
   "rows": 10,
   "range": "Showing 1–10 of 18 articles",
   "titles": [
-   "Faith and food: a cooking program for newcomers",
-   "Community kitchen serves 400 healthy meals a week",
    "Sponsored: win a year of protein powder",
    "Nutrition night: meal prep for busy families",
    "Strength for every body: a six week bootcamp",
    "Temple Fit opens a second studio in Mississauga",
-   "Volunteers needed for the fall relay",
-   "Couch to 5K training plan starts in Toronto this month",
-   "Sunrise running group now meets twice a week",
-   "Youth cycling clinic teaches road safety"
+   "Youth cycling clinic teaches road safety",
+   "Thursday recovery spins move indoors",
+   "Ride for Refuge: a 50 km charity challenge through Oakville",
+   "Casino night fundraisers: do they fit a wellness ministry?",
+   "A runner's devotional for race week",
+   "Why strength training belongs in your faith routine"
   ],
   "requests": [
    "GET /admin/v1/articles?page=1&page_size=10",
@@ -212,8 +222,8 @@ window.FILM_FACTS = {
   "range": "Showing 1–3 of 3 articles",
   "titles": [
    "Sponsored: win a year of protein powder",
-   "Volunteers needed for the fall relay",
-   "Casino night fundraisers: do they fit a wellness ministry?"
+   "Casino night fundraisers: do they fit a wellness ministry?",
+   "Volunteers needed for the fall relay"
   ],
   "requests": [
    "GET /admin/v1/articles?page=1&page_size=10&status=hidden",
@@ -234,16 +244,16 @@ window.FILM_FACTS = {
   "rows": 10,
   "range": "Showing 1–10 of 13 articles",
   "titles": [
-   "Faith and food: a cooking program for newcomers",
-   "Community kitchen serves 400 healthy meals a week",
    "Nutrition night: meal prep for busy families",
    "Strength for every body: a six week bootcamp",
    "Temple Fit opens a second studio in Mississauga",
-   "Couch to 5K training plan starts in Toronto this month",
-   "Sunrise running group now meets twice a week",
    "Youth cycling clinic teaches road safety",
    "Thursday recovery spins move indoors",
-   "Ride for Refuge: a 50 km charity challenge through Oakville"
+   "Ride for Refuge: a 50 km charity challenge through Oakville",
+   "A runner's devotional for race week",
+   "Couch to 5K training plan starts in Toronto this month",
+   "Sunrise running group now meets twice a week",
+   "Harvest Hoops tips off in Pickering church gyms"
   ],
   "requests": [
    "GET /admin/v1/articles?page=1&page_size=10&status=published",
@@ -264,16 +274,16 @@ window.FILM_FACTS = {
   "rows": 10,
   "range": "Showing 1–10 of 18 articles",
   "titles": [
-   "Faith and food: a cooking program for newcomers",
-   "Community kitchen serves 400 healthy meals a week",
    "Sponsored: win a year of protein powder",
    "Nutrition night: meal prep for busy families",
    "Strength for every body: a six week bootcamp",
    "Temple Fit opens a second studio in Mississauga",
-   "Volunteers needed for the fall relay",
-   "Couch to 5K training plan starts in Toronto this month",
-   "Sunrise running group now meets twice a week",
-   "Youth cycling clinic teaches road safety"
+   "Youth cycling clinic teaches road safety",
+   "Thursday recovery spins move indoors",
+   "Ride for Refuge: a 50 km charity challenge through Oakville",
+   "Casino night fundraisers: do they fit a wellness ministry?",
+   "A runner's devotional for race week",
+   "Why strength training belongs in your faith routine"
   ],
   "requests": [
    "GET /admin/v1/articles?page=1&page_size=10",
@@ -366,16 +376,16 @@ window.FILM_FACTS = {
   "rows": 10,
   "range": "Showing 1–10 of 18 articles",
   "titles": [
-   "Faith and food: a cooking program for newcomers",
-   "Community kitchen serves 400 healthy meals a week",
    "Sponsored: win a year of protein powder",
    "Nutrition night: meal prep for busy families",
    "Strength for every body: a six week bootcamp",
    "Temple Fit opens a second studio in Mississauga",
-   "Volunteers needed for the fall relay",
-   "Couch to 5K training plan starts in Toronto this month",
-   "Sunrise running group now meets twice a week",
-   "Youth cycling clinic teaches road safety"
+   "Youth cycling clinic teaches road safety",
+   "Thursday recovery spins move indoors",
+   "Ride for Refuge: a 50 km charity challenge through Oakville",
+   "Casino night fundraisers: do they fit a wellness ministry?",
+   "A runner's devotional for race week",
+   "Why strength training belongs in your faith routine"
   ],
   "requests": [
    "GET /admin/v1/articles?page=1&page_size=10",
@@ -396,16 +406,16 @@ window.FILM_FACTS = {
   "rows": 10,
   "range": "Showing 1–10 of 18 articles",
   "titles": [
-   "Faith and food: a cooking program for newcomers",
-   "Community kitchen serves 400 healthy meals a week",
    "Sponsored: win a year of protein powder",
    "Nutrition night: meal prep for busy families",
    "Strength for every body: a six week bootcamp",
    "Temple Fit opens a second studio in Mississauga",
-   "Volunteers needed for the fall relay",
-   "Couch to 5K training plan starts in Toronto this month",
-   "Sunrise running group now meets twice a week",
-   "Youth cycling clinic teaches road safety"
+   "Youth cycling clinic teaches road safety",
+   "Thursday recovery spins move indoors",
+   "Ride for Refuge: a 50 km charity challenge through Oakville",
+   "Casino night fundraisers: do they fit a wellness ministry?",
+   "A runner's devotional for race week",
+   "Why strength training belongs in your faith routine"
   ],
   "requests": [
    "GET /admin/v1/articles?page=1&page_size=10",
@@ -542,16 +552,16 @@ window.FILM_FACTS = {
   "rows": 10,
   "range": "Showing 1–10 of 18 articles",
   "titles": [
-   "Faith and food: a cooking program for newcomers",
-   "Community kitchen serves 400 healthy meals a week",
    "Sponsored: win a year of protein powder",
    "Nutrition night: meal prep for busy families",
    "Strength for every body: a six week bootcamp",
    "Temple Fit opens a second studio in Mississauga",
-   "Volunteers needed for the fall relay",
-   "Couch to 5K training plan starts in Toronto this month",
-   "Sunrise running group now meets twice a week",
-   "Youth cycling clinic teaches road safety"
+   "Youth cycling clinic teaches road safety",
+   "Thursday recovery spins move indoors",
+   "Ride for Refuge: a 50 km charity challenge through Oakville",
+   "Casino night fundraisers: do they fit a wellness ministry?",
+   "A runner's devotional for race week",
+   "Why strength training belongs in your faith routine"
   ],
   "requests": [
    "GET /admin/v1/articles?page=1&page_size=10",
@@ -583,8 +593,8 @@ window.FILM_FACTS = {
   "total": 2
  },
  "panel": {
-  "query": "?q=5K&article=art_lakfgaf33wnx",
-  "id": "art_lakfgaf33wnx",
+  "query": "?q=5K&article=art_cwvbqenmgcn4",
+  "id": "art_cwvbqenmgcn4",
   "status": "Published",
   "title": "Redeemer 5K returns to the Toronto waterfront",
   "summary": "From Redeemed Run Club: registration is open for the spring 5K, a church running tradition.",
@@ -611,7 +621,7 @@ window.FILM_FACTS = {
    "Races & Challenges",
    "Toronto",
    "2h ago",
-   "Today, 8:32 AM",
+   "Today, 9:22 AM",
    "0.80",
    ""
   ],
@@ -622,10 +632,10 @@ window.FILM_FACTS = {
   "closeLabel": "Close article details"
  },
  "detailResponse": {
-  "request": "GET /admin/v1/articles/art_lakfgaf33wnx",
+  "request": "GET /admin/v1/articles/art_cwvbqenmgcn4",
   "status": 200,
   "body": {
-   "id": "art_lakfgaf33wnx",
+   "id": "art_cwvbqenmgcn4",
    "title": "Redeemer 5K returns to the Toronto waterfront",
    "organization": "Toronto Church Sports Network",
    "category": "races-challenges",
@@ -635,29 +645,29 @@ window.FILM_FACTS = {
    "status_reason": null,
    "threshold": 0.6,
    "decided_by": "system",
-   "published_at": "2026-11-28T11:32:52+00:00",
-   "collected_at": "2026-11-28T13:32:42.602037+00:00",
+   "published_at": "2026-11-28T12:22:28+00:00",
+   "collected_at": "2026-11-28T14:22:32.942572+00:00",
    "summary": "From Redeemed Run Club: registration is open for the spring 5K, a church running tradition.",
    "url": "https://redeemedrun.example/news/redeemer-5k",
    "source": {
-    "id": "src_y2zx3mtkv5ej",
+    "id": "src_q7htstl3lini",
     "name": "Toronto Church Sports Network"
    },
    "tags": [],
    "provenance": [
     {
-     "source_id": "src_y2zx3mtkv5ej",
+     "source_id": "src_q7htstl3lini",
      "source_name": "Toronto Church Sports Network",
      "url": "https://redeemedrun.example/news/redeemer-5k",
-     "first_seen_at": "2026-11-28T13:32:42.602037+00:00",
-     "last_seen_at": "2026-11-28T13:32:42.602037+00:00"
+     "first_seen_at": "2026-11-28T14:22:32.942572+00:00",
+     "last_seen_at": "2026-11-28T14:22:32.942572+00:00"
     },
     {
-     "source_id": "src_bxqyhp7siueo",
+     "source_id": "src_aohfxzb4uogy",
      "source_name": "Redeemed Run Club",
      "url": "https://redeemedrun.example/news/redeemer-5k",
-     "first_seen_at": "2026-11-28T13:32:42.602037+00:00",
-     "last_seen_at": "2026-11-28T13:32:42.602037+00:00"
+     "first_seen_at": "2026-11-28T14:22:32.942572+00:00",
+     "last_seen_at": "2026-11-28T14:22:32.942572+00:00"
     }
    ]
   }
@@ -668,12 +678,12 @@ window.FILM_FACTS = {
   "focus": "Redeemer 5K returns to the Toronto waterfront"
  },
  "fromLink": {
-  "address": "/articles?article=art_lakfgaf33wnx",
+  "address": "/articles?article=art_cwvbqenmgcn4",
   "rows": 10,
   "panel": "Redeemer 5K returns to the Toronto waterfront"
  },
  "heldList": {
-  "query": "?article=art_lakfgaf33wnx&status=needs_review",
+  "query": "?article=art_cwvbqenmgcn4&status=needs_review",
   "tabs": [
    "All 18",
    "Needs review 2",
@@ -695,8 +705,8 @@ window.FILM_FACTS = {
   "total": 2
  },
  "held": {
-  "query": "?article=art_bfixnc4lne4g&status=needs_review",
-  "id": "art_bfixnc4lne4g",
+  "query": "?article=art_5jecdezjxg2u&status=needs_review",
+  "id": "art_5jecdezjxg2u",
   "status": "Needs review",
   "title": "Why strength training belongs in your faith routine",
   "summary": "A coach and a pastor on discipline, rest and patience.",
@@ -723,7 +733,7 @@ window.FILM_FACTS = {
    "Faith & Wellness",
    "Global",
    "20h ago",
-   "Today, 8:32 AM",
+   "Today, 9:22 AM",
    "0.48",
    ""
   ],
@@ -735,7 +745,7 @@ window.FILM_FACTS = {
   "closeLabel": "Close article details"
  },
  "hiddenList": {
-  "query": "?article=art_bfixnc4lne4g&status=hidden",
+  "query": "?article=art_5jecdezjxg2u&status=hidden",
   "tabs": [
    "All 18",
    "Needs review 2",
@@ -747,8 +757,8 @@ window.FILM_FACTS = {
   "range": "Showing 1–3 of 3 articles",
   "titles": [
    "Sponsored: win a year of protein powder",
-   "Volunteers needed for the fall relay",
-   "Casino night fundraisers: do they fit a wellness ministry?"
+   "Casino night fundraisers: do they fit a wellness ministry?",
+   "Volunteers needed for the fall relay"
   ],
   "requests": [
    "GET /admin/v1/articles?page=1&page_size=10&status=hidden",
@@ -758,8 +768,8 @@ window.FILM_FACTS = {
   "total": 3
  },
  "hiddenArticle": {
-  "query": "?article=art_n76ybphbvf2v&status=hidden",
-  "id": "art_n76ybphbvf2v",
+  "query": "?article=art_tovziqiuublq&status=hidden",
+  "id": "art_tovziqiuublq",
   "status": "Hidden",
   "title": "Sponsored: win a year of protein powder",
   "summary": "Enter the draw at the front desk. A sponsored post from our supplier.",
@@ -786,7 +796,7 @@ window.FILM_FACTS = {
    "Faith & Wellness",
    "Mississauga",
    "2d ago",
-   "Today, 8:32 AM",
+   "Today, 9:22 AM",
    "0.10",
    ""
   ],
@@ -817,7 +827,16 @@ window.FILM_FACTS = {
  "openXS": {
   "dialogs": 1,
   "tableVisible": true,
-  "close": true
+  "close": true,
+  "width": 390,
+  "columns": [
+   "Article"
+  ],
+  "context": null,
+  "brokenWords": [],
+  "tableOverflow": 0,
+  "pageOverflow": 0,
+  "tabStripScrolls": true
  },
  "listM": {
   "width": 768,
@@ -827,7 +846,16 @@ window.FILM_FACTS = {
  "openM": {
   "dialogs": 1,
   "tableVisible": true,
-  "close": true
+  "close": true,
+  "width": 768,
+  "columns": [
+   "Article"
+  ],
+  "context": null,
+  "brokenWords": [],
+  "tableOverflow": 0,
+  "pageOverflow": 0,
+  "tabStripScrolls": false
  },
  "listL": {
   "width": 1024,
@@ -837,7 +865,18 @@ window.FILM_FACTS = {
  "openL": {
   "dialogs": 0,
   "tableVisible": true,
-  "close": true
+  "close": true,
+  "width": 1024,
+  "columns": [
+   "Article",
+   "Relevance",
+   "Status"
+  ],
+  "context": "Mississauga · Faith & Wellness",
+  "brokenWords": [],
+  "tableOverflow": 29,
+  "pageOverflow": 0,
+  "tabStripScrolls": true
  },
  "listXL": {
   "width": 1440,
@@ -847,6 +886,17 @@ window.FILM_FACTS = {
  "openXL": {
   "dialogs": 0,
   "tableVisible": true,
-  "close": true
+  "close": true,
+  "width": 1440,
+  "columns": [
+   "Article",
+   "Relevance",
+   "Status"
+  ],
+  "context": "Mississauga · Faith & Wellness",
+  "brokenWords": [],
+  "tableOverflow": 0,
+  "pageOverflow": 0,
+  "tabStripScrolls": false
  }
 };

@@ -28,7 +28,7 @@ Daniel Reyes is not on the list. The API answers 403, not staff, and the app sho
 
 ## signout
 
-Sign out is in Settings, under Account. It ends the session on the server, and the admin API answers 401 again.
+Sign out, in Settings under Account, ends the session on the server. The admin API answers 401, and Back shows plain Sign in.
 
 ## widths
 

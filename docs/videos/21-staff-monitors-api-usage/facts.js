@@ -7,8 +7,8 @@ window.FILM_FACTS = {
   "added": 18
  },
  "keys": {
-  "Christian Fitness": "kx_live_kC7y…",
-  "Parish Bulletin": "kx_live_ufUy…"
+  "Christian Fitness": "kx_live_8XsU…",
+  "Parish Bulletin": "kx_live_598A…"
  },
  "catalogue": {
   "articles": 13,
@@ -77,7 +77,7 @@ window.FILM_FACTS = {
    "/v1/events/{id}": 2
   }
  },
- "seconds": 3,
+ "seconds": 1.5,
  "refusals": {
   "badLimit": {
    "status": 400,
@@ -131,7 +131,7 @@ window.FILM_FACTS = {
  "after": {
   "stats": [
    "330",
-   "31ms",
+   "10ms",
    "0%"
   ],
   "products": [
@@ -167,7 +167,7 @@ window.FILM_FACTS = {
  "usageApi": {
   "base_url": "http://localhost:5221/v1",
   "requests_24h": 330,
-  "p95_latency_ms": 31,
+  "p95_latency_ms": 10,
   "error_rate": 0
  },
  "clientsApi": {
@@ -176,19 +176,19 @@ window.FILM_FACTS = {
   "items": [
    {
     "product_name": "Parish Bulletin",
-    "key_prefix": "kx_live_ufUy",
+    "key_prefix": "kx_live_598A",
     "requests_24h": 60,
     "errors_24h": 0,
     "error_rate": 0,
-    "last_call_at": "2026-11-28T13:36:48.243638+00:00"
+    "last_call_at": "2026-11-28T14:24:27.613466+00:00"
    },
    {
     "product_name": "Christian Fitness",
-    "key_prefix": "kx_live_kC7y",
+    "key_prefix": "kx_live_8XsU",
     "requests_24h": 270,
     "errors_24h": 0,
     "error_rate": 0,
-    "last_call_at": "2026-11-28T13:36:47.731642+00:00"
+    "last_call_at": "2026-11-28T14:24:27.382531+00:00"
    }
   ]
  },
@@ -203,21 +203,21 @@ window.FILM_FACTS = {
  "hours": [
   {
    "product": "Christian Fitness",
-   "hour": "2026-11-28 13:00",
+   "hour": "2026-11-28 14:00",
    "requests": 270,
    "errors": 0,
-   "buckets": "[218,32,18,2,0,0,0,0,0,0,0]"
+   "buckets": "[259,6,4,1,0,0,0,0,0,0,0]"
   },
   {
    "product": "Parish Bulletin",
-   "hour": "2026-11-28 13:00",
+   "hour": "2026-11-28 14:00",
    "requests": 60,
    "errors": 0,
-   "buckets": "[52,7,1,0,0,0,0,0,0,0,0]"
+   "buckets": "[59,1,0,0,0,0,0,0,0,0,0]"
   }
  ],
  "window": [
-  "2026-11-27 14:00",
-  "2026-11-28 13:00"
+  "2026-11-27 15:00",
+  "2026-11-28 14:00"
  ]
 };

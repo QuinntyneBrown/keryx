@@ -63,10 +63,12 @@ Film.scene('asked', (S) => `
 
 Film.scene('recovered', (S) => `
   <div class="fill field--blue">
-  ${title(S, 'L2-059 AC2 · L2-008 AC4', 'Two of three,', 'recovered.', 110, 150, 740)}
+  ${title(S, 'L2-059 AC2 · L2-008 AC4 · L2-042 AC3', 'Two of three,', 'recovered.', 110, 150, 740)}
   ${onBrowser(S, 'retried', 900, 150, 920, S.beat(1), { tilt: -2 })}
   ${closeup('toast-ended', `${at(110, 560, 700)}`, pop(S, onBeat(S, part('recovered', 0, 0.2)), { tilt: -1 }))}
-  ${closeup('card-after', `${at(1040, 740, 780)}`, pop(S, onBeat(S, part('recovered', 0, 0.68)), { tilt: 1 }))}
+  ${closeup('card-after', `${at(1040, 740, 780)}`, pop(S, onBeat(S, part('recovered', 0, 0.55)), { tilt: 1 }))}
+  ${closeup('nav-before', `${at(110, 890, 420)}`, pop(S, S.beat(2), { tilt: -1, until: onBeat(S, part('recovered', 0, 0.82)) }))}
+  ${closeup('nav-after', `${at(110, 890, 420)}`, pop(S, onBeat(S, part('recovered', 0, 0.82)), { tilt: 1 }))}
   </div>`);
 
 Film.scene('same', (S) => `
@@ -89,6 +91,7 @@ Film.scene('nothing', (S) => `
   <div class="fill field--white" ${push(S)}><div class="grid-lines"></div>
   ${title(S, 'L2-059 AC4 · L2-008', 'Nothing failed,', 'nothing to retry.', 110, 150, 900)}
   ${closeup('card-clean', `${at(110, 560, 800)}`, pop(S, onBeat(S, part('nothing', 0, 0.1)), { tilt: -1 }))}
+  ${closeup('publish-clean', `${at(110, 820, 740)};${FETCH}`, pop(S, onBeat(S, part('nothing', 0, 0.35)), { tilt: 1 }))}
   ${terminal(S, 'asked anyway, from the admin API', [
     [`${key(nothing.method ?? '')} ${nothing.path ?? ''}`],
     [`  ${bad(nothing.status ?? '')}`],
@@ -111,9 +114,9 @@ Film.scene('proof', (S) => `
   <div class="fill field--ink" ${zoomIn(S)}><div class="grid-lines"></div>
   ${terminal(S, 'every check, on this machine', [
     prompt('dotnet test'),
-    [`  ${ok('1007 passed')}`],
+    [`  ${ok('1031 passed')}`],
     prompt('npm test'),
-    [`  ${ok('616 passed')}`],
+    [`  ${ok('617 passed')}`],
   ], 0.1, `${at(80, 250, 620)};font-size:22px`, { every: S.BEAT * 0.5 })}
   ${title(S, 'What the tests prove', 'Only what failed,', 'into the same run.', 780, 110, 1080)}
   <div style="${at(780, 470, 1040)}">

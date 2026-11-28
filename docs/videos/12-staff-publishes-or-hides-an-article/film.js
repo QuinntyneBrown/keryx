@@ -104,6 +104,7 @@ Film.scene('outlasts', (S) => {
   <div class="fill field--blue">
   ${title(S, 'L2-014 AC3', 'The next run', 'leaves it published.', 110, 150, 820)}
   ${terminal(S, 'that story, after the next run', [
+    [`${dim('next run: updated')} ${ok(facts.nextRun?.updated ?? '')} ${dim('· unchanged')} ${facts.nextRun?.unchanged ?? ''}`],
     [`${dim('relevance')} ${warn(after.relevance ?? '')} ${dim('· threshold')} ${after.threshold ?? ''}`],
     [`${dim('status:')} ${ok(after.status ?? '')} ${dim('· decided_by:')} ${after.decided_by ?? ''}`],
     [`${dim('summary: …')}${corrected}`],
@@ -120,6 +121,7 @@ Film.scene('widths', (S) => {
   <div class="fill field--panel" ${zoomOut(S, 960, 600)}>
   <h1 class="headline headline--sm" style="position:absolute;left:200px;right:200px;top:40px;text-align:center">${S.words(S.beat(1), 'Full screen below 1024,', { accent: 'beside the list above.' })}</h1>
   ${S.grow(shots, (t) => 3 * ease.inOut(prog(t, S.beat(3), Math.max(1, grown - S.beat(3)))), { height: 780, style: 'position:absolute;left:0;right:0;top:220px' })}
+  ${closeup('row-xl', `${at(410, 820, 1100)}`, pop(S, onBeat(S, part('widths', 0, 0.7)), { tilt: -1 }))}
   </div>`;
 }, { after: 0.7 });
 
@@ -127,9 +129,9 @@ Film.scene('proof', (S) => `
   <div class="fill field--ink" ${zoomIn(S)}><div class="grid-lines"></div>
   ${terminal(S, 'every check, on this machine', [
     prompt('dotnet test'),
-    [`  ${ok('1007 passed')}`],
+    [`  ${ok('1031 passed')}`],
     prompt('npm test'),
-    [`  ${ok('616 passed')}`],
+    [`  ${ok('617 passed')}`],
   ], 0.1, `${at(80, 250, 620)};font-size:22px`, { every: S.BEAT * 0.5 })}
   ${title(S, 'What the tests prove', 'Staff decide,', 'the run respects it.', 780, 110, 1000)}
   <div style="${at(780, 470, 1000)}">

@@ -30,11 +30,11 @@ Everything else needs a credential: the articles endpoint without a key answers 
 00:01:05.054 --> 00:01:07.929
 and so does the admin API, signed out.
 
-00:01:12.266 --> 00:01:17.412
-Signed in, the app is alive: no articles and no runs yet, and on Sources, the one
+00:01:12.266 --> 00:01:17.469
+Signed in, Overview says nothing has been collected yet, until the first run, on
 
-00:01:17.412 --> 00:01:18.855
-seeded news query.
+00:01:17.469 --> 00:01:21.671
+schedule or by Run now. Sources lists the seeded news query.
 
 00:01:25.170 --> 00:01:30.629
 Every push and pull request runs CI: lint, format check, build, the critical browser

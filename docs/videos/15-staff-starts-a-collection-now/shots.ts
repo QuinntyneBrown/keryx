@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { OverviewPage } from '../../../frontend/e2e/page-objects/admin/overview.page';
 import { RunsPage } from '../../../frontend/e2e/page-objects/admin/runs.page';
+import { ShellPage } from '../../../frontend/e2e/page-objects/admin/shell.page';
 import { addSource, adminGet, detail, detailAll, fact, frame, shot, signIn, stage, type Size } from '../../../tools/video-record/shots';
 
 // Journey 15 · Staff starts a collection now. Everything here is the real admin app on a recording
@@ -36,6 +37,7 @@ const fetchLine = async (runs: RunsPage) => ((await runs.stepDetails.count()) ? 
 test('journey 15: staff starts a collection now', async ({ page }) => {
   const overview = new OverviewPage(page);
   const runs = new RunsPage(page);
+  const shell = new ShellPage(page);
 
   await frame(page, 'XL');
   await signIn(page, 'staff', '/');
@@ -68,6 +70,7 @@ test('journey 15: staff starts a collection now', async ({ page }) => {
     eyebrow: (await overview.eyebrow.count()) ? clean(await overview.eyebrow.innerText()) : null,
     headline: (await overview.headline.count()) ? clean(await overview.headline.innerText()) : null,
     meta: (await overview.meta.count()) ? clean(await overview.meta.innerText()) : null,
+    badges: await shell.runsBadge.count(),
   });
 
   // Every detail read of a run, with when it was sent: the screen's own follow-up.
@@ -98,7 +101,9 @@ test('journey 15: staff starts a collection now', async ({ page }) => {
     eyebrow: clean(await overview.eyebrow.innerText()),
     headline: clean(await overview.headline.innerText()),
     meta: clean(await overview.meta.innerText()),
+    allClear: (await overview.allClear.count()) ? clean(await overview.allClear.innerText()) : null,
   });
+  await detail(overview.attention, 'attention-first', 12);
   fact('runningNow', await adminGet(page, `/admin/v1/runs/${started.id}`));
 
   // A third window keeps Overview open through the run, to see whether its card follows it.
@@ -113,6 +118,20 @@ test('journey 15: staff starts a collection now', async ({ page }) => {
   await watching.open();
   await expect(watching.eyebrow).toHaveText('Current run');
   fact('watchFirst', clean(await watching.meta.innerText()));
+  // While the run is read, every line the Overview card draws, each with a close-up: does it advance?
+  const timeline: { at: number; meta: string; values: string[]; progress: number | null; shot: string }[] = [];
+  let watchingOn = true;
+  const watchLoop = (async () => {
+    while (watchingOn) {
+      const meta = await watching.meta.innerText().then(clean, () => '');
+      if (meta && meta !== timeline.at(-1)?.meta && timeline.length < 8) {
+        const name = `card-watch-${timeline.length + 1}`;
+        await detail(watching.statusCard, name, 12);
+        timeline.push({ at: Date.now(), meta, values: await text(watching.statValues), progress: await watching.progressShare().catch(() => null), shot: name });
+      }
+      await watch.waitForTimeout(200); // the card changes only on the screen's own 3-second reads
+    }
+  })();
 
   // Runs: the run first in the list, chosen, followed live.
   await runs.navLink.click();
@@ -129,7 +148,9 @@ test('journey 15: staff starts a collection now', async ({ page }) => {
   const mid = await fetchLine(runs);
   await shot(page, 'runs-running-mid');
   await detail(runs.detail.locator('section[aria-labelledby="pipeline-title"]'), 'pipeline-mid', 10);
-  fact('mid', { line: mid, steps: await steps(runs), tiles: await text(runs.tileValues) });
+  await detail(runs.runs.first(), 'row-mid', 8);
+  await detailAll([runs.detailHeading, runs.tiles.last()], 'card-mid', 10);
+  fact('mid', { line: mid, steps: await steps(runs), tiles: await text(runs.tileValues), row: clean(await runs.runMetas.first().innerText()) });
 
   // Every source but the one that does not answer is checked; that one waits out its time-out.
   await expect.poll(() => fetchLine(runs), { timeout: 60_000, intervals: [250] }).toMatch(/^8 of 9 /);
@@ -149,12 +170,14 @@ test('journey 15: staff starts a collection now', async ({ page }) => {
   });
   fact('serverLate', await adminGet(page, `/admin/v1/runs/${started.id}`));
 
-  // The Overview window has read the run twice more since the server said 8 of 9: what its card says.
-  const since = Date.now();
-  await expect.poll(() => watchReads.filter((at) => at > since).length, { timeout: 20_000 }).toBeGreaterThanOrEqual(2);
+  // The Overview window follows the same reads: wait until its card says 8 of 9 too.
+  await expect(watching.meta).toContainText('8 of 9', { timeout: 20_000 });
   await shot(watch, 'overview-during');
   await detail(watching.statusCard, 'card-during', 12);
   fact('watchLater', { meta: clean(await watching.meta.innerText()), values: await text(watching.statValues), progress: await watching.progressShare().catch(() => null), reads: watchReads.length });
+  watchingOn = false;
+  await watchLoop;
+  fact('watchTimeline', timeline.map(({ at, ...rest }) => ({ ...rest, afterPressMs: at - pressedAt })));
   await watch.close();
 
   // The other window presses Run now while the run is in progress: the API refuses, and that
@@ -225,6 +248,10 @@ test('journey 15: staff starts a collection now', async ({ page }) => {
     header: clean(await runs.description.innerText()),
     row: { title: clean(await runs.runTitles.first().innerText()), meta: clean(await runs.runMetas.first().innerText()), word: clean(await runs.runWords.first().innerText()), flag: (await runs.runFlags.count()) ? clean(await runs.runFlags.first().innerText()) : null },
   });
+  // The shell reads the schedule again when a collection ends: the Runs link counts the failing sources.
+  await expect(shell.runsBadge).toBeVisible({ timeout: 10_000 });
+  await detail(shell.runsLink, 'nav-badge', 10);
+  fact('badge', { count: clean(await shell.runsBadgeCount.innerText()), name: clean((await shell.runsLink.getAttribute('aria-label')) ?? (await shell.runsLink.innerText())) });
 
   // The run's address again, without the notification over its issues.
   await runs.open(`?run=${started.id}`);
@@ -263,6 +290,9 @@ test('journey 15: staff starts a collection now', async ({ page }) => {
     values: await text(overview.statValues),
     subs: await text(overview.statSubs),
     button: clean(await overview.runNow.innerText()),
+    badge: (await shell.runsBadge.count()) ? clean(await shell.runsBadgeCount.innerText()) : null,
+    allClear: (await overview.allClear.count()) ? clean(await overview.allClear.innerText()) : null,
+    openCount: (await overview.openCount.count()) ? clean(await overview.openCount.innerText()) : null,
   });
   const list = await adminGet<{ items: Record<string, unknown>[]; total: number }>(page, '/admin/v1/runs?page=1&page_size=5');
   fact('list', { total: list.total, items: list.items.map(({ id, trigger, outcome, started_at, finished_at, duration_ms }) => ({ id, trigger, outcome, started_at, finished_at, duration_ms })) });

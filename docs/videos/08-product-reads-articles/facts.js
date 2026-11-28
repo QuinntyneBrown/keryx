@@ -14,7 +14,7 @@ window.FILM_FACTS = {
   "published": 13,
   "hidden": 3
  },
- "key": "kx_live_SfJJ…",
+ "key": "kx_live_GrFb…",
  "scopes": [
   "articles:read",
   "events:read",
@@ -42,8 +42,9 @@ window.FILM_FACTS = {
   "status": 200,
   "headers": {
    "content-type": "application/json; charset=utf-8",
+   "content-encoding": "gzip",
    "cache-control": "private, max-age=60",
-   "etag": "\"rBcyMMl_qOjYDibdJsTFiHYd-TEGOjAuY4pxKPXJ5Xc\"",
+   "etag": "\"YuX-Mi9wiSGzHv6eGBrOvuEpneeDxtvb7T5QO8de-q8\"",
    "ratelimit-limit": "600",
    "ratelimit-remaining": "599",
    "ratelimit-reset": "60"
@@ -52,28 +53,28 @@ window.FILM_FACTS = {
   "body": {
    "data": [
     {
-     "id": "art_6qulxx7hbl3b",
+     "id": "art_njgeepqi2kvt",
      "title": "Redeemer 5K returns to the Toronto waterfront",
      "organization": "Toronto Church Sports Network",
      "category": "races-challenges",
      "region": "toronto",
-     "published_at": "2026-11-28T11:41:51+00:00"
+     "published_at": "2026-11-28T12:22:18+00:00"
     },
     {
-     "id": "art_itksfi2zl7ls",
+     "id": "art_sizgddn3uydg",
      "title": "Temple Fit opens a second studio in Mississauga",
      "organization": "Temple Fit Studio",
      "category": "gyms-studios",
      "region": "mississauga",
-     "published_at": "2026-11-28T08:41:51+00:00"
+     "published_at": "2026-11-28T09:22:18+00:00"
     },
     {
-     "id": "art_aes6ut4k7xkn",
+     "id": "art_z2nmegsb6xd6",
      "title": "Ride for Refuge: a 50 km charity challenge through Oakville",
      "organization": "Covenant Cycling",
      "category": "races-challenges",
      "region": "oakville",
-     "published_at": "2026-11-28T06:41:51+00:00"
+     "published_at": "2026-11-28T07:22:18+00:00"
     }
    ],
    "next_cursor": "CfDJ8EdsHW7Q3qtL…"
@@ -128,10 +129,10 @@ window.FILM_FACTS = {
   "region": "toronto",
   "category": "races-challenges",
   "org": {
-   "id": "org_yrfqcowwqp7g",
+   "id": "org_en3yrhw333g6",
    "name": "Temple Fit Studio"
   },
-  "since": "2026-11-28T04:41:51+00:00",
+  "since": "2026-11-28T05:22:18+00:00",
   "results": {
    "region": {
     "request": "GET /v1/articles?region=toronto",
@@ -139,36 +140,36 @@ window.FILM_FACTS = {
     "count": 4,
     "articles": [
      {
-      "id": "art_6qulxx7hbl3b",
+      "id": "art_njgeepqi2kvt",
       "title": "Redeemer 5K returns to the Toronto waterfront",
       "organization": "Toronto Church Sports Network",
       "category": "races-challenges",
       "region": "toronto",
-      "published_at": "2026-11-28T11:41:51+00:00"
+      "published_at": "2026-11-28T12:22:18+00:00"
      },
      {
-      "id": "art_ue7z7lhll33g",
+      "id": "art_ba6iqirzjqlo",
       "title": "Sunrise running group now meets twice a week",
       "organization": "Redeemed Run Club",
       "category": "faith-wellness",
       "region": "toronto",
-      "published_at": "2026-11-28T04:41:51+00:00"
+      "published_at": "2026-11-28T05:22:18+00:00"
      },
      {
-      "id": "art_sxfflhtdo4sm",
+      "id": "art_v767wha7qkbd",
       "title": "Harvest Hoops tips off in Pickering church gyms",
       "organization": "Toronto Church Sports Network",
       "category": "gyms-studios",
       "region": "toronto",
-      "published_at": "2026-11-27T22:41:51+00:00"
+      "published_at": "2026-11-27T23:22:18+00:00"
      },
      {
-      "id": "art_z4fcodx2bzoz",
+      "id": "art_h52yisjlttmt",
       "title": "Couch to 5K training plan starts in Toronto this month",
       "organization": "Redeemed Run Club",
       "category": "races-challenges",
       "region": "toronto",
-      "published_at": "2026-11-27T10:41:51+00:00"
+      "published_at": "2026-11-27T11:22:18+00:00"
      }
     ]
    },
@@ -178,106 +179,106 @@ window.FILM_FACTS = {
     "count": 4,
     "articles": [
      {
-      "id": "art_6qulxx7hbl3b",
+      "id": "art_njgeepqi2kvt",
       "title": "Redeemer 5K returns to the Toronto waterfront",
       "organization": "Toronto Church Sports Network",
       "category": "races-challenges",
       "region": "toronto",
-      "published_at": "2026-11-28T11:41:51+00:00"
+      "published_at": "2026-11-28T12:22:18+00:00"
      },
      {
-      "id": "art_aes6ut4k7xkn",
+      "id": "art_z2nmegsb6xd6",
       "title": "Ride for Refuge: a 50 km charity challenge through Oakville",
       "organization": "Covenant Cycling",
       "category": "races-challenges",
       "region": "oakville",
-      "published_at": "2026-11-28T06:41:51+00:00"
+      "published_at": "2026-11-28T07:22:18+00:00"
      },
      {
-      "id": "art_z4fcodx2bzoz",
+      "id": "art_h52yisjlttmt",
       "title": "Couch to 5K training plan starts in Toronto this month",
       "organization": "Redeemed Run Club",
       "category": "races-challenges",
       "region": "toronto",
-      "published_at": "2026-11-27T10:41:51+00:00"
+      "published_at": "2026-11-27T11:22:18+00:00"
      },
      {
-      "id": "art_plboueqpj6pd",
+      "id": "art_7p5mkfbgproy",
       "title": "A runner's devotional for race week",
       "organization": "Faith & Fitness Weekly",
       "category": "races-challenges",
       "region": "global",
-      "published_at": "2026-11-26T17:41:51+00:00"
+      "published_at": "2026-11-26T18:22:18+00:00"
      }
     ]
    },
    "org": {
-    "request": "GET /v1/articles?org=org_yrfqcowwqp7g",
+    "request": "GET /v1/articles?org=org_en3yrhw333g6",
     "status": 200,
     "count": 3,
     "articles": [
      {
-      "id": "art_itksfi2zl7ls",
+      "id": "art_sizgddn3uydg",
       "title": "Temple Fit opens a second studio in Mississauga",
       "organization": "Temple Fit Studio",
       "category": "gyms-studios",
       "region": "mississauga",
-      "published_at": "2026-11-28T08:41:51+00:00"
+      "published_at": "2026-11-28T09:22:18+00:00"
      },
      {
-      "id": "art_jmmvkssutcqh",
+      "id": "art_7njfd4zfsvit",
       "title": "Strength for every body: a six week bootcamp",
       "organization": "Temple Fit Studio",
       "category": "gyms-studios",
       "region": "mississauga",
-      "published_at": "2026-11-27T07:41:51+00:00"
+      "published_at": "2026-11-27T08:22:18+00:00"
      },
      {
-      "id": "art_g3okg33h3i6t",
+      "id": "art_5buyz2wmzoos",
       "title": "Nutrition night: meal prep for busy families",
       "organization": "Temple Fit Studio",
       "category": "nutrition",
       "region": "mississauga",
-      "published_at": "2026-11-26T07:41:51+00:00"
+      "published_at": "2026-11-26T08:22:18+00:00"
      }
     ]
    },
    "since": {
-    "request": "GET /v1/articles?since=2026-11-28T04:41:51+00:00",
+    "request": "GET /v1/articles?since=2026-11-28T05:22:18+00:00",
     "status": 200,
     "count": 4,
     "articles": [
      {
-      "id": "art_6qulxx7hbl3b",
+      "id": "art_njgeepqi2kvt",
       "title": "Redeemer 5K returns to the Toronto waterfront",
       "organization": "Toronto Church Sports Network",
       "category": "races-challenges",
       "region": "toronto",
-      "published_at": "2026-11-28T11:41:51+00:00"
+      "published_at": "2026-11-28T12:22:18+00:00"
      },
      {
-      "id": "art_itksfi2zl7ls",
+      "id": "art_sizgddn3uydg",
       "title": "Temple Fit opens a second studio in Mississauga",
       "organization": "Temple Fit Studio",
       "category": "gyms-studios",
       "region": "mississauga",
-      "published_at": "2026-11-28T08:41:51+00:00"
+      "published_at": "2026-11-28T09:22:18+00:00"
      },
      {
-      "id": "art_aes6ut4k7xkn",
+      "id": "art_z2nmegsb6xd6",
       "title": "Ride for Refuge: a 50 km charity challenge through Oakville",
       "organization": "Covenant Cycling",
       "category": "races-challenges",
       "region": "oakville",
-      "published_at": "2026-11-28T06:41:51+00:00"
+      "published_at": "2026-11-28T07:22:18+00:00"
      },
      {
-      "id": "art_ue7z7lhll33g",
+      "id": "art_ba6iqirzjqlo",
       "title": "Sunrise running group now meets twice a week",
       "organization": "Redeemed Run Club",
       "category": "faith-wellness",
       "region": "toronto",
-      "published_at": "2026-11-28T04:41:51+00:00"
+      "published_at": "2026-11-28T05:22:18+00:00"
      }
     ]
    },
@@ -287,20 +288,20 @@ window.FILM_FACTS = {
     "count": 2,
     "articles": [
      {
-      "id": "art_6qulxx7hbl3b",
+      "id": "art_njgeepqi2kvt",
       "title": "Redeemer 5K returns to the Toronto waterfront",
       "organization": "Toronto Church Sports Network",
       "category": "races-challenges",
       "region": "toronto",
-      "published_at": "2026-11-28T11:41:51+00:00"
+      "published_at": "2026-11-28T12:22:18+00:00"
      },
      {
-      "id": "art_z4fcodx2bzoz",
+      "id": "art_h52yisjlttmt",
       "title": "Couch to 5K training plan starts in Toronto this month",
       "organization": "Redeemed Run Club",
       "category": "races-challenges",
       "region": "toronto",
-      "published_at": "2026-11-27T10:41:51+00:00"
+      "published_at": "2026-11-27T11:22:18+00:00"
      }
     ]
    }
@@ -308,32 +309,33 @@ window.FILM_FACTS = {
   "total": 13
  },
  "article": {
-  "request": "GET /v1/articles/art_6qulxx7hbl3b",
+  "request": "GET /v1/articles/art_njgeepqi2kvt",
   "status": 200,
   "headers": {
    "content-type": "application/json; charset=utf-8",
+   "content-encoding": "gzip",
    "cache-control": "private, max-age=60",
-   "etag": "\"wYjiJbjoYNqV9HE-U7RUvEnn0uraq76oF9aLaMLzsVM\"",
+   "etag": "\"6SxRD4LGlwV-KcrDhuMQnp88HpKtcSaX1ABGHu6kZ9I\"",
    "ratelimit-limit": "600",
    "ratelimit-remaining": "575",
    "ratelimit-reset": "60"
   },
   "bytes": 688,
   "body": {
-   "id": "art_6qulxx7hbl3b",
+   "id": "art_njgeepqi2kvt",
    "title": "Redeemer 5K returns to the Toronto waterfront",
    "organization": {
-    "id": "org_s6wly3s6huhv",
+    "id": "org_l5nl2az2iijc",
     "name": "Toronto Church Sports Network"
    },
    "category": "races-challenges",
    "region": "toronto",
-   "published_at": "2026-11-28T11:41:51+00:00",
+   "published_at": "2026-11-28T12:22:18+00:00",
    "url": "https://redeemedrun.example/news/redeemer-5k",
    "summary": "From Redeemed Run Club: registration is open for the spring 5K, a church running tradition.",
    "tags": [],
-   "collected_at": "2026-11-28T13:41:42.181751+00:00",
-   "event_id": "evt_iamsxz4i2bd4",
+   "collected_at": "2026-11-28T14:22:21.888897+00:00",
+   "event_id": "evt_2uofuyhxsmwm",
    "sources": [
     {
      "name": "Toronto Church Sports Network",
@@ -374,7 +376,7 @@ window.FILM_FACTS = {
  },
  "urls": [
   {
-   "id": "art_6qulxx7hbl3b",
+   "id": "art_njgeepqi2kvt",
    "url": "https://redeemedrun.example/news/redeemer-5k",
    "host": "redeemedrun.example",
    "sourceHosts": [
@@ -383,7 +385,7 @@ window.FILM_FACTS = {
    ]
   },
   {
-   "id": "art_itksfi2zl7ls",
+   "id": "art_sizgddn3uydg",
    "url": "https://templefit.example/news/second-studio",
    "host": "templefit.example",
    "sourceHosts": [
@@ -391,7 +393,7 @@ window.FILM_FACTS = {
    ]
   },
   {
-   "id": "art_aes6ut4k7xkn",
+   "id": "art_z2nmegsb6xd6",
    "url": "https://covenantcycling.example/news/ride-for-refuge",
    "host": "covenantcycling.example",
    "sourceHosts": [
@@ -399,7 +401,7 @@ window.FILM_FACTS = {
    ]
   },
   {
-   "id": "art_ue7z7lhll33g",
+   "id": "art_ba6iqirzjqlo",
    "url": "https://redeemedrun.example/news/sunrise-running-group",
    "host": "redeemedrun.example",
    "sourceHosts": [
@@ -407,7 +409,7 @@ window.FILM_FACTS = {
    ]
   },
   {
-   "id": "art_bglvdxivoho6",
+   "id": "art_oulndxftnfrn",
    "url": "https://shepherdstable.example/news/healthy-meals",
    "host": "shepherdstable.example",
    "sourceHosts": [
@@ -415,7 +417,7 @@ window.FILM_FACTS = {
    ]
   },
   {
-   "id": "art_sxfflhtdo4sm",
+   "id": "art_v767wha7qkbd",
    "url": "https://tcsn.example/news/hoops-tip-off",
    "host": "tcsn.example",
    "sourceHosts": [
@@ -423,7 +425,7 @@ window.FILM_FACTS = {
    ]
   },
   {
-   "id": "art_z4fcodx2bzoz",
+   "id": "art_h52yisjlttmt",
    "url": "https://redeemedrun.example/news/couch-to-5k",
    "host": "redeemedrun.example",
    "sourceHosts": [
@@ -431,7 +433,7 @@ window.FILM_FACTS = {
    ]
   },
   {
-   "id": "art_jmmvkssutcqh",
+   "id": "art_7njfd4zfsvit",
    "url": "https://templefit.example/news/six-week-bootcamp",
    "host": "templefit.example",
    "sourceHosts": [
@@ -439,7 +441,7 @@ window.FILM_FACTS = {
    ]
   },
   {
-   "id": "art_wh6pq2zet2iz",
+   "id": "art_u76rfffi2okn",
    "url": "https://covenantcycling.example/news/recovery-spins",
    "host": "covenantcycling.example",
    "sourceHosts": [
@@ -447,7 +449,7 @@ window.FILM_FACTS = {
    ]
   },
   {
-   "id": "art_zej4f4ezcqwf",
+   "id": "art_wtoirtlrzu4n",
    "url": "https://shepherdstable.example/news/faith-and-food",
    "host": "shepherdstable.example",
    "sourceHosts": [
@@ -455,7 +457,7 @@ window.FILM_FACTS = {
    ]
   },
   {
-   "id": "art_plboueqpj6pd",
+   "id": "art_7p5mkfbgproy",
    "url": "https://faithfitnessweekly.example/news/runners-devotional",
    "host": "faithfitnessweekly.example",
    "sourceHosts": [
@@ -463,7 +465,7 @@ window.FILM_FACTS = {
    ]
   },
   {
-   "id": "art_g3okg33h3i6t",
+   "id": "art_5buyz2wmzoos",
    "url": "https://templefit.example/news/nutrition-night",
    "host": "templefit.example",
    "sourceHosts": [
@@ -471,7 +473,7 @@ window.FILM_FACTS = {
    ]
   },
   {
-   "id": "art_acigatvhxuey",
+   "id": "art_2gpxddzxewlt",
    "url": "https://covenantcycling.example/news/youth-clinic",
    "host": "covenantcycling.example",
    "sourceHosts": [
@@ -482,7 +484,7 @@ window.FILM_FACTS = {
  "withEvent": 3,
  "multiSource": [
   {
-   "id": "art_6qulxx7hbl3b",
+   "id": "art_njgeepqi2kvt",
    "title": "Redeemer 5K returns to the Toronto waterfront",
    "sources": [
     {
@@ -501,6 +503,7 @@ window.FILM_FACTS = {
   "status": 404,
   "headers": {
    "content-type": "application/problem+json",
+   "content-encoding": "gzip",
    "cache-control": "no-cache,no-store"
   },
   "bytes": 184,
@@ -509,7 +512,7 @@ window.FILM_FACTS = {
    "title": "The article was not found.",
    "status": 404,
    "code": "article_not_found",
-   "trace_id": "a661acf463bd081e45f85f5b24522008"
+   "trace_id": "b87f548d2c1fe5dc85c3d9328766a01c"
   }
  },
  "notServed": {
@@ -517,7 +520,7 @@ window.FILM_FACTS = {
    {
     "status": "needs_review",
     "title": "Why strength training belongs in your faith routine",
-    "request": "GET /v1/articles/art_m6ntjupvzluv",
+    "request": "GET /v1/articles/art_2b67s5spsdvi",
     "answer": 404,
     "code": "article_not_found",
     "body": {
@@ -530,7 +533,7 @@ window.FILM_FACTS = {
    {
     "status": "hidden",
     "title": "Volunteers needed for the fall relay",
-    "request": "GET /v1/articles/art_noc4qsso2l7o",
+    "request": "GET /v1/articles/art_pbwtvqxdgain",
     "answer": 404,
     "code": "article_not_found",
     "body": {
@@ -545,64 +548,99 @@ window.FILM_FACTS = {
  },
  "cache": {
   "article": {
-   "request": "GET /v1/articles/art_6qulxx7hbl3b",
+   "request": "GET /v1/articles/art_njgeepqi2kvt",
    "status": 200,
-   "etag": "\"wYjiJbjoYNqV9HE-U7RUvEnn0uraq76oF9aLaMLzsVM\"",
+   "etag": "\"6SxRD4LGlwV-KcrDhuMQnp88HpKtcSaX1ABGHu6kZ9I\"",
    "cacheControl": "private, max-age=60",
    "again": {
-    "ifNoneMatch": "\"wYjiJbjoYNqV9HE-U7RUvEnn0uraq76oF9aLaMLzsVM\"",
+    "ifNoneMatch": "\"6SxRD4LGlwV-KcrDhuMQnp88HpKtcSaX1ABGHu6kZ9I\"",
     "status": 304,
-    "etag": "\"wYjiJbjoYNqV9HE-U7RUvEnn0uraq76oF9aLaMLzsVM\"",
+    "etag": "\"6SxRD4LGlwV-KcrDhuMQnp88HpKtcSaX1ABGHu6kZ9I\"",
     "bodyBytes": 0
    }
   },
   "lastPage": {
    "request": "GET /v1/articles",
    "status": 200,
-   "etag": "\"o-4D5PXe9xPyKU5XvNjqM4buv6nv_vGfT5CF-2WmBkY\"",
+   "etag": "\"yhelzv4ProOjqMVSXgNuR5ycwDtVPGfP_Y_cKdemgnM\"",
    "cacheControl": "private, max-age=60",
    "nextCursor": null,
    "again": {
-    "ifNoneMatch": "\"o-4D5PXe9xPyKU5XvNjqM4buv6nv_vGfT5CF-2WmBkY\"",
+    "ifNoneMatch": "\"yhelzv4ProOjqMVSXgNuR5ycwDtVPGfP_Y_cKdemgnM\"",
     "status": 304,
-    "etag": "\"o-4D5PXe9xPyKU5XvNjqM4buv6nv_vGfT5CF-2WmBkY\"",
+    "etag": "\"yhelzv4ProOjqMVSXgNuR5ycwDtVPGfP_Y_cKdemgnM\"",
     "bodyBytes": 0
    }
   },
   "pagedList": {
    "request": "GET /v1/articles?limit=3",
    "status": 200,
-   "etag": "\"W645GnvZOsVo9wllfEHVmYIbd7C8QeU4TSMQnrJ3PO8\"",
+   "etag": "\"YuX-Mi9wiSGzHv6eGBrOvuEpneeDxtvb7T5QO8de-q8\"",
    "cacheControl": "private, max-age=60",
    "nextCursor": "CfDJ8EdsHW7Q3qtL…",
    "again": {
-    "ifNoneMatch": "\"W645GnvZOsVo9wllfEHVmYIbd7C8QeU4TSMQnrJ3PO8\"",
-    "status": 200,
-    "etag": "\"8vDUaimii2iZ_HLrfH-pCsLRWiG4lwX-mjZ-OcCDPjw\"",
-    "bodyBytes": 1580
+    "ifNoneMatch": "\"YuX-Mi9wiSGzHv6eGBrOvuEpneeDxtvb7T5QO8de-q8\"",
+    "status": 304,
+    "etag": "\"YuX-Mi9wiSGzHv6eGBrOvuEpneeDxtvb7T5QO8de-q8\"",
+    "bodyBytes": 0
    }
   }
+ },
+ "cursorReads": {
+  "reads": [
+   {
+    "status": 200,
+    "etag": "\"YuX-Mi9wiSGzHv6eGBrOvuEpneeDxtvb7T5QO8de-q8\"",
+    "next_cursor": "CfDJ8EdsHW7Q3qtL…"
+   },
+   {
+    "status": 200,
+    "etag": "\"YuX-Mi9wiSGzHv6eGBrOvuEpneeDxtvb7T5QO8de-q8\"",
+    "next_cursor": "CfDJ8EdsHW7Q3qtL…"
+   }
+  ],
+  "sameEtag": true,
+  "sameCursor": false
  },
  "rate": {
   "request": "GET /v1/articles?limit=1",
   "status": 200,
   "limit": "600",
-  "remaining": "564",
+  "remaining": "562",
   "reset": "60"
  },
  "compression": {
   "request": "GET /v1/articles",
-  "acceptEncoding": "gzip, br",
-  "status": 200,
-  "bytes": 5176,
-  "contentEncoding": null,
-  "vary": null
+  "plain": {
+   "status": 200,
+   "contentEncoding": null,
+   "vary": null,
+   "bytes": 5176,
+   "decoded": 5176
+  },
+  "brotli": {
+   "acceptEncoding": "gzip, br",
+   "status": 200,
+   "contentEncoding": "br",
+   "vary": "Accept-Encoding",
+   "bytes": 2110,
+   "decoded": 5176
+  },
+  "gzip": {
+   "acceptEncoding": "gzip",
+   "status": 200,
+   "contentEncoding": "gzip",
+   "vary": "Accept-Encoding",
+   "bytes": 2275,
+   "decoded": 5176
+  }
  },
  "noKey": {
   "request": "GET /v1/articles",
   "status": 401,
   "headers": {
    "content-type": "application/problem+json; charset=utf-8",
+   "content-encoding": "gzip",
    "www-authenticate": "Bearer"
   },
   "bytes": 184,
@@ -610,7 +648,7 @@ window.FILM_FACTS = {
    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.2",
    "title": "A valid API key is required.",
    "status": 401,
-   "trace_id": "c9ab44615841aeb18f956d80e73cbc4b",
+   "trace_id": "bca57ac980f80a429687b2d114f83b39",
    "code": "invalid_api_key"
   },
   "traceId": true
@@ -620,6 +658,7 @@ window.FILM_FACTS = {
   "status": 400,
   "headers": {
    "content-type": "application/problem+json",
+   "content-encoding": "gzip",
    "cache-control": "no-cache,no-store"
   },
   "bytes": 246,
@@ -633,7 +672,7 @@ window.FILM_FACTS = {
      "Give limit as a whole number from 1 to 100."
     ]
    },
-   "trace_id": "809805082cd9df6b9411090744c40614"
+   "trace_id": "a319b448fda36dfd30c7d8ca9059e481"
   },
   "traceId": true
  },
@@ -642,6 +681,7 @@ window.FILM_FACTS = {
   "status": 400,
   "headers": {
    "content-type": "application/problem+json",
+   "content-encoding": "gzip",
    "cache-control": "no-cache,no-store"
   },
   "bytes": 262,
@@ -655,7 +695,7 @@ window.FILM_FACTS = {
      "Use the next_cursor of a page read with the same filters."
     ]
    },
-   "trace_id": "fc95ccd0ce5ecb384f286c1be75db51a"
+   "trace_id": "0705fe4d1cd81c443708834a59163653"
   },
   "traceId": true
  },
@@ -664,6 +704,7 @@ window.FILM_FACTS = {
   "status": 400,
   "headers": {
    "content-type": "application/problem+json",
+   "content-encoding": "gzip",
    "cache-control": "no-cache,no-store"
   },
   "bytes": 250,
@@ -677,12 +718,12 @@ window.FILM_FACTS = {
      "Give region as a slug that /v1/regions lists."
     ]
    },
-   "trace_id": "ab05c200ddb2a7b22834346d57b4f9aa"
+   "trace_id": "d72515e635a6fd208bfd77859f4d1db5"
   },
   "traceId": true
  },
  "eventsKey": {
-  "key": "kx_live_91p4…",
+  "key": "kx_live_8PjJ…",
   "scopes": [
    "events:read"
   ]
@@ -691,14 +732,15 @@ window.FILM_FACTS = {
   "request": "GET /v1/articles",
   "status": 403,
   "headers": {
-   "content-type": "application/problem+json; charset=utf-8"
+   "content-type": "application/problem+json; charset=utf-8",
+   "content-encoding": "gzip"
   },
   "bytes": 240,
   "body": {
    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.4",
    "title": "The API key lacks the scope this endpoint needs.",
    "status": 403,
-   "trace_id": "919c7c35147453ee8e29d41c10ee1ba4",
+   "trace_id": "b90545d2485ad5643ad499f9d8edcfb8",
    "code": "insufficient_scope",
    "required_scope": "articles:read"
   },
@@ -784,16 +826,16 @@ window.FILM_FACTS = {
   "rows": 10,
   "range": "Showing 1–10 of 13 articles",
   "titles": [
-   "Faith and food: a cooking program for newcomers",
-   "Community kitchen serves 400 healthy meals a week",
    "Couch to 5K training plan starts in Toronto this month",
    "Sunrise running group now meets twice a week",
-   "A runner's devotional for race week",
    "Youth cycling clinic teaches road safety",
    "Thursday recovery spins move indoors",
    "Ride for Refuge: a 50 km charity challenge through Oakville",
+   "Harvest Hoops tips off in Pickering church gyms",
+   "Redeemer 5K returns to the Toronto waterfront",
    "Nutrition night: meal prep for busy families",
-   "Strength for every body: a six week bootcamp"
+   "Strength for every body: a six week bootcamp",
+   "Temple Fit opens a second studio in Mississauga"
   ]
  },
  "servedOfShown": {

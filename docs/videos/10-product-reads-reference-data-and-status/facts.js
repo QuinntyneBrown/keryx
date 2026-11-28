@@ -2,7 +2,7 @@
 window.FILM_FACTS = {
  "web": "localhost:4310",
  "api": "localhost:5210",
- "key": "kx_live_vlIl…",
+ "key": "kx_live_7gIE…",
  "statusBefore": {
   "request": "GET /v1/status",
   "status": 200,
@@ -33,11 +33,11 @@ window.FILM_FACTS = {
   }
  },
  "run": {
-  "id": "run_e67ytclyrnro",
+  "id": "run_qnxkf76mf6a2",
   "outcome": "completed_with_issues",
   "trigger": "manual",
-  "started_at": "2026-11-28T13:28:58.547602+00:00",
-  "finished_at": "2026-11-28T13:29:11.440518+00:00",
+  "started_at": "2026-11-28T14:22:16.861259+00:00",
+  "finished_at": "2026-11-28T14:22:30.712606+00:00",
   "added": 18,
   "sources_ok": 6,
   "sources_total": 9
@@ -192,12 +192,12 @@ window.FILM_FACTS = {
   "headers": {
    "content-type": "application/json; charset=utf-8",
    "cache-control": "private, max-age=60",
-   "etag": "\"CQxQIneD_OjmXy7E6LsFkEAau5nmN_MKefBTj02-XWM\"",
+   "etag": "\"ecgXXL1uYD05-o-LtgJt_1P1Y7HmM6g_bVHIvoGWPiI\"",
    "ratelimit-limit": "600",
    "ratelimit-remaining": "594"
   },
   "body": {
-   "last_run_at": "2026-11-28T13:28:58.547602+00:00",
+   "last_run_at": "2026-11-28T14:22:16.861259+00:00",
    "status": "completed_with_issues",
    "next_run_at": "2026-11-28T17:00:00+00:00",
    "articles_total": 13
@@ -231,7 +231,7 @@ window.FILM_FACTS = {
   ]
  },
  "times": {
-  "lastRunInToronto": "8:28 a.m.",
+  "lastRunInToronto": "9:22 a.m.",
   "nextRunInToronto": "12:00 p.m.",
   "nextRunBeforeInToronto": "12:00 p.m."
  },
@@ -288,7 +288,7 @@ window.FILM_FACTS = {
      "Give region as a slug that /v1/regions lists."
     ]
    },
-   "trace_id": "a5b88fefc9840220aeb1b27caf43c817"
+   "trace_id": "f7eaca55ace6c4d3be7ab5e8bf0fca9e"
   }
  },
  "unknownCategory": {
@@ -308,7 +308,7 @@ window.FILM_FACTS = {
      "Give category as a slug that /v1/categories lists."
     ]
    },
-   "trace_id": "952c20aea7dfcdcfd1ff1e514091d0ef"
+   "trace_id": "a5966982ce55fe1553a93ca4c7e5a937"
   }
  },
  "noKey": {
@@ -322,7 +322,7 @@ window.FILM_FACTS = {
    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.2",
    "title": "A valid API key is required.",
    "status": 401,
-   "trace_id": "4d9ac68255075b0f87a114d375721ad0",
+   "trace_id": "de75d5f529fdc03eb482db71e9d14ff4",
    "code": "invalid_api_key"
   }
  },
@@ -344,7 +344,7 @@ window.FILM_FACTS = {
   }
  ],
  "oneScope": {
-  "key": "kx_live_x8rW…",
+  "key": "kx_live_8dmL…",
   "scopes": [
    "events:read"
   ],
@@ -478,11 +478,11 @@ window.FILM_FACTS = {
  "overview": {
   "eyebrow": "Last run",
   "headline": "Completed with 3 failing sources",
-  "meta": "Today, 8:28 AM · took 0m 12s · run_e67ytclyrnro",
+  "meta": "Today, 9:22 AM · took 0m 13s · run_qnxkf76mf6a2",
   "stats": [
    "New articles 18",
    "Sources OK 6/9",
-   "Next run 12:00 PM in 3h 31m"
+   "Next run 12:00 PM in 2h 38m"
   ],
   "nextRun": "12:00 PM"
  },
@@ -492,12 +492,12 @@ window.FILM_FACTS = {
   "headers": {
    "content-type": "application/json; charset=utf-8",
    "cache-control": "private, max-age=60",
-   "etag": "\"CQxQIneD_OjmXy7E6LsFkEAau5nmN_MKefBTj02-XWM\"",
+   "etag": "\"ecgXXL1uYD05-o-LtgJt_1P1Y7HmM6g_bVHIvoGWPiI\"",
    "ratelimit-limit": "600",
    "ratelimit-remaining": "589"
   },
   "body": {
-   "last_run_at": "2026-11-28T13:28:58.547602+00:00",
+   "last_run_at": "2026-11-28T14:22:16.861259+00:00",
    "status": "completed_with_issues",
    "next_run_at": "2026-11-28T17:00:00+00:00",
    "articles_total": 13

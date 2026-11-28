@@ -24,7 +24,7 @@ Each status says why: held, below the publish threshold; hidden, below point fou
 
 ## run
 
-The run counts nine relevant, two held, three off-topic, and warns about the source that held them.
+The run counts nine relevant, two held, three off-topic, publishes nine new articles, and warns about the source that held them.
 
 ## served
 

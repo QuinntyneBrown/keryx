@@ -188,12 +188,31 @@ test('journey 12: staff publishes or hides an article', async ({ page, browser }
   await title(STILL_HELD).click();
   await expect(articles.panelStatus).toHaveText('Needs review');
   const stillHeldId = articles.query().get('article')!;
+  /** The list beside the panel, as measured: the columns shown, the line under the title, the words split, and how far the table scrolls. */
+  const layout = async () => {
+    const row = articles.row(0);
+    return {
+      columns: await articles.visibleColumns(),
+      context: (await row.context.isVisible()) ? words(await row.context.innerText()) : null,
+      brokenWords: await articles.brokenWords(row.title),
+      tableOverflow: await articles.tableOverflow(),
+      pageOverflow: await articles.pageOverflow(),
+    };
+  };
+  await expect.poll(() => articles.visibleColumns()).toEqual(['Article', 'Relevance', 'Status']);
   await shot(page, 'panel');
+  await detail(articles.rows.first(), 'row-xl', 0);
+  fact('layoutXL', await layout());
   for (const size of ['XS', 'M', 'L'] as Size[]) {
     await frame(page, size);
     await articles.open(`?status=needs_review&article=${stillHeldId}`);
     await expect(articles.panelStatus).toHaveText('Needs review');
     await expect(articles.publish).toBeVisible();
     await shot(page, `panel-${size.toLowerCase()}`);
+    if (size === 'L') {
+      await expect.poll(() => articles.visibleColumns()).toEqual(['Article', 'Relevance', 'Status']);
+      await detail(articles.rows.first(), 'row-l', 0);
+      fact('layoutL', await layout());
+    }
   }
 });

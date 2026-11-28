@@ -14,14 +14,14 @@ window.FILM_FACTS = {
    "status": 200
   },
   {
-   "host": "harvesthoops.example",
-   "path": "/feed",
-   "status": 503
-  },
-  {
    "host": "stbrendans.example",
    "path": "/athletics/feed",
    "status": 404
+  },
+  {
+   "host": "harvesthoops.example",
+   "path": "/feed",
+   "status": 503
   },
   {
    "host": "lakeshorewellness.example",
@@ -47,7 +47,7 @@ window.FILM_FACTS = {
  ],
  "before": {
   "badge": "Completed with issues",
-  "meta": "run_26c5k546dkfu · Manual · took 0m 12s",
+  "meta": "run_4tubdfwxrrlq · Manual · took 0m 13s",
   "values": [
    "18",
    "1",
@@ -57,8 +57,13 @@ window.FILM_FACTS = {
   "retry": "Retry failed sources",
   "fetch": {
    "word": "Done with warnings:",
-   "time": "0:03",
+   "time": "0:04",
    "detail": "6 of 9 sources fetched · 3 failed"
+  },
+  "publish": "13 new articles available at /v1/articles",
+  "nav": {
+   "count": "3",
+   "text": "3 , 3 failing sources"
   },
   "steps": [
    "warn",
@@ -88,7 +93,7 @@ window.FILM_FACTS = {
   ]
  },
  "servedBefore": {
-  "id": "run_26c5k546dkfu",
+  "id": "run_4tubdfwxrrlq",
   "trigger": "manual",
   "outcome": "completed_with_issues",
   "added": 18,
@@ -96,11 +101,11 @@ window.FILM_FACTS = {
   "sources_failed": 3,
   "sources_checked": 9,
   "sources_total": 9,
-  "finished_at": "2026-11-28T13:37:39.413695+00:00",
+  "finished_at": "2026-11-28T14:22:38.54431+00:00",
   "fetch": {
    "stage": "fetch",
    "status": "done_with_warnings",
-   "duration_ms": 3184,
+   "duration_ms": 4031,
    "counts": {
     "sources_ok": 6,
     "sources_failed": 3
@@ -140,10 +145,10 @@ window.FILM_FACTS = {
  },
  "retryRequest": {
   "method": "POST",
-  "path": "/admin/v1/runs/run_26c5k546dkfu/retry",
+  "path": "/admin/v1/runs/run_4tubdfwxrrlq/retry",
   "status": 202,
   "body": {
-   "id": "run_26c5k546dkfu"
+   "id": "run_4tubdfwxrrlq"
   }
  },
  "started": {
@@ -151,7 +156,17 @@ window.FILM_FACTS = {
   "text": "St. Brendan's Parish Athletics, Lakeshore Wellness Collective and 1 more. Results are added to this run."
  },
  "during": {
-  "badge": "Running"
+  "badge": "Running",
+  "values": [
+   "18",
+   "1",
+   "6",
+   "3"
+  ],
+  "nav": {
+   "count": "3",
+   "text": "3 , 3 failing sources"
+  }
  },
  "ended": {
   "title": "2 of 3 sources recovered",
@@ -160,7 +175,7 @@ window.FILM_FACTS = {
  },
  "after": {
   "badge": "Completed with issues",
-  "meta": "run_26c5k546dkfu · Manual · took 0m 12s",
+  "meta": "run_4tubdfwxrrlq · Manual · took 0m 13s",
   "values": [
    "20",
    "1",
@@ -170,8 +185,13 @@ window.FILM_FACTS = {
   "retry": "Retry failed sources",
   "fetch": {
    "word": "Done with warnings:",
-   "time": "0:03",
+   "time": "0:04",
    "detail": "8 of 9 sources fetched · 1 failed"
+  },
+  "publish": "15 new articles available at /v1/articles",
+  "nav": {
+   "count": "1",
+   "text": "1 , 1 failing source"
   },
   "steps": [
    "warn",
@@ -195,7 +215,7 @@ window.FILM_FACTS = {
   ]
  },
  "servedAfter": {
-  "id": "run_26c5k546dkfu",
+  "id": "run_4tubdfwxrrlq",
   "trigger": "manual",
   "outcome": "completed_with_issues",
   "added": 20,
@@ -203,11 +223,11 @@ window.FILM_FACTS = {
   "sources_failed": 1,
   "sources_checked": 9,
   "sources_total": 9,
-  "finished_at": "2026-11-28T13:37:39.413695+00:00",
+  "finished_at": "2026-11-28T14:22:38.54431+00:00",
   "fetch": {
    "stage": "fetch",
    "status": "done_with_warnings",
-   "duration_ms": 3279,
+   "duration_ms": 4049,
    "counts": {
     "sources_ok": 8,
     "sources_failed": 1
@@ -267,7 +287,7 @@ window.FILM_FACTS = {
  "sideways-xl": false,
  "removed": 204,
  "servedClean": {
-  "id": "run_sk5tn6itqu3s",
+  "id": "run_3os5k6knluji",
   "trigger": "manual",
   "outcome": "succeeded",
   "added": 0,
@@ -275,11 +295,11 @@ window.FILM_FACTS = {
   "sources_failed": 0,
   "sources_checked": 8,
   "sources_total": 8,
-  "finished_at": "2026-11-28T13:37:59.972538+00:00",
+  "finished_at": "2026-11-28T14:22:58.674757+00:00",
   "fetch": {
    "stage": "fetch",
    "status": "done",
-   "duration_ms": 163,
+   "duration_ms": 37,
    "counts": {
     "sources_ok": 8,
     "sources_failed": 0
@@ -298,7 +318,7 @@ window.FILM_FACTS = {
  },
  "clean": {
   "badge": "Succeeded",
-  "meta": "run_sk5tn6itqu3s · Manual · took 0m 08s",
+  "meta": "run_3os5k6knluji · Manual · took 0m 08s",
   "values": [
    "0",
    "0",
@@ -311,6 +331,8 @@ window.FILM_FACTS = {
    "time": "0:00",
    "detail": "8 of 8 sources fetched"
   },
+  "publish": "0 new articles available at /v1/articles",
+  "nav": null,
   "steps": [
    "ok",
    "ok",
@@ -331,14 +353,14 @@ window.FILM_FACTS = {
  },
  "nothing": {
   "method": "POST",
-  "path": "/admin/v1/runs/run_sk5tn6itqu3s/retry",
+  "path": "/admin/v1/runs/run_3os5k6knluji/retry",
   "status": 409,
   "body": {
    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.10",
    "title": "The run has no failed source to retry.",
    "status": 409,
    "code": "nothing_to_retry",
-   "trace_id": "7d84994f214ffdffef1d487d15ffe3aa"
+   "trace_id": "abe2d8a2207b7b4aeb61c7df44597f61"
   }
  },
  "nothingAsked": 0,

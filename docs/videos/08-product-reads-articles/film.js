@@ -110,10 +110,13 @@ Film.scene('cache', (S) => {
     [`  ${dim('If-None-Match')} ${cut(c.again?.ifNoneMatch, 22)}`],
     [`  ${c.again?.status === 304 ? ok(`${c.again.status} Not Modified`) : bad(`${c.again?.status} again`)}  ${dim(`${c.again?.bodyBytes} bytes`)}${c.again?.status === 304 ? '' : `  ${warn('new ETag')}`}`],
   ];
+  const reads = facts.cursorReads ?? {};
+  const z = facts.compression ?? {};
+  const wire = (accept, w) => [`  ${(accept ?? '(none)').padEnd(10)} ${ok(w?.status ?? '')}  ${volt((w?.contentEncoding ?? 'none').padEnd(6))} ${w?.bytes} bytes`];
   const h = first.headers ?? {};
   return `
   <div class="fill field--paper" ${push(S)}><div class="grid-lines"></div>
-  ${title(S, 'L2-032 · L2-038 AC5', 'A tag to ask again,', 'a minute to keep.', 110, 130, 800, 'headline--sm')}
+  ${title(S, 'L2-032 AC1, AC2 · L2-038 AC5 · L2-086 AC5', 'A tag to ask again,', 'a minute to keep.', 110, 130, 800, 'headline--sm')}
   ${terminal(S, `${first.request}  ${first.status}`, [
     [`${dim('etag')}  ${cut(h.etag, 40)}`],
     [`${dim('cache-control')}  ${h['cache-control'] ?? ''}`],
@@ -127,7 +130,15 @@ Film.scene('cache', (S) => {
     ...row(cache.lastPage ?? {}, 'no next_cursor'),
     [''],
     ...row(cache.pagedList ?? {}, `next_cursor ${cut(cache.pagedList?.nextCursor, 10)}`),
+    [`  ${dim('read twice: cursor')} ${reads.sameCursor ? 'same' : 'new text'}${dim(', ETag')} ${reads.sameEtag ? ok('same') : bad('new')}`],
   ], onBeat(S, part('cache', 0, 0.42)), `${at(960, 130, 880)};font-size:${T}`, { every: S.BEAT * 0.5 })}
+  ${terminal(S, `${z.request ?? ''}  · compressed when asked`, [
+    [dim('Accept-Encoding → content-encoding, bytes sent')],
+    wire(null, z.plain),
+    wire(z.brotli?.acceptEncoding, z.brotli),
+    wire(z.gzip?.acceptEncoding, z.gzip),
+    [`${dim('vary')}  ${z.brotli?.vary ?? ''}`],
+  ], onBeat(S, part('cache', 0, 0.66)), `${at(960, 700, 880)};font-size:${T}`, { every: S.BEAT * 0.5 })}
   </div>`;
 }, { before: 0.6 });
 
@@ -168,9 +179,9 @@ Film.scene('proof', (S) => `
   <div class="fill field--ink" ${zoomIn(S)}><div class="grid-lines"></div>
   ${terminal(S, 'every check, on this machine', [
     prompt('dotnet test'),
-    [`  ${ok('1007 passed')}`],
+    [`  ${ok('1031 passed')}`],
     prompt('npm test'),
-    [`  ${ok('616 passed')}`],
+    [`  ${ok('617 passed')}`],
   ], 0.1, `${at(80, 250, 620)};font-size:22px`, { every: S.BEAT * 0.5 })}
   ${title(S, 'What the tests prove', 'Every page,', 'every refusal.', 780, 110, 1000)}
   <div style="${at(780, 470, 1040)}">

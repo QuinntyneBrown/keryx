@@ -105,8 +105,10 @@ Film.scene('signout', (S) => `
     [`${key('GET /admin/v1/me')}    ${status(left.me)}`],
     [`${key('GET /admin/v1/runs')}  ${status(left.runs)}`],
     [`${dim('Back:')} ${left.back?.shown ?? ''}`],
+    [`  ${dim('notices on the card:')} ${ok(left.back?.notices ?? '')}`],
   ], onBeat(S, part('signout', 0, 0.45)), `${at(1000, 640, 800)};font-size:22px`, { every: S.BEAT * 0.5 })}
-  ${closeup('card-signed-out', `${at(1060, 150, 700)}`, pop(S, onBeat(S, part('signout', 0, 0.4)), { tilt: 1 }))}
+  ${closeup('card-signed-out', `${at(1060, 150, 700)}`, pop(S, onBeat(S, part('signout', 0, 0.4)), { tilt: 1, until: onBeat(S, part('signout', 0, 0.74)) }))}
+  ${closeup('card-back', `${at(1060, 180, 700)}`, pop(S, onBeat(S, part('signout', 0, 0.74)), { tilt: -1 }))}
   </div>`);
 
 Film.scene('widths', (S) => {
@@ -123,9 +125,9 @@ Film.scene('proof', (S) => `
   <div class="fill field--ink" ${zoomIn(S)}><div class="grid-lines"></div>
   ${terminal(S, 'every check, on this machine', [
     prompt('dotnet test'),
-    [`  ${ok('1007 passed')}`],
+    [`  ${ok('1031 passed')}`],
     prompt('npm test'),
-    [`  ${ok('616 passed')}`],
+    [`  ${ok('617 passed')}`],
   ], 0.1, `${at(80, 250, 620)};font-size:22px`, { every: S.BEAT * 0.5 })}
   ${title(S, 'What the tests prove', 'Staff in,', 'others out.', 780, 110, 1080)}
   <div style="${at(780, 470, 1040)}">

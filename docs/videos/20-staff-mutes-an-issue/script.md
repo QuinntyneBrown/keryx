@@ -8,7 +8,7 @@ A problem Keryx already knows about can be muted, with Undo one press away.
 
 ## issues
 
-The first run over nine sources finds four issues. Lakeshore's site asks robots to stay out: a known state, nothing to fix today.
+The first run over nine sources finds four issues. Lakeshore's site asks robots to stay out: a known state.
 
 ## mute
 
@@ -20,7 +20,7 @@ Undo opens it again, four open. Staff mute it once more, and leave it.
 
 ## attention
 
-On Overview, Needs attention drops Lakeshore: three open, not four.
+On Overview, Needs attention drops Lakeshore: three open, not four. The Runs badge stays at three: it counts failing sources, not issues.
 
 ## quiet
 
@@ -32,7 +32,7 @@ A mute has no timer: it holds until staff unmute it. Unmuted, it is open again, 
 
 ## over
 
-When a source recovers, its issue is over, and any mute goes with it. Asked to mute it, the API says: issue closed.
+When St. Brendan's recovers, its issue is over, and the Runs badge drops to two. Asked to mute that issue, the API says: issue closed.
 
 ## proof
 

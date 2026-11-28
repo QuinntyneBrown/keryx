@@ -37,21 +37,21 @@
       "id": "started",
       "bars": 5,
       "lines": [
-        "At noon a run starts on its own, its trigger the schedule. Under six seconds later, it is done."
+        "At noon a run starts on its own, its trigger the schedule. Five seconds later, it is done."
       ]
     },
     {
       "id": "pipeline",
       "bars": 7,
       "lines": [
-        "Six stages, in order. Six of nine sources fetched. Nineteen items parsed. Fourteen relevant, two held, three off topic. One duplicate merged, one rejected. Eighteen new articles, stored and published."
+        "Six stages, in order. Six of nine sources fetched. Nineteen items parsed. Fourteen relevant, two held, three off topic. One duplicate merged, one rejected. Eighteen new articles stored, thirteen published."
       ]
     },
     {
       "id": "polite",
       "bars": 6,
       "lines": [
-        "Each site is asked for its robots file first, by a client that names itself, one request at a time. A failing feed is tried again, one second, then two seconds later."
+        "Each site is asked for its robots file first, by a client that names itself. Requests to a site come a second apart. A failing feed is tried again, one, then two seconds later."
       ]
     },
     {

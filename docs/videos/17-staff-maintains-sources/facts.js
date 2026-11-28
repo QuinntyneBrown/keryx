@@ -23,7 +23,7 @@ window.FILM_FACTS = {
    "health": "Failing: Refused",
    "region": "Pickering",
    "articles": "0",
-   "lastFetched": "Today, 8:35 AM"
+   "lastFetched": "Today, 9:22 AM"
   },
   {
    "name": "Lakeshore Wellness Collective",
@@ -31,7 +31,7 @@ window.FILM_FACTS = {
    "health": "Failing: Blocked by robots.txt",
    "region": "Ajax",
    "articles": "0",
-   "lastFetched": "Today, 8:35 AM"
+   "lastFetched": "Today, 9:22 AM"
   },
   {
    "name": "St. Brendan's Parish Athletics",
@@ -39,7 +39,7 @@ window.FILM_FACTS = {
    "health": "Failing: 404 Not Found",
    "region": "Vaughan",
    "articles": "0",
-   "lastFetched": "Today, 8:35 AM"
+   "lastFetched": "Today, 9:22 AM"
   },
   {
    "name": "Faith & Fitness Weekly",
@@ -47,7 +47,7 @@ window.FILM_FACTS = {
    "health": "Needs a look: 2 held for review",
    "region": "Global",
    "articles": "4",
-   "lastFetched": "Today, 8:35 AM"
+   "lastFetched": "Today, 9:22 AM"
   },
   {
    "name": "Covenant Cycling",
@@ -55,7 +55,7 @@ window.FILM_FACTS = {
    "health": "Healthy",
    "region": "Oakville",
    "articles": "3",
-   "lastFetched": "Today, 8:35 AM"
+   "lastFetched": "Today, 9:22 AM"
   },
   {
    "name": "Redeemed Run Club",
@@ -63,7 +63,7 @@ window.FILM_FACTS = {
    "health": "Healthy",
    "region": "Toronto",
    "articles": "4",
-   "lastFetched": "Today, 8:35 AM"
+   "lastFetched": "Today, 9:22 AM"
   },
   {
    "name": "Shepherd's Table Kitchen",
@@ -71,7 +71,7 @@ window.FILM_FACTS = {
    "health": "Healthy",
    "region": "Markham",
    "articles": "2",
-   "lastFetched": "Today, 8:35 AM"
+   "lastFetched": "Today, 9:22 AM"
   },
   {
    "name": "Temple Fit Studio",
@@ -79,7 +79,7 @@ window.FILM_FACTS = {
    "health": "Healthy",
    "region": "Mississauga",
    "articles": "4",
-   "lastFetched": "Today, 8:35 AM"
+   "lastFetched": "Today, 9:22 AM"
   },
   {
    "name": "Toronto church fitness",
@@ -95,7 +95,7 @@ window.FILM_FACTS = {
    "health": "Healthy",
    "region": "Toronto",
    "articles": "2",
-   "lastFetched": "Today, 8:35 AM"
+   "lastFetched": "Today, 9:22 AM"
   }
  ],
  "range": "Showing 1–10 of 10 sources, failing first.",
@@ -163,8 +163,8 @@ window.FILM_FACTS = {
   "opened": {
    "title": "Edit source",
    "description": "Changes apply from the next scheduled run.",
-   "alertTitle": "Last fetch failed today at 8:35 AM",
-   "alert": "Last fetch failed today at 8:35 AM GET https://harvesthoops.example/feed → Refused. Check the address below.",
+   "alertTitle": "Last fetch failed today at 9:22 AM",
+   "alert": "Last fetch failed today at 9:22 AM GET https://harvesthoops.example/feed → Refused. Check the address below.",
    "url": "https://harvesthoops.example/feed",
    "organisation": "Harvest Hoops League",
    "region": "Pickering"
@@ -179,7 +179,7 @@ window.FILM_FACTS = {
    "health": "Failing: Refused",
    "region": "Pickering",
    "articles": "0",
-   "lastFetched": "Today, 8:35 AM"
+   "lastFetched": "Today, 9:22 AM"
   },
   "stored": {
    "organization": "Harvest Hoops League Pickering",
@@ -199,12 +199,12 @@ window.FILM_FACTS = {
    "health": "Healthy",
    "region": "Vaughan",
    "articles": "1",
-   "lastFetched": "Today, 8:35 AM"
+   "lastFetched": "Today, 9:23 AM"
   },
   "header": "10 sources across the GTA · 2 failing · 1 need a look"
  },
  "remove": {
-  "id": "src_7g7e35gg26oc",
+  "id": "src_vlzooaqfjggb",
   "before": {
    "header": "10 sources across the GTA · 2 failing · 1 need a look",
    "rows": 10,
@@ -256,7 +256,7 @@ window.FILM_FACTS = {
     "health": "Healthy",
     "region": "Mississauga",
     "articles": "4",
-    "lastFetched": "Today, 8:35 AM"
+    "lastFetched": "Today, 9:23 AM"
    }
   }
  },

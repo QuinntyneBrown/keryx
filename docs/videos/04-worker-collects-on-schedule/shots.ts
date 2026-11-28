@@ -79,6 +79,9 @@ test('journey 4: the worker collects on schedule', async ({ page, browser }) => 
   const moved = await stage.clock({ now: new Date(slot.getTime() - 30_000).toISOString() });
   fact('clock', { now: moved.now, offsetSeconds: Math.round(moved.offsetSeconds) });
   await stage.process('worker', 'restart');
+  // The stage hook re-reads its clock file at most every 250 ms (a real timer of the stage, not the
+  // product): wait it out, or a sign-in in that window is stamped with the old time and expires.
+  await page.waitForTimeout(500);
   await page.close();
 
   // A new window whose clock agrees with the stage's.
@@ -99,7 +102,9 @@ test('journey 4: the worker collects on schedule', async ({ page, browser }) => 
   // The slot arrives: the worker's schedule starts a run on its own.
   let scheduled: RunsList['items'][number] | undefined;
   await expect.poll(async () => {
-    scheduled = (await adminGet<RunsList>(later, '/admin/v1/runs?page=1&page_size=5')).items.find((run) => run.trigger === 'schedule');
+    const list = await adminGet<RunsList>(later, '/admin/v1/runs?page=1&page_size=5');
+    if (!list.items) throw new Error(`The runs list answered ${JSON.stringify(list)}`);
+    scheduled = list.items.find((run) => run.trigger === 'schedule');
     return scheduled?.trigger;
   }, { timeout: 120_000, intervals: [500] }).toBe('schedule');
   fact('started', { id: scheduled!.id, trigger: scheduled!.trigger, started_at: scheduled!.started_at, slot: schedule.next_run_at });

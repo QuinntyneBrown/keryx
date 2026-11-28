@@ -28,7 +28,7 @@ Everything else needs a credential: the articles endpoint without a key answers 
 
 ## alive
 
-Signed in, the app is alive: no articles and no runs yet, and on Sources, the one seeded news query.
+Signed in, Overview says nothing has been collected yet, until the first run, on schedule or by Run now. Sources lists the seeded news query.
 
 ## ci
 

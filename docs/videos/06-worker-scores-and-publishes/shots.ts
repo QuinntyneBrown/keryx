@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { ArticlesPage } from '../../../frontend/e2e/page-objects/admin/articles.page';
 import { OverviewPage } from '../../../frontend/e2e/page-objects/admin/overview.page';
 import { RunsPage } from '../../../frontend/e2e/page-objects/admin/runs.page';
+import { ShellPage } from '../../../frontend/e2e/page-objects/admin/shell.page';
 import { SourcesPage } from '../../../frontend/e2e/page-objects/admin/sources.page';
 import { addSource, adminGet, collect, detail, detailAll, fact, frame, issueKey, product, shot, signIn, type Size } from '../../../tools/video-record/shots';
 
@@ -131,6 +132,17 @@ test('journey 6: worker scores and publishes', async ({ page }) => {
   const step = runs.steps.filter({ hasText: 'Classify' });
   await detail(step, 'stage-classify', 8);
   fact('stage', { name: words(await step.locator('.timeline__name').innerText()), detail: words(await step.locator('.timeline__detail').innerText()) });
+  // Publish to API counts only what the run newly made visible on /v1/articles (L2-057 AC2): here,
+  // every published article the run added; the held and hidden ones are not counted.
+  const publish = runs.steps.filter({ hasText: 'Publish to API' });
+  await expect(publish.locator('.timeline__detail')).toHaveText(`${titled('published').length} new articles available at /v1/articles`);
+  await detail(publish, 'stage-publish', 8);
+  const publishCounts = run.stages.find((stage) => stage.stage === 'publish')!.counts;
+  fact('publish', { name: words(await publish.locator('.timeline__name').innerText()), detail: words(await publish.locator('.timeline__detail').innerText()),
+    published: publishCounts['published'] ?? 0, publishedArticles: titled('published').length });
+  // The Runs link's failing-sources badge: none of these four sources is failing.
+  const shell = new ShellPage(page);
+  fact('runsBadge', { count: await shell.runsBadge.count(), link: words(await shell.runsLink.innerText()) });
   await expect(runs.issues).toHaveCount(run.issues.length);
   await detail(runs.issues.first(), 'run-issue', 8);
   fact('issue', { title: words(await runs.issueTitles.first().innerText()), detail: words(await runs.issueDetails.first().innerText()) });

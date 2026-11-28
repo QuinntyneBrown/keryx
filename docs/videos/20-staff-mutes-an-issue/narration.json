@@ -21,9 +21,9 @@
     },
     {
       "id": "issues",
-      "bars": 5,
+      "bars": 4,
       "lines": [
-        "The first run over nine sources finds four issues. Lakeshore's site asks robots to stay out: a known state, nothing to fix today."
+        "The first run over nine sources finds four issues. Lakeshore's site asks robots to stay out: a known state."
       ]
     },
     {
@@ -42,9 +42,9 @@
     },
     {
       "id": "attention",
-      "bars": 4,
+      "bars": 5,
       "lines": [
-        "On Overview, Needs attention drops Lakeshore: three open, not four."
+        "On Overview, Needs attention drops Lakeshore: three open, not four. The Runs badge stays at three: it counts failing sources, not issues."
       ]
     },
     {
@@ -65,7 +65,7 @@
       "id": "over",
       "bars": 5,
       "lines": [
-        "When a source recovers, its issue is over, and any mute goes with it. Asked to mute it, the API says: issue closed."
+        "When St. Brendan's recovers, its issue is over, and the Runs badge drops to two. Asked to mute that issue, the API says: issue closed."
       ]
     },
     {

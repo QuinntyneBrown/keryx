@@ -28,11 +28,11 @@ The 5K stays one record, and its provenance names both sources, each with the ad
 
 ## ledger
 
-The same headline at a new address merges into the story it repeats. Five runs side by side: after the first, only real changes count.
+The same headline at a new address merges into its story, and the provenance keeps both links. Run six changes nothing: zero duplicates. After the first run, only real changes count.
 
 ## proof
 
-What the tests prove: reruns change nothing, tracking is ignored, and every record keeps its sources.
+What the tests prove: reruns change nothing, tracking is ignored, and every record keeps its links.
 
 ## close
 

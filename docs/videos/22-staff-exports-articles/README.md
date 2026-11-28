@@ -61,8 +61,8 @@ Act changes: a wipe into `file`, a push into `formula`, a zoom through `widths` 
 - **What the tests prove** (`ExportArticlesTests`, `ExportBoundTests`, `articles-export.spec.ts`,
   `articles-export-failed.spec.ts`): for each status, region, category or search the file holds
   the titles the list shows; a value beginning with `=` or `+` is prefixed with a quote and every
-  value is quoted; the bound as above. On this machine `dotnet test` passes 1007 tests and
-  `npm test` 616.
+  value is quoted; the bound as above. On this machine `dotnet test` passes 1031 tests and
+  `npm test` 617.
 - Not shown: the failed-export notification with "Try again", the disabled button in the
   list's loading, error and empty states, and the revoked object URL (L2-054 AC5, AC6); the e2e
   specs above prove them.

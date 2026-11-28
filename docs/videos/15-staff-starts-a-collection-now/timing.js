@@ -19,32 +19,38 @@ window.FILM_TIMING = {
   {
    "id": "press",
    "start": 10.3237,
-   "length": 15.4855,
-   "bars": 6
-  },
-  {
-   "id": "follow",
-   "start": 25.8092,
    "length": 12.9046,
    "bars": 5
   },
   {
+   "id": "follow",
+   "start": 23.2283,
+   "length": 12.9046,
+   "bars": 5
+  },
+  {
+   "id": "card",
+   "start": 36.1329,
+   "length": 10.3237,
+   "bars": 4
+  },
+  {
    "id": "wait",
-   "start": 38.7138,
+   "start": 46.4566,
    "length": 10.3237,
    "bars": 4
   },
   {
    "id": "again",
-   "start": 49.0375,
-   "length": 15.4855,
-   "bars": 6
+   "start": 56.7803,
+   "length": 10.3237,
+   "bars": 4
   },
   {
    "id": "done",
-   "start": 64.5231,
-   "length": 12.9046,
-   "bars": 5
+   "start": 67.104,
+   "length": 10.3237,
+   "bars": 4
   },
   {
    "id": "overview",
@@ -86,70 +92,82 @@ window.FILM_TIMING = {
   },
   {
    "scene": "press",
-   "text": "Run now sends one request. The API answers two oh two: the new run's id, and nine sources to check. The button reads Collecting, and a notice says the collection started.",
-   "caption": "Run now sends one request. The API answers two oh two: the new run's id, and nine sources to check. The button reads Collecting, and a notice says the collection started.",
+   "text": "Run now sends one request. The API answers two oh two, with the run's id and nine sources to check. A notice says the collection started.",
+   "caption": "Run now sends one request. The API answers two oh two, with the run's id and nine sources to check. A notice says the collection started.",
    "start": 10.324,
-   "end": 21.606,
+   "end": 19.555,
    "speed": 1.0,
    "window": [
     10.324,
-    25.164
+    22.583
    ]
   },
   {
    "scene": "follow",
-   "text": "On Runs, the new run is first. Every three seconds the screen reads it again: waiting, then seven of nine sources checked, then eight.",
-   "caption": "On Runs, the new run is first. Every three seconds the screen reads it again: waiting, then seven of nine sources checked, then eight.",
-   "start": 25.809,
-   "end": 33.789,
+   "text": "On Runs, the run is read again every three seconds. Its row, stages and tiles advance together: eight of nine checked, five fine, three failed.",
+   "caption": "On Runs, the run is read again every three seconds. Its row, stages and tiles advance together: eight of nine checked, five fine, three failed.",
+   "start": 23.228,
+   "end": 32.355,
    "speed": 1.0,
    "window": [
-    25.809,
-    38.069
+    23.228,
+    35.488
+   ]
+  },
+  {
+   "scene": "card",
+   "text": "Overview's card follows the same reads: zero of nine, then eight of nine, its bar almost full.",
+   "caption": "Overview's card follows the same reads: zero of nine, then eight of nine, its bar almost full.",
+   "start": 36.133,
+   "end": 41.995,
+   "speed": 1.0,
+   "window": [
+    36.133,
+    45.811
    ]
   },
   {
    "scene": "wait",
    "text": "One kitchen's feed never answers. Keryx waits thirty seconds, three times, then records a time-out.",
    "caption": "One kitchen's feed never answers. Keryx waits thirty seconds, three times, then records a time-out.",
-   "start": 38.714,
-   "end": 44.938,
+   "start": 46.457,
+   "end": 52.681,
    "speed": 1.0,
    "window": [
-    38.714,
-    48.392
+    46.457,
+    56.135
    ]
   },
   {
    "scene": "again",
-   "text": "A second window, opened before the run began, still offers Run now. Pressed, the API refuses: run in progress, with that run's id. The window simply shows the run, with no error.",
-   "caption": "A second window, opened before the run began, still offers Run now. Pressed, the API refuses: run in progress, with that run's id. The window simply shows the run, with no error.",
-   "start": 49.038,
-   "end": 60.698,
+   "text": "A second window still offers Run now. Pressed, the API refuses: run in progress, with that run's id. The window shows the run, no error.",
+   "caption": "A second window still offers Run now. Pressed, the API refuses: run in progress, with that run's id. The window shows the run, no error.",
+   "start": 56.78,
+   "end": 65.913,
    "speed": 1.0,
    "window": [
-    49.038,
-    63.878
+    56.78,
+    66.459
    ]
   },
   {
    "scene": "done",
-   "text": "After one minute forty-two, the run ends with issues: sixteen new articles, five sources fine, four failed, one of them timed out.",
-   "caption": "After one minute forty-two, the run ends with issues: sixteen new articles, five sources fine, four failed, one of them timed out.",
-   "start": 64.523,
-   "end": 72.521,
+   "text": "After one minute forty-three, the run ends with issues: sixteen new articles, five sources fine, four failed, one of them timed out.",
+   "caption": "After one minute forty-three, the run ends with issues: sixteen new articles, five sources fine, four failed, one of them timed out.",
+   "start": 67.104,
+   "end": 75.179,
    "speed": 1.0,
    "window": [
-    64.523,
+    67.104,
     76.782
    ]
   },
   {
    "scene": "overview",
-   "text": "Overview's last run card names the same run, and the API records its trigger: manual.",
-   "caption": "Overview's last run card names the same run, and the API records its trigger: manual.",
+   "text": "Overview names the same run, the API records its trigger, manual, and the Runs link counts four failing sources.",
+   "caption": "Overview names the same run, the API records its trigger, manual, and the Runs link counts four failing sources.",
    "start": 77.428,
-   "end": 83.067,
+   "end": 84.571,
    "speed": 1.0,
    "window": [
     77.428,
@@ -237,73 +255,73 @@ window.FILM_TIMING = {
   },
   {
    "start": 10.324,
-   "end": 15.764,
-   "text": "Run now sends one request. The API answers two oh two: the new run's id, and nine"
+   "end": 15.822,
+   "text": "Run now sends one request. The API answers two oh two, with the run's id and nine"
   },
   {
-   "start": 15.764,
-   "end": 21.069,
-   "text": "sources to check. The button reads Collecting, and a notice says the collection"
+   "start": 15.822,
+   "end": 19.855,
+   "text": "sources to check. A notice says the collection started."
   },
   {
-   "start": 21.069,
-   "end": 21.906,
-   "text": "started."
+   "start": 23.228,
+   "end": 28.177,
+   "text": "On Runs, the run is read again every three seconds. Its row, stages and tiles"
   },
   {
-   "start": 25.809,
-   "end": 30.429,
-   "text": "On Runs, the new run is first. Every three seconds the screen reads it again:"
+   "start": 28.177,
+   "end": 32.655,
+   "text": "advance together: eight of nine checked, five fine, three failed."
   },
   {
-   "start": 30.429,
-   "end": 34.089,
-   "text": "waiting, then seven of nine sources checked, then eight."
+   "start": 36.133,
+   "end": 41.239,
+   "text": "Overview's card follows the same reads: zero of nine, then eight of nine, its bar"
   },
   {
-   "start": 38.714,
-   "end": 43.731,
+   "start": 41.239,
+   "end": 42.295,
+   "text": "almost full."
+  },
+  {
+   "start": 46.457,
+   "end": 51.474,
    "text": "One kitchen's feed never answers. Keryx waits thirty seconds, three times, then"
   },
   {
-   "start": 43.731,
-   "end": 45.238,
+   "start": 51.474,
+   "end": 52.981,
    "text": "records a time-out."
   },
   {
-   "start": 49.038,
-   "end": 54.603,
-   "text": "A second window, opened before the run began, still offers Run now. Pressed, the API"
+   "start": 56.78,
+   "end": 62.192,
+   "text": "A second window still offers Run now. Pressed, the API refuses: run in progress,"
   },
   {
-   "start": 54.603,
-   "end": 60.102,
-   "text": "refuses: run in progress, with that run's id. The window simply shows the run, with"
+   "start": 62.192,
+   "end": 66.213,
+   "text": "with that run's id. The window shows the run, no error."
   },
   {
-   "start": 60.102,
-   "end": 60.998,
-   "text": "no error."
+   "start": 67.104,
+   "end": 72.159,
+   "text": "After one minute forty-three, the run ends with issues: sixteen new articles, five"
   },
   {
-   "start": 64.523,
-   "end": 69.483,
-   "text": "After one minute forty-two, the run ends with issues: sixteen new articles, five"
-  },
-  {
-   "start": 69.483,
-   "end": 72.821,
+   "start": 72.159,
+   "end": 75.479,
    "text": "sources fine, four failed, one of them timed out."
   },
   {
    "start": 77.428,
-   "end": 82.597,
-   "text": "Overview's last run card names the same run, and the API records its trigger:"
+   "end": 82.769,
+   "text": "Overview names the same run, the API records its trigger, manual, and the Runs link"
   },
   {
-   "start": 82.597,
-   "end": 83.367,
-   "text": "manual."
+   "start": 82.769,
+   "end": 84.871,
+   "text": "counts four failing sources."
   },
   {
    "start": 87.751,

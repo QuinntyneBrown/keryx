@@ -101,14 +101,17 @@ test('journey 5: worker ingests idempotently', async ({ page }) => {
   const studio5 = await record(STUDIO);
   const merge = (await adminGet<{ merge_duplicates: boolean }>(page, '/admin/v1/settings')).merge_duplicates;
 
-  // Run 6, a check the film does not show: nothing changed since run 5.
+  // Run 6: nothing changed since run 5; the merged headline is known by its own address now.
   const run6 = await collect(page) as unknown as Run;
-  fact('run6', { ...counts(run6), articles: await articleCount(), studioProvenance: (await record(STUDIO)).provenance });
+  const after6 = await articleCount();
+  const studio6 = await record(STUDIO);
+  const studioDetail = await adminGet<{ id: string; url: string; title: string; provenance: unknown[] }>(page, `/admin/v1/articles/${studio6.id}`);
+  fact('provenanceStudio', { id: studioDetail.id, url: studioDetail.url, title: studioDetail.title, provenance: studioDetail.provenance });
 
-  fact('runs', [run1, run2, run3, run4, run5].map(counts));
-  fact('articles', { after1, before2, after2, after3, after4, after5 });
+  fact('runs', [run1, run2, run3, run4, run5, run6].map(counts));
+  fact('articles', { after1, before2, after2, after3, after4, after5, after6 });
   fact('published', { sameAfterRun2: Object.keys(published1).every((url) => published1[url] === published2[url]), stored: Object.keys(published1).length });
-  fact('studio', { run1: studio1, run2: studio2, run3: studio3, run5: studio5, summary: corrected });
+  fact('studio', { run1: studio1, run2: studio2, run3: studio3, run5: studio5, run6: studio6, summary: corrected });
   fact('tcsn', tcsn.map(({ slug, title, link }) => ({ slug, title, link: link ?? `https://tcsn.example/news/${slug}` })));
   fact('fiveK', { run1: fiveK1, run4: fiveK4, rows: fiveKRows });
   fact('tcsnArticles', tcsnArticles.map(([url]) => url));
@@ -117,7 +120,7 @@ test('journey 5: worker ingests idempotently', async ({ page }) => {
 
   // The Runs screen, each run chosen in turn.
   const screens: Record<string, unknown> = {};
-  for (const [name, run] of [['run1', run1], ['run2', run2], ['run3', run3], ['run4', run4], ['run5', run5]] as const) {
+  for (const [name, run] of [['run1', run1], ['run2', run2], ['run3', run3], ['run4', run4], ['run5', run5], ['run6', run6]] as const) {
     screens[name] = await runShots(page, runs, run, name);
   }
   fact('screens', screens);

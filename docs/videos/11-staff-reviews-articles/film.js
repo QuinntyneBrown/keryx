@@ -119,11 +119,18 @@ Film.scene('held', (S) => {
 
 Film.scene('widths', (S) => {
   const shots = [['xs', 390, 780], ['m', 768, 1024], ['l', 1024, 768], ['xl', 1440, 900]].map(([s, width, height]) => ({ src: `shots/open-${s}.png`, width, height }));
-  const grown = part('widths', 0, 0.8);
+  const grown = part('widths', 0, 0.62);
+  const l = facts.openL ?? {};
   return `
   <div class="fill field--paper" ${zoomOut(S, 960, 600)}>
   <h1 class="headline headline--sm" style="position:absolute;left:0;right:0;top:64px;text-align:center">${S.words(S.beat(1), 'Covers a phone,', { accent: 'beside from 1024.' })}</h1>
-  ${S.grow(shots, (t) => 3 * ease.inOut(prog(t, S.beat(3), Math.max(1, grown - S.beat(3)))), { height: 780, style: 'position:absolute;left:0;right:0;top:220px' })}
+  ${S.grow(shots, (t) => 3 * ease.inOut(prog(t, S.beat(3), Math.max(1, grown - S.beat(3)))), { height: 560, style: 'position:absolute;left:0;right:0;top:180px' })}
+  ${terminal(S, `${l.width ?? ''} px, the panel open`, [
+    [`${dim('columns')}  ${ok((l.columns ?? []).join(', '))}`],
+    [`${dim('under the title')}  ${l.context ?? ''}`],
+    [`${dim('table past its wrapper')}  ${warn(`${l.tableOverflow ?? ''} px`)}`],
+  ], onBeat(S, part('widths', 0, 0.42)), `${at(170, 770, 880)};font-size:22px`, { every: S.BEAT * 0.75 })}
+  ${closeup('row-split', `${at(1120, 770, 420)}`, pop(S, onBeat(S, part('widths', 0, 0.55)), { tilt: 1 }))}
   </div>`;
 }, { after: 0.7 });
 
@@ -131,9 +138,9 @@ Film.scene('proof', (S) => `
   <div class="fill field--ink" ${zoomIn(S)}><div class="grid-lines"></div>
   ${terminal(S, 'every check, on this machine', [
     prompt('dotnet test'),
-    [`  ${ok('1007 passed')}`],
+    [`  ${ok('1031 passed')}`],
     prompt('npm test'),
-    [`  ${ok('616 passed')}`],
+    [`  ${ok('617 passed')}`],
   ], 0.1, `${at(80, 250, 620)};font-size:22px`, { every: S.BEAT * 0.5 })}
   ${title(S, 'What the tests prove', 'Real totals,', 'text as text.', 780, 110, 1080)}
   <div style="${at(780, 470, 1040)}">

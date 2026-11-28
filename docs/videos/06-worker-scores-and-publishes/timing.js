@@ -134,10 +134,10 @@ window.FILM_TIMING = {
   },
   {
    "scene": "run",
-   "text": "The run counts nine relevant, two held, three off-topic, and warns about the source that held them.",
-   "caption": "The run counts nine relevant, two held, three off-topic, and warns about the source that held them.",
+   "text": "The run counts nine relevant, two held, three off-topic, publishes nine new articles, and warns about the source that held them.",
+   "caption": "The run counts nine relevant, two held, three off-topic, publishes nine new articles, and warns about the source that held them.",
    "start": 61.942,
-   "end": 67.905,
+   "end": 70.002,
    "speed": 1.0,
    "window": [
     61.942,
@@ -277,13 +277,13 @@ window.FILM_TIMING = {
   },
   {
    "start": 61.942,
-   "end": 66.992,
-   "text": "The run counts nine relevant, two held, three off-topic, and warns about the source"
+   "end": 66.702,
+   "text": "The run counts nine relevant, two held, three off-topic, publishes nine new"
   },
   {
-   "start": 66.992,
-   "end": 68.205,
-   "text": "that held them."
+   "start": 66.702,
+   "end": 70.302,
+   "text": "articles, and warns about the source that held them."
   },
   {
    "start": 74.847,
