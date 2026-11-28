@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Card catalogue and data
+
+Person(staff, "Staff member", "Reads cards")
+System_Boundary(keryx, "Keryx") {
+  Container(spa, "Keryx Admin", "Angular, zoneless, standalone", "Card hosts, lazy card view modules, settings form")
+  Container(api, "Keryx API", "ASP.NET Core", "GET /admin/v1/dashboards/{id}/cards/{cardId}/data")
+  Container(worker, "Keryx Worker", ".NET hosted services", "Collection, retention, alert digest")
+  ContainerDb(db, "Keryx database", "PostgreSQL via EF Core", "Cards and settings; events, articles, runs, issues, sources, API usage")
+}
+Rel(staff, spa, "Opens a dashboard", "HTTPS")
+Rel(spa, api, "One data request per card, by ids only; at most 6 in flight", "JSON/HTTPS")
+Rel(api, db, "Reads the card's saved settings, then bounded records", "EF Core")
+Rel(worker, db, "Stores records, runs and issues", "EF Core")
+@enduml

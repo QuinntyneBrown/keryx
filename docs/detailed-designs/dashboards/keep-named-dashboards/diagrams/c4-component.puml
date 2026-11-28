@@ -1,0 +1,35 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Keep named dashboards
+
+Person(staff, "Staff member", "Keeps personal dashboards")
+Container_Boundary(spa, "Keryx Admin") {
+  Component(shell, "AppShell and shell.routes", "Routed layout", "Dashboards link after Overview; lazy dashboards routes")
+  Component(page, "Dashboards", "Routed component", "Header, switcher, More menu, grid; provides the store")
+  Component(dialogs, "NewDashboardDialog, RenameDashboardDialog, DeleteDashboardDialog", "CDK Dialogs", "Loaded when first opened")
+  Component(store, "DashboardsStore", "Signal store on the routed component", "List, dashboard shown, screen state")
+  Component(domain, "dashboardNameValidation, dashboardCountLabel", "Domain library", "Pure rules")
+  Component(lib, "PageHeader, Menu, Dialog, Field, Input, ChoiceCard, Alert, Badge, Toast", "Components library", "Presentation only")
+  Component(contract, "DASHBOARDS_API / HttpDashboardsApi", "API library and app", "fetch with cookie and anti-forgery token")
+}
+Container_Boundary(api, "Keryx API") {
+  Component(ctrl, "AdminDashboardsController", "Controller, Staff policy", "One MediatR request per action")
+  Component(handlers, "ListDashboards, GetDashboard, CreateDashboard, RenameDashboard, SetDefaultDashboard, DeleteDashboard", "MediatR handlers and validators", "Rules, limits, audit")
+  Component(access, "DashboardAccess, DefaultDashboard", "Application services", "Owner-only reads; idempotent default")
+  Component(audit, "IAuditTrail", "Application contract", "Entry saved with the change")
+  ComponentDb(db, "Keryx database", "EF Core", "Dashboards, DashboardCards, StaffDashboards")
+}
+Rel(staff, page, "Uses")
+Rel(shell, page, "loadComponent")
+Rel(page, dialogs, "Opens")
+Rel(page, store, "Reads signals, sends intents")
+Rel(page, lib, "Composes")
+Rel(dialogs, domain, "Validates with")
+Rel(store, contract, "Calls")
+Rel(contract, ctrl, "GET, POST, PATCH, DELETE", "JSON/HTTPS")
+Rel(ctrl, handlers, "Sends one request")
+Rel(handlers, access, "Loads owned dashboards through")
+Rel(handlers, audit, "Records")
+Rel(access, db, "Reads and writes", "EF Core")
+@enduml

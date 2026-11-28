@@ -1,0 +1,206 @@
+import type { Locator, Page } from '@playwright/test';
+
+/**
+ * The Dashboards screen (docs/mocks/pages/dashboards/): the page header with the dashboard's
+ * name, the bento of cards, and the page's loading, error and not-found states. The locators are
+ * the mocks' BEM classes, which the components library keeps.
+ */
+export class DashboardsPage {
+  /** The Dashboards link in the primary navigation, and the link before it. */
+  readonly navLink: Locator;
+  readonly navLinks: Locator;
+  readonly caption: Locator;
+  readonly heading: Locator;
+  readonly defaultBadge: Locator;
+  readonly headerActions: Locator;
+  readonly body: Locator;
+  /** The visually hidden sentence a slow page announces. */
+  readonly loadingStatus: Locator;
+  /** The whole-page empty, error or not-found state. */
+  readonly pageState: Locator;
+  readonly pageStateTitle: Locator;
+  readonly pageStateText: Locator;
+  readonly pageStateReference: Locator;
+  readonly pageStateActions: Locator;
+  /** The bento grid, its items and the cards in them. */
+  readonly bento: Locator;
+  readonly items: Locator;
+  readonly cards: Locator;
+  readonly cardTitles: Locator;
+  readonly cardSkeletons: Locator;
+  readonly optionsButtons: Locator;
+
+  constructor(private readonly page: Page) {
+    const navigation = page.getByRole('navigation', { name: 'Primary' });
+    this.navLinks = navigation.locator('a.nav-link');
+    this.navLink = navigation.locator('a.nav-link[href="/dashboards"]');
+    this.caption = page.locator('main .page-header__text > .text-caption');
+    this.heading = page.locator('main h1');
+    this.defaultBadge = page.locator('main .page-header__heading .badge');
+    this.headerActions = page.locator('main .page-header__actions > *');
+    this.body = page.locator('main .page-body');
+    this.loadingStatus = this.body.locator('.visually-hidden[role="status"]');
+    this.pageState = page.locator('main .page-body .empty');
+    this.pageStateTitle = this.pageState.locator('.empty__title');
+    this.pageStateText = this.pageState.locator('.empty__text');
+    this.pageStateReference = this.pageState.locator('.empty__ref');
+    this.pageStateActions = this.pageState.locator('.empty__actions .btn');
+    this.bento = page.locator('main .bento');
+    this.items = this.bento.locator(':scope > .bento__item');
+    this.cards = this.items.locator('section.dash-card');
+    this.cardTitles = this.cards.locator('.dash-card__title');
+    this.cardSkeletons = this.cards.locator('.dash-card__skeleton');
+    this.optionsButtons = this.cards.locator('.dash-card__head .icon-btn');
+  }
+
+  /** The card named `title`, a region named by its heading. */
+  card(title: string): Locator {
+    return this.page.getByRole('region', { name: title, exact: true });
+  }
+
+  async open(path = '/dashboards'): Promise<void> {
+    await this.page.goto(path);
+  }
+
+  path(): string {
+    return new URL(this.page.url()).pathname;
+  }
+
+  title(): Promise<string> {
+    return this.page.title();
+  }
+
+  /** The card's state title ("Not available yet", "This card didn’t load") and its sentence. */
+  cardState(title: string): Locator {
+    return this.card(title).locator('.dash-card__state-title');
+  }
+
+  cardStateText(title: string): Locator {
+    return this.card(title).locator('.dash-card__state .dash-card__meta');
+  }
+
+  /** A metric card's number, its window and its change. */
+  metricValue(title: string): Locator {
+    return this.card(title).locator('.dash-card__value');
+  }
+
+  metricWindow(title: string): Locator {
+    return this.card(title).locator('.dash-card__value + .dash-card__meta');
+  }
+
+  metricChange(title: string): Locator {
+    return this.card(title).locator('.dash-card__change');
+  }
+
+  /** A latest-event card's parts. */
+  eventCard(title: string) {
+    const card = this.card(title);
+    return {
+      category: card.locator('.dash-card__body .cluster .badge'),
+      region: card.locator('.dash-card__body .cluster .dash-card__meta'),
+      title: card.locator('.dash-card__event-title'),
+      facts: card.locator('.dash-card__fact dd'),
+      organization: card.locator('.dash-card__foot .text-caption'),
+      firstSeen: card.locator('.dash-card__foot .dash-card__meta'),
+      link: card.locator('.dash-card__foot a.dash-card__link'),
+    };
+  }
+
+  /** A card's skeleton, its own "Try again", and the section that is busy while it loads. */
+  cardSkeleton(title: string): Locator {
+    return this.card(title).locator('.dash-card__skeleton');
+  }
+
+  cardRetry(title: string): Locator {
+    return this.card(title).locator('.dash-card__state .btn');
+  }
+
+  /**
+   * Records, from the first paint, whether any card skeleton is ever drawn: call before `open`.
+   * A skeleton that came and went before an assertion could look is still caught.
+   */
+  async recordSkeletons(): Promise<void> {
+    await this.page.addInitScript(() => {
+      const seen = { skeleton: false };
+      (window as unknown as { kxSkeletons: typeof seen }).kxSkeletons = seen;
+      new MutationObserver(() => {
+        if (document.querySelector('.dash-card__skeleton')) seen.skeleton = true;
+      }).observe(document, { childList: true, subtree: true });
+    });
+  }
+
+  sawSkeleton(): Promise<boolean> {
+    return this.page.evaluate(
+      () => (window as unknown as { kxSkeletons: { skeleton: boolean } }).kxSkeletons.skeleton,
+    );
+  }
+
+  /** Scrolls the page to its end, as a person scrolls to the cards below. */
+  async scrollToEnd(): Promise<void> {
+    await this.page.mouse.wheel(0, 10_000);
+  }
+
+  /**
+   * The page's heap after a full garbage collection (Chromium's DevTools protocol), for the
+   * on-request heap sweep: V8's used size; the JavaScript objects alone, without compiled code
+   * and the browser's native records (which grow as V8 warms up and as DevTools logs the
+   * fixture's requests); the detached DOM nodes; and how many objects each named class has.
+   */
+  async heapAfterCollection(classes: readonly string[] = []): Promise<{
+    used: number;
+    objects: number;
+    detached: number;
+    instances: Record<string, number>;
+  }> {
+    const session = await this.page.context().newCDPSession(this.page);
+    try {
+      await session.send('HeapProfiler.collectGarbage');
+      await session.send('HeapProfiler.collectGarbage');
+      const { usedSize } = await session.send('Runtime.getHeapUsage');
+      let chunks = '';
+      session.on('HeapProfiler.addHeapSnapshotChunk', (event) => (chunks += event.chunk));
+      await session.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false });
+      const snapshot = JSON.parse(chunks) as {
+        snapshot: { meta: { node_fields: string[]; node_types: [string[]] } };
+        nodes: number[];
+        strings: string[];
+      };
+      const fields = snapshot.snapshot.meta.node_fields;
+      const types = snapshot.snapshot.meta.node_types[0];
+      const [type, name, size] = ['type', 'name', 'self_size'].map((field) =>
+        fields.indexOf(field),
+      );
+      const instances: Record<string, number> = Object.fromEntries(classes.map((c) => [c, 0]));
+      let objects = 0;
+      let detached = 0;
+      for (let node = 0; node < snapshot.nodes.length; node += fields.length) {
+        const kind = types[snapshot.nodes[node + type]];
+        const label = snapshot.strings[snapshot.nodes[node + name]];
+        if (label.startsWith('Detached ')) detached += 1;
+        if (kind === 'code' || kind === 'native' || kind === 'hidden') continue;
+        objects += snapshot.nodes[node + size];
+        if (kind === 'object' && label in instances) instances[label] += 1;
+      }
+      return { used: usedSize, objects, detached, instances };
+    } finally {
+      await session.detach();
+    }
+  }
+
+  /** How many columns the bento lays its cards in. */
+  columns(): Promise<number> {
+    return this.bento.evaluate(
+      (grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+    );
+  }
+
+  /** Whether the page scrolls sideways. */
+  scrollsSideways(): Promise<boolean> {
+    return this.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  }
+
+  /** Each item's size, in the order of the page. */
+  sizes(): Promise<(string | null)[]> {
+    return this.items.evaluateAll((items) => items.map((item) => item.getAttribute('data-size')));
+  }
+}

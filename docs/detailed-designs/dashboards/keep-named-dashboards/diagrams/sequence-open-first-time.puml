@@ -1,0 +1,67 @@
+@startuml
+title UML sequence behaviour — Open Dashboards for the first time
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Staff member" as actor
+box "Frontend — Keryx Admin application" #E0F2FE
+  participant "AppShell" as shell
+  participant "Dashboards" as page
+  participant "DashboardsStore" as store
+  participant "HttpDashboardsApi" as client
+end box
+box "Backend — Keryx API application" #D1FADF
+  participant "AdminDashboardsController" as controller
+end box
+box "Backend — Keryx Application and Domain" #ECFDF3
+  participant "ListDashboardsHandler" as handler
+  participant "DefaultDashboard" as ensure
+end box
+box "Backend — Keryx Infrastructure" #FFF4E5
+  database "Keryx database" as db
+end box
+actor -> shell : Activate "Dashboards" (after "Overview", L2-100 AC1)
+shell -> page : Navigate to /dashboards; loadComponent (lazy chunk)
+page -> store : openDefault()
+store -> client : list(page 1)
+client -> controller : GET /admin/v1/dashboards?page=1&page_size=20
+controller -> controller : Authenticate; apply Staff policy
+controller -> handler : Send ListDashboards
+handler -> ensure : EnsureAsync()
+ensure -> db : StaffDashboards row for the caller's subject id?
+alt no row (first visit)
+  ensure -> ensure : "My dashboard" with the nine cards of DefaultLayout (L2-100 AC2)
+  ensure -> ensure : IAuditTrail.Record(dashboard_created, dsh_…)
+  ensure -> db : Save StaffDashboards, Dashboard, 9 DashboardCards, AuditEntry
+  alt a concurrent first read saved first
+    db --> ensure : DbUpdateException on the owner's key
+    ensure -> ensure : Detach own rows (L2-100 AC3)
+  end
+end
+handler -> db : Read the caller's dashboards, oldest first, at most 20
+db --> handler : Dashboards with card counts and sizes
+handler --> controller : DashboardPageDto with default_id
+controller --> client : 200 JSON
+client --> store : DashboardPage
+store --> page : default_id dsh_…
+page -> page : router.navigate(/dashboards/dsh_…, replaceUrl) (L2-100 AC4)
+page -> store : open(dsh_…)
+store -> client : get(dsh_…)
+client -> controller : GET /admin/v1/dashboards/dsh_…
+controller --> client : 200 DashboardDto, ETag "1"
+client --> store : Dashboard
+store --> page : state ready
+page --> actor : Heading "My dashboard", badge "Default", switcher "My dashboard · 1 dashboard"
+note over page, store : A reload or a second visit reads the same list: still one "My dashboard"
+@enduml

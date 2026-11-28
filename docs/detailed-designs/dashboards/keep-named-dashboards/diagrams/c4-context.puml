@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System Context — Keep named dashboards
+
+Person(staff, "Staff member", "Keeps personal dashboards of the data they watch")
+System(keryx, "Keryx", "Christian and fitness news aggregator")
+System_Ext(idp, "Identity provider", "OpenID Connect; issues the staff subject id")
+System_Ext(cf, "Christian Fitness", "Consuming product; sees no dashboards")
+
+Rel(staff, keryx, "Creates, renames, sets as default and deletes dashboards in", "HTTPS")
+Rel(keryx, idp, "Signs staff in through", "OIDC")
+Rel(cf, keryx, "Reads published records from, unchanged", "JSON/HTTPS, /v1")
+@enduml

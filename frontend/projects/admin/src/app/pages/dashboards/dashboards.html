@@ -1,0 +1,64 @@
+<kx-page-header caption="Dashboards" [title]="heading()">
+  @if (isDefault()) {
+    <kx-badge slot="heading" tone="brand"><kx-icon name="star" size="sm" />Default</kx-badge>
+  }
+</kx-page-header>
+<kx-page-body [busy]="store.slow()">
+  @switch (store.state()) {
+    @case ('loading') {
+      @if (store.slow()) {
+        <p class="visually-hidden" role="status">Loading the dashboard…</p>
+        <kx-bento [cells]="skeletons()" [cell]="skeleton" [label]="label()" />
+      }
+    }
+    @case ('ready') {
+      @if (store.dashboard(); as dashboard) {
+        @if (dashboard.cards.length) {
+          <kx-bento [cells]="dashboard.cards" [cell]="card" [label]="label()" />
+        } @else {
+          <!-- "Add card" arrives with the Add card dialog (ADR 0021). -->
+          <kx-empty
+            card
+            title="This dashboard has no cards yet"
+            text="Add cards for the events, numbers and feeds you watch."
+          >
+            <kx-icon slot="icon" name="dashboards" size="lg" />
+          </kx-empty>
+        }
+      }
+    }
+    @case ('error') {
+      <kx-empty
+        card
+        tone="error"
+        announce
+        title="Dashboards didn’t load"
+        text="Keryx couldn't reach its API just now. Collection keeps running on schedule; only this screen is affected. Try again, and if it keeps failing, send the reference below to whoever runs Keryx."
+        [reference]="store.reference() ?? undefined"
+      >
+        <kx-icon slot="icon" name="warning" size="lg" />
+        <kx-btn slot="actions" variant="primary" [busy]="store.retrying()" (activated)="retry()"
+          ><kx-icon name="refresh" size="sm" />Try again</kx-btn
+        >
+        <kx-btn slot="actions" href="/" (navigate)="navigate($event)">Go to overview</kx-btn>
+      </kx-empty>
+    }
+    @case ('not_found') {
+      <!-- The sentence about the switcher returns with the switcher (ADR 0021). -->
+      <kx-empty
+        card
+        title="This dashboard doesn’t exist, or isn’t yours"
+        text="Dashboards belong to the staff member who made them."
+      >
+        <kx-icon slot="icon" name="dashboards" size="lg" />
+        <kx-btn slot="actions" variant="primary" href="/dashboards" (navigate)="navigate($event)"
+          >Open my default dashboard</kx-btn
+        >
+      </kx-empty>
+    }
+  }
+</kx-page-body>
+<ng-template #card let-card
+  ><kx-card-host [dashboardId]="store.dashboard()!.id" [card]="card"
+/></ng-template>
+<ng-template #skeleton let-cell><kx-dash-card placeholder [size]="cell.size" /></ng-template>

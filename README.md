@@ -36,6 +36,7 @@ curl --fail-with-body \
 
 If the response includes a nonempty `next_cursor`, pass it as the `cursor` query parameter
 to read the next page. The running API serves its OpenAPI document at `/openapi/v1.json`.
+The admin API's document, for staff only, is at `/openapi/admin-v1.json` (ADR 0019).
 
 ## Develop locally
 

@@ -1,0 +1,52 @@
+@startuml
+title UML sequence behaviour — Pause, hide and scroll away
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Staff member" as actor
+box "Frontend — Keryx Admin application" #E0F2FE
+  participant "Browser (document, IntersectionObserver)" as browser
+  participant "CardHost" as host
+  participant "LiveCardScheduler" as sched
+  participant "CardDataPool / HttpDashboardsApi" as client
+end box
+box "Backend — Keryx API application" #D1FADF
+  participant "AdminDashboardCardsController" as controller
+end box
+alt staff pause the card
+  actor -> host : "Pause live updates"
+  host -> sched : pause(crd_06)
+  sched -> sched : Clear timer; no request while paused (L2-107 AC5)
+  host --> actor : Control reads "Resume live updates", aria-pressed="true"
+  actor -> host : "Resume live updates"
+  host -> sched : resume(crd_06)
+  sched -> client : Read once now
+  client -> controller : GET …/cards/crd_06/data
+  sched -> sched : Arm 3 s timer after the answer
+else the tab is hidden
+  browser -> sched : visibilitychange, document.hidden = true
+  sched -> sched : Clear every timer; no request while hidden (L2-107 AC6)
+  browser -> sched : visibilitychange, document.hidden = false
+  sched -> client : Each card in view read once, then schedules resume
+  client -> controller : GET …/data per card, at most 6 in flight
+else the card is scrolled out of view
+  browser -> host : IntersectionObserver: not intersecting
+  host -> sched : setInView(crd_06, false)
+  sched -> sched : Clear its timer
+  browser -> host : Intersecting again
+  host -> sched : setInView(crd_06, true)
+  sched -> client : Read once; resume
+end
+note over sched : On leaving the screen: timers cleared, listener removed, requests aborted (L2-111 AC3)
+@enduml

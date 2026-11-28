@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Dashboard states, access and memory
+
+Person(staff, "Staff member", "Any viewport, any input")
+System_Boundary(keryx, "Keryx") {
+  Container(spa, "Keryx Admin", "Angular, zoneless, standalone", "Initial bundle unchanged; Dashboards chunks loaded on demand")
+  Container(api, "Keryx API", "ASP.NET Core", "Dashboards list, dashboard, card data")
+  ContainerDb(db, "Keryx database", "PostgreSQL via EF Core", "Dashboards and records")
+}
+Rel(staff, spa, "Opens /dashboards/{id}", "HTTPS")
+Rel(spa, api, "List and dashboard in parallel; card data per card", "JSON/HTTPS")
+Rel(api, db, "Reads", "EF Core")
+@enduml

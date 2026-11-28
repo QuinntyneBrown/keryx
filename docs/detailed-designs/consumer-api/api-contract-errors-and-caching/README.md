@@ -56,8 +56,9 @@ command. It has no admin app part.
   bearer scheme as every operation's requirement, and lists `invalid_api_key` (`401`),
   `insufficient_scope` (`403`) and `rate_limited` (`429`) on every operation beside its own codes.
 - **`ErrorCodesOperationTransformer`** — OpenAPI operation transformer that reads each
-  action's `ProducesErrorCodeAttribute` (status and `code`) and adds a ProblemDetails response
-  listing those codes. It also writes parameter bounds from the validators' constants:
+  action's `ProducesErrorCodeAttribute` (status and `code`, in `Keryx.Api.Errors` with
+  `ErrorResponses`, which the admin document of ADR 0019 shares) and adds a ProblemDetails
+  response listing those codes. It also writes parameter bounds from the validators' constants:
   `limit` 1 to 100 (default 20), `q` 2 to 60 characters, and the 366-day event range.
 - **Unknown query parameters** — model binding binds only declared parameters, so an undefined
   parameter is ignored and leaves the response unchanged. `limit` binds as a string, so a

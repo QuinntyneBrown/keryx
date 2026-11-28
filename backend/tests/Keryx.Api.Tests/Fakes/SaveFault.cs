@@ -53,6 +53,12 @@ public sealed class SaveFault(KeryxDbContext inner, SaveFault.Switch fault) : IA
 
     public DbSet<Keryx.Domain.Audit.AuditEntry> AuditEntries => inner.AuditEntries;
 
+    public DbSet<Keryx.Domain.Dashboards.Dashboard> Dashboards => inner.Dashboards;
+
+    public DbSet<Keryx.Domain.Dashboards.DashboardCard> DashboardCards => inner.DashboardCards;
+
+    public DbSet<Keryx.Domain.Dashboards.StaffDashboards> StaffDashboards => inner.StaffDashboards;
+
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         // Another request claimed the lease between this one's read and its save: its run is saved
@@ -62,6 +68,15 @@ public sealed class SaveFault(KeryxDbContext inner, SaveFault.Switch fault) : IA
             fault.LeaseRace = null;
             await winner().ConfigureAwait(false);
             throw new DbUpdateConcurrencyException("The lease was changed by another request.");
+        }
+
+        // Another request gave the same staff member their default first: its save runs, and this
+        // one then fails on the key of their dashboards record, as the database fails it.
+        if (fault.DefaultDashboardRace is { } first && inner.ChangeTracker.Entries<Keryx.Domain.Dashboards.StaffDashboards>().Any(entry => entry.State == EntityState.Added))
+        {
+            fault.DefaultDashboardRace = null;
+            await first().ConfigureAwait(false);
+            throw new DbUpdateException("duplicate key value violates unique constraint \"PK_StaffDashboards\"");
         }
 
         // A save that deletes articles is a retention batch: its size is recorded, and the fault
@@ -119,5 +134,11 @@ public sealed class SaveFault(KeryxDbContext inner, SaveFault.Switch fault) : IA
         /// save, then the save fails on the lease's concurrency token.
         /// </summary>
         public Func<Task>? LeaseRace { get; set; }
+
+        /// <summary>
+        /// The next save that gives a staff member their default dashboard loses a race: this runs
+        /// the winning request, then the save fails on the key of their dashboards record.
+        /// </summary>
+        public Func<Task>? DefaultDashboardRace { get; set; }
     }
 }

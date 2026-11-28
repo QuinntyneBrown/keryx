@@ -1,0 +1,137 @@
+@if (placeholder()) {
+  <section class="dash-card" [attr.data-size]="size()" aria-hidden="true">
+    <div class="dash-card__body">
+      <ng-container [ngTemplateOutlet]="skeleton" />
+    </div>
+  </section>
+} @else {
+  @let shown = body();
+  <section
+    class="dash-card"
+    [attr.data-size]="size()"
+    [attr.aria-labelledby]="headingId()"
+    [attr.aria-busy]="shown.kind === 'loading' || shown.kind === 'waiting' || null"
+  >
+    <div class="dash-card__head">
+      <h2 class="dash-card__title" [attr.id]="headingId()">{{ heading() }}</h2>
+    </div>
+    @switch (shown.kind) {
+      @case ('loading') {
+        <div class="dash-card__body"><ng-container [ngTemplateOutlet]="skeleton" /></div>
+      }
+      @case ('unavailable') {
+        <div class="dash-card__body">
+          <div class="dash-card__state">
+            <p class="dash-card__state-title"><kx-icon name="info" size="sm" />Not available yet</p>
+            <p class="dash-card__meta">This card’s data arrives in an update to Keryx Admin.</p>
+          </div>
+        </div>
+      }
+      @case ('metric') {
+        <div class="dash-card__body dash-card__body--end">
+          <p class="dash-card__value">{{ shown.value }}</p>
+          <p class="dash-card__meta">{{ shown.window }}</p>
+          @if (shown.change; as change) {
+            <p class="dash-card__change">
+              <kx-icon [name]="trends[change.direction]" size="sm" />{{ change.text }}
+            </p>
+          }
+        </div>
+      }
+      @case ('event') {
+        <div class="dash-card__body">
+          <kx-cluster gap="sm">
+            @if (shown.category; as category) {
+              <kx-badge tone="brand">{{ category }}</kx-badge>
+            }
+            <span class="dash-card__meta">{{ shown.region }}</span>
+          </kx-cluster>
+          @if (shown.href; as href) {
+            <a
+              class="dash-card__event-title"
+              [href]="href"
+              target="_blank"
+              rel="noopener noreferrer"
+              >{{ shown.title }}<span class="visually-hidden">(opens in a new tab)</span></a
+            >
+          } @else {
+            <p class="dash-card__event-title">{{ shown.title }}</p>
+          }
+          <dl class="dash-card__facts">
+            <div class="dash-card__fact">
+              <kx-icon name="calendar" size="sm" />
+              <dt class="visually-hidden">When</dt>
+              <dd>
+                <strong>{{ shown.start }}</strong>
+                @if (shown.until; as until) {
+                  &ngsp;<span class="text-muted">{{ until }}</span>
+                }
+              </dd>
+            </div>
+            <div class="dash-card__fact">
+              <kx-icon name="map-pin" size="sm" />
+              <dt class="visually-hidden">Where</dt>
+              <dd>{{ shown.place }}</dd>
+            </div>
+          </dl>
+          <div class="dash-card__foot">
+            <div>
+              <p class="text-caption">{{ shown.publisher }}</p>
+              <p class="dash-card__meta">First seen {{ shown.firstSeen }}</p>
+            </div>
+            @if (shown.href && shown.host) {
+              <a
+                class="dash-card__link"
+                [href]="shown.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ shown.host }} <kx-icon name="external" size="sm" /><span class="visually-hidden"
+                  >(opens in a new tab)</span
+                ></a
+              >
+            }
+          </div>
+        </div>
+      }
+      @case ('error') {
+        <div class="dash-card__body">
+          <div class="dash-card__state">
+            <p class="dash-card__state-title" data-tone="danger">
+              <kx-icon name="danger" size="sm" />This card didn’t load
+            </p>
+            <p class="dash-card__meta">
+              The rest of the dashboard is unaffected.
+              @if (shown.reference; as reference) {
+                Reference {{ reference }}
+              }
+            </p>
+            <kx-btn small (activated)="retry.emit()"
+              ><kx-icon name="refresh" size="sm" />Try again</kx-btn
+            >
+          </div>
+        </div>
+      }
+      @case ('empty') {
+        <div class="dash-card__body">
+          <div class="dash-card__state">
+            <p class="dash-card__state-title">
+              <kx-icon name="calendar" size="sm" />{{ shown.title }}
+            </p>
+            <p class="dash-card__meta">{{ shown.text }}</p>
+          </div>
+        </div>
+      }
+      @default {
+        <div class="dash-card__body"></div>
+      }
+    }
+  </section>
+}
+<ng-template #skeleton>
+  <div class="dash-card__skeleton" aria-hidden="true">
+    <kx-skeleton shape="title" />
+    @for (width of lines(); track $index) {
+      <kx-skeleton [width]="width" />
+    }
+  </div>
+</ng-template>

@@ -1,0 +1,120 @@
+@startuml
+' --- shared skin header ---
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+' --------------------------
+title Class structure — Arrange cards
+
+enum CardSize {
+  small
+  wide
+  tall
+  large
+  full
+}
+package "frontend/projects/admin" {
+  class "Dashboards" as DashboardsPage <<component>> {
+    +onAddCard(): void
+    +onCardMenu(cardId, action): void
+    +onUndo(removed: RemovedCard): void
+  }
+  class DashboardSaveQueue <<injectable route>> {
+    +saved: Signal<Dashboard>
+    +pending: Signal<DashboardChange[]>
+    +shown: Signal<Dashboard>
+    +status: Signal<'saving'|'saved'>
+    +enqueue(change: DashboardChange): void
+    -sendNext(): Promise<void>
+  }
+  class DashboardEditGrid <<component, lazy>> {
+    +dropped(event: CdkDragDrop): void
+  }
+  class ResizeHandle <<directive>> {
+    +resized: output<CardSize>
+  }
+  class "DashboardChange" as Change <<union>> {
+    add | configure | remove | layout | rename
+  }
+}
+package "frontend/projects/domain" {
+  class "applyChange(dashboard, change)" as apply <<function>>
+  class "moveCard(order, id, delta)" as move <<function>>
+  class "nearestCardSize(columns, rows, gridColumns)" as nearest <<function>>
+}
+package "frontend/projects/api" {
+  interface DashboardsApi {
+    +addCard(id, card, version, signal): Promise<Dashboard>
+    +updateCard(id, cardId, changes, version, signal): Promise<Dashboard>
+    +removeCard(id, cardId, version, signal): Promise<Dashboard>
+    +saveLayout(id, layout, version, signal): Promise<Dashboard>
+  }
+}
+package "Keryx.Api" {
+  class AdminDashboardCardsController {
+    +AddCard(id, body, ifMatch): Task<IActionResult>
+    +UpdateCard(id, cardId, body, ifMatch): Task<IActionResult>
+    +RemoveCard(id, cardId, ifMatch): Task<IActionResult>
+    +SaveLayout(id, body, ifMatch): Task<IActionResult>
+  }
+}
+package "Keryx.Application" {
+  class AddCardHandler
+  class SaveLayoutHandler
+  class SaveLayoutValidator
+  class "DashboardAccess" as Access {
+    +LoadForChangeAsync(id, ifMatch, ct): Task<Dashboard>
+  }
+  interface IAuditTrail {
+    +Record(action, targetId, changedFields): void
+  }
+  class DashboardConflictException <<412 dashboard_conflict>>
+  class IfMatchRequiredException <<428 if_match_required>>
+  class CardLimitException <<409 card_limit>>
+  class CardNotFoundException <<404 card_not_found>>
+}
+package "Keryx.Domain" {
+  class "Dashboard" as DomainDashboard {
+    +int Version
+    +AddCard(card, position): void
+    +UpdateCard(cardId, title, settings, size): void
+    +RemoveCard(cardId): void
+    +Arrange(order): void
+    +Touch(now): void
+  }
+  class DashboardCard {
+    +string PublicId
+    +CardSize Size
+    +int Position
+  }
+}
+
+DashboardsPage ..> DashboardSaveQueue : enqueues
+DashboardEditGrid ..> DashboardSaveQueue : enqueues layout
+DashboardEditGrid *-- ResizeHandle
+ResizeHandle ..> nearest
+DashboardsPage ..> move
+DashboardSaveQueue o-- "0..*" Change
+DashboardSaveQueue ..> apply
+DashboardSaveQueue ..> DashboardsApi : DASHBOARDS_API
+AdminDashboardCardsController ..> AddCardHandler : sends
+AdminDashboardCardsController ..> SaveLayoutHandler : sends
+SaveLayoutValidator ..> SaveLayoutHandler : guards
+AddCardHandler ..> Access
+SaveLayoutHandler ..> Access
+AddCardHandler ..> IAuditTrail
+SaveLayoutHandler ..> IAuditTrail
+Access ..> DashboardConflictException : throws
+Access ..> IfMatchRequiredException : throws
+AddCardHandler ..> CardLimitException : throws
+Access ..> DomainDashboard : loads
+DomainDashboard *-- "0..24" DashboardCard
+DashboardCard --> CardSize
+@enduml

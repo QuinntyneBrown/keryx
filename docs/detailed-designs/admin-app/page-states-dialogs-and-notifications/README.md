@@ -6,7 +6,9 @@ Every screen of the Keryx admin app waits for data, sometimes finds none, someti
 reports the outcome of every action staff take. This feature fixes how those moments look and
 behave across all six screens (Overview, Articles, Runs, Sources, API, Settings) and all six
 dialogs (Add a source, Edit source, Remove source, New API key, Revoke API key, Add a topic), so
-each screen design composes the same parts rather than inventing its own.
+each screen design composes the same parts rather than inventing its own. Dashboards, added
+later with its five dialogs, composes the same parts (Dashboard states, access and memory design,
+`L2-109`).
 
 The feature has three parts. *Page states* are the shared loading, error, empty and no-results
 states of a screen. *Dialog behaviour* is how every CDK Dialog opens, traps focus, refuses to

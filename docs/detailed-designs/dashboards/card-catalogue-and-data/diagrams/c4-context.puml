@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System Context — Card catalogue and data
+
+Person(staff, "Staff member", "Chooses card types and settings; reads cards")
+System(keryx, "Keryx", "Christian and fitness news aggregator")
+System_Ext(sources, "Sources", "Feeds, web pages, Instagram, Eventbrite, news search")
+
+Rel(staff, keryx, "Adds and configures cards; reads events, numbers and feeds in", "HTTPS")
+Rel(keryx, sources, "Collects from on a schedule (workers only; never for a card)", "HTTPS")
+@enduml

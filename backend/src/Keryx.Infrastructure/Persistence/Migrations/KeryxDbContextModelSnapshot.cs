@@ -725,6 +725,123 @@ namespace Keryx.Infrastructure.Persistence.Migrations
                     b.ToTable("RunLeases", (string)null);
                 });
 
+            modelBuilder.Entity("Keryx.Domain.Dashboards.Dashboard", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<string>("OwnerSubjectId")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("PublicId")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique();
+
+                    b.HasIndex("OwnerSubjectId", "NormalizedName")
+                        .IsUnique();
+
+                    b.ToTable("Dashboards", (string)null);
+                });
+
+            modelBuilder.Entity("Keryx.Domain.Dashboards.DashboardCard", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("DashboardId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PublicId")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Settings")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<string>("Size")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique();
+
+                    b.HasIndex("DashboardId", "Position");
+
+                    b.ToTable("DashboardCards", (string)null);
+                });
+
+            modelBuilder.Entity("Keryx.Domain.Dashboards.StaffDashboards", b =>
+                {
+                    b.Property<string>("OwnerSubjectId")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<long>("DefaultDashboardId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("OwnerSubjectId");
+
+                    b.HasIndex("DefaultDashboardId");
+
+                    b.ToTable("StaffDashboards", (string)null);
+                });
+
             modelBuilder.Entity("Keryx.Domain.Reference.Category", b =>
                 {
                     b.Property<string>("Slug")
@@ -1307,6 +1424,26 @@ namespace Keryx.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 
+            modelBuilder.Entity("Keryx.Domain.Dashboards.DashboardCard", b =>
+                {
+                    b.HasOne("Keryx.Domain.Dashboards.Dashboard", null)
+                        .WithMany("Cards")
+                        .HasForeignKey("DashboardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Keryx.Domain.Dashboards.StaffDashboards", b =>
+                {
+                    b.HasOne("Keryx.Domain.Dashboards.Dashboard", "DefaultDashboard")
+                        .WithMany()
+                        .HasForeignKey("DefaultDashboardId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("DefaultDashboard");
+                });
+
             modelBuilder.Entity("Keryx.Domain.Sources.Source", b =>
                 {
                     b.HasOne("Keryx.Domain.Reference.Region", null)
@@ -1314,6 +1451,11 @@ namespace Keryx.Infrastructure.Persistence.Migrations
                         .HasForeignKey("RegionSlug")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Keryx.Domain.Dashboards.Dashboard", b =>
+                {
+                    b.Navigation("Cards");
                 });
 #pragma warning restore 612, 618
         }

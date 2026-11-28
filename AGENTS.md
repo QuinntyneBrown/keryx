@@ -19,9 +19,11 @@ or in an ADR conflicts with it, say so and propose the correction; do not work a
 │   ├── projects/domain/     pure rules and helpers, with unit tests
 │   ├── projects/api/        contracts: DTO types, service interfaces, injection tokens
 │   └── e2e/                 Playwright specs, page-objects/, fixtures/
-├── backend/src/             *.Domain, *.Application, *.Infrastructure, *.Api, *.Worker, *.Cli
-├── backend/tests/           *.Application.Tests, *.Api.Tests (* = Keryx)
-├── tools/                   video-{record,audio,build}/ (slice films); deploy/ (release target)
+├── backend/
+│   ├── src/                 *.Domain, *.Application, *.Infrastructure, *.Api, *.Worker, *.Cli
+│   └── tests/               *.Application.Tests, *.Api.Tests (* = Keryx)
+├── tools/                   video-record/, video-audio/, video-build/: make the slice films;
+│                            deploy/: what a release runs into
 └── docs/                    specs/, detailed-designs/, mocks/, design-system/, adr/, videos/, prompts/
 ```
 

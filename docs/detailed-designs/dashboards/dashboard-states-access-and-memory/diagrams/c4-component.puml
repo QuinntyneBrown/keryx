@@ -1,0 +1,25 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Dashboard states, access and memory
+
+Person(staff, "Staff member", "Any viewport, any input")
+Container_Boundary(spa, "Keryx Admin") {
+  Component(main, "Initial bundle", "main and styles", "Shell, routes; one more nav link")
+  Component(route, "Dashboards chunk", "loadComponent", "Page, store, pool, save queue, scheduler, announcer, CardHost")
+  Component(dialogs, "Dialog chunks (5)", "Dynamic import with @angular/cdk/dialog", "New, rename, delete dashboard; add, configure card")
+  Component(views, "Card view chunks (8)", "Dynamic import when a card is first seen", "One per card type")
+  Component(edit, "Edit grid chunk", "Dynamic import on first Edit layout", "@angular/cdk/drag-drop")
+  Component(lib, "Bento, DashCard, PageHeader, Empty, Skeleton, Menu", "Components library", "CSS-only grid spans; tokens by role")
+}
+Container_Boundary(api, "Keryx API") {
+  Component(ctrl, "AdminDashboardsController, AdminDashboardCardsController", "Controllers", "404 dashboard_not_found for any id not the caller's")
+}
+Rel(staff, main, "Loads once")
+Rel(main, route, "Route /dashboards, /dashboards/:id")
+Rel(route, dialogs, "Imports on first open")
+Rel(route, views, "Imports per card type")
+Rel(route, edit, "Imports on first Edit layout")
+Rel(route, lib, "Composes")
+Rel(route, ctrl, "Reads", "JSON/HTTPS")
+@enduml

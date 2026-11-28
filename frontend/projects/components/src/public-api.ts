@@ -70,3 +70,7 @@ export { Range } from './range/range';
 export { InputAffix } from './input-affix/input-affix';
 export { Chip } from './chip/chip';
 export { SaveBar } from './save-bar/save-bar';
+export { Bento, type BentoCell, type BentoCellContext } from './bento/bento';
+export { DashCard } from './dash-card/dash-card';
+export type { DashCardBody } from './dash-card/dash-card-body';
+export { Cluster } from './cluster/cluster';

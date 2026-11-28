@@ -1,10 +1,11 @@
 # Estimates
 
-- Overall effort: 152 days
-- Complete: 85%
+- Overall effort: 178 days
+- Complete: 76%
 
 | Subsystem | Effort | Complete |
 |---|---|---|
+| [dashboards](dashboards.md) | 26 days | 23% |
 | [sources](sources.md) | 19 days | 94% |
 | [collection](collection.md) | 29 days | 87% |
 | [catalogue](catalogue.md) | 12 days | 79% |
@@ -14,9 +15,8 @@
 
 ## Roadmap
 
-1. admin-app: staff sign-in and the admin shell
-2. sources: add a source, test its fetch, fetch respectfully and safely
-3. collection and catalogue: the scheduled pipeline, idempotent ingestion, scoring, stored records
-4. consumer-api: API keys, client authentication and the read endpoints
-5. admin-app: articles, overview, run history, source health, settings, export
-6. operations: alerts, audit, retention and the rest of telemetry
+1. dashboards: the remaining card types, add and configure cards, arrange them, named dashboards, live cards
+2. admin-app: staff sign-in and the admin shell
+3. sources and collection: add and test a source, the scheduled pipeline, idempotent ingestion
+4. catalogue and consumer-api: stored records, API keys and the read endpoints
+5. admin-app and operations: the remaining screens, alerts, audit, retention and telemetry

@@ -64,6 +64,7 @@
     </ul></details>
     <details open><summary>Containers and overlays</summary><ul>
       <li><a href="../components/card.html">Card</a></li>
+      <li><a href="../components/bento.html">Bento grid</a></li>
       <li><a href="../components/dialog.html">Dialog</a></li>
       <li><a href="../components/detail-panel.html">Detail panel</a></li>
       <li><a href="../components/tooltip.html">Tooltip</a></li>
@@ -84,6 +85,7 @@
       <li><a href="../components/status-card.html">Status card</a></li>
       <li><a href="../components/summary-card.html">Summary card</a></li>
       <li><a href="../components/issue-card.html">Issue card</a></li>
+      <li><a href="../components/dash-card.html">Dashboard card</a></li>
       <li><a href="../components/run-chart.html">Run chart</a></li>
       <li><a href="../components/timeline.html">Timeline</a></li>
       <li><a href="../components/endpoint.html">Endpoint row</a></li>
@@ -147,6 +149,15 @@
 &lt;div class="page-header__actions"&gt;
 &lt;button class="btn btn--primary" type="button"&gt;
 &lt;svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"&gt;…&lt;/svg&gt;Add source&lt;/button&gt;&lt;/div&gt;&lt;/header&gt;</code></pre></details>
+      </div>
+      <h3>With a caption and a badge</h3>
+      <div class="ds-example">
+        <div class="ds-example__canvas ds-example__canvas--block ds-example__canvas--flush ds-example__canvas--canvas"><header class="page-header"><div class="page-header__text"><p class="text-caption">Dashboards</p><div class="page-header__heading"><h2 class="ds-h1">My dashboard</h2><span class="badge badge--brand">Default</span></div></div></header></div>
+        <div class="ds-example__caption"><span>A screen of named things (Dashboards): the caption names the screen, the heading the thing shown, and the heading row carries its badge</span></div>
+        <details class="ds-example__code"><summary>HTML</summary><pre><code>&lt;header class="page-header"&gt;
+&lt;div class="page-header__text"&gt;
+&lt;p class="text-caption"&gt;Dashboards&lt;/p&gt;
+&lt;div class="page-header__heading"&gt;&lt;h1&gt;My dashboard&lt;/h1&gt;&lt;span class="badge badge--brand"&gt;Default&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/header&gt;</code></pre></details>
       </div>
       <h3>Without actions</h3>
       <div class="ds-example">
@@ -243,6 +254,7 @@
         <tr><td><code>.page-header</code></td><td>The block.</td></tr>
         <tr><td><code>.page-header__text</code></td><td>Title and description.</td></tr>
         <tr><td><code>.page-header__description</code></td><td>The live sentence.</td></tr>
+        <tr><td><code>.page-header__heading</code></td><td>The heading and what sits beside it (a badge), wrapping; the component’s <code>caption</code> input adds the caption above it.</td></tr>
         <tr><td><code>.page-header__actions</code></td><td>The buttons.</td></tr>
         <tr><td><code>data-state="hover|focus|active"</code></td><td>Documentation and mocks only: forces a pointer or focus state on a static page.</td></tr>
       </tbody></table></div>
