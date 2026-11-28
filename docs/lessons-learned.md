@@ -1133,3 +1133,44 @@ Lessons:
   `HostMeasurements` helper. It was needed again the same day.
 - "A presence check proves the exporter is wired": each meter's `AddMeter` has a mutant that a
   by-name export check kills.
+
+## First run against PostgreSQL
+
+Not a journey. It was the first time the API, the worker and the admin app ran together against
+a real database, a real OpenID Connect handshake and a browser. One slice came of it: every
+stored time is UTC.
+
+What it found:
+- **The schedule had never run.** A slot is computed in Toronto time, and PostgreSQL refuses a
+  `timestamp with time zone` of any offset but UTC. The worker's first look at the schedule
+  failed and was retried every minute. "Run now" with no lease wrote the same slot, a feed item
+  dated in its own offset would have failed the run's store, and a product asking
+  `/v1/articles?since=…-05:00` was answered 500. All 1,004 tests were green: InMemory keeps and
+  compares whatever offset it is given. The store-records design had said from the start that
+  "a value converter stores every `DateTimeOffset` as UTC", and no slice had built it.
+- The feed helper wrote every `pubDate` in GMT (`:R`), so no test had ever fed an offset.
+- The main checkout's `node_modules` was older than `package.json` (no `@angular/cdk`): every
+  journey ran `npm ci` in its own worktree, and nobody had built from `main`.
+- The API refuses to issue an antiforgery token over plain HTTP, so behind a plain proxy the
+  admin app opened and every save answered 500. `tools/deploy/` now says what the API needs
+  (HTTPS, or `ASPNETCORE_FORWARDEDHEADERS_ENABLED` behind a proxy that terminates TLS).
+- A staff session ended when the API was started from another folder. Data Protection names its
+  keys by the content root unless told otherwise, and no key store is configured: the
+  authenticate-api-clients design still reads `<TO SUPPLY>`. Left open, as it needs a decision.
+
+Lessons:
+- **InMemory is not the database.** It checks no offset, no length and no constraint, and it
+  never translates a query. Before a journey that writes merges, run `migrate`, `seed`, the
+  worker's first minute and one request per new endpoint against PostgreSQL.
+- **A rule a design gives to one place needs a test that fails without that place.** Read back
+  what was stored with a context that never saw it written (`TestStore.Open`) and assert it.
+- **A filter's offset cannot be proven in InMemory.** The converter also converts a parameter
+  compared with a column, and only the real database showed the 500 and its cure.
+- **A local run needs three stand-ins the repository does not hold**: a database, an identity
+  provider and a proxy that puts the app and `/admin/v1` on one origin.
+
+**How earlier lessons worked.**
+- "Recording local time survived until each entry was asserted to have offset zero" (journey
+  24) was the shape of the lease tests.
+- "A test fixed to one machine's zone hides a rule" (journey 5): the feed item is dated
+  `+01:00`, which is neither UTC nor the zone of the machine that found the bug.
