@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System Context — Dashboard states, access and memory
+
+Person(staff, "Staff member", "Phone, tablet or desktop; pointer, touch, keyboard or screen reader")
+System(keryx, "Keryx", "Christian and fitness news aggregator")
+
+Rel(staff, keryx, "Opens and keeps open their dashboards in", "HTTPS")
+@enduml

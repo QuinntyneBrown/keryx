@@ -32,7 +32,11 @@ their values. Entries older than the retention period are deleted by the retenti
   Its callers and their actions: `PublishArticle`, `HideArticle` and `RevertArticleDecision`
   (the article's Undo); `AddSource`, `UpdateSource`, `RemoveSource` and `RestoreSource` (the
   source's Undo); `CreateApiClient` and `RevokeApiClient`; `MuteIssueCommand` and
-  `UnmuteIssueCommand`; `StartRun` and `RetryFailedSources`; `UpdateSettings`. Undo and Unmute
+  `UnmuteIssueCommand`; `StartRun` and `RetryFailedSources`; `UpdateSettings`; and, for
+  Dashboards (`L2-105` AC5), `ListDashboards` (when it creates the default dashboard),
+  `CreateDashboard`, `RenameDashboard`, `SetDefaultDashboard`, `DeleteDashboard`, `AddCard`,
+  `UpdateCard`, `RemoveCard` and `SaveLayout`, each with the dashboard's public id (`dsh_…`) as
+  target and no card settings or data. Undo and Unmute
   are audited although `L2-085` lists neither: each changes state, and the requirement is that
   every state-changing staff action is recorded.
   Retrying a failed run starts a new one: it records `run_retried` for the failed run and
@@ -57,7 +61,8 @@ their values. Entries older than the retention period are deleted by the retenti
 - **`AuditAction`** — `article_published`, `article_hidden`, `article_reverted`,
   `source_added`, `source_edited`, `source_removed`, `source_restored`, `api_key_created`,
   `api_key_revoked`, `issue_muted`, `issue_unmuted`, `run_started`, `run_retried`,
-  `settings_saved`.
+  `settings_saved`, `dashboard_created`, `dashboard_renamed`, `dashboard_default_set`,
+  `dashboard_deleted`, `card_added`, `card_configured`, `card_removed`, `layout_saved`.
 
 **API (`Keryx.Api`)**
 

@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Keep named dashboards
+
+Person(staff, "Staff member", "Keeps personal dashboards")
+System_Boundary(keryx, "Keryx") {
+  Container(spa, "Keryx Admin", "Angular, zoneless, standalone", "Dashboards screen, switcher, More menu and dialogs")
+  Container(api, "Keryx API", "ASP.NET Core", "Admin API /admin/v1/dashboards; consumer API /v1 unchanged")
+  ContainerDb(db, "Keryx database", "PostgreSQL via EF Core", "Dashboards, DashboardCards, StaffDashboards, AuditEntries")
+}
+System_Ext(idp, "Identity provider", "OpenID Connect")
+Rel(staff, spa, "Opens /dashboards", "HTTPS")
+Rel(spa, api, "Lists, reads, creates, renames, sets default, deletes", "JSON/HTTPS, staff cookie, X-XSRF-TOKEN")
+Rel(api, db, "Reads and writes the caller's dashboards only", "EF Core")
+Rel(api, idp, "Validates the staff session against", "OIDC")
+@enduml

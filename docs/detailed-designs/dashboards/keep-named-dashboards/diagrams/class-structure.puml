@@ -1,0 +1,151 @@
+@startuml
+' --- shared skin header ---
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+' --------------------------
+title Class structure — Keep named dashboards
+
+package "frontend/projects/admin" {
+  class "Dashboards" as DashboardsPage <<component>> {
+    #store: DashboardsStore
+    #id: Signal<string | null>
+    +onSwitch(id: string): void
+    +onMore(action: string): void
+  }
+  class DashboardsStore <<injectable route>> {
+    +list: Signal<DashboardSummary[]>
+    +dashboard: Signal<Dashboard | null>
+    +state: Signal<'loading'|'ready'|'not_found'|'error'|'conflict'>
+    +open(id: string): Promise<void>
+    +openDefault(): Promise<string>
+    +create(request: NewDashboard): Promise<Dashboard>
+    +rename(name: string): Promise<void>
+    +setDefault(): Promise<void>
+    +remove(): Promise<string>
+  }
+  class NewDashboardDialog <<component>>
+  class RenameDashboardDialog <<component>>
+  class DeleteDashboardDialog <<component>>
+  class HttpDashboardsApi
+}
+package "frontend/projects/api" {
+  interface DashboardsApi {
+    +list(page, signal): Promise<DashboardPage>
+    +get(id, signal): Promise<Dashboard>
+    +create(request, signal): Promise<Dashboard>
+    +rename(id, name, version, signal): Promise<Dashboard>
+    +setDefault(id, signal): Promise<Dashboard>
+    +remove(id, signal): Promise<{ default_id: string }>
+  }
+  class DashboardSummary {
+    +id: string
+    +name: string
+    +is_default: boolean
+    +card_count: number
+    +sizes: CardSize[]
+    +created_at: string
+  }
+  class "Dashboard" as DashboardView {
+    +id: string
+    +name: string
+    +is_default: boolean
+    +version: number
+    +cards: DashboardCard[]
+  }
+}
+package "frontend/projects/domain" {
+  class "dashboardNameValidation(name)" as nameRule <<function>>
+}
+package "Keryx.Api" {
+  class AdminDashboardsController {
+    +List(page, pageSize): Task<DashboardPageDto>
+    +Create(body): Task<IActionResult>
+    +Get(id): Task<IActionResult>
+    +Rename(id, body, ifMatch): Task<IActionResult>
+    +SetDefault(id): Task<DashboardDto>
+    +Delete(id): Task<DeletedDashboardDto>
+  }
+}
+package "Keryx.Application.Dashboards" {
+  class ListDashboardsHandler
+  class CreateDashboardHandler
+  class DeleteDashboardHandler
+  class DashboardAccess {
+    +LoadOwnedAsync(id, ct): Task<Dashboard>
+  }
+  class DefaultDashboard {
+    +EnsureAsync(ct): Task
+  }
+  class DashboardNotFoundException <<404 dashboard_not_found>>
+  class DashboardNameTakenException <<409 dashboard_name_taken>>
+  class DashboardLimitException <<409 dashboard_limit>>
+  class LastDashboardException <<409 last_dashboard>>
+  abstract class KeryxException
+}
+package "Keryx.Domain.Dashboards" {
+  class "Dashboard" as DomainDashboard {
+    +long Id
+    +string PublicId
+    +string OwnerSubjectId
+    +string Name
+    +string NormalizedName
+    +int Version
+    +DateTimeOffset CreatedAt
+    +Create(owner, name, now): Dashboard
+    +Rename(name, now): void
+  }
+  class DashboardCard {
+    +string PublicId
+    +CardType Type
+    +CardSettings Settings
+    +string? Title
+    +CardSize Size
+    +int Position
+  }
+  class StaffDashboards {
+    +string OwnerSubjectId
+    +long DefaultDashboardId
+    +int Version
+  }
+  class DashboardName {
+    +Normalize(name): string
+    +IsValid(name): bool
+  }
+  class DefaultLayout {
+    +Cards(): IReadOnlyList<DefaultCard>
+  }
+}
+
+DashboardsPage ..> DashboardsStore : reads
+DashboardsPage ..> NewDashboardDialog : opens
+DashboardsPage ..> RenameDashboardDialog : opens
+DashboardsPage ..> DeleteDashboardDialog : opens
+NewDashboardDialog ..> nameRule
+RenameDashboardDialog ..> nameRule
+DashboardsStore ..> DashboardsApi : DASHBOARDS_API
+HttpDashboardsApi ..|> DashboardsApi
+DashboardsApi ..> DashboardSummary
+DashboardsApi ..> DashboardView
+AdminDashboardsController ..> ListDashboardsHandler : sends
+AdminDashboardsController ..> CreateDashboardHandler : sends
+AdminDashboardsController ..> DeleteDashboardHandler : sends
+ListDashboardsHandler ..> DefaultDashboard
+CreateDashboardHandler ..> DashboardName
+DeleteDashboardHandler ..> DashboardAccess
+DefaultDashboard ..> DefaultLayout
+DashboardAccess ..> DashboardNotFoundException : throws
+DashboardNotFoundException --|> KeryxException
+DashboardNameTakenException --|> KeryxException
+DashboardLimitException --|> KeryxException
+LastDashboardException --|> KeryxException
+DomainDashboard *-- "0..24" DashboardCard
+StaffDashboards "1" --> "1..20" DomainDashboard : owner's set, default
+@enduml

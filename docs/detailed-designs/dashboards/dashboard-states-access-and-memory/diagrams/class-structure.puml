@@ -1,0 +1,93 @@
+@startuml
+' --- shared skin header ---
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+' --------------------------
+title Class structure — Dashboard states, access and memory
+
+enum PageState {
+  loading
+  ready
+  empty
+  error
+  not_found
+  conflict
+}
+package "frontend/projects/admin" {
+  class "Dashboards" as DashboardsPage <<component, routed>> {
+    providers: store, queue, pool, scheduler, announcer
+    #showSkeleton: Signal<boolean>
+    #announcement: Signal<string>
+  }
+  class DashboardsStore <<injectable route>> {
+    +state: Signal<PageState>
+    +list: Signal<DashboardSummary[]>
+    -controller: AbortController
+    -skeletonTimer
+  }
+  class DashboardSaveQueue <<injectable route>> {
+    -controller: AbortController
+  }
+  class CardDataPool <<injectable route>> {
+    -queue: Task[]
+  }
+  class LiveCardScheduler <<injectable route>> {
+    -timers
+    -visibilitychange listener
+  }
+  class FeedAnnouncer <<injectable route>> {
+    -timer
+  }
+  class CardHost <<component>> {
+    -observer: IntersectionObserver
+    -skeletonTimer
+    -controller: AbortController
+  }
+  class DashboardEditGrid <<component, lazy>> {
+    -escape keydown listener
+  }
+  class ResizeHandle <<directive>> {
+    -pointer listeners
+  }
+}
+package "frontend/projects/components" {
+  class Bento <<component>> {
+    +label: input<string>
+    +editing: input<boolean>
+  }
+  class DashCard <<component>> {
+    +size: input<CardSize>
+    +busy: input<boolean>
+  }
+  class Empty <<component>>
+}
+package "frontend/e2e/page-objects/admin" {
+  class DashboardsPageObject as "DashboardsPage" <<page object>> {
+    +cards(): Locator
+    +card(title): Locator
+    +columns(): Promise<number>
+  }
+}
+
+DashboardsPage *-- DashboardsStore
+DashboardsPage *-- DashboardSaveQueue
+DashboardsPage *-- CardDataPool
+DashboardsPage *-- LiveCardScheduler
+DashboardsPage *-- FeedAnnouncer
+DashboardsPage *-- "0..24" CardHost
+DashboardsPage o-- "0..1" DashboardEditGrid
+DashboardEditGrid *-- "0..24" ResizeHandle
+DashboardsPage ..> Bento
+DashboardsPage ..> Empty : empty, error, not found
+CardHost ..> DashCard
+DashboardsStore --> PageState
+DashboardsPageObject ..> DashboardsPage : drives
+@enduml

@@ -1,0 +1,63 @@
+@startuml
+title UML sequence behaviour — Add a card through the catalogue
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Staff member" as actor
+box "Frontend — Keryx Admin application" #E0F2FE
+  participant "AddCardDialog" as dialog
+  participant "CardSettingsForm" as form
+  participant "DashboardSaveQueue" as queue
+  participant "HttpDashboardsApi" as client
+end box
+box "Backend — Keryx API application" #D1FADF
+  participant "AdminDashboardCardsController" as controller
+end box
+box "Backend — Keryx Application and Domain" #ECFDF3
+  participant "AddCardValidator / CardSettingsRules" as rules
+  participant "AddCardHandler" as handler
+end box
+box "Backend — Keryx Infrastructure" #FFF4E5
+  database "Keryx database" as db
+end box
+actor -> dialog : "Add card"
+dialog --> actor : Eight types, each with its name and one line (L2-103 AC1)
+actor -> dialog : "Upcoming events", "Next"
+dialog -> form : CARD_CATALOGUE row events_list; defaults 7 days, 5, any region, any category, published; size small
+actor -> form : Range 30 days; leave Title blank
+form --> actor : Hint "Left blank, the card is called “Upcoming events · 30 days”."
+actor -> dialog : "Add card"
+dialog -> form : cardSettingsValidation
+alt title out of bounds
+  form --> actor : "Check one field" and "Enter a title of 1 to 60 characters, or leave it blank."; nothing sent
+else valid
+  dialog -> queue : enqueue(add events_list, settings, size small)
+  queue -> client : addCard(dsh_…, card, version N)
+  client -> controller : POST …/cards, If-Match "N"
+  controller -> rules : ValidationBehavior
+  rules -> db : Region, category and source exist?
+  alt unknown type
+    rules --> client : 400 card_type_unknown
+  else value not listed, setting not taken, or region or source unknown
+    rules --> client : 400 card_config_invalid, setting "range" (L2-102 AC1)
+    client --> form : Mark that field; dialog stays open (L2-103 AC6)
+  else valid
+    controller -> handler : Send AddCard
+    handler -> handler : CardCatalogue.Validate into CardSettings; card_limit at 24
+    handler -> db : Save card and audit entry
+    controller --> client : 201 DashboardDto, ETag "N+1"
+    dialog --> actor : Dialog closes; focus on the new card's heading; card loads its data (L2-103 AC2)
+  end
+end
+@enduml
