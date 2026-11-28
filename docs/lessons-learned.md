@@ -1187,3 +1187,25 @@ Lessons:
 
 **How earlier lessons worked.** "Check a change Christian Fitness would notice": choosing the
 ETag over the cursor kept the change invisible to a product.
+
+### A consumer body over 1 KB is compressed (L2-086 AC5)
+
+`GET /v1/articles` with `Accept-Encoding: gzip, br` came back uncompressed: the design described
+response compression, but no middleware had been added. It is now ASP.NET Core's, with Brotli
+then gzip, for JSON and ProblemDetails, enabled for HTTPS, and on `/v1` only.
+
+The BREACH decision is recorded in the design: consumer bodies hold no secret, while admin
+bodies can (the anti-forgery token, a newly issued API key), so the admin API is never
+compressed. A test proves it, and it failed when compression was applied to every path.
+
+What slowed it: nothing. The test client does not decompress, so the tests read the encoded
+bytes and decompress them themselves, checking that the body really is over 1 KB.
+
+Lessons:
+- **A design that describes a behaviour is not proof that it was built.** Read the code for each
+  bullet a slice relies on; this one had no test, so nothing showed that it was missing.
+- **A test's precondition is part of its proof.** The "over 1 KB" case asserts the body's size,
+  so a smaller seed cannot pass by accident.
+
+**How earlier lessons worked.** "Break the rule and watch it fail" was applied to the exclusion
+too: a test that only checks absence passes until something puts the thing there.

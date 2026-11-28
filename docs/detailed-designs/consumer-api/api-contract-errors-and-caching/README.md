@@ -134,9 +134,13 @@ command. It has no admin app part.
   - sources: the sources list's sort key; admin list filters are indexed by their own designs.
   The exact definitions are PostgreSQL's ([ADR 0001](../../../adr/0001-postgresql-and-the-backend-packages.md)).
 - **Response compression** — ASP.NET Core response compression with Brotli and gzip for
-  `application/json` and `application/problem+json`, enabled for HTTPS. Bodies over 1 KB are
-  compressed when the client accepts it; smaller bodies may also be compressed. Response bodies
-  carry no secret, which keeps the HTTPS compression risk (BREACH) low.
+  `application/json` and `application/problem+json`, enabled for HTTPS, outermost in the
+  pipeline and on `/v1` paths only. Brotli is chosen when the client accepts both. Bodies over
+  1 KB are compressed when the client accepts it; smaller bodies may also be compressed.
+  Consumer bodies carry no secret (the API key travels only in the request header), which keeps
+  the HTTPS compression risk (BREACH) low. Admin responses are never compressed: a body such as
+  the anti-forgery token or a newly issued API key holds a secret beside what a request can
+  reflect, and the admin app gains little from compression.
 - **Measurement** — the targets are a 95th-percentile response time of at most 200 ms and a
   99th of at most 500 ms, measured at the server, with 20,000 published articles and 50
   concurrent clients. The server-side duration histogram of L2-094 measures them. The reference
@@ -187,7 +191,7 @@ those indexes through migrations.
 
 ### Components
 
-Compression and `ProblemDetailsMapper` wrap the whole pipeline. `EtagFilter` wraps each
+Compression (for `/v1` paths) and `ProblemDetailsMapper` wrap the whole pipeline. `EtagFilter` wraps each
 successful consumer result, and `V1FallbackEndpoint` catches unmatched `/v1` paths. The OpenAPI
 document describes the consumer controllers, enriched by `ErrorCodesOperationTransformer`.
 
