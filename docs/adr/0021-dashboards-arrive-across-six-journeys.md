@@ -39,9 +39,12 @@ that a control whose behaviour comes in a later slice should arrive with it, not
   disabled and what would enable it; here nothing a staff member does would. The header shows
   the caption "Dashboards", the name as the heading and the "Default" badge. The empty state
   shows its title and text without "Add card". "Saving…" and "Saved" arrive with the first save.
+  The not-found state's text ends "Dashboards belong to the staff member who made them."; its
+  second sentence, "Yours are listed in the switcher.", returns with the switcher.
 - **Each later journey removes its part of this stand-in**: journey 27 the four types it builds,
   journey 28 "Add card" (header and empty state), the options button and the save status,
-  journey 29 "Edit layout", journey 30 the switcher and More, journey 31 `live_feed`. When the
+  journey 29 "Edit layout", journey 30 the switcher, More and the not-found state's sentence about
+  the switcher, journey 31 `live_feed`. When the
   last type has a reader, `card_type_unavailable` and the "Not available yet" state are removed.
 
 ## Consequences

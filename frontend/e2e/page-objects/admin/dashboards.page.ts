@@ -1,0 +1,77 @@
+import type { Locator, Page } from '@playwright/test';
+
+/**
+ * The Dashboards screen (docs/mocks/pages/dashboards/): the page header with the dashboard's
+ * name, the bento of cards, and the page's loading, error and not-found states. The locators are
+ * the mocks' BEM classes, which the components library keeps.
+ */
+export class DashboardsPage {
+  /** The Dashboards link in the primary navigation, and the link before it. */
+  readonly navLink: Locator;
+  readonly navLinks: Locator;
+  readonly caption: Locator;
+  readonly heading: Locator;
+  readonly defaultBadge: Locator;
+  readonly headerActions: Locator;
+  readonly body: Locator;
+  /** The visually hidden sentence a slow page announces. */
+  readonly loadingStatus: Locator;
+  /** The whole-page empty, error or not-found state. */
+  readonly pageState: Locator;
+  readonly pageStateTitle: Locator;
+  readonly pageStateText: Locator;
+  readonly pageStateReference: Locator;
+  readonly pageStateActions: Locator;
+  /** The bento grid, its items and the cards in them. */
+  readonly bento: Locator;
+  readonly items: Locator;
+  readonly cards: Locator;
+  readonly cardTitles: Locator;
+  readonly cardSkeletons: Locator;
+  readonly optionsButtons: Locator;
+
+  constructor(private readonly page: Page) {
+    const navigation = page.getByRole('navigation', { name: 'Primary' });
+    this.navLinks = navigation.locator('a.nav-link');
+    this.navLink = navigation.locator('a.nav-link[href="/dashboards"]');
+    this.caption = page.locator('main .page-header__text > .text-caption');
+    this.heading = page.locator('main h1');
+    this.defaultBadge = page.locator('main .page-header__heading .badge');
+    this.headerActions = page.locator('main .page-header__actions > *');
+    this.body = page.locator('main .page-body');
+    this.loadingStatus = this.body.locator('.visually-hidden[role="status"]');
+    this.pageState = page.locator('main .page-body .empty');
+    this.pageStateTitle = this.pageState.locator('.empty__title');
+    this.pageStateText = this.pageState.locator('.empty__text');
+    this.pageStateReference = this.pageState.locator('.empty__ref');
+    this.pageStateActions = this.pageState.locator('.empty__actions .btn');
+    this.bento = page.locator('main .bento');
+    this.items = this.bento.locator(':scope > .bento__item');
+    this.cards = this.items.locator('section.dash-card');
+    this.cardTitles = this.cards.locator('.dash-card__title');
+    this.cardSkeletons = this.cards.locator('.dash-card__skeleton');
+    this.optionsButtons = this.cards.locator('.dash-card__head .icon-btn');
+  }
+
+  /** The card named `title`, a region named by its heading. */
+  card(title: string): Locator {
+    return this.page.getByRole('region', { name: title, exact: true });
+  }
+
+  async open(path = '/dashboards'): Promise<void> {
+    await this.page.goto(path);
+  }
+
+  path(): string {
+    return new URL(this.page.url()).pathname;
+  }
+
+  title(): Promise<string> {
+    return this.page.title();
+  }
+
+  /** Each item's size, in the order of the page. */
+  sizes(): Promise<(string | null)[]> {
+    return this.items.evaluateAll((items) => items.map((item) => item.getAttribute('data-size')));
+  }
+}

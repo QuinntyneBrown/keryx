@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-042, L2-088, L2-091, L2-092, L2-097, L2-098
+// Traces to: L2-042, L2-100 AC1, L2-088, L2-091, L2-092, L2-097, L2-098
 // Description: The admin app opens on Overview inside the shell, built only from design-system components
 
 import { expect, test } from '../fixtures/test';
@@ -33,6 +33,8 @@ test.describe('Admin shell', () => {
       await expect(shell.navigation).toHaveAccessibleName('Primary');
       await expect(shell.navigation.getByRole('link')).toHaveText([
         'Overview',
+        // Dashboards follows Overview (L2-100 AC1).
+        'Dashboards',
         'Articles',
         // The shared fixture's schedule has 2 sources failing (L2-042 AC3).
         'Runs 2',

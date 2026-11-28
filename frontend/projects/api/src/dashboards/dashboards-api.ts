@@ -1,0 +1,65 @@
+import { InjectionToken } from '@angular/core';
+
+/** A card's place in the bento: its span at 4, 2 and 1 columns (L2-104). */
+export type CardSize = 'small' | 'wide' | 'tall' | 'large' | 'full';
+
+/** The eight kinds of card of the card catalogue (L2-102). */
+export type CardType =
+  | 'latest_event'
+  | 'events_list'
+  | 'metric'
+  | 'latest_articles'
+  | 'run_status'
+  | 'live_feed'
+  | 'source_feed'
+  | 'source_health';
+
+/** One card of a dashboard: its type, the settings that narrow it, and its size, in order. */
+export interface DashboardCard {
+  id: string;
+  type: CardType;
+  /** The title staff gave it, or null for the title made from its type and settings. */
+  title: string | null;
+  settings: Readonly<Record<string, string | number>>;
+  size: CardSize;
+}
+
+/** One dashboard with its cards in their saved order, at most 24 (L2-108 AC3). */
+export interface Dashboard {
+  id: string;
+  name: string;
+  is_default: boolean;
+  version: number;
+  cards: readonly DashboardCard[];
+}
+
+/** A dashboard in the person's list, with its cards' sizes for the loading skeleton (L2-109 AC1). */
+export interface DashboardSummary {
+  id: string;
+  name: string;
+  is_default: boolean;
+  card_count: number;
+  sizes: readonly CardSize[];
+  created_at: string;
+}
+
+/** The person's dashboards, oldest first, and which one is the default. */
+export interface DashboardPage {
+  items: readonly DashboardSummary[];
+  total: number;
+  page: number;
+  page_size: number;
+  default_id: string;
+}
+
+/**
+ * Dashboards in the admin API (L2-100, L2-108). Every call takes the screen's `AbortSignal`; a
+ * refusal rejects with `ApiProblem` and its `code` (`dashboard_not_found`).
+ */
+export interface DashboardsApi {
+  /** The first page of 20, which holds every dashboard a person may keep; reading it creates the default (ADR 0020). */
+  list(signal: AbortSignal): Promise<DashboardPage>;
+  get(id: string, signal: AbortSignal): Promise<Dashboard>;
+}
+
+export const DASHBOARDS_API = new InjectionToken<DashboardsApi>('Keryx dashboards');

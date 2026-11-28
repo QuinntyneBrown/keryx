@@ -1,0 +1,155 @@
+import type { ApiHandlers } from './api-handlers';
+
+/** "My dashboard", the default every staff member is given on their first visit (L2-100 AC2). */
+export const MY_DASHBOARD_ID = 'dsh_k3v9q2m7x4ab';
+
+/** Another of the person's dashboards, created empty. */
+export const SUNDAY_CHECKS_ID = 'dsh_p8w2n5r7t1cz';
+
+export type CardSize = 'small' | 'wide' | 'tall' | 'large' | 'full';
+
+/** A card as the dashboard read serves it: no title of its own, so its made title shows. */
+export interface FixtureCard {
+  id: string;
+  type: string;
+  title: string | null;
+  settings: Record<string, string | number>;
+  size: CardSize;
+}
+
+/** The nine cards of L2-100 AC2 in their order and sizes, as the API creates them. */
+export function defaultCards(): FixtureCard[] {
+  return [
+    {
+      id: 'crd_n3xt3v3nt001',
+      type: 'latest_event',
+      title: null,
+      settings: { category: 'any', order: 'next_to_start', region: 'any', status: 'published' },
+      size: 'large',
+    },
+    {
+      id: 'crd_n3wart1cl002',
+      type: 'metric',
+      title: null,
+      settings: { metric: 'new_articles', window: '24h' },
+      size: 'small',
+    },
+    {
+      id: 'crd_r3v13wcnt003',
+      type: 'metric',
+      title: null,
+      settings: { metric: 'needs_review' },
+      size: 'small',
+    },
+    { id: 'crd_c0ll3ct10n04', type: 'run_status', title: null, settings: {}, size: 'wide' },
+    {
+      id: 'crd_upc0m1ng7d05',
+      type: 'events_list',
+      title: null,
+      settings: { category: 'any', count: 5, range: '7d', region: 'any', status: 'published' },
+      size: 'tall',
+    },
+    {
+      id: 'crd_l1v3f33d0006',
+      type: 'live_feed',
+      title: null,
+      settings: { show: 'all' },
+      size: 'tall',
+    },
+    {
+      id: 'crd_fa1l1ngsrc07',
+      type: 'source_health',
+      title: null,
+      settings: { count: 5 },
+      size: 'wide',
+    },
+    {
+      id: 'crd_upc0m1ng3008',
+      type: 'metric',
+      title: null,
+      settings: { metric: 'upcoming_events', window: '30d' },
+      size: 'small',
+    },
+    {
+      id: 'crd_ap1r3qu3st09',
+      type: 'metric',
+      title: null,
+      settings: { metric: 'api_requests', window: '24h' },
+      size: 'small',
+    },
+  ];
+}
+
+/** The titles the nine default cards are made, in order. */
+export const DEFAULT_TITLES = [
+  'Next event',
+  'New articles · 24 hours',
+  'Needs review',
+  'Collection',
+  'Upcoming events · 7 days',
+  'Live collection',
+  'Failing sources',
+  'Upcoming events · 30 days',
+  'API requests · 24 hours',
+];
+
+/** One dashboard as `GET /admin/v1/dashboards/{id}` serves it. */
+export function dashboard(fields: Record<string, unknown> = {}) {
+  return {
+    id: MY_DASHBOARD_ID,
+    name: 'My dashboard',
+    is_default: true,
+    version: 1,
+    cards: defaultCards(),
+    ...fields,
+  };
+}
+
+/** A summary of a dashboard in the list, with its cards' sizes in order. */
+export function dashboardSummary(fields: Record<string, unknown> = {}) {
+  return {
+    id: MY_DASHBOARD_ID,
+    name: 'My dashboard',
+    is_default: true,
+    card_count: 9,
+    sizes: defaultCards().map((card) => card.size),
+    created_at: '2026-11-28T14:40:00Z',
+    ...fields,
+  };
+}
+
+/** The person's dashboards: "My dashboard" alone, the default, unless others are given. */
+export function dashboardList(items: Record<string, unknown>[] = [dashboardSummary()]) {
+  const shown = items.find((item) => item['is_default']) ?? items[0];
+  return {
+    items,
+    total: items.length,
+    page: 1,
+    page_size: 20,
+    default_id: shown?.['id'] ?? null,
+  };
+}
+
+/** The ProblemDetails the API answers for a dashboard that is not the caller's. */
+export const DASHBOARD_NOT_FOUND = {
+  status: 404,
+  json: {
+    status: 404,
+    title: 'The dashboard was not found.',
+    code: 'dashboard_not_found',
+    trace_id: 'req_7c1f0e22',
+  },
+};
+
+/**
+ * Answers the Dashboards reads: the list and "My dashboard" by its id; any other id is not
+ * found, as the API answers another person's dashboard. A spec overrides any of them after.
+ */
+export function answerDashboards(api: ApiHandlers): void {
+  api.on('GET', '/admin/v1/dashboards', () => ({ json: dashboardList() }));
+  api.on('GET', /^\/admin\/v1\/dashboards\/[^/]+$/, (request) =>
+    new URL(request.url()).pathname.endsWith(`/${MY_DASHBOARD_ID}`)
+      ? { json: dashboard(), headers: { etag: '"1"' } }
+      : DASHBOARD_NOT_FOUND,
+  );
+}

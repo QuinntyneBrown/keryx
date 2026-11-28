@@ -24,6 +24,8 @@ export type IconName =
   | 'copy'
   | 'articles'
   | 'overview'
+  | 'dashboards'
+  | 'star'
   | 'runs'
   | 'circle'
   | 'loader'

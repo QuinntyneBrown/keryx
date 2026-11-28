@@ -70,3 +70,13 @@ export {
   type SettingsApi,
   type SettingsDto,
 } from './settings/settings-api';
+export {
+  DASHBOARDS_API,
+  type CardSize,
+  type CardType,
+  type Dashboard,
+  type DashboardCard,
+  type DashboardPage,
+  type DashboardsApi,
+  type DashboardSummary,
+} from './dashboards/dashboards-api';
