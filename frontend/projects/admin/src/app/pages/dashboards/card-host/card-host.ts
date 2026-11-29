@@ -40,9 +40,6 @@ interface CardView {
   advance?(data: CardData, run: RunDetail): CardData;
 }
 
-/** The types read again on a timer so far: the live feed and the collection every 3 s. */
-const POLLED: ReadonlySet<CardType> = new Set(['live_feed', 'run_status']);
-
 /** The view module of each card type, each its own lazy chunk (L2-111 AC1). */
 const VIEWS: Record<CardType, () => Promise<CardView>> = {
   metric: () => import('../cards/metric'),
@@ -256,8 +253,7 @@ export class CardHost implements AfterViewInit {
       ]);
       if (signal.aborted) return;
       this.show(view, data);
-      if (POLLED.has(card.type))
-        this.scheduler.add(card.id, cadenceOf(card.type), () => this.refresh(view));
+      this.scheduler.add(card.id, cadenceOf(card.type), () => this.refresh(view));
     } catch (error) {
       if (signal.aborted) return;
       this.shown.set({

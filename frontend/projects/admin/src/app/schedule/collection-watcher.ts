@@ -26,6 +26,8 @@ export class CollectionWatcher {
   private readonly ends = new Set<(run: RunDetail) => void>();
   private readonly reads = new Set<(run: RunDetail) => void>();
   private timer: ReturnType<typeof setTimeout> | undefined;
+  /** The run last seen to end: a late read that still names it running is not followed again. */
+  private ended: string | null = null;
   /** Runs whose failed sources are being fetched again, with those sources (L2-059). */
   private readonly retries = new Map<string, readonly FailedSource[]>();
 
@@ -41,9 +43,11 @@ export class CollectionWatcher {
 
   /**
    * What a screen read about the run in progress: the newest run while it runs, or null when the
-   * newest has ended or the status serves none.
+   * newest has ended or the status serves none. A run already seen to end is not followed again,
+   * so a read that answered late ends no run twice.
    */
   track(run: { id: string; started_at: string } | null): void {
+    if (run && run.id === this.ended) return;
     clearTimeout(this.timer);
     this.active.set(run ? { id: run.id, startedAt: run.started_at } : null);
     if (run) this.follow();
@@ -58,6 +62,7 @@ export class CollectionWatcher {
       return;
     }
     this.active.set(null);
+    this.ended = run.id;
     for (const ended of this.ends) ended(run);
   }
 
