@@ -6,6 +6,7 @@ import type {
   Dashboard,
   DashboardPage,
   DashboardsApi,
+  LayoutEntry,
   NewCard,
   Region,
 } from '@kx/api';
@@ -85,6 +86,21 @@ export class HttpDashboardsApi implements DashboardsApi {
     return page.items.map((source) => ({ id: source.id, name: source.organization_name }));
   }
 
+  saveLayout(
+    id: string,
+    layout: readonly LayoutEntry[],
+    version: number,
+    signal: AbortSignal,
+  ): Promise<Dashboard> {
+    return this.change(
+      `/admin/v1/dashboards/${encodeURIComponent(id)}/layout`,
+      'PUT',
+      version,
+      signal,
+      { cards: layout },
+    );
+  }
+
   private cards(id: string): string {
     return `/admin/v1/dashboards/${encodeURIComponent(id)}/cards`;
   }
@@ -92,7 +108,7 @@ export class HttpDashboardsApi implements DashboardsApi {
   /** A change, made from the dashboard at `version` (sent as `If-Match`), with its token. */
   private async change(
     url: string,
-    method: 'POST' | 'PATCH' | 'DELETE',
+    method: 'POST' | 'PATCH' | 'PUT' | 'DELETE',
     version: number,
     signal: AbortSignal,
     body?: unknown,

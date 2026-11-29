@@ -51,11 +51,10 @@ package "frontend/projects/admin" {
     -skeletonTimer
     -controller: AbortController
   }
-  class DashboardEditGrid <<component, lazy>> {
-    -escape keydown listener
-  }
-  class ResizeHandle <<directive>> {
-    -pointer listeners
+  class "startEditLayout" as EditLayout <<lazy module>> {
+    -pointerdown listener on the page
+    -grip and resize-corner pointer capture
+    +dispose()
   }
 }
 package "frontend/projects/components" {
@@ -83,8 +82,7 @@ DashboardsPage *-- CardDataPool
 DashboardsPage *-- LiveCardScheduler
 DashboardsPage *-- FeedAnnouncer
 DashboardsPage *-- "0..24" CardHost
-DashboardsPage o-- "0..1" DashboardEditGrid
-DashboardEditGrid *-- "0..24" ResizeHandle
+DashboardsPage o-- "0..1" EditLayout
 DashboardsPage ..> Bento
 DashboardsPage ..> Empty : empty, error, not found
 CardHost ..> DashCard

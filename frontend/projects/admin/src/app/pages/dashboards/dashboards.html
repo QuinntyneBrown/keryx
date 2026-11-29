@@ -17,6 +17,18 @@
       ><kx-icon slot="icon" name="plus" size="sm" />Add card</kx-btn
     >
   }
+  @if (shown()) {
+    <kx-btn
+      slot="actions"
+      [variant]="editing() ? 'primary' : 'default'"
+      [pressed]="editing()"
+      (activated)="toggleEditing()"
+    >
+      <kx-icon slot="icon" [name]="editing() ? 'check' : 'sliders'" size="sm" />{{
+        editing() ? 'Done' : 'Edit layout'
+      }}
+    </kx-btn>
+  }
   @if (full()) {
     <p slot="actions" class="text-caption text-muted" id="add-card-limit">
       A dashboard holds up to 24 cards
@@ -41,9 +53,16 @@
           >
         </kx-alert>
       }
+      <p id="layout-announcement" class="visually-hidden" role="status">{{ announcement() }}</p>
+      @if (editing() && cells().length) {
+        <kx-alert tone="neutral"
+          >Drag a card by its grip to move it and by its corner to resize it, or use each card’s
+          menu: Size, Move earlier, Move later. Changes save as you make them.</kx-alert
+        >
+      }
       @if (store.dashboard(); as dashboard) {
         @if (cells().length) {
-          <kx-bento [cells]="cells()" [cell]="card" [label]="label()" />
+          <kx-bento [cells]="cells()" [cell]="card" [label]="label()" [editing]="editing()" />
         } @else {
           <kx-empty
             card
@@ -93,7 +112,13 @@
   ><kx-card-host
     [dashboardId]="store.dashboard()!.id"
     [card]="cell.card"
+    [editing]="editing()"
+    [handles]="dragging()"
+    [first]="cell.card.id === cells()[0].card.id"
+    [last]="cell.card.id === cells()[cells().length - 1].card.id"
+    (moved)="move(cell.card, $event)"
     (configure)="configure(cell.card, $event)"
     (remove)="remove(cell.card)"
+    (sizeChosen)="resize(cell.card, $event)"
 /></ng-template>
 <ng-template #skeleton let-cell><kx-dash-card placeholder [size]="cell.size" /></ng-template>

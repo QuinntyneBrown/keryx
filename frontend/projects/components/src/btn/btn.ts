@@ -46,6 +46,8 @@ export class Btn {
   readonly unavailable = input(false, { transform: booleanAttribute });
   /** The id of the element that describes it, such as an unavailable button's reason. */
   readonly describedBy = input<string>();
+  /** A toggle's state, as `aria-pressed` ("Edit layout" / "Done"); none for a plain button. */
+  readonly pressed = input<boolean>();
   /** Submits the form it is in: Enter in a field presses it too. */
   readonly submit = input(false, { transform: booleanAttribute });
   /** The id of the form it submits when it sits outside it, as a save bar's button does. */

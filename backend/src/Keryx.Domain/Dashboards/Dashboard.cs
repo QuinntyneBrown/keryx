@@ -95,6 +95,41 @@ public sealed class Dashboard
     }
 
     /// <summary>
+    /// Whether <paramref name="layout"/> names every card of the dashboard exactly once, each with
+    /// one of the five sizes (L2-108 AC4); no layout is none.
+    /// </summary>
+    public bool IsLayout(IReadOnlyList<CardPlacement>? layout) =>
+        layout is not null
+        && layout.Count == cards.Count
+        && layout.All(placement => placement.Size is not null)
+        && layout.Select(placement => placement.CardId).Distinct(StringComparer.Ordinal).Count() == cards.Count
+        && layout.All(placement => cards.Any(card => card.PublicId == placement.CardId));
+
+    /// <summary>
+    /// Puts the cards in the order of <paramref name="layout"/>, with its sizes (L2-104 AC4), and
+    /// says whether anything changed. The layout must be one <see cref="IsLayout"/> accepts.
+    /// </summary>
+    public bool Arrange(IReadOnlyList<CardPlacement> layout)
+    {
+        if (!IsLayout(layout))
+        {
+            throw new ArgumentException("The layout must name every card once, each with a size.", nameof(layout));
+        }
+
+        var changed = false;
+        for (var index = 0; index < layout.Count; index++)
+        {
+            var card = cards.Single(shown => shown.PublicId == layout[index].CardId);
+            var size = layout[index].Size!.Value;
+            changed |= card.Position != index || card.Size != size;
+            card.MoveTo(index);
+            card.Resize(size);
+        }
+
+        return changed;
+    }
+
+    /// <summary>
     /// Counts a saved change: the version goes up, so a change made from the version before is
     /// refused, and the time of the change is kept (L2-105 AC2).
     /// </summary>
@@ -124,6 +159,9 @@ public sealed class Dashboard
         return dashboard;
     }
 }
+
+/// <summary>One card's place in a layout: its public id and its size, or null for a size not of the five.</summary>
+public sealed record CardPlacement(string CardId, CardSize? Size);
 
 /// <summary>The rule for a dashboard's name (L2-101 AC2).</summary>
 public static class DashboardName

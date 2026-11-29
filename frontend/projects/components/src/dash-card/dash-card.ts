@@ -48,6 +48,11 @@ export class DashCard {
   readonly body = input<DashCardBody>({ kind: 'waiting' });
   /** A skeleton standing in for a card not yet known: no heading, hidden, busy. */
   readonly placeholder = input(false, { transform: booleanAttribute });
+  /**
+   * Edit layout: the card draws its grip and its resize corner, pointer affordances whose
+   * keyboard equivalents are its menu's items, and marks its section `data-editing` (L2-104 AC3).
+   */
+  readonly editing = input(false, { transform: booleanAttribute });
 
   /** The decorative icon of a metric's change: the words carry the direction. */
   protected readonly trends = { up: 'trend-up', down: 'trend-down', none: 'trend-flat' } as const;

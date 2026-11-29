@@ -40,6 +40,13 @@ export class DashboardsPage {
   readonly conflictReload: Locator;
   /** The latest notification: its tone, title, sentence and action ("Undo", "Try again"). */
   readonly toast: Locator;
+  /** The polite announcement of a layout change ("Next event is now wide"). */
+  readonly announcement: Locator;
+  /** "Edit layout" / "Done" (a toggle), its notice, and the cards' grips and resize corners. */
+  readonly editLayout: Locator;
+  readonly editNotice: Locator;
+  readonly grips: Locator;
+  readonly resizeCorners: Locator;
   readonly toastTitle: Locator;
   readonly toastText: Locator;
   readonly toastAction: Locator;
@@ -76,6 +83,11 @@ export class DashboardsPage {
     this.toastTitle = this.toast.locator('.toast__title');
     this.toastText = this.toast.locator('.toast__text');
     this.toastAction = this.toast.locator('.toast__action');
+    this.announcement = page.locator('main #layout-announcement');
+    this.editLayout = page.locator('main .page-header__actions .btn[aria-pressed]');
+    this.editNotice = this.body.locator('.alert--neutral');
+    this.grips = this.cards.locator('.dash-card__grip');
+    this.resizeCorners = this.cards.locator('.dash-card__resize');
   }
 
   /** The text of the element that has focus, and whether it is a card's heading. */
@@ -115,6 +127,85 @@ export class DashboardsPage {
 
   menuItem(name: string): Locator {
     return this.page.locator('.menu').getByRole('menuitem', { name, exact: true });
+  }
+
+  /** The open menu's size choices, the one checked, and one by its name. */
+  sizeChoices(): Locator {
+    return this.page.locator('.menu .menu__item[role="menuitemradio"]');
+  }
+
+  checkedSize(): Locator {
+    return this.page.locator('.menu .menu__item[role="menuitemradio"][aria-checked="true"]');
+  }
+
+  sizeChoice(name: string): Locator {
+    return this.page.locator('.menu').getByRole('menuitemradio', { name, exact: true });
+  }
+
+  /** The bento cell holding a card, which carries its size while a resize corner is dragged. */
+  item(title: string): Locator {
+    return this.items.filter({ has: this.card(title) });
+  }
+
+  /**
+   * Drags a card by its grip and drops it on the middle of another card, in small steps as a
+   * hand would.
+   */
+  async dragOnto(title: string, onto: string): Promise<void> {
+    const from = await this.middle(this.card(title).locator('.dash-card__grip'));
+    const to = await this.middle(this.card(onto));
+    await this.page.mouse.move(from.x, from.y);
+    await this.page.mouse.down();
+    await this.page.mouse.move(from.x + 10, from.y + 10, { steps: 2 });
+    await this.page.mouse.move(to.x, to.y, { steps: 12 });
+    await this.drawn();
+    await this.page.mouse.move(to.x + 1, to.y + 1);
+    await this.page.mouse.up();
+  }
+
+  /**
+   * Presses a card's resize corner and moves it to a fraction of the card's width and height
+   * from its top left, leaving the pointer down; `release` ends the drag.
+   */
+  async pullCorner(title: string, width: number, height: number): Promise<void> {
+    const corner = await this.middle(this.card(title).locator('.dash-card__resize'));
+    const box = await this.card(title).boundingBox();
+    if (!box) throw new Error(`The card "${title}" is not on the screen.`);
+    await this.page.mouse.move(corner.x, corner.y);
+    await this.page.mouse.down();
+    await this.page.mouse.move(box.x + box.width * width, box.y + box.height * height, {
+      steps: 8,
+    });
+  }
+
+  async release(): Promise<void> {
+    await this.page.mouse.up();
+  }
+
+  private async middle(locator: Locator): Promise<{ x: number; y: number }> {
+    const box = await locator.boundingBox();
+    if (!box) throw new Error('The element to drag is not on the screen.');
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  }
+
+  /**
+   * Waits two animation frames, so whatever the last key or click changed has been drawn: a
+   * state that must stay as it was is read only after the screen had its chance to change.
+   */
+  async drawn(): Promise<void> {
+    await this.page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+  }
+
+  /** Whether a card's body holds more than it shows: content cut off at its foot. */
+  overflows(title: string): Promise<boolean> {
+    return this.card(title)
+      .locator('.dash-card__body')
+      .evaluate((body) => body.scrollHeight > body.clientHeight + 1);
   }
 
   /** The action a card's state offers, such as a removed source's "Configure card". */

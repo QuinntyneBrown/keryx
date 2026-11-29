@@ -125,6 +125,8 @@
       <p>Use a menu when a row has more actions than fit beside it. In Keryx that is the Sources table: edit, test, open the site, remove. Two actions or fewer stay as buttons in the row, as Revoke does in the API table.</p>
       <ul>
         <li>Safe actions first, then a divider, then the destructive one in the danger tone.</li>
+        <li>Related items form a group between dividers. A group of choices, such as a dashboard card’s five sizes, is <code>role="menuitemradio"</code> with the current one <code>aria-checked="true"</code> (a dot at the end); choosing one closes the menu like any item.</li>
+        <li>An item that cannot act here, such as “Move earlier” on the first card, stays in its place, focusable and <code>aria-disabled="true"</code>; choosing it does nothing and keeps the menu open.</li>
         <li>A destructive item opens a confirmation <a href="dialog.html">dialog</a>; it never acts at once.</li>
         <li>The menu belongs to its anchor: it is positioned under the trigger, right-aligned, and closes when focus leaves it.</li>
       </ul>
@@ -204,7 +206,7 @@
       <ul>
         <li>The menu is right-aligned to its trigger, which sits in the last column, so it opens inwards at every width.</li>
         <li>The table wrapper normally scrolls horizontally; while a menu is open it switches to <code>.table-wrap--open</code> so the menu is not clipped.</li>
-        <li>On touch devices items are 44 px tall. The menu does not become a bottom sheet: it has at most five items.</li>
+        <li>On touch devices items are 44 px tall. The menu does not become a bottom sheet: it has at most five actions; a group of choices counts as one.</li>
       </ul>
     </section>
     <section class="ds-section" id="theming"><h2><a href="#theming">Theming</a></h2>
@@ -212,14 +214,14 @@
     </section>
     <section class="ds-section" id="accessibility"><h2><a href="#accessibility">Accessibility</a></h2>
       <h3>Role and pattern</h3>
-      <p>The <a href="https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/">WAI-ARIA menu button pattern</a>: the trigger has <code>aria-haspopup="menu"</code> and <code>aria-expanded</code>; the list is <code>role="menu"</code> with <code>role="menuitem"</code> children. Build it on the CDK Menu.</p>
+      <p>The <a href="https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/">WAI-ARIA menu button pattern</a>: the trigger has <code>aria-haspopup="menu"</code> and <code>aria-expanded</code>; the list is <code>role="menu"</code> with <code>role="menuitem"</code> children, and <code>role="menuitemradio"</code> with <code>aria-checked</code> for a group of choices. Build it on the CDK Menu.</p>
       <h3>Keyboard</h3>
       <div class="ds-table-wrap"><table class="ds-table ds-keys"><thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead><tbody>
         <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd> / <kbd>ArrowDown</kbd></td><td>On the trigger: opens the menu and focuses the first item.</td></tr>
         <tr><td><kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd></td><td>Moves between items, wrapping at the ends.</td></tr>
         <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>First and last item.</td></tr>
         <tr><td>Any letter</td><td>Type-ahead: moves to the next item starting with it.</td></tr>
-        <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Activates the item and closes the menu.</td></tr>
+        <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Activates the item and closes the menu; on an <code>aria-disabled</code> item, does nothing.</td></tr>
         <tr><td><kbd>Esc</kbd></td><td>Closes the menu and returns focus to the trigger.</td></tr>
         <tr><td><kbd>Tab</kbd></td><td>Closes the menu and moves on.</td></tr>
       </tbody></table></div>
@@ -238,7 +240,7 @@
       <ul>
         <li>Verb first, as on buttons: “Edit source”, “Test fetch now”, “Remove source”.</li>
         <li>Name the destination for an external item: “Open redeemedrun.ca”.</li>
-        <li>No more than five items. More than that is a screen, not a menu.</li>
+        <li>No more than five actions, counting a group of choices (the card menu’s sizes) as one. More than that is a screen, not a menu.</li>
       </ul>
     </section>
     <section class="ds-section" id="do-dont"><h2><a href="#do-dont">Do and don't</a></h2>

@@ -12,6 +12,7 @@
     [attr.aria-label]="label() ?? name() ?? null"
     [attr.aria-disabled]="unavailable() || null"
     [attr.aria-describedby]="describedBy() ?? null"
+    [attr.aria-pressed]="pressed() ?? null"
     (click)="press()"
   >
     <ng-container [ngTemplateOutlet]="content" />

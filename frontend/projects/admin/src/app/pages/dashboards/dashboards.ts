@@ -6,9 +6,10 @@ import {
   ElementRef,
   inject,
   Injector,
+  signal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ApiProblem, DASHBOARDS_API, type DashboardCard, NOTIFIER } from '@kx/api';
+import { ApiProblem, type CardSize, DASHBOARDS_API, type DashboardCard, NOTIFIER } from '@kx/api';
 import {
   Alert,
   Badge,
@@ -20,8 +21,15 @@ import {
   PageBody,
   PageHeader,
 } from '@kx/components';
-import { cardTitle, DEFAULT_LAYOUT_SIZES, MAX_DASHBOARD_CARDS } from '@kx/domain';
+import {
+  cardTitle,
+  DEFAULT_LAYOUT_SIZES,
+  MAX_DASHBOARD_CARDS,
+  moveAnnouncement,
+  sizeAnnouncement,
+} from '@kx/domain';
 import { CardDataPool } from '../../dashboards/card-data-pool';
+import type { EditLayout } from '../../dashboards/edit-layout';
 import { DashboardsStore } from '../../dashboards/dashboards-store';
 import { HttpDashboardsApi } from '../../dashboards/http-dashboards-api';
 import { DashboardSaveQueue } from '../../dashboards/save-queue';
@@ -72,16 +80,14 @@ export default class Dashboards {
    * The grid's cells, one per card in its saved order. A cell is keyed by its card's id and
    * settings, so a card configured with other settings is drawn afresh and reads its data again,
    * and the other cards, and a change of title or size alone, read nothing (L2-103 AC4). A card
-   * being removed is already gone (L2-103 AC5).
+   * being removed is already gone (L2-103 AC5), and a move or resize shows at once (L2-104).
    */
   protected readonly cells = computed(() =>
-    (this.store.dashboard()?.cards ?? [])
-      .filter((card) => !this.queue.removing().has(card.id))
-      .map((card) => ({
-        id: `${card.id} ${JSON.stringify(card.settings)}`,
-        size: card.size,
-        card,
-      })),
+    this.queue.cards().map((card) => ({
+      id: `${card.id} ${JSON.stringify(card.settings)}`,
+      size: card.size,
+      card,
+    })),
   );
 
   /** A dashboard is shown: its header offers "Add card". */
@@ -93,6 +99,20 @@ export default class Dashboards {
   protected readonly full = computed(
     () => this.shown() && (this.store.dashboard()?.cards.length ?? 0) >= MAX_DASHBOARD_CARDS,
   );
+
+  /** Edit layout is on: "Done", the notice, and each card's grip and corner (L2-104 AC3). */
+  protected readonly editing = signal(false);
+  /** Edit mode's drag and drop, attached while edit mode is on (ADR 0024). */
+  private layout: EditLayout | null = null;
+  /** The drag code is attached: the cards draw their grips and corners (ADR 0024). */
+  protected readonly dragging = signal(false);
+  /** Ends edit mode on Escape; added on entry and removed on exit (Arrange cards design). */
+  private readonly escape = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape' && !event.defaultPrevented) this.setEditing(false);
+  };
+
+  /** The polite announcement of the last layout change ("Next event is now wide", L2-104 AC2). */
+  protected readonly announcement = signal('');
 
   /** The grid's name: "<dashboard name> cards". */
   protected readonly label = computed(() => `${this.heading()} cards`);
@@ -113,7 +133,59 @@ export default class Dashboards {
       this.id = map.get('id');
       void this.read();
     });
-    inject(DestroyRef).onDestroy(() => params.unsubscribe());
+    inject(DestroyRef).onDestroy(() => {
+      params.unsubscribe();
+      document.removeEventListener('keydown', this.escape);
+      this.detachLayout();
+    });
+  }
+
+  /** "Edit layout" and "Done": edit mode on or off (L2-104 AC3). */
+  protected toggleEditing(): void {
+    this.setEditing(!this.editing());
+  }
+
+  private setEditing(on: boolean): void {
+    if (on === this.editing()) return;
+    this.editing.set(on);
+    if (on) {
+      document.addEventListener('keydown', this.escape);
+      void this.attachLayout();
+    } else {
+      document.removeEventListener('keydown', this.escape);
+      this.detachLayout();
+    }
+  }
+
+  /**
+   * Imports edit mode's drag and drop on the first "Edit layout" and attaches it to the grid
+   * shown (ADR 0024); a mode ended before the import arrives attaches nothing.
+   */
+  private async attachLayout(): Promise<void> {
+    let startEditLayout: typeof import('../../dashboards/edit-layout').startEditLayout;
+    try {
+      ({ startEditLayout } = await import('../../dashboards/edit-layout'));
+    } catch {
+      return; // Without the drag code, each card's menu still sizes and moves it (WCAG 2.5.7).
+    }
+    if (!this.editing() || this.layout) return;
+    this.layout = startEditLayout(this.host.nativeElement, {
+      moved: (from, to) => {
+        const card = this.cells()[from]?.card;
+        if (card) void this.place(card, to, false);
+      },
+      resized: (index, size) => {
+        const card = this.cells()[index]?.card;
+        if (card) void this.resize(card, size);
+      },
+    });
+    this.dragging.set(true);
+  }
+
+  private detachLayout(): void {
+    this.layout?.dispose();
+    this.layout = null;
+    this.dragging.set(false);
   }
 
   /** Opens the dashboard the address names, or moves to the default's address. */
@@ -180,6 +252,57 @@ export default class Dashboards {
     }
   }
 
+  /**
+   * A size from the card's menu: the card takes it at once, the change is announced, and the
+   * layout is saved; a failed save puts the size back and offers "Try again" (L2-104 AC2, L2-105).
+   */
+  protected async resize(card: DashboardCard, size: CardSize): Promise<void> {
+    const title = cardTitle(card);
+    this.announcement.set(sizeAnnouncement(title, size));
+    try {
+      await this.queue.arrange({ kind: 'resize', cardId: card.id, size });
+    } catch (error) {
+      this.failed(
+        error,
+        `Keryx couldn’t save the new size of ${title}. It is back as it was.`,
+        () => this.resize(card, size),
+      );
+    }
+  }
+
+  /**
+   * "Move earlier" or "Move later": the card takes the place before or after at once, focus
+   * stays on its options button, its new place is announced and the layout is saved; a failed
+   * save puts it back and offers "Try again" (L2-104 AC5, L2-105 AC3).
+   */
+  protected move(card: DashboardCard, delta: -1 | 1): Promise<void> {
+    const to = this.cells().findIndex((cell) => cell.card.id === card.id) + delta;
+    return this.place(card, to, true);
+  }
+
+  /**
+   * A card at a place in the order, from its menu or dropped by its grip (L2-104 AC4, AC5): it
+   * shows there at once, the move is announced and the layout saved; `focus` keeps focus on its
+   * options button after the grid has moved it.
+   */
+  private async place(card: DashboardCard, to: number, focus: boolean): Promise<void> {
+    const count = this.cells().length;
+    if (to < 0 || to >= count) return;
+    const title = cardTitle(card);
+    this.announcement.set(moveAnnouncement(title, to + 1, count));
+    const moving = this.queue.arrange({ kind: 'move', cardId: card.id, to });
+    if (focus) this.focusOptions(card.id);
+    try {
+      await moving;
+    } catch (error) {
+      this.failed(
+        error,
+        `Keryx couldn’t save the new place of ${title}. It is back as it was.`,
+        () => this.place(card, to, focus),
+      );
+    }
+  }
+
   /** Undo: the removed card is added back at its place with its settings, title and size. */
   private async undo(card: DashboardCard, position: number): Promise<void> {
     try {
@@ -217,6 +340,19 @@ export default class Dashboards {
     afterNextRender(
       () =>
         this.host.nativeElement.querySelector<HTMLElement>('.page-header__actions .btn')?.focus(),
+      { injector: this.injector },
+    );
+  }
+
+  /** Moves focus to a card's options button once the grid has moved it. */
+  private focusOptions(cardId: string): void {
+    afterNextRender(
+      () =>
+        document
+          .getElementById(`${cardId}-title`)
+          ?.closest('section')
+          ?.querySelector<HTMLElement>('.dash-card__head .icon-btn')
+          ?.focus(),
       { injector: this.injector },
     );
   }

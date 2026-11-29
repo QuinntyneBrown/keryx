@@ -38,8 +38,9 @@ test.describe('Dashboards screen', () => {
       await expect(screen.caption).toHaveText('Dashboards');
       await expect(screen.defaultBadge).toHaveText('Default');
       await expect(screen.navLink).toHaveAttribute('aria-current', 'page');
-      // "Add card" arrived with journey 28; the other actions arrive with theirs (ADR 0021).
-      await expect(screen.headerActions).toHaveText(['Add card']);
+      // "Add card" arrived with journey 28 and "Edit layout" with 29; the switcher and More arrive
+      // with journey 30 (ADR 0021).
+      await expect(screen.headerActions).toHaveText(['Add card', 'Edit layout']);
 
       // The bare address was replaced: Back returns to Overview.
       await page.goBack();

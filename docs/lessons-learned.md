@@ -1824,3 +1824,66 @@ Lessons:
 Deferred: sizes and moves in the card menu, and edit mode, arrive with journey 29 (ADR 0021).
 Undo is the toast's action and lasts as long as the toast; it is not offered again once the
 toast is gone.
+
+## Journey 29: Staff resizes and reorders cards
+
+Six slices on `journey/29-arrange-cards`, cut from `journey/28-add-configure-cards` (PR #26, on
+#25). Phase 1 settled the latest event at one row (a shorter body: category, region, a two-line
+title and start; every type keeps all five sizes, decision 24), added the `editing-menu` mock and
+ADR 0024 (edit layout attaches its drag to the grid already shown). The slices were
+`PUT /layout` with `400 layout_invalid`, sizes in the card menu, Edit layout and Done, Move
+earlier and Move later, pointer drag and corner resize, and five quick resizes saved in order.
+`main` ended at 232.35 kB, as on the base, and the initial total at 253.65 kB.
+
+What slowed it:
+- The CDK's drag and drop, imported only by the lazy edit-layout module through
+  `createDropListRef` and `createDragRef`, still grew `main` from 232,355 to 234,399 bytes: RxJS's
+  `interval`, `merge` and `animationFrame` scheduler, which `main` already exports through the
+  `rxjs` entry. The drag became about 150 lines of Pointer Events (a 2.4 kB chunk), and ADR 0024
+  records the measurement. The CDK version had passed every drag spec first.
+- The drag specs first failed after the code worked: the module arrives asynchronously, and the
+  spec pressed a grip before it was attached. Grips and corners now show only once it is, which
+  is also right for a user.
+- The Edit layout button's `@if`/`@else` each had an icon and text at its root, so the icon was
+  not projected into its slot (NG8011). The dev server's rebuild did not show the warning; the
+  production build in the next slice did. One icon with a bound name fixed it.
+- Three spec checks passed their mutation at first: Escape guarded by `defaultPrevented` (the
+  state was read before the screen redrew), focus kept on a moved card (Angular moved the other
+  card's node, so focus never left) and five resizes laid on the screen's cards (one card's last
+  size always wins). Each was rewritten until the mutant failed.
+- Mutating with the dev server running needs the rebuild to finish first: two "surviving"
+  mutants were runs against the old bundle. The loop now waits for "Page reload" in the log.
+
+Decisions taken in the slices (recorded in the designs):
+- A layout change is a move or a resize, held in the queue's `arranging` and laid onto the saved
+  cards; it is sent as the whole layout, built from the dashboard as last saved, so a failed one
+  is dropped without undoing the others.
+- `CardHost` takes `editing` (the menu's moves, shown at once) and `handles` (the grip and
+  corner, shown once the drag is attached).
+- A card dragged onto another takes that card's place; the dragged card follows the pointer and
+  the target is outlined, with no animated placeholder.
+- The CDK's `DragDrop` service is deprecated for `createDragRef` and `createDropListRef`; any
+  later use of the CDK's drag should start from those.
+
+Lessons:
+- **Measure a lazy CDK import's cost to `main`, not only its chunk.** A lazy module's RxJS
+  operators land in `main` when `main` already holds the `rxjs` entry; diff the `--stats-json`
+  inputs of `main` after the first build that imports it.
+- **Show a control only when it works.** A handle drawn before its lazy code arrives fails both
+  the user and the spec; tie it to the code being attached.
+- **Read the production build's warnings in every slice.** The dev server hid NG8011.
+- **Prove a mutant against a rebuilt bundle.** With a dev server, wait for its rebuild before
+  running the spec, and restore the same way.
+- **A test of "the others are kept" needs others that differ.** Changes to one card cannot tell
+  "laid on the saved layout" from "laid on the screen".
+
+**How earlier lessons worked.**
+- "A placeholder assertion is a tripwire" (journey 28): the remove-card menu and the open spec's
+  header actions failed when the sizes and Edit layout arrived, and were rewritten.
+- "Diff the initial total after a first use of an Angular API" caught the CDK drag's RxJS in one
+  build and named the six modules.
+- "Tag one critical path per feature when the spec is written": the menu resize spec is the
+  journey's `@critical` path.
+
+Deferred: the dashboard switcher, rename, delete and More arrive with journey 30 (ADR 0021).
+Auto-scroll during a drag is the page's only (near the viewport's edges), not a scroll container's.
