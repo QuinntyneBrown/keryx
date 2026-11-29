@@ -41,7 +41,7 @@ interface Entry {
 /**
  * When each card of a dashboard is read again (Live cards design, L2-107): a `live` or `metric`
  * card on a timer armed only after its last answer, so requests never stack; a `run_end` card
- * once per run end. A card is read only while it is not paused, is in view and its tab is not
+ * once per run end, when a `live` card is also read at once. A card is read only while it is not paused, is in view and its tab is not
  * hidden; when it can be read again, a timed card is read once and resumes, and a `run_end`
  * card is read once if it missed a run end. Removing a card or destroying the schedule clears
  * every timer.
@@ -96,12 +96,18 @@ export class LiveSchedule {
     for (const [entry, was] of before) this.settle(entry, was);
   }
 
-  /** A collection run ended: each `run_end` card is read now, or once when it can be. */
+  /**
+   * A collection run ended: each `run_end` and `live` card is read now (a live card's end shows
+   * at once, not at its next read), or once when it can be; a metric keeps its minute.
+   */
   runEnded(): void {
     for (const entry of this.cards.values()) {
-      if (entry.cadence !== 'run_end') continue;
-      if (this.active(entry)) void this.poll(entry);
-      else entry.stale = true;
+      if (entry.cadence === 'metric') continue;
+      if (!this.active(entry)) entry.stale = true;
+      else if (!entry.inFlight) {
+        clearTimeout(entry.timer);
+        void this.poll(entry);
+      }
     }
   }
 

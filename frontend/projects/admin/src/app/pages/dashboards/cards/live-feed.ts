@@ -18,6 +18,11 @@ export function merge(previous: CardData, next: CardData): CardData {
  * is in progress, and each item newest first with its time, kind and source, as text (L2-102
  * AC7). With none, it says why (L2-106 AC4).
  */
+/** The run in progress the feed follows, which the shell's watcher follows too. */
+export function running(data: CardData): { id: string; started_at: string } | null {
+  return data.type === 'live_feed' && data.run?.running ? data.run : null;
+}
+
 export function view(data: CardData, now: Date): DashCardBody {
   if (data.type !== 'live_feed') throw new TypeError('Not a live collection card.');
   if (data.items.length === 0) return { kind: 'empty', icon: 'info', ...emptyFeed(data.run) };

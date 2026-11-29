@@ -16,12 +16,15 @@ import {
   type CardType,
   DASHBOARDS_API,
   type DashboardCard,
+  type RunDetail,
 } from '@kx/api';
 import { Router } from '@angular/router';
 import { DashCard, type DashCardBody, type MenuItem } from '@kx/components';
 import { CARD_SIZES, cadenceOf, cardTitle, skeletonDelay } from '@kx/domain';
 import { CardDataPool } from '../../../dashboards/card-data-pool';
 import { LiveCardScheduler } from '../../../dashboards/live-card-scheduler';
+import { CollectionWatcher } from '../../../schedule/collection-watcher';
+import { ScheduleStore } from '../../../schedule/schedule-store';
 import { CARD_ACTIONS, chosenSize, sizeAction } from '../cards/card-actions';
 
 /**
@@ -31,10 +34,14 @@ import { CARD_ACTIONS, chosenSize, sizeAction } from '../cards/card-actions';
 interface CardView {
   view(data: CardData, now: Date, card: DashboardCard): DashCardBody;
   merge?(previous: CardData, next: CardData): CardData;
+  /** The run in progress the data names, which the shell's watcher follows (decision 26). */
+  running?(data: CardData): { id: string; started_at: string } | null;
+  /** A read of the run in progress taken into the data (L2-107 AC3), or the data as it was. */
+  advance?(data: CardData, run: RunDetail): CardData;
 }
 
-/** The types read again on a timer so far: the live feed every 3 s (L2-107 AC1). */
-const POLLED: ReadonlySet<CardType> = new Set(['live_feed']);
+/** The types read again on a timer so far: the live feed and the collection every 3 s. */
+const POLLED: ReadonlySet<CardType> = new Set(['live_feed', 'run_status']);
 
 /** The view module of each card type, each its own lazy chunk (L2-111 AC1). */
 const VIEWS: Record<CardType, () => Promise<CardView>> = {
@@ -68,6 +75,8 @@ export class CardHost implements AfterViewInit {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly router = inject(Router);
   private readonly scheduler = inject(LiveCardScheduler);
+  private readonly watcher = inject(CollectionWatcher);
+  private readonly clock = inject(ScheduleStore).now;
   private readonly controller = new AbortController();
   private readonly skeleton = skeletonDelay();
   private observer: IntersectionObserver | null = null;
@@ -134,14 +143,33 @@ export class CardHost implements AfterViewInit {
   });
 
   protected readonly title = computed(() => cardTitle(this.card()));
+  /** A state before or instead of data: waiting, loading or the error. */
   private readonly shown = signal<DashCardBody | null>(null);
-  /** The data shown, which a later answer merges into. */
-  private data: CardData | null = null;
+  /** The data shown and its type's view, which a later answer merges into. */
+  private readonly loaded = signal<{ readonly view: CardView; readonly data: CardData } | null>(
+    null,
+  );
+  /** When the data was last answered: the time a body reads is never older. */
+  private readonly answeredAt = signal(0);
+  /** The shell's clock (every 30 s), so a countdown moves between reads (L2-107 AC3). */
+  private readonly now = computed(
+    () => new Date(Math.max(this.clock().getTime(), this.answeredAt())),
+  );
 
-  protected readonly body = computed<DashCardBody>(() => this.shown() ?? { kind: 'waiting' });
+  protected readonly body = computed<DashCardBody>(() => {
+    const loaded = this.loaded();
+    if (loaded) return loaded.view.view(loaded.data, this.now(), this.card());
+    return this.shown() ?? { kind: 'waiting' };
+  });
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => {
+    const destroyRef = inject(DestroyRef);
+    this.watcher.onRead((run) => {
+      const loaded = this.loaded();
+      if (loaded?.view.advance)
+        this.loaded.set({ ...loaded, data: loaded.view.advance(loaded.data, run) });
+    }, destroyRef);
+    destroyRef.onDestroy(() => {
       this.observer?.disconnect();
       this.scheduler.remove(this.card().id);
       this.skeleton.cancel();
@@ -184,21 +212,35 @@ export class CardHost implements AfterViewInit {
   /** Reads the card again after its error (L2-106 AC3). */
   protected retry(): void {
     this.shown.set(null);
+    this.loaded.set(null);
     void this.load();
   }
 
-  /** Reads a live card again and merges the answer into what it shows (L2-107 AC1, AC2). */
+  /**
+   * Reads a live card again and merges the answer into what it shows (L2-107 AC1, AC2). While
+   * the watcher follows the run this card shows, the watcher's reads advance it instead, so the
+   * run is read by one poll (L2-058 AC2).
+   */
   private async refresh(view: CardView): Promise<void> {
     const signal = this.controller.signal;
     const card = this.card();
+    const shown = this.loaded()?.data;
+    const following = shown && view.running?.(shown);
+    if (following && view.advance && this.watcher.active()?.id === following.id) return;
     const next = await this.pool.run(
       () => this.api.cardData(this.dashboardId(), card.id, signal),
       signal,
     );
     if (signal.aborted) return;
-    const data = this.data && view.merge ? view.merge(this.data, next) : next;
-    this.data = data;
-    this.shown.set(view.view(data, new Date(), card));
+    this.show(view, shown && view.merge ? view.merge(shown, next) : next);
+  }
+
+  /** Shows the data, and hands the run in progress it names to the watcher if not followed yet. */
+  private show(view: CardView, data: CardData): void {
+    this.answeredAt.set(Date.now());
+    this.loaded.set({ view, data });
+    const run = view.running?.(data);
+    if (run && this.watcher.active()?.id !== run.id) this.watcher.track(run);
   }
 
   /** Imports the type's view and reads the data through the pool, and shows the body. */
@@ -213,8 +255,7 @@ export class CardHost implements AfterViewInit {
         this.pool.run(() => this.api.cardData(this.dashboardId(), card.id, signal), signal),
       ]);
       if (signal.aborted) return;
-      this.data = data;
-      this.shown.set(view.view(data, new Date(), card));
+      this.show(view, data);
       if (POLLED.has(card.type))
         this.scheduler.add(card.id, cadenceOf(card.type), () => this.refresh(view));
     } catch (error) {

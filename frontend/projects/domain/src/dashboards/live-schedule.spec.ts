@@ -113,6 +113,22 @@ describe('LiveSchedule', () => {
     expect(card.read).toHaveBeenCalledTimes(1);
   });
 
+  // L2-107 AC3: a live card reads a run's end at once; a metric keeps its minute.
+  it.each([
+    ['live', 1],
+    ['metric', 0],
+  ] as const)('reads a %s card %i times at a run end', async (cadence, reads) => {
+    const card = reader();
+    schedule.add('crd_1', cadence, card.read);
+
+    schedule.runEnded();
+    expect(card.read).toHaveBeenCalledTimes(reads);
+    await card.answer();
+    // The live card's timer starts again from that answer, so it is not read twice.
+    vi.advanceTimersByTime(LIVE_POLL_MS - 1);
+    expect(card.read).toHaveBeenCalledTimes(reads);
+  });
+
   // L2-107 AC5: paused, no request; resumed, read once and updating again.
   it('makes no request while paused, and reads once on resume', async () => {
     const card = reader();

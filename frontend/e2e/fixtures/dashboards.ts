@@ -1,5 +1,6 @@
 import type { ApiHandlers } from './api-handlers';
 import { overviewStatus } from './overview';
+import { runningDetail } from './runs';
 
 /** "My dashboard", the default every staff member is given on their first visit (L2-100 AC2). */
 export const MY_DASHBOARD_ID = 'dsh_k3v9q2m7x4ab';
@@ -658,6 +659,8 @@ export function cardIdOf(url: string): string {
  */
 export function answerDashboards(api: ApiHandlers): void {
   api.on('GET', '/admin/v1/dashboards', () => ({ json: dashboardList() }));
+  // A live card naming run_2419 in progress hands it to the shell's watcher, which reads it.
+  api.on('GET', '/admin/v1/runs/run_2419', () => ({ json: runningDetail() }));
   api.on('GET', /^\/admin\/v1\/dashboards\/[^/]+$/, (request) =>
     new URL(request.url()).pathname.endsWith(`/${MY_DASHBOARD_ID}`)
       ? { json: dashboard(), headers: { etag: '"1"' } }
