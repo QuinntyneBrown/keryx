@@ -273,11 +273,16 @@ export function eventsListData(
   };
 }
 
-/** A failing source and its worst open issue (null when muted), as a failing-sources card reads it. */
+/**
+ * A failing source, its kind, its site (null for a news query) and its worst open issue (null
+ * when muted), as a failing-sources card reads it.
+ */
 export function failingSource(fields: Record<string, unknown> = {}) {
   return {
     source_id: 'src_r3d33m3dr0n',
     source_name: 'Redeemed Run Club Toronto',
+    source_kind: 'rss',
+    site_url: 'https://redeemedrun.ca/feed',
     issue: {
       id: 'iss_n0tf0und001',
       run_id: 'run_2418',
@@ -296,6 +301,7 @@ export function failingSources() {
     failingSource({
       source_id: 'src_c0v3n4ntcyc',
       source_name: 'Covenant Cycling Collective',
+      site_url: 'https://www.covenantcycling.ca/spring',
       issue: {
         id: 'iss_t1m30ut0002',
         run_id: 'run_2418',

@@ -331,12 +331,16 @@ export class DashboardsPage {
     };
   }
 
-  /** A failing-sources card's issue cards: each link, severity word, title, source and when. */
+  /**
+   * A failing-sources card's issue cards: each link to its run, each link to its source (its site,
+   * or Sources for a source with none), severity word, title, source and when.
+   */
   issueCards(title: string) {
     const cards = this.card(title).locator('.issue-card');
     return {
       cards,
-      links: this.card(title).locator('a.issue-card'),
+      links: this.card(title).locator('a.issue-card, a.issue-card__main'),
+      siteLinks: cards.locator('a.issue-card__site'),
       severityWords: cards.locator('.issue-card__body > .visually-hidden'),
       titles: cards.locator('.issue-card__title'),
       sources: cards.locator('.issue-card__source'),

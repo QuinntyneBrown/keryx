@@ -4,9 +4,22 @@ import { Icon } from '../icon/icon';
 import { Skeleton } from '../skeleton/skeleton';
 
 /**
+ * A second link an issue card carries in its foot (ADR 0027): its words ("Open redeemedrun.ca",
+ * "Find in Sources"), what a screen reader hears after them (": Toronto church fitness"), and
+ * where it leads: outside Keryx in a new tab (`external`), or in the app through `navigate`.
+ */
+export interface IssueCardSite {
+  readonly text: string;
+  readonly detail: string | null;
+  readonly href: string;
+  readonly external: boolean;
+}
+
+/**
  * One open issue (docs/design-system/components/issue-card.html): its severity as an icon and a
  * word a screen reader hears ("Error:"), its title, what it is about and when it occurred. Every
- * text is bound as text.
+ * text is bound as text. With a `site`, the card holds its run link and, after it, the site's
+ * link in its foot: two sibling links, never one inside the other (ADR 0027).
  */
 @Component({
   selector: 'kx-issue-card',
@@ -27,6 +40,8 @@ export class IssueCard {
 
   /** Where the card leads: the run the issue belongs to (L2-045 AC3); none for a plain card. */
   readonly href = input<string | null>(null);
+  /** The source's own link, in the card's foot beside the run link; none on Overview. */
+  readonly site = input<IssueCardSite | null>(null);
   /** A plain click on the card's link, for the app's router; other clicks are the browser's. */
   readonly navigate = output<string>();
 
