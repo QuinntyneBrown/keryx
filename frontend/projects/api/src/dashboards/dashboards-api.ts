@@ -1,3 +1,4 @@
+import type { OverviewStatus } from '../overview/overview-api';
 import { InjectionToken } from '@angular/core';
 
 /** A card's place in the bento: its span at 4, 2 and 1 columns (L2-104). */
@@ -22,6 +23,8 @@ export interface DashboardCard {
   title: string | null;
   settings: Readonly<Record<string, string | number>>;
   size: CardSize;
+  /** A source feed card's source's name, its made title; absent once the source no longer exists. */
+  source_name?: string;
 }
 
 /** One dashboard with its cards in their saved order, at most 24 (L2-108 AC3). */
@@ -64,7 +67,8 @@ export interface CardMetric {
 /** What every card's data carries: its card, its state and when it was read. */
 interface CardDataBase {
   card_id: string;
-  state: 'ready' | 'empty';
+  /** `source_removed` only for a source feed whose source is removed or gone (L2-102 AC6). */
+  state: 'ready' | 'empty' | 'source_removed';
   read_at: string;
 }
 
@@ -100,8 +104,96 @@ export interface LatestEventCardData extends CardDataBase {
   event: CardEvent | null;
 }
 
+/** One upcoming event of an events-list card: its start in its own zone, its place and its link. */
+export interface CardListEvent {
+  id: string;
+  title: string;
+  starts_at: string;
+  time_zone: string;
+  place: string;
+  source_url: string;
+}
+
+/** An events-list card's data: its events soonest first, and the name of its one region or `null`. */
+export interface EventsListCardData extends CardDataBase {
+  type: 'events_list';
+  events: readonly CardListEvent[];
+  region: string | null;
+}
+
+/**
+ * One article of a latest-articles card: its title (`null` when the source gave none), its
+ * organization's and region's names, its status, when it was listed and its link.
+ */
+export interface CardArticle {
+  id: string;
+  title: string | null;
+  organization: string | null;
+  region: string;
+  status: 'published' | 'needs_review' | 'hidden';
+  listed_at: string;
+  url: string;
+}
+
+/** A latest-articles card's data: its articles newest first. */
+export interface LatestArticlesCardData extends CardDataBase {
+  type: 'latest_articles';
+  articles: readonly CardArticle[];
+}
+
+/** A failing source's most severe open issue and the run it last occurred in. */
+export interface CardIssue {
+  id: string;
+  run_id: string;
+  severity: 'error' | 'warning';
+  kind: string;
+  consecutive_runs: number;
+  since: string;
+}
+
+/** A failing source and its most severe open issue, or `null` when its issue is muted. */
+export interface CardFailingSource {
+  source_id: string;
+  source_name: string;
+  issue: CardIssue | null;
+}
+
+/** A failing-sources card's data: its failing sources, worst first. */
+export interface SourceHealthCardData extends CardDataBase {
+  type: 'source_health';
+  sources: readonly CardFailingSource[];
+}
+
+/** A collection card's data: Overview's status, the state `empty` before any run. */
+export interface RunStatusCardData extends CardDataBase {
+  type: 'run_status';
+  run: OverviewStatus;
+}
+
+/** One of a source's articles, as its feed card shows it. */
+export interface CardFeedItem {
+  id: string;
+  title: string | null;
+  listed_at: string;
+  url: string;
+}
+
+/** A source feed card's data: its source (no name once it is gone) and its newest articles. */
+export interface SourceFeedCardData extends CardDataBase {
+  type: 'source_feed';
+  source: { id: string; name: string | null };
+  items: readonly CardFeedItem[];
+}
+
 /** One card's data, by its type (L2-106). */
-export type CardData = MetricCardData | LatestEventCardData;
+export type CardData =
+  | MetricCardData
+  | LatestEventCardData
+  | EventsListCardData
+  | LatestArticlesCardData
+  | SourceHealthCardData
+  | RunStatusCardData
+  | SourceFeedCardData;
 
 /**
  * Dashboards in the admin API (L2-100, L2-108). Every call takes the screen's `AbortSignal`; a

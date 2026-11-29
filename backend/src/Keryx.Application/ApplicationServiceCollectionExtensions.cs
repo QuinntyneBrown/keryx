@@ -39,6 +39,11 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<Dashboards.DashboardAccess>();
         services.AddScoped<Dashboards.Cards.ICardDataReader, Dashboards.Cards.MetricReader>();
         services.AddScoped<Dashboards.Cards.ICardDataReader, Dashboards.Cards.LatestEventReader>();
+        services.AddScoped<Dashboards.Cards.ICardDataReader, Dashboards.Cards.EventsListReader>();
+        services.AddScoped<Dashboards.Cards.ICardDataReader, Dashboards.Cards.LatestArticlesReader>();
+        services.AddScoped<Dashboards.Cards.ICardDataReader, Dashboards.Cards.SourceHealthReader>();
+        services.AddScoped<Dashboards.Cards.ICardDataReader, Dashboards.Cards.RunStatusReader>();
+        services.AddScoped<Dashboards.Cards.ICardDataReader, Dashboards.Cards.SourceFeedReader>();
         return services;
     }
 }

@@ -33,7 +33,12 @@ public sealed record CardEventDto(
 /// </summary>
 public static class LatestEvents
 {
-    public static async Task<CardEventDto?> FindAsync(IAppDbContext db, CardSettings settings, DateTimeOffset now, CancellationToken cancellationToken)
+    /// <summary>
+    /// The events a card's region, category and status settings keep: <c>published</c> the events
+    /// served (<see cref="ServedRecordFilters"/>), <c>any</c> every titled event; a region or
+    /// category other than <c>any</c> matches its slug exactly. The events-list card reads the same.
+    /// </summary>
+    public static IQueryable<EventRecord> Matching(IAppDbContext db, CardSettings settings)
     {
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(settings);
@@ -50,6 +55,12 @@ public static class LatestEvents
             events = events.Where(item => item.LinkedArticle != null && item.LinkedArticle.Category == category);
         }
 
+        return events;
+    }
+
+    public static async Task<CardEventDto?> FindAsync(IAppDbContext db, CardSettings settings, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var events = Matching(db, settings);
         events = settings["order"] == "newest_collected"
             ? events.OrderByDescending(item => item.Provenance.Min(entry => entry.FirstSeenAt)).ThenByDescending(item => item.Id)
             : events.Where(item => (item.EndsAtUtc ?? item.StartsAtUtc) >= now).OrderBy(item => item.StartsAtUtc).ThenBy(item => item.Id);

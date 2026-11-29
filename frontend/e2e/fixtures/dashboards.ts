@@ -1,4 +1,5 @@
 import type { ApiHandlers } from './api-handlers';
+import { overviewStatus } from './overview';
 
 /** "My dashboard", the default every staff member is given on their first visit (L2-100 AC2). */
 export const MY_DASHBOARD_ID = 'dsh_k3v9q2m7x4ab';
@@ -15,6 +16,8 @@ export interface FixtureCard {
   title: string | null;
   settings: Record<string, string | number>;
   size: CardSize;
+  /** A source feed card's source's name, as the dashboard read gives it. */
+  source_name?: string;
 }
 
 /** The nine cards of L2-100 AC2 in their order and sizes, as the API creates them. */
@@ -202,12 +205,331 @@ export function eventData(cardId: string, event: Record<string, unknown> | null 
   };
 }
 
+/**
+ * One event of an events-list card. The mocks' five, re-dated to the fixture's Saturday, Nov 28:
+ * tomorrow, then Mon to Fri, then next Saturday, which names its date.
+ */
+export function listEvent(fields: Record<string, unknown> = {}) {
+  return {
+    id: 'evt_h4rb0urfr0nt',
+    title: 'Harbourfront Prayer Walk: Advent at the Lake',
+    starts_at: '2026-11-29T12:00:00Z',
+    time_zone: 'America/Toronto',
+    place: 'Harbourfront Centre, Toronto',
+    source_url: 'https://harbourfrontprayerwalk.ca/advent',
+    ...fields,
+  };
+}
+
+/** The default "Upcoming events · 7 days": five events, soonest first. */
+export function weekEvents() {
+  return [
+    listEvent(),
+    listEvent({
+      id: 'evt_t3mp13f1tb00',
+      title: 'Temple Fit Women’s Bootcamp',
+      starts_at: '2026-11-30T23:30:00Z',
+      place: 'Temple Fit, Markham',
+      source_url: 'https://templefit.ca/bootcamp',
+    }),
+    listEvent({
+      id: 'evt_t0rch4thl3t',
+      title: 'Torch Athletics Youth Basketball Night',
+      starts_at: '2026-12-03T00:00:00Z',
+      place: 'Torch Athletics, Brampton',
+      source_url: 'https://torchathletics.ca/youth-night',
+    }),
+    listEvent({
+      id: 'evt_k1ngd0mstr0',
+      title: 'Kingdom Strong Saturday WOD & Devotional',
+      starts_at: '2026-12-04T15:00:00Z',
+      place: 'Kingdom Strong CrossFit, Vaughan',
+      source_url: 'https://kingdomstrong.ca/wod',
+    }),
+    listEvent({
+      id: 'evt_sh3ph3rd5k0',
+      title: 'Shepherd’s 5K Advent Run',
+      starts_at: '2026-12-05T13:30:00Z',
+      place: 'High Park, Toronto',
+      source_url: 'https://shepherds5k.ca/advent',
+    }),
+  ];
+}
+
+/** An events-list card's data: its events (none, and the state `empty`) and its one region's name. */
+export function eventsListData(
+  cardId: string,
+  events: Record<string, unknown>[] = weekEvents(),
+  region: string | null = null,
+) {
+  return {
+    card_id: cardId,
+    type: 'events_list',
+    state: events.length ? 'ready' : 'empty',
+    read_at: DASHBOARDS_NOW.toISOString(),
+    events,
+    region,
+  };
+}
+
+/** A failing source and its worst open issue (null when muted), as a failing-sources card reads it. */
+export function failingSource(fields: Record<string, unknown> = {}) {
+  return {
+    source_id: 'src_r3d33m3dr0n',
+    source_name: 'Redeemed Run Club Toronto',
+    issue: {
+      id: 'iss_n0tf0und001',
+      run_id: 'run_2418',
+      severity: 'error',
+      kind: 'source_not_found',
+      consecutive_runs: 1,
+      since: '2026-11-28T11:01:00Z',
+    },
+    ...fields,
+  };
+}
+
+/** The mock's two failing sources, worst first: the longest streak of errors leads. */
+export function failingSources() {
+  return [
+    failingSource({
+      source_id: 'src_c0v3n4ntcyc',
+      source_name: 'Covenant Cycling Collective',
+      issue: {
+        id: 'iss_t1m30ut0002',
+        run_id: 'run_2418',
+        severity: 'error',
+        kind: 'source_timeout',
+        consecutive_runs: 4,
+        since: '2026-11-27T11:00:00Z',
+      },
+    }),
+    failingSource(),
+  ];
+}
+
+/** A failing-sources card's data: its failing sources (none, and the state `empty`). */
+export function sourceHealthData(
+  cardId: string,
+  sources: Record<string, unknown>[] = failingSources(),
+) {
+  return {
+    card_id: cardId,
+    type: 'source_health',
+    state: sources.length ? 'ready' : 'empty',
+    read_at: DASHBOARDS_NOW.toISOString(),
+    sources,
+  };
+}
+
+/** A collection card's data: Overview's status, the mock's last run by default. */
+export function runStatusData(cardId: string, run: Record<string, unknown> = overviewStatus()) {
+  return {
+    card_id: cardId,
+    type: 'run_status',
+    state: run['has_runs'] ? 'ready' : 'empty',
+    read_at: DASHBOARDS_NOW.toISOString(),
+    run,
+  };
+}
+
+/** "Sunday checks" (pages/dashboards/lists.html): the list cards the default dashboard lacks. */
+export function listCards(): FixtureCard[] {
+  return [
+    {
+      id: 'crd_l4t3st4rt001',
+      type: 'latest_articles',
+      title: null,
+      settings: { category: 'any', count: 5, region: 'any', status: 'any' },
+      size: 'tall',
+    },
+    {
+      id: 'crd_gr4c3f33d002',
+      type: 'source_feed',
+      title: null,
+      settings: { count: 5, source: 'src_gr4c3b4rb3l1' },
+      size: 'tall',
+      source_name: 'Grace Barbell Club',
+    },
+    {
+      id: 'crd_r3v13w4rt003',
+      type: 'latest_articles',
+      title: null,
+      settings: { category: 'any', count: 5, region: 'any', status: 'needs_review' },
+      size: 'wide',
+    },
+    {
+      id: 'crd_c0v3n4ntf004',
+      type: 'source_feed',
+      title: null,
+      settings: { count: 5, source: 'src_c0v3n4ntcyc' },
+      size: 'wide',
+      source_name: 'Covenant Cycling Collective',
+    },
+  ];
+}
+
+/** One article of a latest-articles card, listed 44 minutes before the fixture's now. */
+export function cardArticle(fields: Record<string, unknown> = {}) {
+  return {
+    id: 'art_gr4c3b4rb3l1',
+    title: 'Grace Barbell Club opens Saturday morning lifting for beginners',
+    organization: 'Grace Barbell Club',
+    region: 'Toronto',
+    status: 'published',
+    listed_at: '2026-11-28T14:02:00Z',
+    url: 'https://gracebarbell.ca/news/saturday',
+    ...fields,
+  };
+}
+
+/** The mock's five newest articles, one of each status. */
+export function latestArticles() {
+  return [
+    cardArticle({
+      id: 'art_p4st0rs100k',
+      title: 'Toronto youth pastors challenge congregations to 100 km in March',
+      organization: null,
+      status: 'needs_review',
+      listed_at: '2026-11-28T14:34:00Z',
+      url: 'https://news.example.org/100km',
+    }),
+    cardArticle(),
+    cardArticle({
+      id: 'art_f41thfu1fu3',
+      title: 'Faithful Fuel: a dietitian on fasting and training in Advent',
+      organization: 'Faithful Fuel Nutrition',
+      region: 'Mississauga',
+      listed_at: '2026-11-28T12:46:00Z',
+      url: 'https://faithfulfuel.ca/advent',
+    }),
+    cardArticle({
+      id: 'art_c0v3n4ntr1d',
+      title: 'Covenant Cycling Collective plans a spring charity ride',
+      organization: 'Covenant Cycling Collective',
+      region: 'Oakville',
+      status: 'hidden',
+      listed_at: '2026-11-28T09:46:00Z',
+      url: 'https://covenantcycling.ca/spring',
+    }),
+    cardArticle({
+      id: 'art_t3mp13f1tb2',
+      title: 'Temple Fit adds a second women’s bootcamp in Markham',
+      organization: 'Temple Fit',
+      region: 'Markham',
+      listed_at: '2026-11-27T13:00:00Z',
+      url: 'https://templefit.ca/bootcamp',
+    }),
+  ];
+}
+
+/** A latest-articles card's data: its articles (none, and the state `empty`). */
+export function latestArticlesData(
+  cardId: string,
+  articles: Record<string, unknown>[] = latestArticles(),
+) {
+  return {
+    card_id: cardId,
+    type: 'latest_articles',
+    state: articles.length ? 'ready' : 'empty',
+    read_at: DASHBOARDS_NOW.toISOString(),
+    articles,
+  };
+}
+
+/** The mock's four Grace Barbell Club articles, newest first: 44 minutes to 8 days old. */
+export function graceFeed() {
+  return [
+    {
+      id: 'art_gr4c3b4rb3l1',
+      title: 'Grace Barbell Club opens Saturday morning lifting for beginners',
+      listed_at: '2026-11-28T14:02:00Z',
+      url: 'https://gracebarbell.ca/news/saturday',
+    },
+    {
+      id: 'art_gr4c34dv3nt',
+      title: 'Our Advent strength and scripture series starts Dec 1',
+      listed_at: '2026-11-27T14:46:00Z',
+      url: 'https://gracebarbell.ca/news/advent',
+    },
+    {
+      id: 'art_gr4c3f1v3l1',
+      title: 'Coach Sam’s five lifts for beginners over forty',
+      listed_at: '2026-11-23T14:46:00Z',
+      url: 'https://gracebarbell.ca/news/five-lifts',
+    },
+    {
+      id: 'art_gr4c3d34d11',
+      title: 'Members raised $4,200 for the food bank deadlift-a-thon',
+      listed_at: '2026-11-20T14:46:00Z',
+      url: 'https://gracebarbell.ca/news/deadlift-a-thon',
+    },
+  ];
+}
+
+/** A source feed card's data: its source and items; `removed` for a source that was removed. */
+export function sourceFeedData(
+  cardId: string,
+  source: { id: string; name: string | null } = {
+    id: 'src_gr4c3b4rb3l1',
+    name: 'Grace Barbell Club',
+  },
+  items: Record<string, unknown>[] = graceFeed(),
+  removed = false,
+) {
+  return {
+    card_id: cardId,
+    type: 'source_feed',
+    state: removed ? 'source_removed' : items.length ? 'ready' : 'empty',
+    read_at: DASHBOARDS_NOW.toISOString(),
+    source,
+    items: removed ? [] : items,
+  };
+}
+
+/** The data of "Sunday checks"' cards, by card id. */
+export function listCardData(): Record<string, unknown> {
+  return {
+    crd_l4t3st4rt001: latestArticlesData('crd_l4t3st4rt001'),
+    crd_gr4c3f33d002: sourceFeedData('crd_gr4c3f33d002'),
+    crd_r3v13w4rt003: latestArticlesData('crd_r3v13w4rt003', []),
+    crd_c0v3n4ntf004: sourceFeedData(
+      'crd_c0v3n4ntf004',
+      { id: 'src_c0v3n4ntcyc', name: 'Covenant Cycling Collective' },
+      [],
+      true,
+    ),
+  };
+}
+
+/**
+ * Answers "Sunday checks", the person's second dashboard, holding the list cards, with its cards'
+ * data from `data` and its cards from `cards` (by default the mock's).
+ */
+export function answerListCards(
+  api: ApiHandlers,
+  data: Record<string, unknown> = listCardData(),
+  cards: FixtureCard[] = listCards(),
+): void {
+  answerDashboards(api);
+  api.on('GET', `/admin/v1/dashboards/${SUNDAY_CHECKS_ID}`, () => ({
+    json: dashboard({ id: SUNDAY_CHECKS_ID, name: 'Sunday checks', is_default: false, cards }),
+  }));
+  api.on('GET', CARD_DATA, (request) => {
+    const card = cardIdOf(request.url());
+    return { json: data[card] ?? defaultCardData()[card] };
+  });
+}
+
 /** The data of the default dashboard's cards, by card id: the mocks' numbers. */
 export function defaultCardData(): Record<string, unknown> {
   return {
     crd_n3xt3v3nt001: eventData('crd_n3xt3v3nt001'),
     crd_n3wart1cl002: metricData('crd_n3wart1cl002', 'new_articles', 59, 47, '24h'),
     crd_r3v13wcnt003: metricData('crd_r3v13wcnt003', 'needs_review', 6, null, null),
+    crd_upc0m1ng7d05: eventsListData('crd_upc0m1ng7d05'),
+    crd_c0ll3ct10n04: runStatusData('crd_c0ll3ct10n04'),
+    crd_fa1l1ngsrc07: sourceHealthData('crd_fa1l1ngsrc07'),
     crd_upc0m1ng3008: metricData('crd_upc0m1ng3008', 'upcoming_events', 23, 19, '30d'),
     crd_ap1r3qu3st09: metricData('crd_ap1r3qu3st09', 'api_requests', 18_240, 19_452, '24h'),
   };

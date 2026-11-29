@@ -15,6 +15,7 @@ import {
   DASHBOARDS_API,
   type DashboardCard,
 } from '@kx/api';
+import { Router } from '@angular/router';
 import { DashCard, type DashCardBody } from '@kx/components';
 import { cardTitle, skeletonDelay } from '@kx/domain';
 import { CardDataPool } from '../../../dashboards/card-data-pool';
@@ -31,6 +32,11 @@ interface CardView {
 const VIEWS: Partial<Record<CardType, () => Promise<CardView>>> = {
   metric: () => import('../cards/metric'),
   latest_event: () => import('../cards/latest-event'),
+  events_list: () => import('../cards/events-list'),
+  latest_articles: () => import('../cards/latest-articles'),
+  source_health: () => import('../cards/source-health'),
+  run_status: () => import('../cards/run-status'),
+  source_feed: () => import('../cards/source-feed'),
 };
 
 /**
@@ -51,6 +57,7 @@ export class CardHost implements AfterViewInit {
   private readonly api = inject(DASHBOARDS_API);
   private readonly pool = inject(CardDataPool);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly router = inject(Router);
   private readonly controller = new AbortController();
   private readonly skeleton = skeletonDelay();
   private observer: IntersectionObserver | null = null;
@@ -86,6 +93,11 @@ export class CardHost implements AfterViewInit {
       }
     });
     this.observer.observe(section);
+  }
+
+  /** Opens a failing source's run in the app (L2-045 AC3). */
+  protected navigate(href: string): void {
+    void this.router.navigateByUrl(href);
   }
 
   /** Reads the card again after its error (L2-106 AC3). */

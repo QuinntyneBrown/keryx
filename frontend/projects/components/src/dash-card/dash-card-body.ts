@@ -8,7 +8,12 @@
  * - `metric`: a number, its window, and its change on the window before in words, if it has one.
  * - `event`: one event: its labels, its title (a link only when `href` is http(s)), when and
  *   where, who published it, when it was first seen, and the link to where it was found.
- * - `empty`: nothing to show, and why.
+ * - `items`: a list, in order: each title (a link only when `href` is http(s)), its leading words
+ *   in bold ("Tomorrow · 7:00 AM"), its badge in words ("Needs review"), and its meta line.
+ * - `run`: the collection's last or current run in Overview's words, and the next run.
+ * - `issues`: failing sources as issue cards: each issue's severity in words, title, source and
+ *   when, leading to its run (`href`, followed through `navigate`) or nowhere.
+ * - `empty`: nothing to show, and why, with its decorative icon (a calendar by default).
  * - `error`: its data did not load: the reference to quote, and "Try again" (`retry`).
  */
 export type DashCardBody =
@@ -34,5 +39,53 @@ export type DashCardBody =
       readonly firstSeen: string;
       readonly host: string | null;
     }
-  | { readonly kind: 'empty'; readonly title: string; readonly text: string }
+  | { readonly kind: 'items'; readonly items: readonly DashCardItem[] }
+  | { readonly kind: 'issues'; readonly issues: readonly DashCardIssue[] }
+  | ({ readonly kind: 'run' } & DashCardRun)
+  | {
+      readonly kind: 'empty';
+      readonly title: string;
+      readonly text: string;
+      /** Its decorative icon; `success` and `warning` take their tone (a removed source warns). */
+      readonly icon?: 'calendar' | 'info' | 'success' | 'warning';
+    }
   | { readonly kind: 'error'; readonly reference: string | null };
+
+/** One item of a list card. */
+export interface DashCardItem {
+  readonly id: string;
+  readonly title: string;
+  readonly href: string | null;
+  readonly lead: string | null;
+  readonly badge: {
+    readonly text: string;
+    readonly tone: 'success' | 'warning' | 'neutral';
+  } | null;
+  readonly meta: string;
+}
+
+/** One failing source of a failing-sources card, as an issue card shows it. */
+export interface DashCardIssue {
+  readonly id: string;
+  readonly severity: 'error' | 'warning';
+  readonly severityWord: string;
+  readonly title: string;
+  readonly source: string;
+  readonly meta: string;
+  readonly href: string | null;
+}
+
+/** A collection card's run, as Overview's status card words it. */
+export interface DashCardRun {
+  readonly tone: 'success' | 'warning' | 'danger' | 'info';
+  readonly eyebrow: string;
+  readonly headline: string;
+  readonly meta: string;
+  readonly reference: string | null;
+  readonly progress: {
+    readonly label: string;
+    readonly value: number;
+    readonly max: number;
+  } | null;
+  readonly next: { readonly time: string; readonly countdown: string };
+}

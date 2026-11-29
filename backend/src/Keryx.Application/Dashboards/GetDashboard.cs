@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using Keryx.Application.Abstractions;
 using Keryx.Application.Audit;
+using Keryx.Application.Dashboards.Cards;
 using Keryx.Application.Errors;
 using Keryx.Domain;
 using Keryx.Domain.Dashboards;
@@ -9,19 +11,29 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Keryx.Application.Dashboards;
 
-/// <summary>One card of a dashboard: its settings by name, a count as a number (L2-102).</summary>
-public sealed record DashboardCardDto(string Id, string Type, string? Title, IReadOnlyDictionary<string, object> Settings, string Size);
+/// <summary>
+/// One card of a dashboard: its settings by name, a count as a number (L2-102); a source feed card
+/// also names its source, its made title, which is left out once the source no longer exists.
+/// </summary>
+public sealed record DashboardCardDto(
+    string Id,
+    string Type,
+    string? Title,
+    IReadOnlyDictionary<string, object> Settings,
+    string Size,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? SourceName = null);
 
 /// <summary>One dashboard with its cards in their saved order, at most 24 (L2-108 AC3).</summary>
 public sealed record DashboardDto(string Id, string Name, bool IsDefault, int Version, IReadOnlyList<DashboardCardDto> Cards)
 {
-    internal static DashboardDto Of(Dashboard dashboard, bool isDefault) => new(
+    internal static DashboardDto Of(Dashboard dashboard, bool isDefault, IReadOnlyDictionary<string, string> sourceNames) => new(
         dashboard.PublicId,
         dashboard.Name,
         isDefault,
         dashboard.Version,
         [.. dashboard.Cards.OrderBy(card => card.Position).Take(Dashboard.MaxCards).Select(card => new DashboardCardDto(
-            card.PublicId, DashboardWords.Type(card.Type), card.Title, Settings(card.Settings), DashboardWords.Size(card.Size)))]);
+            card.PublicId, DashboardWords.Type(card.Type), card.Title, Settings(card.Settings), DashboardWords.Size(card.Size),
+            sourceNames.GetValueOrDefault(card.PublicId)))]);
 
     /// <summary>A count is written as a number; every other setting as its word.</summary>
     private static Dictionary<string, object> Settings(CardSettings settings) =>
@@ -68,11 +80,14 @@ internal sealed class DashboardAccess(IAppDbContext db, ICurrentStaff staff)
 /// <summary>One of the caller's dashboards by its id (L2-100 AC4).</summary>
 public sealed record GetDashboard(string Id) : IRequest<DashboardDto>;
 
-internal sealed class GetDashboardHandler(DashboardAccess access) : IRequestHandler<GetDashboard, DashboardDto>
+internal sealed class GetDashboardHandler(DashboardAccess access, IAppDbContext db) : IRequestHandler<GetDashboard, DashboardDto>
 {
     public async Task<DashboardDto> Handle(GetDashboard request, CancellationToken cancellationToken)
     {
         var dashboard = await access.LoadOwnedAsync(request.Id, tracked: false, cancellationToken).ConfigureAwait(false);
-        return DashboardDto.Of(dashboard, await access.IsDefaultAsync(dashboard, cancellationToken).ConfigureAwait(false));
+        var isDefault = await access.IsDefaultAsync(dashboard, cancellationToken).ConfigureAwait(false);
+        // One query names every source feed card's source, its made title (decision 22).
+        var sourceNames = await SourceFeed.NamesAsync(db, dashboard.Cards, cancellationToken).ConfigureAwait(false);
+        return DashboardDto.Of(dashboard, isDefault, sourceNames);
     }
 }

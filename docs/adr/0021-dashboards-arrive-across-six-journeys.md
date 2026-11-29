@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted, 28 November 2026 (journey 26, staff opens their dashboard).
+Accepted, 28 November 2026 (journey 26, staff opens their dashboard). Amended 28 November 2026
+(journey 27, staff sees events, articles and sources at a glance): see "Journey 27" below.
 
 ## Context
 
@@ -41,7 +42,7 @@ that a control whose behaviour comes in a later slice should arrive with it, not
   shows its title and text without "Add card". "Saving…" and "Saved" arrive with the first save.
   The not-found state's text ends "Dashboards belong to the staff member who made them."; its
   second sentence, "Yours are listed in the switcher.", returns with the switcher.
-- **Each later journey removes its part of this stand-in**: journey 27 the four types it builds,
+- **Each later journey removes its part of this stand-in**: journey 27 the five types it builds,
   journey 28 "Add card" (header and empty state), the options button and the save status,
   journey 29 "Edit layout", journey 30 the switcher, More and the not-found state's sentence about
   the switcher, journey 31 `live_feed`. When the
@@ -54,3 +55,18 @@ that a control whose behaviour comes in a later slice should arrive with it, not
 - The mock `pages/dashboards/unavailable.html` shows the screen as journey 26 ships it.
 - `card_type_unavailable` is in the admin OpenAPI document (ADR 0019) while it can be answered;
   the admin API is not a product contract, so removing it later breaks no consumer.
+
+## Journey 27
+
+- **Five more types are built.** `events_list`, `latest_articles`, `run_status`, `source_feed` and
+  `source_health` each have a reader and a view module, so each shows its data, its empty state
+  and its error. `live_feed` is now the only type that reads "Not available yet" and requests
+  nothing; the API answers `card_type_unavailable` for it alone until journey 31.
+- **"Configure card" waits for its dialog.** A `source_feed` card whose source was removed reads
+  "This card's source was removed" / "Pick another source, or remove the card." (L2-102 AC6). Its
+  "Configure card" button opens the Configure card dialog, which journey 28 builds, so until then
+  the state shows its title and text without the button, as "Add card" is absent from the empty
+  state. The other cards are unaffected.
+- **A failing source's issue opens its run.** The `source_health` card's issues are the Overview
+  issue cards (L2-045 AC3): each leads to the run it last occurred in, a navigation that exists
+  already, so it arrives now.

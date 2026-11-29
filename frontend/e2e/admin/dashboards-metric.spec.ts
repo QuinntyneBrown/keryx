@@ -35,6 +35,8 @@ test.describe('Dashboards metric cards', () => {
     await expect(screen.metricValue('Needs review')).toHaveText('6');
     await expect(screen.metricWindow('Needs review')).toHaveText('Now');
     await expect(screen.metricChange('Needs review')).toHaveCount(0);
+    // The last row sits at the fold; a card loads when it is seen (L2-106 AC6).
+    await screen.reveal('Upcoming events · 30 days');
     await expect(screen.metricValue('Upcoming events · 30 days')).toHaveText('23');
     await expect(screen.metricWindow('Upcoming events · 30 days')).toHaveText('Next 30 days');
     await expect(screen.metricChange('Upcoming events · 30 days')).toHaveText(
@@ -44,12 +46,17 @@ test.describe('Dashboards metric cards', () => {
     await expect(screen.metricChange('API requests · 24 hours')).toHaveText(
       'Down 1,212 on the previous 24 hours',
     );
-    // Each card asks by its ids alone; the server reads its saved settings (L2-106 AC1).
-    expect(requested.sort()).toEqual(
-      ['crd_n3wart1cl002', 'crd_r3v13wcnt003', 'crd_upc0m1ng3008', 'crd_ap1r3qu3st09']
-        .map((card) => `/admin/v1/dashboards/${MY_DASHBOARD_ID}/cards/${card}/data`)
-        .sort(),
+    // Each card asks by its ids alone; the server reads its saved settings (L2-106 AC1). The
+    // other built types in view ask too, each once.
+    expect(requested).toEqual(
+      expect.arrayContaining(
+        ['crd_n3wart1cl002', 'crd_r3v13wcnt003', 'crd_upc0m1ng3008', 'crd_ap1r3qu3st09'].map(
+          (card) => `/admin/v1/dashboards/${MY_DASHBOARD_ID}/cards/${card}/data`,
+        ),
+      ),
     );
+    expect(requested.every((path) => CARD_DATA.test(path))).toBe(true);
+    expect(new Set(requested).size).toBe(requested.length);
   });
 
   test('reads no change in words when the number is the same', async ({ page, api }) => {

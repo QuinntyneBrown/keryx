@@ -1705,3 +1705,61 @@ Lessons:
 
 **How earlier lessons worked.**
 - The scheduled-run spec's `toPass({ intervals: [0] })` step loop carried over unchanged.
+
+## Journey 27: Staff sees events, articles and sources at a glance
+
+Five slices on `journey/27-dashboard-cards`, cut from `fix/calendar-fetch-hang` (PR #23). Phase 1
+aligned the requirement (decision 22), the design, ADR 0021 and a new `lists` mock. The slices
+were the upcoming events, latest articles, failing sources, collection and source feed cards,
+each built backend reader, then domain words, then the card body and its view. Live collection
+is now the only type without data. `main` stayed at 232.35 kB, and the initial total at
+253.65 kB, through every slice, with no new inputs in `main`.
+
+What slowed it:
+- The metric spec failed once slice 1 gave "Upcoming events · 30 days" its data. That card sits
+  at the fold of the 720 px viewport and loads only when seen, so it never asked for its data.
+  The same card was the baseline's one flake. Specs now scroll a card into view before reading
+  it.
+- Chromium again read Vancouver as PDT in late November, and the events-list case moved to
+  Europe/London. Journey 26 recorded the same lesson for Node.
+- A mutant that dropped the failing sources card's `RemovedAt == null` survived. The query filter
+  on `Sources` already hides removed sources, so the condition was dead and has been dropped.
+  The source feed, which must see a removed source to keep its name, reads past the filter with
+  `IgnoreQueryFilters`, and a mutant there fails.
+- Grouping occurrences per issue to find each issue's last run was the first draft. It was
+  replaced with the correlated subquery `ListOpenIssues` already uses, a shape known to
+  translate on PostgreSQL, which InMemory cannot show.
+- A test card setting `src_g0n3…` was refused by the catalogue: public ids use `a-z2-7`, so a
+  "missing" id must still be well formed.
+- The dashboards mocks' issue cards had drifted from the shared `IssueCard`. They joined source
+  and time in one span and used a title no issue kind has ("Timed out after 30s"). They were
+  aligned with the component, and the muted state was added to the `lists` mock.
+- A page-object locator `.text-h3 + .dash-card__meta` matched both the run's meta and the next
+  run's countdown. Anchor a locator on the part's own block element (`__eyebrow ~ __meta`).
+
+Lessons:
+- **Reveal a card before reading it.** A card that loads on view is untested until a spec
+  scrolls to it, and a card at the fold is a flake waiting to happen.
+- **A surviving mutant may mean dead code, not a weak test.** Find where else the rule lives (a
+  query filter, a constraint) before adding a test, and drop the copy.
+- **Reuse a query shape the real provider is known to run.** InMemory translates anything, so a
+  new LINQ shape is unproven against PostgreSQL.
+- **Make test data valid by construction.** An id that is meant to be missing still matches the
+  public-id alphabet.
+- **Render a mock's sample copy through the component's own words.** A title the app cannot
+  produce is a misaligned mock, even when it looks plausible.
+
+**How earlier lessons worked.**
+- "Break a rule in a way that still compiles" held. Each frontend red commented out one `VIEWS`
+  entry, so the card read "Not available yet". Each backend red was the 501 before its reader
+  was registered, and each mutant was a one-line change restored from a copy.
+- "Diff the initial total after a first use of an Angular API" covered `Router` in `CardHost`,
+  `Progress`, `Spinner`, `Stack` and `IssueCard` in `DashCard`. All of them were already in
+  `main`, or are lazy with the dashboards route.
+- "Keep the design system's block names" gave the collection card its own `__run-icon` and
+  `__eyebrow` parts instead of borrowing `status-card`'s classes.
+
+Deferred: the collection card's countdown is worked out when the card is read and does not
+tick, unlike the sidebar's. Overview's own status card does not yet use the shared
+`collectionRun` helper. "Configure card" on a removed source arrives with its dialog in journey
+28 (ADR 0021).

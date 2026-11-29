@@ -106,6 +106,55 @@ export class DashboardsPage {
     };
   }
 
+  /**
+   * A list card's parts (upcoming events, latest articles, a source's feed): its items in order,
+   * each title (a link when its source is http(s)), each meta line, and each status badge.
+   */
+  listCard(title: string) {
+    const card = this.card(title);
+    const items = card.locator('.dash-card__items > .dash-card__item');
+    return {
+      list: card.locator('.dash-card__items'),
+      items,
+      titles: items.locator('.dash-card__item-title'),
+      links: items.locator('a.dash-card__item-title'),
+      metas: items.locator('.dash-card__item-meta'),
+      badges: items.locator('.dash-card__item-meta .badge'),
+    };
+  }
+
+  /** A failing-sources card's issue cards: each link, severity word, title, source and when. */
+  issueCards(title: string) {
+    const cards = this.card(title).locator('.issue-card');
+    return {
+      cards,
+      links: this.card(title).locator('a.issue-card'),
+      severityWords: cards.locator('.issue-card__body > .visually-hidden'),
+      titles: cards.locator('.issue-card__title'),
+      sources: cards.locator('.issue-card__source'),
+      metas: cards.locator('.issue-card__meta'),
+    };
+  }
+
+  /** A collection card's run: its tone, eyebrow, headline, meta, next run and progress. */
+  runCard(title: string) {
+    const run = this.card(title).locator('.dash-card__run');
+    return {
+      icon: run.locator('.dash-card__run-icon'),
+      eyebrow: run.locator('.dash-card__eyebrow'),
+      headline: run.locator('.dash-card__eyebrow + .text-h3'),
+      meta: run.locator('.dash-card__eyebrow ~ .dash-card__meta'),
+      reference: run.locator('.mono'),
+      next: run.locator('.dash-card__run-next'),
+      progress: this.card(title).getByRole('progressbar'),
+    };
+  }
+
+  /** Scrolls a card into view, as a person scrolls to it; a card loads when it is seen. */
+  async reveal(title: string): Promise<void> {
+    await this.card(title).scrollIntoViewIfNeeded();
+  }
+
   /** A card's skeleton, its own "Try again", and the section that is busy while it loads. */
   cardSkeleton(title: string): Locator {
     return this.card(title).locator('.dash-card__skeleton');

@@ -18,8 +18,22 @@ describe('cardTitle', () => {
     ['run_status', {}, 'Collection'],
     ['live_feed', { show: 'all' }, 'Live collection'],
     ['source_health', { count: 5 }, 'Failing sources'],
+    ['latest_articles', { count: 5, status: 'any' }, 'Latest articles'],
+    ['latest_articles', { status: 'needs_review' }, 'Latest articles · Needs review'],
+    ['latest_articles', { status: 'published' }, 'Latest articles · Published'],
+    ['latest_articles', { status: 'hidden' }, 'Latest articles · Hidden'],
   ] as const)('%s %j reads %s', (type, settings, title) => {
     expect(cardTitle({ type, title: null, settings })).toBe(title);
+  });
+
+  // A source feed is made its source's name, which the dashboard read gives (decision 22).
+  it.each([
+    [{ source_name: 'Grace Barbell Club' }, 'Grace Barbell Club'],
+    [{}, 'Source feed'],
+  ] as const)('a source feed %j reads %s', (named, title) => {
+    expect(
+      cardTitle({ type: 'source_feed', title: null, settings: { source: 'src_1' }, ...named }),
+    ).toBe(title);
   });
 
   it('reads the title staff gave a card in place of its made title', () => {

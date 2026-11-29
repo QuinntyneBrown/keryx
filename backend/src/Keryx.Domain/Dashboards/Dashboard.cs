@@ -55,6 +55,23 @@ public sealed class Dashboard
         };
     }
 
+    /// <summary>
+    /// Places a card at the end of the dashboard's order (L2-103 AC2), its settings already
+    /// validated by <see cref="CardCatalogue.Validate"/>. A full dashboard takes no more.
+    /// </summary>
+    public DashboardCard Add(CardType type, CardSettings settings, CardSize size)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        if (cards.Count >= MaxCards)
+        {
+            throw new InvalidOperationException($"A dashboard holds up to {MaxCards} cards.");
+        }
+
+        var card = DashboardCard.Create(type, settings, size, cards.Count);
+        cards.Add(card);
+        return card;
+    }
+
     /// <summary>A dashboard holding the default layout's nine cards (L2-100 AC2).</summary>
     public static Dashboard CreateDefault(string ownerSubjectId, DateTimeOffset now)
     {
