@@ -4,6 +4,8 @@
 
 Accepted, 28 November 2026 (journey 26, staff opens their dashboard). Amended 28 November 2026
 (journey 27, staff sees events, articles and sources at a glance): see "Journey 27" below.
+Amended 28 November 2026 (journey 28, staff adds, configures and removes cards): see "Journey 28"
+below.
 
 ## Context
 
@@ -70,3 +72,16 @@ that a control whose behaviour comes in a later slice should arrive with it, not
 - **A failing source's issue opens its run.** The `source_health` card's issues are the Overview
   issue cards (L2-045 AC3): each leads to the run it last occurred in, a navigation that exists
   already, so it arrives now.
+
+## Journey 28
+
+- **"Add card", the card menu and the save status arrive.** The header shows "Add card" while a
+  dashboard is shown (not while it loads, fails or is not found), and so does the empty state.
+  Each card's options button, "Options for <title>", opens a menu of "Configure…" and "Remove";
+  the five sizes, and "Move earlier" and "Move later" in edit mode, join it in journey 29 with
+  "Edit layout". Beside the "Default" badge, a status reads "Saved", or "Saving…" while a change
+  is on its way (L2-105 AC1).
+- **A removed source's "Configure card" arrives.** The `source_feed` card whose source was
+  removed shows "Configure card", which opens the Configure card dialog on that card.
+- **Still absent**: "Edit layout" (journey 29), and the switcher, "More" and the not-found
+  state's sentence about the switcher (journey 30).
