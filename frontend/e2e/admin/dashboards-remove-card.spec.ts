@@ -47,45 +47,44 @@ test.describe('Remove a card', () => {
   });
 
   // L2-103 AC5, L2-105 AC1: off at once, focus on the next card, "Card removed" with Undo.
-  test(
-    'takes the card off at once, focuses the next card and offers Undo',
-    { tag: '@critical' },
-    async ({ page, api }) => {
-      answerScreen(api);
-      const sent: Request[] = [];
-      let release = (): void => undefined;
-      const answered = new Promise<void>((resolve) => (release = resolve));
-      api.on('DELETE', `${CARDS}/${EVENTS}`, async (request) => {
-        sent.push(request);
-        await answered;
-        return { json: without(), headers: { etag: '"2"' } };
-      });
-      const screen = new DashboardsPage(page);
-      await screen.open(`/dashboards/${MY_DASHBOARD_ID}`);
-      await screen.reveal(TITLE);
-      await screen.cardOptions(TITLE).click();
-      await expect(screen.menuItems()).toHaveText(['Configure…', 'Remove']);
+  test('takes the card off at once, focuses the next card and offers Undo', async ({
+    page,
+    api,
+  }) => {
+    answerScreen(api);
+    const sent: Request[] = [];
+    let release = (): void => undefined;
+    const answered = new Promise<void>((resolve) => (release = resolve));
+    api.on('DELETE', `${CARDS}/${EVENTS}`, async (request) => {
+      sent.push(request);
+      await answered;
+      return { json: without(), headers: { etag: '"2"' } };
+    });
+    const screen = new DashboardsPage(page);
+    await screen.open(`/dashboards/${MY_DASHBOARD_ID}`);
+    await screen.reveal(TITLE);
+    await screen.cardOptions(TITLE).click();
+    await expect(screen.menuItems()).toHaveText(['Configure…', 'Remove']);
 
-      await screen.menuItem('Remove').click();
+    await screen.menuItem('Remove').click();
 
-      await expect(screen.card(TITLE)).toHaveCount(0);
-      await expect(screen.cards).toHaveCount(8);
-      expect(await screen.focusedIsCardHeading()).toBe(true);
-      expect(await screen.focusedText()).toBe('Live collection');
-      await expect(screen.toastTitle).toHaveText('Card removed');
-      await expect(screen.toastText).toHaveText(`${TITLE} was removed from My dashboard.`);
-      await expect(screen.toastAction).toHaveText('Undo');
-      await expect(screen.saveStatus).toHaveText('Saving…');
-      expect(sent).toHaveLength(1);
-      expect(sent[0].headers()['if-match']).toBe('"1"');
-      expect(sent[0].headers()['x-xsrf-token']).toBe('tok_1');
+    await expect(screen.card(TITLE)).toHaveCount(0);
+    await expect(screen.cards).toHaveCount(8);
+    expect(await screen.focusedIsCardHeading()).toBe(true);
+    expect(await screen.focusedText()).toBe('Live collection');
+    await expect(screen.toastTitle).toHaveText('Card removed');
+    await expect(screen.toastText).toHaveText(`${TITLE} was removed from My dashboard.`);
+    await expect(screen.toastAction).toHaveText('Undo');
+    await expect(screen.saveStatus).toHaveText('Saving…');
+    expect(sent).toHaveLength(1);
+    expect(sent[0].headers()['if-match']).toBe('"1"');
+    expect(sent[0].headers()['x-xsrf-token']).toBe('tok_1');
 
-      release();
+    release();
 
-      await expect(screen.saveStatus).toHaveText('Saved');
-      await expect(screen.cards).toHaveCount(8);
-    },
-  );
+    await expect(screen.saveStatus).toHaveText('Saved');
+    await expect(screen.cards).toHaveCount(8);
+  });
 
   // L2-103 AC5, L2-105 AC4: Undo returns the card at its place, sent after the removal's answer.
   test('returns the card at its place with its settings and size on Undo', async ({

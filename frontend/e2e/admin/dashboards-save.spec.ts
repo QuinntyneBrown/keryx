@@ -88,37 +88,36 @@ test.describe('Saving a dashboard', () => {
   });
 
   // L2-105 AC2: a change from a stale version is applied nowhere, and the screen says so.
-  test(
-    'says the dashboard changed in another tab, and reloads it as it is now',
-    { tag: '@critical' },
-    async ({ page, api }) => {
-      answerScreen(api);
-      api.on('POST', CARDS, () => ({
-        status: 412,
-        json: { status: 412, code: 'dashboard_conflict', trace_id: 'req_4' },
-      }));
-      const screen = new DashboardsPage(page);
-      const dialog = new CardDialog(page);
-      await screen.open(`/dashboards/${MY_DASHBOARD_ID}`);
+  test('says the dashboard changed in another tab, and reloads it as it is now', async ({
+    page,
+    api,
+  }) => {
+    answerScreen(api);
+    api.on('POST', CARDS, () => ({
+      status: 412,
+      json: { status: 412, code: 'dashboard_conflict', trace_id: 'req_4' },
+    }));
+    const screen = new DashboardsPage(page);
+    const dialog = new CardDialog(page);
+    await screen.open(`/dashboards/${MY_DASHBOARD_ID}`);
 
-      await addCollection(screen, dialog);
+    await addCollection(screen, dialog);
 
-      await expect(dialog.root).toHaveCount(0);
-      await expect(screen.conflict).toHaveAttribute('role', 'alert');
-      await expect(screen.conflictTitle).toHaveText('This dashboard changed in another tab');
-      await expect(screen.conflict).toContainText(
-        'Your last change wasn’t saved, so nothing was overwritten. Reload to see the dashboard as it is now.',
-      );
-      await expect(screen.conflictReload).toHaveText('Reload dashboard');
-      await expect(screen.cards).toHaveCount(9);
-      await expect(screen.saveStatus).toHaveText('Saved');
+    await expect(dialog.root).toHaveCount(0);
+    await expect(screen.conflict).toHaveAttribute('role', 'alert');
+    await expect(screen.conflictTitle).toHaveText('This dashboard changed in another tab');
+    await expect(screen.conflict).toContainText(
+      'Your last change wasn’t saved, so nothing was overwritten. Reload to see the dashboard as it is now.',
+    );
+    await expect(screen.conflictReload).toHaveText('Reload dashboard');
+    await expect(screen.cards).toHaveCount(9);
+    await expect(screen.saveStatus).toHaveText('Saved');
 
-      api.on('GET', `/admin/v1/dashboards/${MY_DASHBOARD_ID}`, () => ({ json: ELSEWHERE }));
-      await screen.conflictReload.click();
+    api.on('GET', `/admin/v1/dashboards/${MY_DASHBOARD_ID}`, () => ({ json: ELSEWHERE }));
+    await screen.conflictReload.click();
 
-      await expect(screen.conflict).toHaveCount(0);
-      await expect(screen.cardTitles.last()).toHaveText('Other tab');
-      await expect(screen.cards).toHaveCount(10);
-    },
-  );
+    await expect(screen.conflict).toHaveCount(0);
+    await expect(screen.cardTitles.last()).toHaveText('Other tab');
+    await expect(screen.cards).toHaveCount(10);
+  });
 });

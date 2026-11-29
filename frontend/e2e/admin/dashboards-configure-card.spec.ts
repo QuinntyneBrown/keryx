@@ -99,72 +99,71 @@ test.describe('Configure a card', () => {
   });
 
   // L2-103 AC4, L2-105 AC2: saved with the version; only this card's data is read again.
-  test(
-    'shows the card for its new settings and reads only its data again',
-    { tag: '@critical' },
-    async ({ page, api }) => {
-      const reads: string[] = [];
-      answerScreen(api, reads);
-      const sent: Request[] = [];
-      let release = (): void => undefined;
-      const answered = new Promise<void>((resolve) => (release = resolve));
-      api.on('PATCH', EVENTS_CARD, async (request) => {
-        sent.push(request);
-        await answered;
-        return {
-          json: configured({
-            settings: {
-              category: 'any',
-              count: 5,
-              range: '30d',
-              region: 'toronto',
-              status: 'published',
-            },
-          }),
-          headers: { etag: '"2"' },
-        };
-      });
-      api.on('GET', `/admin/v1/dashboards/${MY_DASHBOARD_ID}/cards/${EVENTS}/data`, () => {
-        reads.push(EVENTS);
-        return { json: eventsListData(EVENTS, [], 'Toronto') };
-      });
-      const screen = new DashboardsPage(page);
-      const dialog = new CardDialog(page);
+  test('shows the card for its new settings and reads only its data again', async ({
+    page,
+    api,
+  }) => {
+    const reads: string[] = [];
+    answerScreen(api, reads);
+    const sent: Request[] = [];
+    let release = (): void => undefined;
+    const answered = new Promise<void>((resolve) => (release = resolve));
+    api.on('PATCH', EVENTS_CARD, async (request) => {
+      sent.push(request);
+      await answered;
+      return {
+        json: configured({
+          settings: {
+            category: 'any',
+            count: 5,
+            range: '30d',
+            region: 'toronto',
+            status: 'published',
+          },
+        }),
+        headers: { etag: '"2"' },
+      };
+    });
+    api.on('GET', `/admin/v1/dashboards/${MY_DASHBOARD_ID}/cards/${EVENTS}/data`, () => {
+      reads.push(EVENTS);
+      return { json: eventsListData(EVENTS, [], 'Toronto') };
+    });
+    const screen = new DashboardsPage(page);
+    const dialog = new CardDialog(page);
 
-      await openConfigure(screen);
-      await expect(screen.cardState('Upcoming events · 7 days')).toBeVisible();
-      await dialog.setting('Range').selectOption({ label: '30 days' });
-      await dialog.setting('Region').selectOption({ label: 'Toronto' });
-      await dialog.submit.click();
+    await openConfigure(screen);
+    await expect(screen.cardState('Upcoming events · 7 days')).toBeVisible();
+    await dialog.setting('Range').selectOption({ label: '30 days' });
+    await dialog.setting('Region').selectOption({ label: 'Toronto' });
+    await dialog.submit.click();
 
-      await expect(dialog.submit).toHaveText('Saving card…');
-      await expect(dialog.cancel).toBeDisabled();
-      expect(sent).toHaveLength(1);
-      expect(sent[0].headers()['if-match']).toBe('"1"');
-      expect(sent[0].postDataJSON()).toEqual({
-        title: null,
-        settings: {
-          range: '30d',
-          count: 5,
-          region: 'toronto',
-          category: 'any',
-          status: 'published',
-        },
-        size: 'tall',
-      });
-      const before = reads.length;
+    await expect(dialog.submit).toHaveText('Saving card…');
+    await expect(dialog.cancel).toBeDisabled();
+    expect(sent).toHaveLength(1);
+    expect(sent[0].headers()['if-match']).toBe('"1"');
+    expect(sent[0].postDataJSON()).toEqual({
+      title: null,
+      settings: {
+        range: '30d',
+        count: 5,
+        region: 'toronto',
+        category: 'any',
+        status: 'published',
+      },
+      size: 'tall',
+    });
+    const before = reads.length;
 
-      release();
+    release();
 
-      await expect(dialog.root).toHaveCount(0);
-      await expect(screen.cardState('Upcoming events · 30 days')).toHaveText(
-        'No upcoming events in Toronto in the next 30 days',
-      );
-      expect(reads.slice(before)).toEqual([EVENTS]);
-      expect(await screen.focusedText()).toBe('Upcoming events · 30 days');
-      await expect(screen.saveStatus).toHaveText('Saved');
-    },
-  );
+    await expect(dialog.root).toHaveCount(0);
+    await expect(screen.cardState('Upcoming events · 30 days')).toHaveText(
+      'No upcoming events in Toronto in the next 30 days',
+    );
+    expect(reads.slice(before)).toEqual([EVENTS]);
+    expect(await screen.focusedText()).toBe('Upcoming events · 30 days');
+    await expect(screen.saveStatus).toHaveText('Saved');
+  });
 
   // L2-103 AC4: a new title alone reads nothing again.
   test('reads nothing again when only the title changes', async ({ page, api }) => {
