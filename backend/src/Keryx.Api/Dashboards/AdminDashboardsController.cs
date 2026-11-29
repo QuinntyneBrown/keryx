@@ -84,6 +84,17 @@ public sealed class AdminDashboardsController(ISender sender) : ControllerBase
         sender.Send(new SetDefaultDashboard(id), cancellationToken);
 
     /// <summary>
+    /// Deletes the dashboard with its cards and answers the caller's default, to open in its place
+    /// (L2-101 AC7, AC8).
+    /// </summary>
+    [HttpDelete("{id}")]
+    [ProducesResponseType<DeletedDashboardDto>(StatusCodes.Status200OK)]
+    [ProducesErrorCode(StatusCodes.Status404NotFound, "dashboard_not_found")]
+    [ProducesErrorCode(StatusCodes.Status409Conflict, "last_dashboard")]
+    public Task<DeletedDashboardDto> Delete(string id, CancellationToken cancellationToken) =>
+        sender.Send(new DeleteDashboard(id), cancellationToken);
+
+    /// <summary>
     /// Saves the order and sizes of the dashboard's cards: every card's id and size, in order, made
     /// from the version in <c>If-Match</c> (L2-104 AC4, L2-105 AC4).
     /// </summary>

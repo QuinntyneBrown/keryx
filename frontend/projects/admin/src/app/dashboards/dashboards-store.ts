@@ -147,6 +147,26 @@ export class DashboardsStore {
     );
   }
 
+  /**
+   * Deletes the dashboard and resolves to the default's id once it is gone: the list loses it and
+   * marks the default (L2-101 AC7, AC8); a refusal rejects with its `ApiProblem`.
+   */
+  async remove(id: string): Promise<string> {
+    const defaultId = await this.api.remove(id, this.controller.signal);
+    this.list.update(
+      (list) =>
+        list && {
+          ...list,
+          default_id: defaultId,
+          items: list.items
+            .filter((item) => item.id !== id)
+            .map((item) => ({ ...item, is_default: item.id === defaultId })),
+          total: list.total - 1,
+        },
+    );
+    return defaultId;
+  }
+
   /** A change was saved: the screen shows the dashboard as the API answered it (L2-105). */
   saved(dashboard: Dashboard): void {
     if (this.dashboard()?.id === dashboard.id) this.dashboard.set(dashboard);

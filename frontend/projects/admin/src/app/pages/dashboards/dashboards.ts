@@ -137,7 +137,20 @@ export default class Dashboards {
     ...(this.isDefault()
       ? []
       : [{ id: 'default', label: 'Set as default', icon: 'star' as const }]),
+    {
+      id: 'delete',
+      label: 'Delete dashboard',
+      icon: 'trash',
+      danger: true,
+      divider: true,
+      ...(this.onlyDashboard()
+        ? { disabled: true, reason: 'Your only dashboard can’t be deleted' }
+        : {}),
+    },
   ]);
+
+  /** The owner keeps one dashboard: it cannot be deleted (L2-101 AC8). */
+  private readonly onlyDashboard = computed(() => (this.store.list()?.total ?? 1) <= 1);
 
   /** A dashboard is shown: its header offers "Add card". */
   protected readonly shown = computed(
@@ -234,6 +247,37 @@ export default class Dashboards {
     if (id === NEW_DASHBOARD) void this.newDashboard();
     else if (id === 'rename') void this.rename();
     else if (id === 'default') void this.setDefault();
+    else if (id === 'delete') void this.deleteDashboard();
+  }
+
+  /**
+   * "Delete dashboard": once it is deleted, the default opens in place of its address, so Back
+   * does not lead to it, and "Dashboard deleted" says so (L2-101 AC7, AC8, L2-100 AC7).
+   */
+  private async deleteDashboard(): Promise<void> {
+    const dashboard = this.store.dashboard();
+    const list = this.store.list();
+    if (!dashboard || !list) return;
+    const next = dashboard.is_default
+      ? (list.items.find((item) => item.id !== dashboard.id)?.name ?? null)
+      : null;
+    const { openDeleteDashboard } = await import('../../dashboards/dashboard-dialogs');
+    const defaultId = await openDeleteDashboard(this.injector, {
+      id: dashboard.id,
+      name: dashboard.name,
+      cards: dashboard.cards.length,
+      nextDefault: next,
+    });
+    if (!defaultId) return;
+    const opened = this.store.list()?.items.find((item) => item.id === defaultId)?.name;
+    await this.router.navigate(['/dashboards', defaultId], { replaceUrl: true });
+    this.notifier.notify({
+      tone: 'success',
+      title: 'Dashboard deleted',
+      text: opened
+        ? `${dashboard.name} was deleted. ${opened} is open.`
+        : `${dashboard.name} was deleted.`,
+    });
   }
 
   /**

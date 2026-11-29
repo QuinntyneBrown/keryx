@@ -66,7 +66,7 @@ test.describe('Rename dashboard', () => {
     await screen.more.click();
 
     await expect(screen.moreMenu).toHaveAttribute('aria-label', 'More actions for My dashboard');
-    await expect(screen.moreItems).toHaveText(['New dashboard', 'Rename']);
+    await expect(screen.moreItems).toHaveText(['New dashboard', 'Rename', 'Delete dashboard']);
   });
 
   // L2-101 AC5, L2-105 AC1, AC2: saved with its version, then shown and said.

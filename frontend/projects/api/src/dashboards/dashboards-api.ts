@@ -261,6 +261,11 @@ export interface DashboardsApi {
    * answered unchanged. It refuses `dashboard_not_found`.
    */
   setDefault(id: string, signal: AbortSignal): Promise<Dashboard>;
+  /**
+   * Deletes a dashboard with its cards and resolves to the person's default's id, to open in its
+   * place (L2-101 AC7, AC8). It refuses `last_dashboard` and `dashboard_not_found`.
+   */
+  remove(id: string, signal: AbortSignal): Promise<string>;
   /** One card's data, read from its saved settings; the request carries none (L2-106 AC1). */
   cardData(id: string, cardId: string, signal: AbortSignal): Promise<CardData>;
   /**

@@ -47,7 +47,12 @@ test.describe('Set as default', () => {
     await expect(screen.defaultBadge).toHaveCount(0);
 
     await screen.more.click();
-    await expect(screen.moreItems).toHaveText(['New dashboard', 'Rename', 'Set as default']);
+    await expect(screen.moreItems).toHaveText([
+      'New dashboard',
+      'Rename',
+      'Set as default',
+      'Delete dashboard',
+    ]);
     await screen.moreItem('Set as default').click();
 
     await expect(screen.defaultBadge).toHaveText('Default');
@@ -63,7 +68,7 @@ test.describe('Set as default', () => {
     ]);
     await screen.press('Escape');
     await screen.more.click();
-    await expect(screen.moreItems).toHaveText(['New dashboard', 'Rename']);
+    await expect(screen.moreItems).toHaveText(['New dashboard', 'Rename', 'Delete dashboard']);
   });
 
   // L2-105 AC3: a refusal changes no mark and offers Try again.

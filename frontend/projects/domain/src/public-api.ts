@@ -225,3 +225,4 @@ export {
   dashboardCountLabel,
   dashboardNameValidation,
 } from './dashboards/dashboard-name';
+export { deleteDashboardText } from './dashboards/delete-dashboard-text';

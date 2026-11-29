@@ -130,8 +130,10 @@ The slice runs from the routed Dashboards page through the admin API to the rela
 - **`DeleteDashboardDialog`** (`pages/dashboards/delete-dashboard-dialog/`) — `dialog__panel--sm`
   titled "Delete <name>?", lead "This can’t be undone.", body "Its 9 cards are deleted with it.
   Your other dashboards stay as they are, and <next default> becomes your default." (the last
-  clause only when the default is deleted), "Cancel" with initial focus and "Delete dashboard"
-  (`btn--danger-solid`) (AC7). On failure: "The dashboard wasn’t deleted" / "Keryx couldn’t
+  clause only when the default is deleted; one card reads "Its 1 card is deleted with it." and
+  none "It has no cards.", from `deleteDashboardText` in `domain`), "Cancel" with initial focus
+  and "Delete dashboard" (`btn--danger-solid`) (AC7). "Delete dashboard" first waits for the
+  saves on their way, as leaving does (ADR 0025), then sends the delete, "Deleting…". On failure: "The dashboard wasn’t deleted" / "Keryx couldn’t
   delete it just now. Nothing changed; try again." On success the page opens the default in
   place of the deleted dashboard's address (`replaceUrl`, so Back does not lead to a dashboard
   that is gone) and a notification reads "Dashboard deleted" / "<name> was deleted. <default> is

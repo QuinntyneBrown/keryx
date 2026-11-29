@@ -48,6 +48,16 @@ export class HttpDashboardsApi implements DashboardsApi {
     });
   }
 
+  async remove(id: string, signal: AbortSignal): Promise<string> {
+    const token = await antiforgeryToken(signal);
+    const answer = await readJson<{ default_id: string }>(
+      `/admin/v1/dashboards/${encodeURIComponent(id)}`,
+      signal,
+      { method: 'DELETE', headers: { 'X-XSRF-TOKEN': token } },
+    );
+    return answer.default_id;
+  }
+
   cardData(id: string, cardId: string, signal: AbortSignal): Promise<CardData> {
     return readJson<CardData>(
       `/admin/v1/dashboards/${encodeURIComponent(id)}/cards/${encodeURIComponent(cardId)}/data`,

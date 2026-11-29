@@ -45,8 +45,8 @@
           <kx-badge tone="brand">{{ item.badge }}</kx-badge>
         }
         @if (item.reason) {
-          <span class="text-subtle" aria-hidden="true" [id]="'menu-reason-' + item.id"
-            >· {{ item.reason }}</span
+          <span class="text-subtle" aria-hidden="true"
+            >· <span [id]="'menu-reason-' + item.id">{{ item.reason }}</span></span
           >
         }
       </button>

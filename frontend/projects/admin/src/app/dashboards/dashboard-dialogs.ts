@@ -1,5 +1,6 @@
 import { Injector } from '@angular/core';
 import type { Dashboard } from '@kx/api';
+import type { DeleteDashboardData } from '../pages/dashboards/delete-dashboard-dialog/delete-dashboard-dialog';
 import type { RenameDashboardData } from '../pages/dashboards/rename-dashboard-dialog/rename-dashboard-dialog';
 
 /**
@@ -31,6 +32,37 @@ export async function openRenameDashboard(injector: Injector, name: string): Pro
     ref.closed.subscribe((saved) => {
       if (opener instanceof HTMLElement) opener.focus();
       resolve(saved === true);
+    }),
+  );
+}
+
+/**
+ * Opens "Delete <name>?" (L2-101 AC7), Cancel focused. Resolves to the default's id once the
+ * dashboard is deleted; otherwise to undefined, and focus returns to what opened it.
+ */
+export async function openDeleteDashboard(
+  injector: Injector,
+  data: DeleteDashboardData,
+): Promise<string | undefined> {
+  const opener = document.activeElement;
+  const [{ Dialog }, dialog] = await Promise.all([
+    import('@angular/cdk/dialog'),
+    import('../pages/dashboards/delete-dashboard-dialog/delete-dashboard-dialog'),
+  ]);
+  const ref = injector.get(Dialog).open<string>(dialog.DeleteDashboardDialog, {
+    injector,
+    data,
+    ariaModal: true,
+    ariaLabelledBy: dialog.DELETE_DASHBOARD_TITLE_ID,
+    ariaDescribedBy: dialog.DELETE_DASHBOARD_DESCRIPTION_ID,
+    autoFocus: dialog.DELETE_DASHBOARD_AUTO_FOCUS,
+    restoreFocus: false,
+    backdropClass: 'kx-backdrop',
+  });
+  return new Promise((resolve) =>
+    ref.closed.subscribe((defaultId) => {
+      if (!defaultId && opener instanceof HTMLElement) opener.focus();
+      resolve(defaultId);
     }),
   );
 }

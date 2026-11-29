@@ -43,6 +43,8 @@ notice over another dashboard.
   timeout of its own on a request (`readJson`); a save that never answers is ended by the
   browser's network timeout, fails as any request that never reached the API does, and the guard
   then lets the navigation go.
+- **Deleting waits too.** "Delete dashboard" in its dialog waits for the same queue before it
+  sends the delete, so a save on its way is never sent to a dashboard that is gone.
 - **Edit mode ends when another dashboard opens**, so the drag of one dashboard is never
   attached to another's grid (ADR 0024).
 
