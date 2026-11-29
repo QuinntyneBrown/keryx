@@ -91,8 +91,8 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   for one type: "Title" (`Field` and `Input`, hint "Optional. Left blank, the card is called
   “<made title>”.", following the settings as they change); each setting as a `Select`, as the
   mocks draw every one, in the catalogue's order with its default first; region options from
-  `SOURCES_API.regions()` after "Any region", category options from `ARTICLE_CATEGORIES` by
-  their names after "Any category", source options from `SOURCES_API.list` (the first 100 the
+  `DASHBOARDS_API.regions()` after "Any region", category options from `ARTICLE_CATEGORIES` by
+  their names after "Any category", source options from `DASHBOARDS_API.sources()` (the first 100 the
   catalogue lists, the most one page holds; a larger catalogue needs a searchable picker, which
   no mock shows, and waits for one); and "Size" as `ChoiceCard`s "Small 1 × 1" … "Full width
   4 × 1". The labels are "Order", "Range", "Number of events" (of articles, of items, of
@@ -105,6 +105,11 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   available. Choose another." and the dialog stays open (`L2-103` AC6). The Add card and
   Configure card mocks show the "Status" setting `L2-102` gives `events_list` (journey 28 added
   it).
+  Both dialogs keep the form's values in one `CardFormState` (`card-settings-form/
+  card-form-state.ts`, signals for type, title, settings and size, the errors and the summary),
+  and read the choices through `CardChoices`, provided on the dialog: the regions and sources
+  come from `DASHBOARDS_API`, so the dashboards screen loads no Sources client and the initial
+  bundle does not grow (journey 28).
 - **`CardHost`** (`pages/dashboards/card-host/`) — one per card, in its saved order. It renders
   `DashCard` with the card's title, `data-size`, `aria-labelledby` its heading and the menu
   "Options for <title>" (from journey 28, [ADR 0021](../../../adr/0021-dashboards-arrive-across-six-journeys.md)),
@@ -115,7 +120,8 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   starts a 300 ms timer with `skeletonDelay()` and shows the type's skeleton, with
   `aria-busy="true"` on the card, only if no answer has come by then. It disconnects the observer,
   clears the timer and aborts its request on destroy. When a saved `configure` change gives its
-  card other settings, the host reads its data again (once it has been in view), and an answer
+  card other settings, the host reads its data again (once it has been in view): the page keys
+  each grid cell by the card's id and settings, so that card's host is drawn afresh, and an answer
   to the earlier settings is dropped; a change of title or size alone reads nothing, and the
   other cards, whose settings did not change, read nothing either (`L2-103` AC4). A type with no
   view module yet requests

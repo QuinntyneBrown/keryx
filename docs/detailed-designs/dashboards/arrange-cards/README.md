@@ -44,17 +44,19 @@ form both dialogs use.
 **Frontend — `frontend/projects/admin`**
 
 - **`DashboardSaveQueue`** (`dashboards/save-queue.ts`) — provided on the `Dashboards` page with
-  the store. It holds `saved` (the dashboard as the API last answered, with its `version`) and
-  `pending`, an ordered list of `DashboardChange` values. The screen shows `saved` with each
-  pending change applied in order (`applyChange`, a pure domain helper), so a change appears at
-  once. It sends the first pending change with `If-Match: "<saved.version>"` and sends the next
+  the store. The store's `dashboard` is the dashboard as the API last answered, with its
+  `version`; the queue chains each `DashboardChange` on the one before (a promise tail) and
+  counts the changes sent or waiting. A change applied at once is held beside it: `removing`, the
+  ids of the cards taken off and not yet saved, which the page leaves out of the grid (journey 29
+  adds the layout it shows). It sends the first pending change with `If-Match: "<saved.version>"` and sends the next
   only when that answer is in, so no two saves of one dashboard are ever in flight and no older
   request can land after a newer one (`L2-105` AC4). Each answer carries the whole dashboard and
-  its new version, which becomes `saved`; the remaining changes are re-applied on top of it.
-  - On `412` `dashboard_conflict` it drops every pending change and sets the store's state to
-    `conflict` (`L2-105` AC2).
-  - On any other failure it drops only the failed change, so the screen shows `saved` with the
-    rest, and notifies danger "Your change wasn't saved" with the sentence of the change ("Keryx
+  its new version, which the store shows (`saved(dashboard)`); the next change is sent with it.
+  - On `412` `dashboard_conflict` it drops every pending change and sets the store's `conflict`
+    flag, which the page shows as the warning alert with "Reload dashboard"; the dashboard stays
+    in view behind it, and a successful `open` clears the flag (`L2-105` AC2).
+  - On any other failure it drops only the failed change, so the screen shows the dashboard as
+    saved with the rest, and the page notifies danger "Your change wasn't saved" with the sentence of the change ("Keryx
     couldn’t save the new size of Next event. It is back as it was.") and "Try again", which
     enqueues the same change again (`L2-105` AC3).
   - `status` is `saving` while `pending` is not empty and `saved` once it empties; the header
@@ -94,7 +96,7 @@ form both dialogs use.
   - A size choice enqueues a `layout` change and announces politely "Next event is now large"
     through the page's live status (`L2-104` AC2).
   - "Remove" enqueues `remove`, takes the card off the grid at once, moves focus to the next
-    card's heading or, when none is left, to "Add card", and notifies "Card removed" with "Next
+    card's heading (the card before when it was the last), or, when none is left, to "Add card", and notifies "Card removed" with "Next
     event was removed from My dashboard." and "Undo". Undo, within the notification's 8 seconds
     (`L2-075`), enqueues `add` with the removed card's type, settings, title, size and former
     position, so it returns at its place once the answer gives it its new id (`L2-103` AC5,
@@ -192,8 +194,10 @@ form both dialogs use.
 
 **Domain — `Keryx.Domain/Dashboards`**
 
-- **`Dashboard`** gains `AddCard(card, position)`, `UpdateCard(cardId, title, settings, size)`,
-  `RemoveCard(cardId)`, `Arrange(order)` and `Touch(now)`. Each keeps `Position` dense from 0.
+- **`Dashboard`** gains `Add(type, settings, size, title, position)`, `Remove(card)`,
+  `Arrange(order)` (journey 29) and `Touch(now)`, which counts the version; each keeps `Position`
+  dense from 0. **`DashboardCard`** gains `Rename(title)`, `Configure(settings)` and
+  `Resize(size)`, which `UpdateCard` calls for each field sent.
 - **`CardSize`** — `Small`, `Wide`, `Tall`, `Large`, `Full`; written in snake_case on the wire.
 
 **Endpoints** (all under `StaffPolicy`; each answers `200` or `201` with the saved `DashboardDto`
@@ -210,8 +214,9 @@ and its new `ETag`; each refuses `404` `dashboard_not_found`, `412` `dashboard_c
 **Request size** — the API answers an oversized admin body with `413` (`AdminBodyLimit`,
 `L2-083` AC2), which is what RFC 9110 defines for it. The Dashboards endpoints lower the limit to
 16 KB: a declared length over it is refused before the body is read with `413` ProblemDetails,
-code `request_too_large` (`DashboardBodyLimit`, an action filter), and the server's own limit is
-lowered to the same size for a body of unknown length (`[RequestSizeLimit(16384)]`). `L2-108` AC4
+code `request_too_large` (`DashboardBodyLimit`, a resource filter, so it runs before model
+binding reads the body), and the same filter lowers the server's own limit to that size for a
+body of unknown length (`IHttpMaxRequestBodySizeFeature`). `L2-108` AC4
 first asked for `400`; journey 28 corrected it to `413`.
 
 **Screen states taken from the mocks** — `pages/dashboards/editing`, `card-menu`, `saving`,

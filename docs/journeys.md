@@ -31,7 +31,7 @@ The Settings percentage includes completed slices on `journey/18-change-settings
 | 25 | Operator observes the system | Traces, metrics and logs exported without private data | 2 | 100 |
 | 26 | Staff opens their dashboard | Dashboards screen in the sidebar; first visit creates the default "My dashboard"; metric and latest-event cards load in the bento with loading, empty and error states | 6 | 100 |
 | 27 | Staff sees events, articles and sources at a glance | Upcoming events, latest articles, source feed, failing sources and collection cards, each read from its own card data endpoint | 4 | 100 |
-| 28 | Staff adds, configures and removes cards | Add card and Configure dialogs with validated settings; Remove with Undo; every change saved with a version and audited | 5 | 0 |
+| 28 | Staff adds, configures and removes cards | Add card and Configure dialogs with validated settings; Remove with Undo; every change saved with a version and audited | 5 | 100 |
 | 29 | Staff resizes and reorders cards | Edit layout with grips and resize corners, five sizes, Move earlier and later from the card menu and keyboard | 4 | 0 |
 | 30 | Staff keeps named dashboards | Create, rename, delete, switch and set a default dashboard, within 20 per person; another person's dashboard is not found | 4 | 0 |
 | 31 | Staff watches live cards | Live collection and run status update within 5 s while a run stores items, keep at most 50 items, and can be paused | 3 | 0 |

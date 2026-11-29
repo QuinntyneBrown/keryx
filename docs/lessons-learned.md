@@ -1763,3 +1763,64 @@ Deferred: the collection card's countdown is worked out when the card is read an
 tick, unlike the sidebar's. Overview's own status card does not yet use the shared
 `collectionRun` helper. "Configure card" on a removed source arrives with its dialog in journey
 28 (ADR 0021).
+
+## Journey 28: Staff adds, configures and removes cards
+
+Five slices on `journey/28-add-configure-cards`, cut from `journey/27-dashboard-cards` (PR #25).
+Phase 1 aligned `L2-103`, `L2-105` and `L2-108` with the Arrange cards and Card catalogue
+designs, added ADR 0023 (the card dialogs save before they close) and the mock states the
+dialogs lacked. The slices were `POST` cards, the Add card dialog, "Saving…"/"Saved" and the
+`412` conflict, `PATCH` with the Configure card dialog, and `DELETE` with Remove and Undo. `main`
+ended at 232.35 kB, as on the base, and the initial total at 253.65 kB.
+
+What slowed it:
+- `main` grew twice in slice 2. The first growth was `viewChild` and `ngOnInit`, the first use of
+  each in the app; focus moved to an `ElementRef` query and the reads to a provider. The second
+  was importing `HttpSourcesApi` into the dialogs' graph, which pulled the Sources client into
+  `main`. The dialogs now read regions and sources through `DASHBOARDS_API`, which `main` already
+  pays for.
+- Template edits keyed on exact text missed after Prettier had re-wrapped the files. Edits now
+  run on the file as it is after formatting, with every match asserted.
+- The bento and open specs asserted the header held no "Add card", and the bento and source
+  feed specs that no card had an options button or action: each journey-27 placeholder for "arrives
+  with journey 28" became a failure the moment it arrived, as intended, and was rewritten to
+  the real expectation.
+- The title-only configure test first waited for a card state that never shows on a list card
+  and timed out; it now waits for the list's five items.
+- Every slice's spec was tagged `@critical` at first; one (adding a card) stays, so CI keeps one
+  critical path for the feature.
+
+Decisions taken in the slices (recorded in the designs):
+- A conflict is a store flag beside the dashboard, not a page state: the dashboard stays shown
+  under the warning, and "Reload dashboard" reads it again.
+- `DashboardBodyLimit` is a resource filter, so a declared length over 16 KB is refused before
+  model binding reads the body, and it lowers the server's limit for an unknown length.
+- A card configured with other settings is re-created by keying its grid cell on its id and
+  settings; a title or size alone keeps the host and reads nothing. Mutating the key to the id
+  alone failed two of the configure tests.
+- Removal focuses the next card's heading, the one before when the last was removed, or "Add
+  card" when none is left. A configure save focuses the card's own heading.
+- The menu's host element serves as `menu-anchor`; `DashCard` adds no span of its own.
+- The setting options no mock draws were given words from the catalogue's values ("Next to
+  start", "Newest collected"; "Articles and events", "Articles", "Events"; the article statuses).
+
+Lessons:
+- **A placeholder assertion is a tripwire.** "Nothing here yet" in an earlier journey's spec
+  fails when the thing arrives; grep for the journey's name in specs before the first slice.
+- **Read a contract through the client the screen already loads.** A second API client in a lazy
+  graph can still land in `main` through a shared dependency.
+- **Key re-creation on what changes the data.** Keying a cell by the inputs a reader uses gives
+  "only that card reads again" without a diffing service.
+- **Tag one critical path per feature when the spec is written,** not after every slice.
+
+**How earlier lessons worked.**
+- "Reveal a card before reading it" held: the remove and configure specs scroll to "Upcoming
+  events · 7 days" before opening its menu.
+- "Make test data valid by construction" held: the unknown card in the API tests is
+  `crd_aaaaaaaaaaaa`, well formed for the public-id alphabet.
+- "Diff the initial total after a first use of an Angular API" caught both growths in slice 2
+  within one build each.
+
+Deferred: sizes and moves in the card menu, and edit mode, arrive with journey 29 (ADR 0021).
+Undo is the toast's action and lasts as long as the toast; it is not offered again once the
+toast is gone.

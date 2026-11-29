@@ -1,11 +1,11 @@
 # Estimates
 
 - Overall effort: 178 days
-- Complete: 77%
+- Complete: 80%
 
 | Subsystem | Effort | Complete |
 |---|---|---|
-| [dashboards](dashboards.md) | 26 days | 30% |
+| [dashboards](dashboards.md) | 26 days | 49% |
 | [sources](sources.md) | 19 days | 94% |
 | [collection](collection.md) | 29 days | 87% |
 | [catalogue](catalogue.md) | 12 days | 79% |
@@ -15,7 +15,7 @@
 
 ## Roadmap
 
-1. dashboards: add and configure cards, arrange them, named dashboards, live cards
+1. dashboards: arrange and resize cards, named dashboards, live cards
 2. admin-app: staff sign-in and the admin shell
 3. sources and collection: add and test a source, the scheduled pipeline, idempotent ingestion
 4. catalogue and consumer-api: stored records, API keys and the read endpoints
