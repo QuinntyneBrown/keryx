@@ -40,8 +40,15 @@ interface ArrangeChange {
   change: LayoutChange;
 }
 
+/** The dashboard's new name (L2-101 AC5). */
+interface RenameChange {
+  kind: 'rename';
+  name: string;
+}
+
 /** A change to the dashboard shown, as one request saves it (Arrange cards design). */
-export type DashboardChange = AddChange | ConfigureChange | RemoveChange | ArrangeChange;
+export type DashboardChange =
+  AddChange | ConfigureChange | RemoveChange | ArrangeChange | RenameChange;
 
 /**
  * The Dashboards screen's save queue (Arrange cards design, L2-105): each change is sent with the
@@ -118,6 +125,14 @@ export class DashboardSaveQueue {
   }
 
   /**
+   * Renames the dashboard and resolves once it is saved; a refusal rejects with its `ApiProblem`
+   * (L2-101 AC5). Nothing is shown before the answer, as for the card dialogs (ADR 0023).
+   */
+  async rename(name: string): Promise<void> {
+    await this.enqueue({ kind: 'rename', name });
+  }
+
+  /**
    * Moves or resizes a card at once and resolves once the layout is saved; a refusal takes the
    * change off the screen and rejects with its `ApiProblem` (L2-104, L2-105 AC3, AC4).
    */
@@ -130,12 +145,22 @@ export class DashboardSaveQueue {
     }
   }
 
+  /**
+   * Resolves once no change is sent or waiting, however each ended: the screen waits for it
+   * before another dashboard opens or the screen is left (ADR 0025).
+   */
+  async settled(): Promise<void> {
+    while (this.pending() > 0) await this.tail;
+  }
+
   private enqueue(change: DashboardChange): Promise<Dashboard> {
     this.pending.update((count) => count + 1);
     const made = this.conflicts;
-    const sent = this.tail.then(() => this.send(change, made));
+    const sent = this.tail
+      .then(() => this.send(change, made))
+      .finally(() => this.pending.update((count) => count - 1));
     this.tail = sent.catch(() => undefined);
-    return sent.finally(() => this.pending.update((count) => count - 1));
+    return sent;
   }
 
   private async send(change: DashboardChange, made: number): Promise<Dashboard> {
@@ -170,6 +195,8 @@ export class DashboardSaveQueue {
         return this.api.updateCard(id, change.cardId, change.changes, version, signal);
       case 'remove':
         return this.api.removeCard(id, change.cardId, version, signal);
+      case 'rename':
+        return this.api.rename(id, change.name, version, signal);
       case 'layout': {
         const layout = arrangeCards(shown.cards, change.change).map((card) => ({
           id: card.id,

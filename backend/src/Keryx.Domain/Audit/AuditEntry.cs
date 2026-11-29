@@ -22,6 +22,9 @@ public enum AuditAction
     CardConfigured,
     CardRemoved,
     LayoutSaved,
+    DashboardRenamed,
+    DashboardDefaultSet,
+    DashboardDeleted,
 }
 
 /// <summary>

@@ -130,6 +130,22 @@ public sealed class Dashboard
     }
 
     /// <summary>
+    /// Gives the dashboard a new name (L2-101 AC5), trimmed, as a saved change: the version goes
+    /// up. The name is one <see cref="DashboardName.IsValid"/> accepts.
+    /// </summary>
+    public void Rename(string name, DateTimeOffset now)
+    {
+        if (!DashboardName.IsValid(name))
+        {
+            throw new ArgumentException("A dashboard's name is 1 to 60 characters with no control character.", nameof(name));
+        }
+
+        Name = name.Trim();
+        NormalizedName = DashboardName.Normalize(Name);
+        Touch(now);
+    }
+
+    /// <summary>
     /// Counts a saved change: the version goes up, so a change made from the version before is
     /// refused, and the time of the change is kept (L2-105 AC2).
     /// </summary>
@@ -147,10 +163,13 @@ public sealed class Dashboard
         }
     }
 
-    /// <summary>A dashboard holding the default layout's nine cards (L2-100 AC2).</summary>
-    public static Dashboard CreateDefault(string ownerSubjectId, DateTimeOffset now)
+    /// <summary>
+    /// A dashboard holding the default layout's nine cards (L2-100 AC2), named "My dashboard"
+    /// unless another name is given (L2-101 AC1, "From the default layout").
+    /// </summary>
+    public static Dashboard CreateDefault(string ownerSubjectId, DateTimeOffset now, string name = DefaultLayout.Name)
     {
-        var dashboard = Create(ownerSubjectId, DefaultLayout.Name, now);
+        var dashboard = Create(ownerSubjectId, name, now);
         foreach (var card in DefaultLayout.Cards)
         {
             dashboard.cards.Add(DashboardCard.Create(card.Type, card.Settings, card.Size, dashboard.cards.Count));
@@ -173,6 +192,16 @@ public static class DashboardName
     {
         ArgumentNullException.ThrowIfNull(name);
         return name.Trim().ToUpperInvariant();
+    }
+
+    /// <summary>
+    /// Whether a name is one a dashboard can take (L2-101 AC2): 1 to 60 characters once trimmed,
+    /// none of them a control character (Unicode category Cc).
+    /// </summary>
+    public static bool IsValid(string? name)
+    {
+        var trimmed = name?.Trim();
+        return trimmed is { Length: >= 1 and <= MaxLength } && !trimmed.Any(char.IsControl);
     }
 }
 
@@ -197,6 +226,19 @@ public sealed class StaffDashboards
 
     /// <summary>Counts changes to the set of dashboards, so two racing changes cannot both pass.</summary>
     public int Version { get; private set; }
+
+    /// <summary>
+    /// Counts a change to the set of dashboards (a create, a delete, a new default), so another
+    /// change made from the same count is refused on save.
+    /// </summary>
+    public void Touch() => Version++;
+
+    /// <summary>Makes another of the owner's dashboards their default (L2-101 AC6, AC8), a change to the set.</summary>
+    public void MakeDefault(long dashboardId)
+    {
+        DefaultDashboardId = dashboardId;
+        Touch();
+    }
 
     public static StaffDashboards Of(Dashboard defaultDashboard)
     {

@@ -6,6 +6,7 @@ import {
 } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { Component, DestroyRef, inject, Injector, input, output, signal } from '@angular/core';
+import { Btn } from '../btn/btn';
 import { Icon, type IconName } from '../icon/icon';
 import { IconBtn } from '../icon-btn/icon-btn';
 import { MENU_PANEL, MenuPanel, type MenuPanelData } from './menu-panel';
@@ -29,6 +30,16 @@ export interface MenuItem {
   disabled?: boolean;
   /** Starts a group: a divider is drawn before it. */
   divider?: boolean;
+  /** A word that is part of its name, in a brand badge after the label ("Default"). */
+  badge?: string;
+  /** Why a disabled item cannot act, after a middle dot: its description, not its name. */
+  reason?: string;
+}
+
+/** What opens a menu: an icon button, or a labelled button. */
+interface MenuTrigger {
+  readonly element: HTMLElement;
+  focus(): void;
 }
 
 /**
@@ -41,7 +52,7 @@ export interface MenuItem {
  */
 @Component({
   selector: 'kx-menu',
-  imports: [Icon, IconBtn],
+  imports: [Btn, Icon, IconBtn],
   templateUrl: './menu.html',
   styleUrl: './menu.scss',
 })
@@ -49,13 +60,19 @@ export class Menu {
   /** The button's and the menu's accessible name ("Actions for Redeemed Run Club Toronto"). */
   readonly label = input.required<string>();
   readonly items = input.required<readonly MenuItem[]>();
+  /**
+   * The text of a labelled button (a switcher: "My dashboard"), with a muted `detail` after it
+   * ("· 3 dashboards"); without it the button is the ••• icon button named `label`.
+   */
+  readonly text = input<string>();
+  readonly detail = input<string>();
   /** An action item was chosen; the menu has closed and focus is on its button. */
   readonly chosen = output<string>();
 
   protected readonly open = signal(false);
   private readonly injector = inject(Injector);
   /** The button that opened the menu, which focus returns to. */
-  private trigger: IconBtn | null = null;
+  private trigger: MenuTrigger | null = null;
   private ref: OverlayRef | null = null;
   private focusable: HTMLElement[] = [];
 
@@ -63,13 +80,13 @@ export class Menu {
     inject(DestroyRef).onDestroy(() => this.close(false));
   }
 
-  protected toggle(trigger: IconBtn): void {
+  protected toggle(trigger: MenuTrigger): void {
     if (this.open()) this.close(true);
     else this.show(trigger, 'first');
   }
 
   /** Arrow Down or Up on the closed button opens the menu on its first or last item. */
-  protected triggerKeydown(event: KeyboardEvent, trigger: IconBtn): void {
+  protected triggerKeydown(event: KeyboardEvent, trigger: MenuTrigger): void {
     if (this.open() || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
     event.preventDefault();
     this.show(trigger, event.key === 'ArrowDown' ? 'first' : 'last');
@@ -107,7 +124,7 @@ export class Menu {
     this.close(false);
   }
 
-  private show(trigger: IconBtn, focus: 'first' | 'last'): void {
+  private show(trigger: MenuTrigger, focus: 'first' | 'last'): void {
     this.trigger = trigger;
     const origin = trigger.element;
     // The functional overlay API, as the CDK dialog uses: the Overlay service would pull every

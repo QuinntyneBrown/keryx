@@ -81,6 +81,12 @@ export interface DashboardSummary {
   created_at: string;
 }
 
+/** A dashboard to create (L2-101 AC1): its name, and whether it starts empty or from the default layout. */
+export interface NewDashboard {
+  name: string;
+  start: 'empty' | 'default_layout';
+}
+
 /** The person's dashboards, oldest first, and which one is the default. */
 export interface DashboardPage {
   items: readonly DashboardSummary[];
@@ -239,6 +245,27 @@ export interface DashboardsApi {
   /** The first page of 20, which holds every dashboard a person may keep; reading it creates the default (ADR 0020). */
   list(signal: AbortSignal): Promise<DashboardPage>;
   get(id: string, signal: AbortSignal): Promise<Dashboard>;
+  /**
+   * Creates a dashboard of the person's, not their default, and resolves to it. It refuses
+   * `validation_failed`, `dashboard_name_taken` and `dashboard_limit` (L2-101 AC1 to AC4).
+   */
+  create(dashboard: NewDashboard, signal: AbortSignal): Promise<Dashboard>;
+  /**
+   * Renames a dashboard, made from it at `version` (sent as `If-Match`), and resolves to it as
+   * saved. It refuses `validation_failed`, `dashboard_name_taken` and `dashboard_conflict`
+   * (L2-101 AC5, L2-105 AC2).
+   */
+  rename(id: string, name: string, version: number, signal: AbortSignal): Promise<Dashboard>;
+  /**
+   * Makes a dashboard the person's default and resolves to it (L2-101 AC6); the default itself is
+   * answered unchanged. It refuses `dashboard_not_found`.
+   */
+  setDefault(id: string, signal: AbortSignal): Promise<Dashboard>;
+  /**
+   * Deletes a dashboard with its cards and resolves to the person's default's id, to open in its
+   * place (L2-101 AC7, AC8). It refuses `last_dashboard` and `dashboard_not_found`.
+   */
+  remove(id: string, signal: AbortSignal): Promise<string>;
   /** One card's data, read from its saved settings; the request carries none (L2-106 AC1). */
   cardData(id: string, cardId: string, signal: AbortSignal): Promise<CardData>;
   /**

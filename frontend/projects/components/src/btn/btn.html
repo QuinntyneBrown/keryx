@@ -13,6 +13,8 @@
     [attr.aria-disabled]="unavailable() || null"
     [attr.aria-describedby]="describedBy() ?? null"
     [attr.aria-pressed]="pressed() ?? null"
+    [attr.aria-haspopup]="haspopup()"
+    [attr.aria-expanded]="expanded() === null ? null : expanded() ? 'true' : 'false'"
     (click)="press()"
   >
     <ng-container [ngTemplateOutlet]="content" />

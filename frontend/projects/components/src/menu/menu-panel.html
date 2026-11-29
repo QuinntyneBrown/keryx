@@ -32,6 +32,7 @@
         [attr.role]="item.radio ? 'menuitemradio' : 'menuitem'"
         [attr.aria-checked]="item.radio ? !!item.checked : null"
         [attr.aria-disabled]="item.disabled || null"
+        [attr.aria-describedby]="item.reason ? 'menu-reason-' + item.id : null"
         tabindex="-1"
         type="button"
         (click)="data.choose(item.id)"
@@ -40,6 +41,14 @@
           <kx-icon [name]="item.icon" size="sm" />
         }
         {{ item.label }}
+        @if (item.badge) {
+          <kx-badge tone="brand">{{ item.badge }}</kx-badge>
+        }
+        @if (item.reason) {
+          <span class="text-subtle" aria-hidden="true"
+            >· <span [id]="'menu-reason-' + item.id">{{ item.reason }}</span></span
+          >
+        }
       </button>
     }
   }

@@ -148,7 +148,7 @@
       </div>
     </section>
     <section class="ds-section" id="variants"><h2><a href="#variants">Variants</a></h2>
-      <p>One variant: icon plus label, with an optional divider and danger item. Checkable items (<code>aria-checked</code>) and disabled items are styled for when a screen needs them.</p>
+      <p>Two triggers: the ••• icon button for a row’s or a page’s actions, and a labelled button for a switcher. Items are an icon plus label, with an optional divider and danger item; checkable items (<code>aria-checked</code>) and disabled items with their reason are styled for when a screen needs them.</p>
       <div class="ds-example">
         <div class="ds-example__canvas"><div class="ds-static-menu"><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="true" aria-label="Actions for Redeemed Run Club Toronto"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button><div class="menu" role="menu" aria-label="Actions for Redeemed Run Club Toronto" data-part="1">
 <button class="menu__item" role="menuitem" type="button" data-part="2"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Edit source</button>
@@ -171,6 +171,36 @@
 &lt;div class="menu__divider" role="separator"&gt;&lt;/div&gt;
 &lt;button class="menu__item menu__item--danger" role="menuitem" type="button"&gt;
 &lt;svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"&gt;…&lt;/svg&gt;Remove source&lt;/button&gt;&lt;/div&gt;&lt;/span&gt;&lt;/div&gt;</code></pre></details>
+      </div>
+      <h3>Labelled button</h3>
+      <p>A menu that switches between named things, such as the Dashboards switcher, opens from a <a href="btn.html">button</a> that reads the current one and how many there are, with a chevron. The things are a group of <code>menuitemradio</code> choices, the current one checked; a word such as “Default” is a <a href="badge.html">badge</a> in the item, so it is part of its name. An action that is not a choice (“New dashboard”) follows a divider. It is a menu button, not a listbox: a listbox cannot hold an action.</p>
+      <div class="ds-example">
+        <div class="ds-example__canvas"><div class="ds-static-menu"><span class="menu-anchor"><button class="btn" type="button" aria-haspopup="menu" aria-expanded="true">My dashboard <span class="text-muted">· 3 dashboards</span><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="menu" role="menu" aria-label="Your dashboards">
+<button class="menu__item" role="menuitemradio" type="button" aria-checked="true">My dashboard <span class="badge badge--brand">Default</span></button>
+<button class="menu__item" role="menuitemradio" type="button" aria-checked="false">Events desk</button>
+<button class="menu__item" role="menuitemradio" type="button" aria-checked="false">Sunday checks</button>
+<div class="menu__divider" role="separator"></div>
+<button class="menu__item" role="menuitem" type="button"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>New dashboard</button></div></span></div></div>
+        <div class="ds-example__caption"><span>Open Dashboards switcher</span></div>
+        <details class="ds-example__code"><summary>HTML</summary><pre><code>&lt;div class="ds-static-menu"&gt;&lt;span class="menu-anchor"&gt;&lt;button class="btn" type="button" aria-haspopup="menu" aria-expanded="true"&gt;My dashboard &lt;span class="text-muted"&gt;· 3 dashboards&lt;/span&gt;&lt;svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"&gt;&lt;path d="m6 9 6 6 6-6"/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;div class="menu" role="menu" aria-label="Your dashboards"&gt;
+&lt;button class="menu__item" role="menuitemradio" type="button" aria-checked="true"&gt;My dashboard &lt;span class="badge badge--brand"&gt;Default&lt;/span&gt;&lt;/button&gt;
+&lt;button class="menu__item" role="menuitemradio" type="button" aria-checked="false"&gt;Events desk&lt;/button&gt;
+&lt;button class="menu__item" role="menuitemradio" type="button" aria-checked="false"&gt;Sunday checks&lt;/button&gt;
+&lt;div class="menu__divider" role="separator"&gt;&lt;/div&gt;
+&lt;button class="menu__item" role="menuitem" type="button"&gt;&lt;svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"&gt;&lt;path d="M5 12h14"/&gt;&lt;path d="M12 5v14"/&gt;&lt;/svg&gt;New dashboard&lt;/button&gt;&lt;/div&gt;&lt;/span&gt;&lt;/div&gt;</code></pre></details>
+      </div>
+      <h3>Disabled with a reason</h3>
+      <p>An item that cannot act says why after a middle dot, in the subtle tone. The reason, without the dot, is the item’s description (<code>aria-describedby</code> names an inner span), hidden from its name, so the item is still read as “Delete dashboard”.</p>
+      <div class="ds-example">
+        <div class="ds-example__canvas"><div class="ds-static-menu"><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="true" aria-label="More actions for My dashboard"></button><div class="menu" role="menu" aria-label="More actions for My dashboard">
+<button class="menu__item" role="menuitem" type="button">Rename</button>
+<div class="menu__divider" role="separator"></div>
+<button class="menu__item menu__item--danger" role="menuitem" type="button" aria-disabled="true" aria-describedby="ds-delete-reason"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>Delete dashboard <span class="text-subtle" aria-hidden="true">· <span id="ds-delete-reason">Your only dashboard can’t be deleted</span></span></button></div></span></div></div>
+        <div class="ds-example__caption"><span>More menu on a person’s only dashboard</span></div>
+        <details class="ds-example__code"><summary>HTML</summary><pre><code>&lt;div class="ds-static-menu"&gt;&lt;span class="menu-anchor"&gt;&lt;button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="true" aria-label="More actions for My dashboard"&gt;&lt;/button&gt;&lt;div class="menu" role="menu" aria-label="More actions for My dashboard"&gt;
+&lt;button class="menu__item" role="menuitem" type="button"&gt;Rename&lt;/button&gt;
+&lt;div class="menu__divider" role="separator"&gt;&lt;/div&gt;
+&lt;button class="menu__item menu__item--danger" role="menuitem" type="button" aria-disabled="true" aria-describedby="ds-delete-reason"&gt;&lt;svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"&gt;&lt;path d="M3 6h18"/&gt;&lt;path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/&gt;&lt;path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/&gt;&lt;/svg&gt;Delete dashboard &lt;span class="text-subtle" aria-hidden="true"&gt;· &lt;span id="ds-delete-reason"&gt;Your only dashboard can’t be deleted&lt;/span&gt;&lt;/span&gt;&lt;/button&gt;&lt;/div&gt;&lt;/span&gt;&lt;/div&gt;</code></pre></details>
       </div>
     </section>
     <section class="ds-section" id="sizes" data-na="One size. Items are &lt;code&gt;--control-height-md&lt;/code&gt; tall (44 px on touch)."><h2><a href="#sizes">Sizes</a></h2>
@@ -206,7 +236,7 @@
       <ul>
         <li>The menu is right-aligned to its trigger, which sits in the last column, so it opens inwards at every width.</li>
         <li>The table wrapper normally scrolls horizontally; while a menu is open it switches to <code>.table-wrap--open</code> so the menu is not clipped.</li>
-        <li>On touch devices items are 44 px tall. The menu does not become a bottom sheet: it has at most five actions; a group of choices counts as one.</li>
+        <li>On touch devices items are 44 px tall. The menu does not become a bottom sheet: it has at most five actions; a group of choices counts as one. A switcher’s list of up to 20 choices scrolls within the menu, which is never taller than the viewport.</li>
       </ul>
     </section>
     <section class="ds-section" id="theming"><h2><a href="#theming">Theming</a></h2>

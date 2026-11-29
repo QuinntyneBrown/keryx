@@ -38,6 +38,7 @@ export type IconName =
   | 'inbox'
   | 'chevron-left'
   | 'chevron-right'
+  | 'chevron-down'
   | 'play'
   | 'external'
   | 'download'

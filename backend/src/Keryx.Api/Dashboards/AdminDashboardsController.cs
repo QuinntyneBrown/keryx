@@ -22,6 +22,25 @@ public sealed class AdminDashboardsController(ISender sender) : ControllerBase
         CancellationToken cancellationToken) =>
         sender.Send(new ListDashboards(page, pageSize), cancellationToken);
 
+    /// <summary>
+    /// Creates a dashboard of the caller's, empty or from the default layout (L2-101 AC1); it is
+    /// not their default.
+    /// </summary>
+    [HttpPost]
+    [DashboardBodyLimit]
+    [ProducesResponseType<DashboardDto>(StatusCodes.Status201Created)]
+    [ProducesErrorCode(StatusCodes.Status400BadRequest, "validation_failed")]
+    [ProducesErrorCode(StatusCodes.Status409Conflict, "dashboard_name_taken")]
+    [ProducesErrorCode(StatusCodes.Status409Conflict, "dashboard_limit")]
+    [ProducesErrorCode(StatusCodes.Status413PayloadTooLarge, "request_too_large")]
+    public async Task<IActionResult> Create(CreateDashboardBody body, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        var dashboard = await sender.Send(new CreateDashboard(body.Name, body.Start), cancellationToken);
+        Response.Headers.ETag = DashboardETag.Of(dashboard.Version);
+        return Created($"/admin/v1/dashboards/{dashboard.Id}", dashboard);
+    }
+
     /// <summary>One of the caller's dashboards with its cards; its version is the ETag.</summary>
     [HttpGet("{id}")]
     [ProducesErrorCode(StatusCodes.Status404NotFound, "dashboard_not_found")]
@@ -31,6 +50,49 @@ public sealed class AdminDashboardsController(ISender sender) : ControllerBase
         Response.Headers.ETag = DashboardETag.Of(dashboard.Version);
         return dashboard;
     }
+
+    /// <summary>Renames the dashboard, made from the version in <c>If-Match</c> (L2-101 AC5).</summary>
+    [HttpPatch("{id}")]
+    [DashboardBodyLimit]
+    [ProducesResponseType<DashboardDto>(StatusCodes.Status200OK)]
+    [ProducesErrorCode(StatusCodes.Status400BadRequest, "validation_failed")]
+    [ProducesErrorCode(StatusCodes.Status404NotFound, "dashboard_not_found")]
+    [ProducesErrorCode(StatusCodes.Status409Conflict, "dashboard_name_taken")]
+    [ProducesErrorCode(StatusCodes.Status412PreconditionFailed, "dashboard_conflict")]
+    [ProducesErrorCode(StatusCodes.Status413PayloadTooLarge, "request_too_large")]
+    [ProducesErrorCode(StatusCodes.Status428PreconditionRequired, "if_match_required")]
+    public async Task<DashboardDto> Rename(
+        string id,
+        RenameDashboardBody body,
+        [FromHeader(Name = "If-Match")] string? ifMatch,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        var dashboard = await sender.Send(new RenameDashboard(id, ifMatch, body.Name), cancellationToken);
+        Response.Headers.ETag = DashboardETag.Of(dashboard.Version);
+        return dashboard;
+    }
+
+    /// <summary>
+    /// Makes the dashboard the caller's default, so the bare address opens it from then on
+    /// (L2-101 AC6); the default itself is answered unchanged.
+    /// </summary>
+    [HttpPost("{id}/default")]
+    [ProducesResponseType<DashboardDto>(StatusCodes.Status200OK)]
+    [ProducesErrorCode(StatusCodes.Status404NotFound, "dashboard_not_found")]
+    public Task<DashboardDto> SetDefault(string id, CancellationToken cancellationToken) =>
+        sender.Send(new SetDefaultDashboard(id), cancellationToken);
+
+    /// <summary>
+    /// Deletes the dashboard with its cards and answers the caller's default, to open in its place
+    /// (L2-101 AC7, AC8).
+    /// </summary>
+    [HttpDelete("{id}")]
+    [ProducesResponseType<DeletedDashboardDto>(StatusCodes.Status200OK)]
+    [ProducesErrorCode(StatusCodes.Status404NotFound, "dashboard_not_found")]
+    [ProducesErrorCode(StatusCodes.Status409Conflict, "last_dashboard")]
+    public Task<DeletedDashboardDto> Delete(string id, CancellationToken cancellationToken) =>
+        sender.Send(new DeleteDashboard(id), cancellationToken);
 
     /// <summary>
     /// Saves the order and sizes of the dashboard's cards: every card's id and size, in order, made
@@ -57,6 +119,14 @@ public sealed class AdminDashboardsController(ISender sender) : ControllerBase
         return dashboard;
     }
 }
+
+/// <summary>A new dashboard: its name, and <c>empty</c> or <c>default_layout</c>. Other fields are refused.</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record CreateDashboardBody(string? Name, string? Start);
+
+/// <summary>A dashboard's new name. Other fields are refused.</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record RenameDashboardBody(string? Name);
 
 /// <summary>
 /// A dashboard's layout: every card's id and size, in order. Fields it does not define are refused,

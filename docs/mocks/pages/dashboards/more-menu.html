@@ -8,7 +8,7 @@
 <meta name="mock:screen" content="dashboards">
 <meta name="mock:state" content="more-menu">
 <meta name="mock:requirements" content="L2-042, L2-073, L2-100, L2-101, L2-102, L2-104, L2-105, L2-106, L2-107, L2-109, L2-110, L2-111">
-<meta name="description" content="Set as default is disabled on the default dashboard. Delete is disabled with a reason when it is the person’s only dashboard.">
+<meta name="description" content="The More menu on a person’s only dashboard, which is their default: Set as default is not offered on the default, and Delete is disabled with its reason. On a dashboard that is not the default, Set as default follows Rename.">
 <link rel="stylesheet" href="../../assets/tokens.css">
 <link rel="stylesheet" href="../../assets/ui.css">
 <link rel="stylesheet" href="../../assets/mock.css">
@@ -55,15 +55,14 @@
       </div>
     </div>
     <div class="page-header__actions">
-      <span class="menu-anchor"><a class="btn" role="button" aria-haspopup="listbox" aria-expanded="false" href="../../pages/dashboards/switcher.html">My dashboard <span class="text-muted">· 3 dashboards</span><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></a></span>
+      <span class="menu-anchor"><a class="btn" role="button" aria-haspopup="menu" aria-expanded="false" href="../../pages/dashboards/switcher.html">My dashboard <span class="text-muted">· 1 dashboard</span><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></a></span>
       <a class="btn btn--primary" role="button" href="../../dialogs/add-card/default.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add card</a>
       <a class="btn" role="button" aria-pressed="false" href="../../pages/dashboards/editing.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></svg>Edit layout</a>
       <span class="menu-anchor"><a class="icon-btn" role="button" aria-haspopup="menu" aria-expanded="true" aria-label="More actions for My dashboard" href="../../pages/dashboards/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></a><div class="menu" role="menu" aria-label="More actions for My dashboard">
           <a class="menu__item" role="menuitem" href="../../dialogs/new-dashboard/default.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>New dashboard</a>
           <a class="menu__item" role="menuitem" href="../../dialogs/rename-dashboard/default.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Rename</a>
-          <button class="menu__item" role="menuitem" type="button" aria-disabled="true"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>Set as default <span class="text-subtle">· already the default</span></button>
           <div class="menu__divider" role="separator"></div>
-          <a class="menu__item menu__item--danger" role="menuitem" href="../../dialogs/delete-dashboard/default.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>Delete dashboard</a>
+          <button class="menu__item menu__item--danger" role="menuitem" type="button" aria-disabled="true" aria-describedby="delete-reason"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>Delete dashboard <span class="text-subtle" aria-hidden="true">· <span id="delete-reason">Your only dashboard can’t be deleted</span></span></button>
         </div></span>
     </div>
   </header>
@@ -164,7 +163,7 @@
   </div>
 </main>
 </div>
-<p class="mock-note" style="bottom: 5rem; right: 1rem;">Set as default is disabled on the default dashboard. Delete is disabled with a reason when it is the person’s only dashboard.</p>
+<p class="mock-note" style="bottom: 5rem; right: 1rem;">The More menu on a person’s only dashboard, which is their default: Set as default is not offered on the default, and Delete is disabled with its reason. On a dashboard that is not the default, Set as default follows Rename.</p>
 <nav class="mock-bar" aria-label="Mock navigation">
   <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
   <span class="mock-bar__screen">Dashboards</span>

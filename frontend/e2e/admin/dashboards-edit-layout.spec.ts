@@ -36,7 +36,12 @@ test.describe('Edit layout', () => {
     answerScreen(api);
     const screen = new DashboardsPage(page);
     await screen.open(`/dashboards/${MY_DASHBOARD_ID}`);
-    await expect(screen.headerActions).toHaveText(['Add card', 'Edit layout']);
+    await expect(screen.headerActions).toHaveText([
+      'My dashboard · 1 dashboard',
+      'Add card',
+      'Edit layout',
+      '',
+    ]);
     await expect(screen.editLayout).toHaveAttribute('aria-pressed', 'false');
     await expect(screen.grips).toHaveCount(0);
     await expect(screen.resizeCorners).toHaveCount(0);

@@ -220,3 +220,9 @@ export {
   type PlacedCard,
   sizeAnnouncement,
 } from './dashboards/layout';
+export {
+  DASHBOARD_NAME_TAKEN_MESSAGE,
+  dashboardCountLabel,
+  dashboardNameValidation,
+} from './dashboards/dashboard-name';
+export { deleteDashboardText } from './dashboards/delete-dashboard-text';

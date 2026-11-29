@@ -1,5 +1,11 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
-import { ApiProblem, DASHBOARDS_API, type Dashboard, type DashboardPage } from '@kx/api';
+import {
+  ApiProblem,
+  DASHBOARDS_API,
+  type Dashboard,
+  type DashboardPage,
+  type NewDashboard,
+} from '@kx/api';
 import { skeletonDelay } from '@kx/domain';
 
 /** What the screen shows in place of a dashboard, or `ready` when it shows one (L2-109). */
@@ -96,9 +102,85 @@ export class DashboardsStore {
     }
   }
 
+  /**
+   * Creates a dashboard and resolves to it once saved; a refusal rejects with its `ApiProblem`
+   * (L2-101 AC1 to AC4). The list gains it at once, so the switcher names it as it opens.
+   */
+  async create(request: NewDashboard): Promise<Dashboard> {
+    const created = await this.api.create(request, this.controller.signal);
+    this.list.update(
+      (list) =>
+        list && {
+          ...list,
+          items: [
+            ...list.items,
+            {
+              id: created.id,
+              name: created.name,
+              is_default: false,
+              card_count: created.cards.length,
+              sizes: created.cards.map((card) => card.size),
+              created_at: new Date().toISOString(),
+            },
+          ],
+          total: list.total + 1,
+        },
+    );
+    return created;
+  }
+
+  /**
+   * Makes the dashboard the default and, once saved, marks it so in the header and the switcher,
+   * the previous default no longer marked (L2-101 AC6); a refusal rejects with its `ApiProblem`.
+   */
+  async setDefault(id: string): Promise<void> {
+    const answered = await this.api.setDefault(id, this.controller.signal);
+    const shown = this.dashboard();
+    if (shown?.id === id) this.dashboard.set({ ...shown, is_default: answered.is_default });
+    this.list.update(
+      (list) =>
+        list && {
+          ...list,
+          default_id: id,
+          items: list.items.map((item) => ({ ...item, is_default: item.id === id })),
+        },
+    );
+  }
+
+  /**
+   * Deletes the dashboard and resolves to the default's id once it is gone: the list loses it and
+   * marks the default (L2-101 AC7, AC8); a refusal rejects with its `ApiProblem`.
+   */
+  async remove(id: string): Promise<string> {
+    const defaultId = await this.api.remove(id, this.controller.signal);
+    this.list.update(
+      (list) =>
+        list && {
+          ...list,
+          default_id: defaultId,
+          items: list.items
+            .filter((item) => item.id !== id)
+            .map((item) => ({ ...item, is_default: item.id === defaultId })),
+          total: list.total - 1,
+        },
+    );
+    return defaultId;
+  }
+
   /** A change was saved: the screen shows the dashboard as the API answered it (L2-105). */
   saved(dashboard: Dashboard): void {
     if (this.dashboard()?.id === dashboard.id) this.dashboard.set(dashboard);
+    // The switcher names it as saved (L2-101 AC5).
+    const list = this.list();
+    if (!list?.items.some((item) => item.id === dashboard.id && item.name !== dashboard.name)) {
+      return;
+    }
+    this.list.set({
+      ...list,
+      items: list.items.map((item) =>
+        item.id === dashboard.id ? { ...item, name: dashboard.name } : item,
+      ),
+    });
   }
 
   /** Starts a read: loading, unless the page error stays until the answers are in; busy after 300 ms. */

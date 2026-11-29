@@ -18,11 +18,14 @@ import {
   DashCard,
   Empty,
   Icon,
+  Menu,
+  type MenuItem,
   PageBody,
   PageHeader,
 } from '@kx/components';
 import {
   cardTitle,
+  dashboardCountLabel,
   DEFAULT_LAYOUT_SIZES,
   MAX_DASHBOARD_CARDS,
   moveAnnouncement,
@@ -35,6 +38,9 @@ import { HttpDashboardsApi } from '../../dashboards/http-dashboards-api';
 import { DashboardSaveQueue } from '../../dashboards/save-queue';
 import { CardHost } from './card-host/card-host';
 
+/** The switcher's and More's action that opens "New dashboard" (no dashboard id has this shape). */
+const NEW_DASHBOARD = 'new-dashboard';
+
 /**
  * Dashboards (docs/mocks/pages/dashboards/): the person's own dashboard of cards (L2-100). The
  * bare address opens the default and replaces itself with the default's (L2-100 AC4); another
@@ -43,7 +49,7 @@ import { CardHost } from './card-host/card-host';
  */
 @Component({
   selector: 'kx-dashboards',
-  imports: [Alert, Badge, Bento, Btn, CardHost, DashCard, Empty, Icon, PageBody, PageHeader],
+  imports: [Alert, Badge, Bento, Btn, CardHost, DashCard, Empty, Icon, Menu, PageBody, PageHeader],
   templateUrl: './dashboards.html',
   styleUrl: './dashboards.scss',
   providers: [
@@ -90,6 +96,62 @@ export default class Dashboards {
     })),
   );
 
+  /**
+   * The switcher's button: the dashboard shown, or "Your dashboards" when none is, and how many
+   * the person keeps (L2-100 AC6).
+   */
+  protected readonly switcherText = computed(() =>
+    this.store.state() === 'not_found'
+      ? 'Your dashboards'
+      : (this.store.dashboard()?.name ?? this.store.summary()?.name ?? 'Your dashboards'),
+  );
+  protected readonly switcherDetail = computed(() =>
+    dashboardCountLabel(this.store.list()?.total ?? 0),
+  );
+
+  /** The person's dashboards, oldest first, the one shown checked and the default marked. */
+  protected readonly switcherItems = computed<MenuItem[]>(() => {
+    const shown = this.store.state() === 'not_found' ? null : this.store.summary()?.id;
+    return [
+      ...(this.store.list()?.items ?? []).map((item) => ({
+        id: item.id,
+        label: item.name,
+        radio: true,
+        checked: item.id === shown,
+        ...(item.is_default ? { badge: 'Default' } : {}),
+      })),
+      { id: NEW_DASHBOARD, label: 'New dashboard', icon: 'plus', divider: true },
+    ];
+  });
+
+  /** The More menu's name: "More actions for <name>" (L2-100 AC6). */
+  protected readonly moreLabel = computed(() => `More actions for ${this.heading()}`);
+
+  /**
+   * The More menu: New dashboard, Rename, and Set as default but not on the default (Keep named
+   * dashboards design, L2-101 AC6).
+   */
+  protected readonly moreItems = computed<MenuItem[]>(() => [
+    { id: NEW_DASHBOARD, label: 'New dashboard', icon: 'plus' },
+    { id: 'rename', label: 'Rename', icon: 'pencil' },
+    ...(this.isDefault()
+      ? []
+      : [{ id: 'default', label: 'Set as default', icon: 'star' as const }]),
+    {
+      id: 'delete',
+      label: 'Delete dashboard',
+      icon: 'trash',
+      danger: true,
+      divider: true,
+      ...(this.onlyDashboard()
+        ? { disabled: true, reason: 'Your only dashboard can’t be deleted' }
+        : {}),
+    },
+  ]);
+
+  /** The owner keeps one dashboard: it cannot be deleted (L2-101 AC8). */
+  private readonly onlyDashboard = computed(() => (this.store.list()?.total ?? 1) <= 1);
+
   /** A dashboard is shown: its header offers "Add card". */
   protected readonly shown = computed(
     () => this.store.state() === 'ready' && this.store.dashboard() !== null,
@@ -131,12 +193,123 @@ export default class Dashboards {
   constructor() {
     const params = inject(ActivatedRoute).paramMap.subscribe((map) => {
       this.id = map.get('id');
+      // Edit mode belongs to the dashboard it was started on (ADR 0025).
+      this.setEditing(false);
       void this.read();
     });
     inject(DestroyRef).onDestroy(() => {
       params.unsubscribe();
       document.removeEventListener('keydown', this.escape);
       this.detachLayout();
+    });
+  }
+
+  /**
+   * Whether the screen may be left or another dashboard opened: once the saves on their way are
+   * in, with no warning (ADR 0025).
+   */
+  async leave(): Promise<boolean> {
+    await this.queue.settled();
+    return true;
+  }
+
+  /**
+   * A dashboard chosen in the switcher opens with a history entry (L2-100 AC7); "New dashboard"
+   * opens its dialog.
+   */
+  protected choose(id: string): void {
+    if (id === NEW_DASHBOARD) {
+      void this.newDashboard();
+      return;
+    }
+    if (id === this.store.dashboard()?.id && this.store.state() === 'ready') return;
+    void this.router.navigate(['/dashboards', id]);
+  }
+
+  /**
+   * "New dashboard": once it is created, it opens at its own address with a history entry and
+   * "Dashboard created" says so (L2-101 AC1).
+   */
+  private async newDashboard(): Promise<void> {
+    const { openNewDashboard } = await import('../../dashboards/dashboard-dialogs');
+    const created = await openNewDashboard(this.injector);
+    if (!created) return;
+    await this.router.navigate(['/dashboards', created.id]);
+    this.notifier.notify({
+      tone: 'success',
+      title: 'Dashboard created',
+      text: `${created.name} is open. Add cards for what you watch.`,
+    });
+  }
+
+  /** An action of the More menu. */
+  protected act(id: string): void {
+    if (id === NEW_DASHBOARD) void this.newDashboard();
+    else if (id === 'rename') void this.rename();
+    else if (id === 'default') void this.setDefault();
+    else if (id === 'delete') void this.deleteDashboard();
+  }
+
+  /**
+   * "Delete dashboard": once it is deleted, the default opens in place of its address, so Back
+   * does not lead to it, and "Dashboard deleted" says so (L2-101 AC7, AC8, L2-100 AC7).
+   */
+  private async deleteDashboard(): Promise<void> {
+    const dashboard = this.store.dashboard();
+    const list = this.store.list();
+    if (!dashboard || !list) return;
+    const next = dashboard.is_default
+      ? (list.items.find((item) => item.id !== dashboard.id)?.name ?? null)
+      : null;
+    const { openDeleteDashboard } = await import('../../dashboards/dashboard-dialogs');
+    const defaultId = await openDeleteDashboard(this.injector, {
+      id: dashboard.id,
+      name: dashboard.name,
+      cards: dashboard.cards.length,
+      nextDefault: next,
+    });
+    if (!defaultId) return;
+    const opened = this.store.list()?.items.find((item) => item.id === defaultId)?.name;
+    await this.router.navigate(['/dashboards', defaultId], { replaceUrl: true });
+    this.notifier.notify({
+      tone: 'success',
+      title: 'Dashboard deleted',
+      text: opened
+        ? `${dashboard.name} was deleted. ${opened} is open.`
+        : `${dashboard.name} was deleted.`,
+    });
+  }
+
+  /**
+   * "Set as default": once saved, the dashboard is marked "Default" and the change is announced
+   * politely, with no notification; a failure notifies with "Try again" (L2-101 AC6, L2-105 AC3).
+   */
+  private async setDefault(): Promise<void> {
+    const dashboard = this.store.dashboard();
+    if (!dashboard) return;
+    try {
+      await this.store.setDefault(dashboard.id);
+      this.announcement.set(`${dashboard.name} is now your default dashboard`);
+    } catch (error) {
+      this.failed(error, `Keryx couldn’t make ${dashboard.name} your default.`, () =>
+        this.setDefault(),
+      );
+    }
+  }
+
+  /**
+   * "Rename": once the name is saved, the heading and the switcher show it and "Dashboard
+   * renamed" says so (L2-101 AC5).
+   */
+  private async rename(): Promise<void> {
+    const dashboard = this.store.dashboard();
+    if (!dashboard) return;
+    const { openRenameDashboard } = await import('../../dashboards/dashboard-dialogs');
+    if (!(await openRenameDashboard(this.injector, dashboard.name))) return;
+    this.notifier.notify({
+      tone: 'success',
+      title: 'Dashboard renamed',
+      text: `It is now called ${this.store.dashboard()?.name ?? dashboard.name}.`,
     });
   }
 
@@ -339,7 +512,9 @@ export default class Dashboards {
   private focusAddCard(): void {
     afterNextRender(
       () =>
-        this.host.nativeElement.querySelector<HTMLElement>('.page-header__actions .btn')?.focus(),
+        [...this.host.nativeElement.querySelectorAll<HTMLElement>('.page-header__actions .btn')]
+          .find((button) => button.textContent?.trim() === 'Add card')
+          ?.focus(),
       { injector: this.injector },
     );
   }

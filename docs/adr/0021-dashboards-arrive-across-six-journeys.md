@@ -94,3 +94,13 @@ that a control whose behaviour comes in a later slice should arrive with it, not
   card's menu gains the five sizes, and in edit mode "Move earlier" and "Move later".
 - **Still absent**: the switcher, "More" and the not-found state's sentence about the switcher
   (journey 30).
+
+## Journey 30
+
+- **The switcher, "More" and the not-found sentence arrive.** The switcher leads the header's
+  actions whenever the person's list of dashboards has been read: on a dashboard, while one
+  loads, after the page error and on the not-found state, where it reads "Your dashboards" and
+  none is checked. "More actions for <name>" follows "Edit layout" while a dashboard is shown.
+  The not-found state's text reads "Dashboards belong to the staff member who made them. Yours
+  are listed in the switcher." again.
+- **Still absent**: `live_feed`'s data (journey 31).

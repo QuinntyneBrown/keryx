@@ -562,3 +562,44 @@ export function answerDashboards(api: ApiHandlers): void {
       : { status: 404, json: { status: 404, code: 'card_not_found', trace_id: 'req_0c4d5e6f' } };
   });
 }
+
+/** A third dashboard of the person's, made from the default layout. */
+export const EVENTS_DESK_ID = 'dsh_e7v3n7sd3sk2';
+
+/**
+ * The person's three dashboards, oldest first: "My dashboard" (the default, nine cards), "Events
+ * desk" (nine cards) and "Sunday checks" (none), each readable by its id with its cards' data.
+ */
+export function threeDashboards() {
+  return dashboardList([
+    dashboardSummary(),
+    dashboardSummary({
+      id: EVENTS_DESK_ID,
+      name: 'Events desk',
+      is_default: false,
+      created_at: '2026-11-28T14:50:00Z',
+    }),
+    dashboardSummary({
+      id: SUNDAY_CHECKS_ID,
+      name: 'Sunday checks',
+      is_default: false,
+      card_count: 0,
+      sizes: [],
+      created_at: '2026-11-28T15:10:00Z',
+    }),
+  ]);
+}
+
+/** Answers the reads of the three dashboards of `threeDashboards`. */
+export function answerThreeDashboards(api: ApiHandlers): void {
+  answerDashboards(api);
+  api.on('GET', '/admin/v1/dashboards', () => ({ json: threeDashboards() }));
+  api.on('GET', `/admin/v1/dashboards/${EVENTS_DESK_ID}`, () => ({
+    json: dashboard({ id: EVENTS_DESK_ID, name: 'Events desk', is_default: false, version: 4 }),
+    headers: { etag: '"4"' },
+  }));
+  api.on('GET', `/admin/v1/dashboards/${SUNDAY_CHECKS_ID}`, () => ({
+    json: dashboard({ id: SUNDAY_CHECKS_ID, name: 'Sunday checks', is_default: false, cards: [] }),
+    headers: { etag: '"1"' },
+  }));
+}

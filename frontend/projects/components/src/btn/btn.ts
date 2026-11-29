@@ -48,6 +48,10 @@ export class Btn {
   readonly describedBy = input<string>();
   /** A toggle's state, as `aria-pressed` ("Edit layout" / "Done"); none for a plain button. */
   readonly pressed = input<boolean>();
+  /** It opens a menu (`aria-haspopup`), as a labelled menu's button does. */
+  readonly haspopup = input<'menu' | null>(null);
+  /** Whether what it opens is open (`aria-expanded`); null when it opens nothing. */
+  readonly expanded = input<boolean | null>(null);
   /** Submits the form it is in: Enter in a field presses it too. */
   readonly submit = input(false, { transform: booleanAttribute });
   /** The id of the form it submits when it sits outside it, as a save bar's button does. */
@@ -67,6 +71,11 @@ export class Btn {
       .filter(Boolean)
       .join(' '),
   );
+
+  /** The button or link itself, which a menu is placed against. */
+  get element(): HTMLElement {
+    return this.host.nativeElement.querySelector<HTMLElement>('.btn') as HTMLElement;
+  }
 
   /** Moves focus to it, as when a dialog it opened closes. */
   focus(): void {

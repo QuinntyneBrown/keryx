@@ -8,6 +8,7 @@ import type {
   DashboardsApi,
   LayoutEntry,
   NewCard,
+  NewDashboard,
   Region,
 } from '@kx/api';
 import { antiforgeryToken } from '../session/antiforgery';
@@ -22,6 +23,39 @@ export class HttpDashboardsApi implements DashboardsApi {
 
   get(id: string, signal: AbortSignal): Promise<Dashboard> {
     return readJson<Dashboard>(`/admin/v1/dashboards/${encodeURIComponent(id)}`, signal);
+  }
+
+  async create(dashboard: NewDashboard, signal: AbortSignal): Promise<Dashboard> {
+    const token = await antiforgeryToken(signal);
+    return readJson<Dashboard>('/admin/v1/dashboards', signal, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': token },
+      body: JSON.stringify(dashboard),
+    });
+  }
+
+  rename(id: string, name: string, version: number, signal: AbortSignal): Promise<Dashboard> {
+    return this.change(`/admin/v1/dashboards/${encodeURIComponent(id)}`, 'PATCH', version, signal, {
+      name,
+    });
+  }
+
+  async setDefault(id: string, signal: AbortSignal): Promise<Dashboard> {
+    const token = await antiforgeryToken(signal);
+    return readJson<Dashboard>(`/admin/v1/dashboards/${encodeURIComponent(id)}/default`, signal, {
+      method: 'POST',
+      headers: { 'X-XSRF-TOKEN': token },
+    });
+  }
+
+  async remove(id: string, signal: AbortSignal): Promise<string> {
+    const token = await antiforgeryToken(signal);
+    const answer = await readJson<{ default_id: string }>(
+      `/admin/v1/dashboards/${encodeURIComponent(id)}`,
+      signal,
+      { method: 'DELETE', headers: { 'X-XSRF-TOKEN': token } },
+    );
+    return answer.default_id;
   }
 
   cardData(id: string, cardId: string, signal: AbortSignal): Promise<CardData> {
