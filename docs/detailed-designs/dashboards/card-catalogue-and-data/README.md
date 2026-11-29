@@ -123,10 +123,8 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   card other settings, the host reads its data again (once it has been in view): the page keys
   each grid cell by the card's id and settings, so that card's host is drawn afresh, and an answer
   to the earlier settings is dropped; a change of title or size alone reads nothing, and the
-  other cards, whose settings did not change, read nothing either (`L2-103` AC4). A type with no
-  view module yet requests
-  nothing and shows "Not available yet" / "This card's data arrives in an update to Keryx Admin."
-  (ADR 0021); since journey 27 that is `live_feed` alone.
+  other cards, whose settings did not change, read nothing either (`L2-103` AC4). Every type has
+  a view module since journey 31, so the "Not available yet" state of ADR 0021 is gone.
 - **Card view modules** (`pages/dashboards/cards/latest-event.ts`, `events-list.ts`,
   `metric.ts`, `latest-articles.ts`, `run-status.ts`, `live-feed.ts`, `source-feed.ts`,
   `source-health.ts`) — each exports `view(data, now, card): DashCardBody` (the card for its
@@ -208,8 +206,7 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   the issue's run is emitted as `navigate` for the app's router. A list item (`__items`,
   `__item`, `__item-title` clamped to two lines, `__item-meta`) links its title to its http(s)
   URL in a new tab, and a latest article shows its status as a `Badge` in words. The event's source link is `__link`, the card's own link style (the mocks first
-  borrowed `section-head__link`, another block's class). A type with no view yet shows the state
-  "Not available yet" (ADR 0021).
+  borrowed `section-head__link`, another block's class).
 - **`ChoiceCard`**, **`ChoiceGrid`**, **`Segmented`**, **`Select`**, **`Field`**, **`Input`**,
   **`Alert`**, **`Badge`**, **`Skeleton`**, **`Btn`** — reused.
 
@@ -268,8 +265,8 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
 - **`GetDashboard`** — gives each `source_feed` card its source's name (`source_name`, one query
   for the dashboard's sources), so the card's made title is known before its data is read; the
   field is written for that type alone.
-- **Types not built yet** — a data request for a card whose type has no reader answers `501`
-  `card_type_unavailable` (ADR 0021): since journey 27, `live_feed` alone.
+- **Every type has a reader** since journey 31 (`LiveFeedReader`, Live cards design), so
+  `501` `card_type_unavailable` (ADR 0021) is no longer answered or documented.
 - **States** — `empty` when the reader finds nothing; `source_removed` when a `source_feed`
   card's source is removed; any other answer is `ready`. An error is the ProblemDetails of the
   request, and the client shows "This card didn’t load" / "The rest of the dashboard is
@@ -279,9 +276,10 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
 
 | Endpoint | Request | Success | Errors (`code`) |
 |---|---|---|---|
-| `GET /admin/v1/dashboards/{id}/cards/{cardId}/data` | — | `200` `CardDataDto` | `404` `dashboard_not_found`, `card_not_found`; `501` `card_type_unavailable` (ADR 0021) |
+| `GET /admin/v1/dashboards/{id}/cards/{cardId}/data` | — | `200` `CardDataDto` | `404` `dashboard_not_found`, `card_not_found` |
 
-**Performance** — every reader is one or two indexed queries bounded by 10 rows or one count;
+**Performance** — every reader is one or two indexed queries bounded by 10 rows (50 for the
+live feed, ADR 0026) or one count;
 the nine default cards answer within `L2-086`'s limits against the fixture (`L2-111` AC4). The
 indexes on `Events (StartsAtUtc)` and `Articles (ListedAt)` the readers need are checked when
 the readers are built; any missing index is added by the readers' migration.

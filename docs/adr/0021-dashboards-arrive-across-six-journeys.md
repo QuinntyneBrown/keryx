@@ -4,9 +4,10 @@
 
 Accepted, 28 November 2026 (journey 26, staff opens their dashboard). Amended 28 November 2026
 (journey 27, staff sees events, articles and sources at a glance): see "Journey 27" below.
-Amended 28 November 2026 (journey 28, staff adds, configures and removes cards): see "Journey 28"
-below. Amended 29 November 2026 (journey 29, staff resizes and reorders cards): see "Journey 29"
-below.
+Amended 28 November 2026 (journey 28, staff adds, configures and removes cards): see "Journey
+28" below. Amended 29 November 2026 (journey 29, staff resizes and reorders cards): see "Journey
+29" below. Amended 29 November 2026 (journey 30) and 29 November 2026 (journey 31, staff watches
+live cards): see "Journey 30" and "Journey 31" below.
 
 ## Context
 
@@ -104,3 +105,12 @@ that a control whose behaviour comes in a later slice should arrive with it, not
   The not-found state's text reads "Dashboards belong to the staff member who made them. Yours
   are listed in the switcher." again.
 - **Still absent**: `live_feed`'s data (journey 31).
+
+## Journey 31
+
+- **`live_feed`, the last type, is built.** Every card type has a reader and a view module, so,
+  as the decision above said, `card_type_unavailable` and the "Not available yet" state are
+  removed: the API no longer answers `501` for any type, the admin OpenAPI document no longer
+  lists it, `DashCard` has no `unavailable` body, and the mock `pages/dashboards/unavailable.html`
+  is removed with its state on the design system's Dash card page (replaced there by "Paused").
+- **Nothing on the Dashboards screen is a stand-in any more.**

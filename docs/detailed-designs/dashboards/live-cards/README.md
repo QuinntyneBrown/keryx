@@ -74,9 +74,9 @@ item.
   `ANNOUNCE_MS` (30 000 ms), summing what arrived since the last summary (`L2-107` AC7). Its
   timer is released on destroy.
 - **Pause control** — a `Btn` (`btn--sm btn--ghost`) at the foot of each live card while it
-  updates, with `aria-pressed`, reading "Pause live updates" or "Resume live updates"
-  (`L2-107` AC5). Resuming reads the card once. The mock shows the control on the live feed only;
-  `L2-107` AC5 gives it to every live card, and the requirement is followed.
+  shows its data, reading "Pause live updates" or "Resume live updates", with no `aria-pressed`
+  (`L2-107` AC5). Resuming reads the card once. `L2-107` AC5 gives it to every live card, and the
+  running mock now draws it on each.
 
 **Frontend — `frontend/projects/domain`**
 
@@ -94,17 +94,19 @@ item.
   `ICardDataReader` (Card catalogue and data design).
   - With a collection run in progress: the run's `StagedArticle` rows whose action is `New`,
     newest `StagedAt` first, filtered by `show` (`events` are rows with an event start, `articles`
-    the rest), at most 10 (`L2-106` AC5).
+    the rest), at most 50 (`FEED_MAX`, ADR 0026).
   - With none: the articles and events first collected by the last finished run (`Article
-    .CollectedAt` and the event's first provenance equal to that run's start), at most 10.
-  - Answer `feed`: `run` (`id`, `started_at`, `running`), `items` of `key` (the item's kind and
-    canonical link, hashed, so it is stable across the staged and published forms), `kind`
+    .CollectedAt` within that run's start and finish; an article with a linked event is an
+    event), newest first, at most 50.
+  - Answer `feed`: `run` (`id`, `started_at`, `running`), `items` of `key` (the item's canonical link,
+    hashed, so it is stable across the staged and published forms), `kind`
     (`article` or `event`), `title`, `source_name` and `at`.
   - Titles and source names are served as stored: already bounded and sanitized by ingestion,
     and rendered as text by the client.
 - **`StagedArticle.StagedAt`** — new column: the time the store stage staged the row, from
-  `TimeProvider`. A migration adds it; existing rows of a run in progress take the run's start.
-  The Run the collection pipeline design's store stage writes it.
+  `TimeProvider`. The migration `StagedArticleStagedAt` adds it; existing rows of a run in
+  progress take the run's start. The Run the collection pipeline design's store stage writes it,
+  and its publish stage gives each record it creates or sees that time.
 - **`RunStatusReader`** — unchanged by this feature; it serves the Overview status read.
 
 **Time and tests** — every schedule reads time through the browser's timers and the server
@@ -113,13 +115,32 @@ through `TimeProvider`. The unit tests advance `vi.useFakeTimers()` to 2999 and 
 and steps frames with `toPass({ intervals: [0], timeout })`; the backend test runs the reader
 directly with a fake run and `FakeTimeProvider` (AGENTS.md).
 
-**Gaps carried by this design**
+**Decisions settled in journey 31** (decision 26 in `L2.md`,
+[ADR 0026](../../../adr/0026-the-live-feed-reads-its-50-newest-items-at-their-staged-time.md))
 
-- After a run, every item of that run shares the run's start time, because the publish stage
-  collects with `run.StartedAt`; the default mock shows times from 6:01 to 6:03 AM. Showing each
-  item's own time after publish needs `StagedAt` copied onto the article, which is `<TO SUPPLY>`.
-- When more than 10 items are stored between two reads, only the newest 10 reach the feed
-  (`L2-106` AC5 against `L2-107` AC1).
+- **No item is missed between reads.** A `live_feed` read returns the feed's 50 newest items
+  (`FEED_MAX`), as many as the card holds, so whatever was stored since the last read is in it;
+  anything older is what the buffer releases anyway. The request still carries no query
+  (`L2-106` AC1); `L2-106` AC5 names the live feed's bound.
+- **Each item keeps its own time.** The publish stage creates and sees each record at its staged
+  row's `StagedAt`, not the run's start, so after the run the feed reads the same times it read
+  while the run was storing (6:01 to 6:03 AM in the default mock).
+- **The live cards are `live_feed`, `run_status` and `metric`.** Each shows "Pause live updates"
+  at its foot whenever it shows its data (ready or empty), not only on the live feed: the running
+  mock was corrected. The control's name changes ("Resume live updates" when paused) and it
+  carries no `aria-pressed`, since a toggle whose name changes must not also report a pressed
+  state.
+- **A run started anywhere is noticed.** `live_feed` and `run_status` are read every 3 seconds
+  whether or not a run is in progress; a read that names a run in progress hands it to
+  `CollectionWatcher.track`, which then serves the collection card its reads, so the run is
+  still read by one poll at a time.
+- **The collection card's countdown ticks** with the shell's `ScheduleStore.now`, as the
+  sidebar's does: each card's body is drawn again from its last data when the clock moves.
+- **A card that missed a run's end** (paused, hidden or out of view) is read once when it is
+  visible and unpaused again.
+- **The schedule is a domain class.** `LiveSchedule` in `frontend/projects/domain` holds the
+  timers, flags and the rules above, unit-tested with fake timers; `LiveCardScheduler` in the
+  admin app wires it to the page's visibility, the watcher and `DestroyRef`.
 
 ## Requirements
 

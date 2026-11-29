@@ -76,8 +76,9 @@ The pipeline runs in the Keryx Worker. Every fetch and rule sits behind a contra
   the run's staged rows are discarded and `publish` is `not_run`.
 - **`PublishStage`** — applies the run's staged records to the live `Article`, `Event`,
   `Organization` and `Provenance` rows and sets `Run.PublishedAt` in one transaction, then
-  deletes the staged rows. Before this commit the API serves exactly what it served before the
-  run began.
+  deletes the staged rows. Each record it creates or sees takes its staged row's `StagedAt` as
+  the time it was collected and first or last seen, so an item keeps its own time (ADR 0026).
+  Before this commit the API serves exactly what it served before the run began.
 - **`Run`** and **`StageResult`** — domain types. `Run.FailStage` sets the stage `failed` with a
   generic reason (never a host, address, connection string or exception text), leaves every later
   stage `not_run`, and sets the outcome `failed`; the handler then discards the run's staged

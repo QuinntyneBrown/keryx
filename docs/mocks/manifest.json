@@ -68,7 +68,6 @@
         "error",
         "not-found",
         "conflict",
-        "unavailable",
         "full"
       ],
       "not_applicable": {},
