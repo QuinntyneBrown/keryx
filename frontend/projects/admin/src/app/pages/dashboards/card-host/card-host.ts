@@ -73,9 +73,13 @@ export class CardHost implements AfterViewInit {
    */
   readonly configure = output<boolean>();
 
+  /** "Remove" was chosen in the card's menu: the page takes the card off (L2-103 AC5). */
+  readonly remove = output<void>();
+
   /** The card's menu (L2-103 AC4); the sizes and moves arrive with journey 29 (ADR 0021). */
   protected readonly menu: readonly MenuItem[] = [
     { id: CARD_ACTIONS.configure, label: 'Configure…', icon: 'settings' },
+    { id: CARD_ACTIONS.remove, label: 'Remove', icon: 'trash', danger: true },
   ];
 
   protected readonly title = computed(() => cardTitle(this.card()));
@@ -116,6 +120,8 @@ export class CardHost implements AfterViewInit {
   protected choose(id: string): void {
     if (id === CARD_ACTIONS.configure || id === CARD_ACTIONS.configureSource) {
       this.configure.emit(id === CARD_ACTIONS.configureSource);
+    } else if (id === CARD_ACTIONS.remove) {
+      this.remove.emit();
     }
   }
 

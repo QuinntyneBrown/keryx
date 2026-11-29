@@ -68,6 +68,24 @@ public sealed class AdminDashboardCardsController(ISender sender) : ControllerBa
         return dashboard;
     }
 
+    /// <summary>Removes one card; the others keep their order (L2-103 AC5).</summary>
+    [HttpDelete("{cardId}")]
+    [ProducesResponseType<DashboardDto>(StatusCodes.Status200OK)]
+    [ProducesErrorCode(StatusCodes.Status404NotFound, "dashboard_not_found")]
+    [ProducesErrorCode(StatusCodes.Status404NotFound, "card_not_found")]
+    [ProducesErrorCode(StatusCodes.Status412PreconditionFailed, "dashboard_conflict")]
+    [ProducesErrorCode(StatusCodes.Status428PreconditionRequired, "if_match_required")]
+    public async Task<DashboardDto> Remove(
+        string id,
+        string cardId,
+        [FromHeader(Name = "If-Match")] string? ifMatch,
+        CancellationToken cancellationToken)
+    {
+        var dashboard = await sender.Send(new RemoveCard(id, cardId, ifMatch), cancellationToken).ConfigureAwait(false);
+        Response.Headers.ETag = DashboardETag.Of(dashboard.Version);
+        return dashboard;
+    }
+
     /// <summary>One card's data, read from its saved settings; the request takes no query of its own.</summary>
     [HttpGet("{cardId}/data")]
     [ProducesErrorCode(StatusCodes.Status404NotFound, "dashboard_not_found")]

@@ -64,6 +64,15 @@ export class HttpDashboardsApi implements DashboardsApi {
     );
   }
 
+  removeCard(id: string, cardId: string, version: number, signal: AbortSignal): Promise<Dashboard> {
+    return this.change(
+      `${this.cards(id)}/${encodeURIComponent(cardId)}`,
+      'DELETE',
+      version,
+      signal,
+    );
+  }
+
   async regions(signal: AbortSignal): Promise<Region[]> {
     return (await readJson<{ items: Region[] }>('/admin/v1/regions', signal)).items;
   }

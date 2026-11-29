@@ -38,6 +38,11 @@ export class DashboardsPage {
   readonly conflict: Locator;
   readonly conflictTitle: Locator;
   readonly conflictReload: Locator;
+  /** The latest notification: its tone, title, sentence and action ("Undo", "Try again"). */
+  readonly toast: Locator;
+  readonly toastTitle: Locator;
+  readonly toastText: Locator;
+  readonly toastAction: Locator;
 
   constructor(private readonly page: Page) {
     const navigation = page.getByRole('navigation', { name: 'Primary' });
@@ -67,6 +72,10 @@ export class DashboardsPage {
     this.conflict = this.body.locator('.alert--warning');
     this.conflictTitle = this.conflict.locator('.alert__title');
     this.conflictReload = this.conflict.locator('.alert__actions .btn');
+    this.toast = page.locator('.toast-region .toast').last();
+    this.toastTitle = this.toast.locator('.toast__title');
+    this.toastText = this.toast.locator('.toast__text');
+    this.toastAction = this.toast.locator('.toast__action');
   }
 
   /** The text of the element that has focus, and whether it is a card's heading. */

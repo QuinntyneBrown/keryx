@@ -23,8 +23,14 @@ interface ConfigureChange {
   changes: CardChanges;
 }
 
+/** One card taken off; the screen shows it gone at once. */
+interface RemoveChange {
+  kind: 'remove';
+  cardId: string;
+}
+
 /** A change to the dashboard shown, as one request saves it (Arrange cards design). */
-export type DashboardChange = AddChange | ConfigureChange;
+export type DashboardChange = AddChange | ConfigureChange | RemoveChange;
 
 /**
  * The Dashboards screen's save queue (Arrange cards design, L2-105): each change is sent with the
@@ -45,6 +51,11 @@ export class DashboardSaveQueue {
   private readonly pending = signal(0);
   /** Counts the conflicts: a change waiting since before the last one is dropped. */
   private conflicts = 0;
+  /**
+   * The cards taken off and not yet saved: the screen shows the dashboard without them, and a
+   * failed removal puts its card back (ADR 0023).
+   */
+  readonly removing = signal<ReadonlySet<string>>(new Set());
   /** "Saving…" while a change is on its way, "Saved" once every one is in (L2-105 AC1). */
   readonly status = computed(() => (this.pending() > 0 ? 'saving' : 'saved'));
 
@@ -70,6 +81,19 @@ export class DashboardSaveQueue {
     await this.enqueue({ kind: 'configure', cardId, changes });
   }
 
+  /**
+   * Takes a card off at once and resolves once its removal is saved; a refusal puts the card back
+   * and rejects with its `ApiProblem` (L2-103 AC5, L2-105 AC3).
+   */
+  async remove(cardId: string): Promise<void> {
+    this.removing.update((ids) => new Set([...ids, cardId]));
+    try {
+      await this.enqueue({ kind: 'remove', cardId });
+    } finally {
+      this.removing.update((ids) => new Set([...ids].filter((id) => id !== cardId)));
+    }
+  }
+
   private enqueue(change: DashboardChange): Promise<Dashboard> {
     this.pending.update((count) => count + 1);
     const made = this.conflicts;
@@ -84,16 +108,7 @@ export class DashboardSaveQueue {
     if (!shown) throw new Error('No dashboard is shown.');
     const signal = this.controller.signal;
     try {
-      const saved =
-        change.kind === 'add'
-          ? await this.api.addCard(shown.id, change.card, shown.version, signal)
-          : await this.api.updateCard(
-              shown.id,
-              change.cardId,
-              change.changes,
-              shown.version,
-              signal,
-            );
+      const saved = await this.request(shown.id, change, shown.version, signal);
       if (!signal.aborted) this.store.saved(saved);
       return saved;
     } catch (error) {
@@ -102,6 +117,23 @@ export class DashboardSaveQueue {
         this.store.conflict.set(true);
       }
       throw error;
+    }
+  }
+
+  /** The one request that saves a change. */
+  private request(
+    id: string,
+    change: DashboardChange,
+    version: number,
+    signal: AbortSignal,
+  ): Promise<Dashboard> {
+    switch (change.kind) {
+      case 'add':
+        return this.api.addCard(id, change.card, version, signal);
+      case 'configure':
+        return this.api.updateCard(id, change.cardId, change.changes, version, signal);
+      case 'remove':
+        return this.api.removeCard(id, change.cardId, version, signal);
     }
   }
 }

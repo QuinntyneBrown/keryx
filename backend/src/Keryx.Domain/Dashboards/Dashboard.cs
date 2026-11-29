@@ -81,6 +81,20 @@ public sealed class Dashboard
     }
 
     /// <summary>
+    /// Takes a card off the dashboard (L2-103 AC5); the cards after it move one place up, so
+    /// positions stay dense from 0.
+    /// </summary>
+    public void Remove(DashboardCard card)
+    {
+        if (!cards.Remove(card))
+        {
+            throw new InvalidOperationException("The card is not on this dashboard.");
+        }
+
+        Renumber([.. cards.OrderBy(shown => shown.Position)]);
+    }
+
+    /// <summary>
     /// Counts a saved change: the version goes up, so a change made from the version before is
     /// refused, and the time of the change is kept (L2-105 AC2).
     /// </summary>
