@@ -55,6 +55,10 @@ export class DashboardsPage {
   readonly switcherMenu: Locator;
   readonly switcherChoices: Locator;
   readonly checkedDashboard: Locator;
+  /** "More actions for <name>", its open menu and its items. */
+  readonly more: Locator;
+  readonly moreMenu: Locator;
+  readonly moreItems: Locator;
 
   constructor(private readonly page: Page) {
     const navigation = page.getByRole('navigation', { name: 'Primary' });
@@ -99,6 +103,14 @@ export class DashboardsPage {
     this.checkedDashboard = this.switcherMenu.locator(
       '[role="menuitemradio"][aria-checked="true"]',
     );
+    this.more = page.locator('main .page-header__actions .icon-btn[aria-haspopup="menu"]');
+    this.moreMenu = page.locator('.menu[aria-label^="More actions for"]');
+    this.moreItems = this.moreMenu.getByRole('menuitem');
+  }
+
+  /** One of the More menu's items by its name ("Rename", "Delete dashboard"). */
+  moreItem(name: string): Locator {
+    return this.moreMenu.getByRole('menuitem', { name, exact: true });
   }
 
   /** One of the switcher's dashboards by its name ("My dashboard Default" for the default). */

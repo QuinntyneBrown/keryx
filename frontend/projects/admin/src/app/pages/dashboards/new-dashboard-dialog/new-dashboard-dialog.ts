@@ -2,14 +2,12 @@ import { DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectorRef, Component, ElementRef, inject, signal } from '@angular/core';
 import { ApiProblem, type Dashboard, type NewDashboard } from '@kx/api';
 import { Alert, Btn, ChoiceCard, ChoiceGrid, Dialog, Field, Input } from '@kx/components';
-import { dashboardNameValidation } from '@kx/domain';
+import { DASHBOARD_NAME_TAKEN_MESSAGE, dashboardNameValidation } from '@kx/domain';
 import { DashboardsStore } from '../../../dashboards/dashboards-store';
 
 /** The ids the CDK container is labelled and described by. */
 export const NEW_DASHBOARD_TITLE_ID = 'new-dashboard-title';
 export const NEW_DASHBOARD_DESCRIPTION_ID = 'new-dashboard-description';
-
-export const NAME_TAKEN_MESSAGE = 'You already have a dashboard with this name.';
 
 /**
  * "New dashboard" (docs/mocks/dialogs/new-dashboard/, L2-101 AC1 to AC4): a name and where to
@@ -67,7 +65,7 @@ export class NewDashboardDialog {
       this.busy.set(false);
       const code = error instanceof ApiProblem ? error.code : undefined;
       if (code === 'dashboard_name_taken') {
-        this.error.set(NAME_TAKEN_MESSAGE);
+        this.error.set(DASHBOARD_NAME_TAKEN_MESSAGE);
         this.focusName();
         return;
       }

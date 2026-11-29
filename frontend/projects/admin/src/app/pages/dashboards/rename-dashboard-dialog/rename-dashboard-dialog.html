@@ -1,0 +1,36 @@
+<kx-dialog
+  small
+  title="Rename dashboard"
+  description="Only you see this name."
+  [titleId]="titleId"
+  [descriptionId]="descriptionId"
+  [closeDisabled]="busy()"
+  (dismiss)="close()"
+  (submitted)="submit()"
+>
+  @if (failed()) {
+    <kx-alert tone="danger" announcement="alert" title="The name wasn’t saved"
+      >Keryx couldn’t save it just now. Try again.</kx-alert
+    >
+  }
+  <kx-field
+    label="Name"
+    for="dashboard-name"
+    [error]="error()"
+    errorId="dashboard-name-error"
+    [help]="error() ? undefined : '1 to 60 characters. Only you see your dashboards.'"
+    helpId="dashboard-name-help"
+  >
+    <kx-input
+      controlId="dashboard-name"
+      [invalid]="!!error()"
+      [describedBy]="error() ? 'dashboard-name-error' : 'dashboard-name-help'"
+      [disabled]="busy()"
+      [(value)]="name"
+    />
+  </kx-field>
+  <kx-btn slot="actions" variant="ghost" [disabled]="busy()" (activated)="close()">Cancel</kx-btn>
+  <kx-btn slot="actions" variant="primary" submit [busy]="busy()">{{
+    busy() ? 'Saving…' : 'Save name'
+  }}</kx-btn>
+</kx-dialog>

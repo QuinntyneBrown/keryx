@@ -51,6 +51,28 @@ public sealed class AdminDashboardsController(ISender sender) : ControllerBase
         return dashboard;
     }
 
+    /// <summary>Renames the dashboard, made from the version in <c>If-Match</c> (L2-101 AC5).</summary>
+    [HttpPatch("{id}")]
+    [DashboardBodyLimit]
+    [ProducesResponseType<DashboardDto>(StatusCodes.Status200OK)]
+    [ProducesErrorCode(StatusCodes.Status400BadRequest, "validation_failed")]
+    [ProducesErrorCode(StatusCodes.Status404NotFound, "dashboard_not_found")]
+    [ProducesErrorCode(StatusCodes.Status409Conflict, "dashboard_name_taken")]
+    [ProducesErrorCode(StatusCodes.Status412PreconditionFailed, "dashboard_conflict")]
+    [ProducesErrorCode(StatusCodes.Status413PayloadTooLarge, "request_too_large")]
+    [ProducesErrorCode(StatusCodes.Status428PreconditionRequired, "if_match_required")]
+    public async Task<DashboardDto> Rename(
+        string id,
+        RenameDashboardBody body,
+        [FromHeader(Name = "If-Match")] string? ifMatch,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        var dashboard = await sender.Send(new RenameDashboard(id, ifMatch, body.Name), cancellationToken);
+        Response.Headers.ETag = DashboardETag.Of(dashboard.Version);
+        return dashboard;
+    }
+
     /// <summary>
     /// Saves the order and sizes of the dashboard's cards: every card's id and size, in order, made
     /// from the version in <c>If-Match</c> (L2-104 AC4, L2-105 AC4).
@@ -80,6 +102,10 @@ public sealed class AdminDashboardsController(ISender sender) : ControllerBase
 /// <summary>A new dashboard: its name, and <c>empty</c> or <c>default_layout</c>. Other fields are refused.</summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record CreateDashboardBody(string? Name, string? Start);
+
+/// <summary>A dashboard's new name. Other fields are refused.</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record RenameDashboardBody(string? Name);
 
 /// <summary>
 /// A dashboard's layout: every card's id and size, in order. Fields it does not define are refused,

@@ -132,6 +132,17 @@ export class DashboardsStore {
   /** A change was saved: the screen shows the dashboard as the API answered it (L2-105). */
   saved(dashboard: Dashboard): void {
     if (this.dashboard()?.id === dashboard.id) this.dashboard.set(dashboard);
+    // The switcher names it as saved (L2-101 AC5).
+    const list = this.list();
+    if (!list?.items.some((item) => item.id === dashboard.id && item.name !== dashboard.name)) {
+      return;
+    }
+    this.list.set({
+      ...list,
+      items: list.items.map((item) =>
+        item.id === dashboard.id ? { ...item, name: dashboard.name } : item,
+      ),
+    });
   }
 
   /** Starts a read: loading, unless the page error stays until the answers are in; busy after 300 ms. */

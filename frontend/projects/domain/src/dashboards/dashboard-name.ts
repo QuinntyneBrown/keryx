@@ -19,3 +19,6 @@ export function dashboardNameValidation(name: string): string | null {
     trimmed.length >= 1 && trimmed.length <= MAX_DASHBOARD_NAME_LENGTH && !/\p{Cc}/u.test(trimmed);
   return valid ? null : DASHBOARD_NAME_MESSAGE;
 }
+
+/** What the name field says when the API answers `dashboard_name_taken` (L2-101 AC3). */
+export const DASHBOARD_NAME_TAKEN_MESSAGE = 'You already have a dashboard with this name.';

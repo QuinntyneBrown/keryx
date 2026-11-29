@@ -34,6 +34,12 @@ export class HttpDashboardsApi implements DashboardsApi {
     });
   }
 
+  rename(id: string, name: string, version: number, signal: AbortSignal): Promise<Dashboard> {
+    return this.change(`/admin/v1/dashboards/${encodeURIComponent(id)}`, 'PATCH', version, signal, {
+      name,
+    });
+  }
+
   cardData(id: string, cardId: string, signal: AbortSignal): Promise<CardData> {
     return readJson<CardData>(
       `/admin/v1/dashboards/${encodeURIComponent(id)}/cards/${encodeURIComponent(cardId)}/data`,

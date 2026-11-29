@@ -130,6 +130,22 @@ public sealed class Dashboard
     }
 
     /// <summary>
+    /// Gives the dashboard a new name (L2-101 AC5), trimmed, as a saved change: the version goes
+    /// up. The name is one <see cref="DashboardName.IsValid"/> accepts.
+    /// </summary>
+    public void Rename(string name, DateTimeOffset now)
+    {
+        if (!DashboardName.IsValid(name))
+        {
+            throw new ArgumentException("A dashboard's name is 1 to 60 characters with no control character.", nameof(name));
+        }
+
+        Name = name.Trim();
+        NormalizedName = DashboardName.Normalize(Name);
+        Touch(now);
+    }
+
+    /// <summary>
     /// Counts a saved change: the version goes up, so a change made from the version before is
     /// refused, and the time of the change is kept (L2-105 AC2).
     /// </summary>

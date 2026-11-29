@@ -1,11 +1,40 @@
 import { Injector } from '@angular/core';
 import type { Dashboard } from '@kx/api';
+import type { RenameDashboardData } from '../pages/dashboards/rename-dashboard-dialog/rename-dashboard-dialog';
 
 /**
  * Opens "New dashboard" (L2-101 AC1). The dialog and the CDK dialog load when first opened.
  * Resolves to the dashboard once it is created, or undefined when the dialog closed without one;
  * then focus returns to what opened it.
  */
+/**
+ * Opens "Rename dashboard" on the dashboard shown (L2-101 AC5). Resolves to true once the name is
+ * saved; either way focus returns to what opened it, the More button.
+ */
+export async function openRenameDashboard(injector: Injector, name: string): Promise<boolean> {
+  const opener = document.activeElement;
+  const [{ Dialog }, dialog] = await Promise.all([
+    import('@angular/cdk/dialog'),
+    import('../pages/dashboards/rename-dashboard-dialog/rename-dashboard-dialog'),
+  ]);
+  const ref = injector.get(Dialog).open<boolean>(dialog.RenameDashboardDialog, {
+    injector,
+    data: { name } satisfies RenameDashboardData,
+    ariaModal: true,
+    ariaLabelledBy: dialog.RENAME_DASHBOARD_TITLE_ID,
+    ariaDescribedBy: dialog.RENAME_DASHBOARD_DESCRIPTION_ID,
+    autoFocus: '#dashboard-name',
+    restoreFocus: false,
+    backdropClass: 'kx-backdrop',
+  });
+  return new Promise((resolve) =>
+    ref.closed.subscribe((saved) => {
+      if (opener instanceof HTMLElement) opener.focus();
+      resolve(saved === true);
+    }),
+  );
+}
+
 export async function openNewDashboard(injector: Injector): Promise<Dashboard | undefined> {
   const opener = document.activeElement;
   const [{ Dialog }, dialog] = await Promise.all([

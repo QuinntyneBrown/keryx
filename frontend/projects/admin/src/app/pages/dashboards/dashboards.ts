@@ -38,7 +38,7 @@ import { HttpDashboardsApi } from '../../dashboards/http-dashboards-api';
 import { DashboardSaveQueue } from '../../dashboards/save-queue';
 import { CardHost } from './card-host/card-host';
 
-/** The switcher's action that opens "New dashboard" (no dashboard id has this shape). */
+/** The switcher's and More's action that opens "New dashboard" (no dashboard id has this shape). */
 const NEW_DASHBOARD = 'new-dashboard';
 
 /**
@@ -123,6 +123,15 @@ export default class Dashboards {
       { id: NEW_DASHBOARD, label: 'New dashboard', icon: 'plus', divider: true },
     ];
   });
+
+  /** The More menu's name: "More actions for <name>" (L2-100 AC6). */
+  protected readonly moreLabel = computed(() => `More actions for ${this.heading()}`);
+
+  /** The More menu: New dashboard and Rename (Keep named dashboards design). */
+  protected readonly moreItems = computed<MenuItem[]>(() => [
+    { id: NEW_DASHBOARD, label: 'New dashboard', icon: 'plus' },
+    { id: 'rename', label: 'Rename', icon: 'pencil' },
+  ]);
 
   /** A dashboard is shown: its header offers "Add card". */
   protected readonly shown = computed(
@@ -211,6 +220,28 @@ export default class Dashboards {
       tone: 'success',
       title: 'Dashboard created',
       text: `${created.name} is open. Add cards for what you watch.`,
+    });
+  }
+
+  /** An action of the More menu. */
+  protected act(id: string): void {
+    if (id === NEW_DASHBOARD) void this.newDashboard();
+    else if (id === 'rename') void this.rename();
+  }
+
+  /**
+   * "Rename": once the name is saved, the heading and the switcher show it and "Dashboard
+   * renamed" says so (L2-101 AC5).
+   */
+  private async rename(): Promise<void> {
+    const dashboard = this.store.dashboard();
+    if (!dashboard) return;
+    const { openRenameDashboard } = await import('../../dashboards/dashboard-dialogs');
+    if (!(await openRenameDashboard(this.injector, dashboard.name))) return;
+    this.notifier.notify({
+      tone: 'success',
+      title: 'Dashboard renamed',
+      text: `It is now called ${this.store.dashboard()?.name ?? dashboard.name}.`,
     });
   }
 

@@ -38,12 +38,13 @@ test.describe('Dashboards screen', () => {
       await expect(screen.caption).toHaveText('Dashboards');
       await expect(screen.defaultBadge).toHaveText('Default');
       await expect(screen.navLink).toHaveAttribute('aria-current', 'page');
-      // The switcher leads "Add card" (journey 28) and "Edit layout" (journey 29); More arrives
-      // with Rename (ADR 0021).
+      // The switcher, "Add card" (journey 28), "Edit layout" (journey 29) and the More icon
+      // button (ADR 0021).
       await expect(screen.headerActions).toHaveText([
         'My dashboard · 1 dashboard',
         'Add card',
         'Edit layout',
+        '',
       ]);
 
       // The bare address was replaced: Back returns to Overview.

@@ -39,6 +39,9 @@
       }}
     </kx-btn>
   }
+  @if (shown()) {
+    <kx-menu slot="actions" [label]="moreLabel()" [items]="moreItems()" (chosen)="act($event)" />
+  }
   @if (full()) {
     <p slot="actions" class="text-caption text-muted" id="add-card-limit">
       A dashboard holds up to 24 cards

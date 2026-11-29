@@ -250,6 +250,12 @@ export interface DashboardsApi {
    * `validation_failed`, `dashboard_name_taken` and `dashboard_limit` (L2-101 AC1 to AC4).
    */
   create(dashboard: NewDashboard, signal: AbortSignal): Promise<Dashboard>;
+  /**
+   * Renames a dashboard, made from it at `version` (sent as `If-Match`), and resolves to it as
+   * saved. It refuses `validation_failed`, `dashboard_name_taken` and `dashboard_conflict`
+   * (L2-101 AC5, L2-105 AC2).
+   */
+  rename(id: string, name: string, version: number, signal: AbortSignal): Promise<Dashboard>;
   /** One card's data, read from its saved settings; the request carries none (L2-106 AC1). */
   cardData(id: string, cardId: string, signal: AbortSignal): Promise<CardData>;
   /**

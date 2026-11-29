@@ -40,6 +40,7 @@ test.describe('Edit layout', () => {
       'My dashboard · 1 dashboard',
       'Add card',
       'Edit layout',
+      '',
     ]);
     await expect(screen.editLayout).toHaveAttribute('aria-pressed', 'false');
     await expect(screen.grips).toHaveCount(0);
