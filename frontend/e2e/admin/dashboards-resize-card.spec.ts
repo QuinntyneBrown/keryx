@@ -49,55 +49,62 @@ test.describe('Resize a card from its menu', () => {
   });
 
   // L2-104 AC2, L2-105 AC1, AC2: five sizes, the current checked; a choice shows, says and saves.
-  test('offers the five sizes with the current one checked, and saves the one chosen', async ({
-    page,
-    api,
-  }) => {
-    answerScreen(api);
-    const sent: Request[] = [];
-    let release = (): void => undefined;
-    const answered = new Promise<void>((resolve) => (release = resolve));
-    api.on('PUT', LAYOUT, async (request) => {
-      sent.push(request);
-      await answered;
-      return { json: savedWithFirst('wide', 2), headers: { etag: '"2"' } };
-    });
-    const screen = new DashboardsPage(page);
-    await screen.open(`/dashboards/${MY_DASHBOARD_ID}`);
-    await expect(screen.card(TITLE)).toHaveAttribute('data-size', 'large');
+  test(
+    'offers the five sizes with the current one checked, and saves the one chosen',
+    { tag: '@critical' },
+    async ({ page, api }) => {
+      answerScreen(api);
+      const sent: Request[] = [];
+      let release = (): void => undefined;
+      const answered = new Promise<void>((resolve) => (release = resolve));
+      api.on('PUT', LAYOUT, async (request) => {
+        sent.push(request);
+        await answered;
+        return { json: savedWithFirst('wide', 2), headers: { etag: '"2"' } };
+      });
+      const screen = new DashboardsPage(page);
+      await screen.open(`/dashboards/${MY_DASHBOARD_ID}`);
+      await expect(screen.card(TITLE)).toHaveAttribute('data-size', 'large');
 
-    await screen.cardOptions(TITLE).click();
+      await screen.cardOptions(TITLE).click();
 
-    await expect(screen.menuItems()).toHaveText([
-      'Configure…',
-      'Small',
-      'Wide',
-      'Tall',
-      'Large',
-      'Full width',
-      'Remove',
-    ]);
-    await expect(screen.sizeChoices()).toHaveText(['Small', 'Wide', 'Tall', 'Large', 'Full width']);
-    await expect(screen.checkedSize()).toHaveText('Large');
+      await expect(screen.menuItems()).toHaveText([
+        'Configure…',
+        'Small',
+        'Wide',
+        'Tall',
+        'Large',
+        'Full width',
+        'Remove',
+      ]);
+      await expect(screen.sizeChoices()).toHaveText([
+        'Small',
+        'Wide',
+        'Tall',
+        'Large',
+        'Full width',
+      ]);
+      await expect(screen.checkedSize()).toHaveText('Large');
 
-    await screen.sizeChoice('Wide').click();
+      await screen.sizeChoice('Wide').click();
 
-    await expect(screen.card(TITLE)).toHaveAttribute('data-size', 'wide');
-    await expect(screen.announcement).toHaveText('Next event is now wide');
-    await expect(screen.saveStatus).toHaveText('Saving…');
-    await expect(screen.cardOptions(TITLE)).toBeFocused();
-    expect(sent).toHaveLength(1);
-    expect(sent[0].headers()['if-match']).toBe('"1"');
-    expect(sent[0].headers()['x-xsrf-token']).toBe('tok_1');
-    expect(sent[0].postDataJSON()).toEqual({ cards: layoutWithFirst('wide') });
+      await expect(screen.card(TITLE)).toHaveAttribute('data-size', 'wide');
+      await expect(screen.announcement).toHaveText('Next event is now wide');
+      await expect(screen.saveStatus).toHaveText('Saving…');
+      await expect(screen.cardOptions(TITLE)).toBeFocused();
+      expect(sent).toHaveLength(1);
+      expect(sent[0].headers()['if-match']).toBe('"1"');
+      expect(sent[0].headers()['x-xsrf-token']).toBe('tok_1');
+      expect(sent[0].postDataJSON()).toEqual({ cards: layoutWithFirst('wide') });
 
-    release();
+      release();
 
-    await expect(screen.saveStatus).toHaveText('Saved');
-    await expect(screen.card(TITLE)).toHaveAttribute('data-size', 'wide');
-    await screen.cardOptions(TITLE).click();
-    await expect(screen.checkedSize()).toHaveText('Wide');
-  });
+      await expect(screen.saveStatus).toHaveText('Saved');
+      await expect(screen.card(TITLE)).toHaveAttribute('data-size', 'wide');
+      await screen.cardOptions(TITLE).click();
+      await expect(screen.checkedSize()).toHaveText('Wide');
+    },
+  );
 
   // L2-104 AC7: at one row a latest event keeps its category, region, title and start.
   test('shows a latest event at one row with its title and start, its place and source at two', async ({
