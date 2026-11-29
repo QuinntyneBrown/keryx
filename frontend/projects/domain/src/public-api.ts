@@ -220,3 +220,4 @@ export {
   type PlacedCard,
   sizeAnnouncement,
 } from './dashboards/layout';
+export { dashboardCountLabel } from './dashboards/dashboard-name';

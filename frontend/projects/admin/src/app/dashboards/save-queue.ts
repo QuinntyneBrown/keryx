@@ -130,12 +130,22 @@ export class DashboardSaveQueue {
     }
   }
 
+  /**
+   * Resolves once no change is sent or waiting, however each ended: the screen waits for it
+   * before another dashboard opens or the screen is left (ADR 0025).
+   */
+  async settled(): Promise<void> {
+    while (this.pending() > 0) await this.tail;
+  }
+
   private enqueue(change: DashboardChange): Promise<Dashboard> {
     this.pending.update((count) => count + 1);
     const made = this.conflicts;
-    const sent = this.tail.then(() => this.send(change, made));
+    const sent = this.tail
+      .then(() => this.send(change, made))
+      .finally(() => this.pending.update((count) => count - 1));
     this.tail = sent.catch(() => undefined);
-    return sent.finally(() => this.pending.update((count) => count - 1));
+    return sent;
   }
 
   private async send(change: DashboardChange, made: number): Promise<Dashboard> {

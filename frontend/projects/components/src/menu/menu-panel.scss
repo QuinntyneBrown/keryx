@@ -12,6 +12,9 @@
   box-shadow: var(--shadow-3);
   animation: scale-in var(--duration-fast) var(--ease-enter);
   transform-origin: top right;
+  // A switcher's 20 dashboards scroll within the menu, never past the viewport.
+  max-height: calc(100vh - var(--space-8));
+  overflow-y: auto;
 }
 
 .menu__item {

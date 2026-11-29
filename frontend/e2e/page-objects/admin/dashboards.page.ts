@@ -50,6 +50,11 @@ export class DashboardsPage {
   readonly toastTitle: Locator;
   readonly toastText: Locator;
   readonly toastAction: Locator;
+  /** The switcher (a menu button), its open menu, its dashboard choices and the one checked. */
+  readonly switcher: Locator;
+  readonly switcherMenu: Locator;
+  readonly switcherChoices: Locator;
+  readonly checkedDashboard: Locator;
 
   constructor(private readonly page: Page) {
     const navigation = page.getByRole('navigation', { name: 'Primary' });
@@ -88,6 +93,38 @@ export class DashboardsPage {
     this.editNotice = this.body.locator('.alert--neutral');
     this.grips = this.cards.locator('.dash-card__grip');
     this.resizeCorners = this.cards.locator('.dash-card__resize');
+    this.switcher = page.locator('main .page-header__actions .btn[aria-haspopup="menu"]');
+    this.switcherMenu = page.getByRole('menu', { name: 'Your dashboards' });
+    this.switcherChoices = this.switcherMenu.getByRole('menuitemradio');
+    this.checkedDashboard = this.switcherMenu.locator(
+      '[role="menuitemradio"][aria-checked="true"]',
+    );
+  }
+
+  /** One of the switcher's dashboards by its name ("My dashboard Default" for the default). */
+  dashboardChoice(name: string): Locator {
+    return this.switcherMenu.getByRole('menuitemradio', { name, exact: true });
+  }
+
+  /** An action of the switcher's menu, such as "New dashboard". */
+  switcherAction(name: string): Locator {
+    return this.switcherMenu.getByRole('menuitem', { name, exact: true });
+  }
+
+  /** The name of the element that has focus, as assistive technology reads it. */
+  focusedName(): Promise<string> {
+    return this.page.evaluate(() => {
+      const element = document.activeElement;
+      return element?.getAttribute('aria-label') ?? element?.textContent?.trim() ?? '';
+    });
+  }
+
+  async goBack(): Promise<void> {
+    await this.page.goBack();
+  }
+
+  async press(key: string): Promise<void> {
+    await this.page.keyboard.press(key);
   }
 
   /** The text of the element that has focus, and whether it is a card's heading. */

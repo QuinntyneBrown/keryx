@@ -34,6 +34,8 @@ export default [
         path: 'dashboards/:id',
         title: 'Dashboards · Keryx',
         loadComponent: () => import('../pages/dashboards/dashboards'),
+        // Another dashboard opens, or the screen is left, once its saves are in (ADR 0025).
+        canDeactivate: [(page: { leave(): Promise<boolean> }) => page.leave()],
       },
       {
         path: 'articles',

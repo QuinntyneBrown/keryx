@@ -1,9 +1,24 @@
-<kx-icon-btn
-  #trigger
-  [label]="label()"
-  haspopup="menu"
-  [expanded]="open()"
-  (activated)="toggle(trigger)"
-  (keydown)="triggerKeydown($event, trigger)"
-  ><kx-icon name="more"
-/></kx-icon-btn>
+@if (text(); as text) {
+  <kx-btn
+    #button
+    haspopup="menu"
+    [expanded]="open()"
+    (activated)="toggle(button)"
+    (keydown)="triggerKeydown($event, button)"
+    >{{ text }}
+    @if (detail(); as detail) {
+      <span class="text-muted">{{ detail }}</span>
+    }
+    <kx-icon name="chevron-down" size="sm"
+  /></kx-btn>
+} @else {
+  <kx-icon-btn
+    #trigger
+    [label]="label()"
+    haspopup="menu"
+    [expanded]="open()"
+    (activated)="toggle(trigger)"
+    (keydown)="triggerKeydown($event, trigger)"
+    ><kx-icon name="more"
+  /></kx-icon-btn>
+}

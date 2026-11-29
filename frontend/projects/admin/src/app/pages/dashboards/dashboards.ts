@@ -18,11 +18,14 @@ import {
   DashCard,
   Empty,
   Icon,
+  Menu,
+  type MenuItem,
   PageBody,
   PageHeader,
 } from '@kx/components';
 import {
   cardTitle,
+  dashboardCountLabel,
   DEFAULT_LAYOUT_SIZES,
   MAX_DASHBOARD_CARDS,
   moveAnnouncement,
@@ -43,7 +46,7 @@ import { CardHost } from './card-host/card-host';
  */
 @Component({
   selector: 'kx-dashboards',
-  imports: [Alert, Badge, Bento, Btn, CardHost, DashCard, Empty, Icon, PageBody, PageHeader],
+  imports: [Alert, Badge, Bento, Btn, CardHost, DashCard, Empty, Icon, Menu, PageBody, PageHeader],
   templateUrl: './dashboards.html',
   styleUrl: './dashboards.scss',
   providers: [
@@ -90,6 +93,31 @@ export default class Dashboards {
     })),
   );
 
+  /**
+   * The switcher's button: the dashboard shown, or "Your dashboards" when none is, and how many
+   * the person keeps (L2-100 AC6).
+   */
+  protected readonly switcherText = computed(() =>
+    this.store.state() === 'not_found'
+      ? 'Your dashboards'
+      : (this.store.dashboard()?.name ?? this.store.summary()?.name ?? 'Your dashboards'),
+  );
+  protected readonly switcherDetail = computed(() =>
+    dashboardCountLabel(this.store.list()?.total ?? 0),
+  );
+
+  /** The person's dashboards, oldest first, the one shown checked and the default marked. */
+  protected readonly switcherItems = computed<MenuItem[]>(() => {
+    const shown = this.store.state() === 'not_found' ? null : this.store.summary()?.id;
+    return (this.store.list()?.items ?? []).map((item) => ({
+      id: item.id,
+      label: item.name,
+      radio: true,
+      checked: item.id === shown,
+      ...(item.is_default ? { badge: 'Default' } : {}),
+    }));
+  });
+
   /** A dashboard is shown: its header offers "Add card". */
   protected readonly shown = computed(
     () => this.store.state() === 'ready' && this.store.dashboard() !== null,
@@ -131,6 +159,8 @@ export default class Dashboards {
   constructor() {
     const params = inject(ActivatedRoute).paramMap.subscribe((map) => {
       this.id = map.get('id');
+      // Edit mode belongs to the dashboard it was started on (ADR 0025).
+      this.setEditing(false);
       void this.read();
     });
     inject(DestroyRef).onDestroy(() => {
@@ -138,6 +168,21 @@ export default class Dashboards {
       document.removeEventListener('keydown', this.escape);
       this.detachLayout();
     });
+  }
+
+  /**
+   * Whether the screen may be left or another dashboard opened: once the saves on their way are
+   * in, with no warning (ADR 0025).
+   */
+  async leave(): Promise<boolean> {
+    await this.queue.settled();
+    return true;
+  }
+
+  /** A dashboard chosen in the switcher opens with a history entry (L2-100 AC7). */
+  protected choose(id: string): void {
+    if (id === this.store.dashboard()?.id && this.store.state() === 'ready') return;
+    void this.router.navigate(['/dashboards', id]);
   }
 
   /** "Edit layout" and "Done": edit mode on or off (L2-104 AC3). */
@@ -339,7 +384,9 @@ export default class Dashboards {
   private focusAddCard(): void {
     afterNextRender(
       () =>
-        this.host.nativeElement.querySelector<HTMLElement>('.page-header__actions .btn')?.focus(),
+        [...this.host.nativeElement.querySelectorAll<HTMLElement>('.page-header__actions .btn')]
+          .find((button) => button.textContent?.trim() === 'Add card')
+          ?.focus(),
       { injector: this.injector },
     );
   }
