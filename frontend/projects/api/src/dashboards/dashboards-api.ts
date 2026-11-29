@@ -226,6 +226,33 @@ export interface SourceFeedCardData extends CardDataBase {
   items: readonly CardFeedItem[];
 }
 
+/** The run a live feed follows: the run in progress, else the last that finished. */
+export interface LiveFeedRun {
+  id: string;
+  started_at: string;
+  running: boolean;
+}
+
+/**
+ * One item of a live feed: its key (the same staged and published), its kind, its title (`null`
+ * when the source gave none), its source's name and when the run stored it (ADR 0026). Every
+ * string came from a source and is shown as text.
+ */
+export interface LiveFeedItem {
+  key: string;
+  kind: 'article' | 'event';
+  title: string | null;
+  source_name: string;
+  at: string;
+}
+
+/** A live collection card's data: its run (`null` before any run) and its 50 newest items. */
+export interface LiveFeedCardData extends CardDataBase {
+  type: 'live_feed';
+  run: LiveFeedRun | null;
+  items: readonly LiveFeedItem[];
+}
+
 /** One card's data, by its type (L2-106). */
 export type CardData =
   | MetricCardData
@@ -234,12 +261,12 @@ export type CardData =
   | LatestArticlesCardData
   | SourceHealthCardData
   | RunStatusCardData
-  | SourceFeedCardData;
+  | SourceFeedCardData
+  | LiveFeedCardData;
 
 /**
  * Dashboards in the admin API (L2-100, L2-108). Every call takes the screen's `AbortSignal`; a
- * refusal rejects with `ApiProblem` and its `code` (`dashboard_not_found`, `card_not_found`,
- * `card_type_unavailable`).
+ * refusal rejects with `ApiProblem` and its `code` (`dashboard_not_found`, `card_not_found`).
  */
 export interface DashboardsApi {
   /** The first page of 20, which holds every dashboard a person may keep; reading it creates the default (ADR 0020). */

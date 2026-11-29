@@ -262,7 +262,7 @@ export class DashboardsPage {
     return this.card(title).locator('.dash-card__state .btn');
   }
 
-  /** The card's state title ("Not available yet", "This card didn’t load") and its sentence. */
+  /** The card's state title ("No failing sources", "This card didn’t load") and its sentence. */
   cardState(title: string): Locator {
     return this.card(title).locator('.dash-card__state-title');
   }
@@ -339,6 +339,25 @@ export class DashboardsPage {
       reference: run.locator('.mono'),
       next: run.locator('.dash-card__run-next'),
       progress: this.card(title).getByRole('progressbar'),
+    };
+  }
+
+  /**
+   * A live collection card's parts: its "Live" mark, its caption (with the run's id while one
+   * runs), its list and each item's time, title and meta line.
+   */
+  liveFeed(title: string) {
+    const card = this.card(title);
+    const items = card.locator('.dash-card__feed > .dash-card__feed-item');
+    return {
+      live: card.locator('.dash-card__head .dash-card__live'),
+      caption: card.locator('.dash-card__body > .dash-card__meta'),
+      run: card.locator('.dash-card__body > .dash-card__meta .mono'),
+      list: card.locator('.dash-card__feed'),
+      items,
+      times: items.locator('.dash-card__time'),
+      titles: items.locator('.dash-card__item-title'),
+      metas: items.locator('.dash-card__item-meta'),
     };
   }
 

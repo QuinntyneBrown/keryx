@@ -8,7 +8,7 @@
 <meta name="mock:screen" content="dashboards">
 <meta name="mock:state" content="lists">
 <meta name="mock:requirements" content="L2-042, L2-073, L2-100, L2-101, L2-102, L2-104, L2-105, L2-106, L2-107, L2-109, L2-110, L2-111">
-<meta name="description" content="The list cards: latest articles, a source feed, failing sources, and the empty and removed-source states of each list type">
+<meta name="description" content="The list cards: latest articles, a source feed, failing sources, and the empty and removed-source states of each list type, the live collection’s among them">
 <link rel="stylesheet" href="../../assets/tokens.css">
 <link rel="stylesheet" href="../../assets/ui.css">
 <link rel="stylesheet" href="../../assets/mock.css">
@@ -104,6 +104,13 @@
       <div class="dash-card__head"><h2 class="dash-card__title" id="crd_07-title">Upcoming events · 30 days</h2><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Upcoming events · 30 days"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div>
       <div class="dash-card__body">
         <div class="dash-card__state"><p class="dash-card__state-title"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>No upcoming events in Toronto in the next 30 days</p><p class="dash-card__meta">Events show here as Keryx collects them from its sources.</p></div>
+      </div>
+    </section></div>
+    <div class="bento__item" data-size="wide"><section class="dash-card" data-size="wide" aria-labelledby="crd_08-title">
+      <div class="dash-card__head"><h2 class="dash-card__title" id="crd_08-title">Live collection</h2><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Live collection"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div>
+      <div class="dash-card__body">
+        <div class="dash-card__state"><p class="dash-card__state-title"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>The last run stored nothing new</p><p class="dash-card__meta">Each article and event shows here as the next collection stores it.</p></div>
+        <button class="btn btn--ghost btn--sm dash-card__pause" type="button"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>Pause live updates</button>
       </div>
     </section></div>
   </div>

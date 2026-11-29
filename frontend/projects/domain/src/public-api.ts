@@ -208,6 +208,7 @@ export {
   sourceRemoved,
   type FailingSourceIssue,
 } from './dashboards/list-words';
+export { emptyFeed, feedCaption, feedItemWords } from './dashboards/feed-words';
 export { RequestPool } from './dashboards/request-pool';
 export {
   arrangeCards,

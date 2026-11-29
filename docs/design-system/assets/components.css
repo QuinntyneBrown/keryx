@@ -685,8 +685,7 @@ a.table__title::after { content: ""; position: absolute; inset: 0; }
 .dash-card__head { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-2) var(--space-1) var(--space-4); }
 .bento--editing .dash-card__head, .dash-card[data-editing] .dash-card__head { padding-left: var(--space-1); }
 .dash-card__title { flex: 1; min-width: 0; font: var(--text-label); line-height: var(--line-height-snug); }
-.dash-card__live { display: inline-flex; align-items: center; gap: var(--space-1); font: var(--text-caption); color: var(--color-info-fg); }
-.dash-card__live::before { content: ""; width: var(--size-dot); height: var(--size-dot); border-radius: var(--radius-full); background: var(--color-info-solid); }
+.dash-card__live { font: var(--text-caption); color: var(--color-info-fg); }
 .dash-card__grip, .dash-card__resize { display: none; color: var(--color-fg-subtle); }
 .bento--editing .dash-card__grip { display: inline-grid; place-items: center; width: var(--control-height-sm); height: var(--control-height-sm); border-radius: var(--radius-md); cursor: grab; }
 .bento--editing .dash-card__resize { display: grid; place-items: end; position: absolute; right: 0; bottom: 0; width: var(--control-height-sm); height: var(--control-height-sm); padding: var(--space-1-5); cursor: se-resize; }
@@ -723,9 +722,6 @@ a.dash-card__item-title:hover { text-decoration: underline; }
 /* A live feed's list gives way to its Pause control, which stays in view at the foot of every live card (L2-107 AC5). */
 .dash-card__feed { flex: 1; min-height: 0; overflow: hidden; }
 .dash-card__pause { flex: none; align-self: flex-start; margin-top: var(--space-2); }
-@media (pointer: coarse) { .dash-card__pause { min-height: var(--target-comfortable); } }
-@media (prefers-reduced-motion: no-preference) { .dash-card__feed-item { animation: dash-card-arrive var(--duration-base) var(--ease-enter); } }
-@keyframes dash-card-arrive { from { opacity: 0; transform: translateY(calc(var(--space-2) * -1)); } }
 .dash-card__state { display: flex; flex: 1; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-1-5); }
 .dash-card__state-title { display: flex; align-items: center; gap: var(--space-1-5); font: var(--text-label); }
 .dash-card__skeleton { display: flex; flex: 1; flex-direction: column; gap: var(--space-3); }

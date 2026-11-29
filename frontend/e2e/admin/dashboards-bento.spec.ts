@@ -1,9 +1,9 @@
 // Acceptance Test
 // Traces to: L2-100 AC2 (the nine cards); L2-104 AC1; L2-109 AC1, AC2; L2-110 AC1, AC3; ADR 0021
 // Description: The default dashboard lays its nine cards out in a bento of 4, 2 or 1 columns, in
-// their saved order and sizes, each a region named by its made title. A card whose type is not
-// built yet keeps its place and reads "Not available yet". A slow dashboard shows skeletons in
-// its saved sizes; a dashboard with no cards says so.
+// their saved order and sizes, each a region named by its made title; every type has its data,
+// so no card reads "Not available yet" (ADR 0021, Journey 31). A slow dashboard shows skeletons
+// in its saved sizes; a dashboard with no cards says so.
 
 import { expect, test } from '../fixtures/test';
 import {
@@ -18,8 +18,6 @@ import {
 import { DashboardsPage } from '../page-objects/admin/dashboards.page';
 
 const DEFAULT_SIZES = ['large', 'small', 'small', 'wide', 'tall', 'tall', 'wide', 'small', 'small'];
-/** The default cards whose types arrive in later journeys (ADR 0021). */
-const UNAVAILABLE = ['Live collection'];
 
 test.describe('Dashboards bento', () => {
   // L2-100 AC2, L2-110 AC3, ADR 0021: the nine cards in order, each a named region.
@@ -39,12 +37,9 @@ test.describe('Dashboards bento', () => {
     for (const title of DEFAULT_TITLES) {
       await expect(screen.card(title)).toHaveCount(1);
     }
-    for (const title of UNAVAILABLE) {
-      await expect(screen.cardState(title)).toHaveText('Not available yet');
-      await expect(screen.cardStateText(title)).toHaveText(
-        'This card’s data arrives in an update to Keryx Admin.',
-      );
-    }
+    await screen.reveal('Live collection');
+    await expect(screen.liveFeed('Live collection').items).toHaveCount(5);
+    await expect(page.getByText('Not available yet')).toHaveCount(0);
     // Each card has its options button, named for it (journey 28).
     await expect(screen.optionsButtons).toHaveCount(DEFAULT_TITLES.length);
     await expect(screen.cardOptions('Next event')).toHaveAccessibleName('Options for Next event');

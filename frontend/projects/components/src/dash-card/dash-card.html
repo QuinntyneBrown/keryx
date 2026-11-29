@@ -20,6 +20,9 @@
         /></span>
       }
       <h2 class="dash-card__title" [attr.id]="headingId()" tabindex="-1">{{ heading() }}</h2>
+      @if (shown.kind === 'feed' && shown.live) {
+        <span class="dash-card__live">Live</span>
+      }
       @if (menu().length) {
         <kx-menu
           [label]="'Options for ' + heading()"
@@ -31,14 +34,6 @@
     @switch (shown.kind) {
       @case ('loading') {
         <div class="dash-card__body"><ng-container [ngTemplateOutlet]="skeleton" /></div>
-      }
-      @case ('unavailable') {
-        <div class="dash-card__body">
-          <div class="dash-card__state">
-            <p class="dash-card__state-title"><kx-icon name="info" size="sm" />Not available yet</p>
-            <p class="dash-card__meta">This card’s data arrives in an update to Keryx Admin.</p>
-          </div>
-        </div>
       }
       @case ('metric') {
         <div class="dash-card__body dash-card__body--end">
@@ -183,6 +178,29 @@
           @if (shown.progress; as progress) {
             <kx-progress [label]="progress.label" [value]="progress.value" [max]="progress.max" />
           }
+        </div>
+      }
+      @case ('feed') {
+        <div class="dash-card__body">
+          @if (shown.caption; as caption) {
+            <p class="dash-card__meta">
+              @if (caption.run; as run) {
+                <span class="mono">{{ run }}</span> ·
+              }
+              {{ caption.text }}
+            </p>
+          }
+          <ul class="dash-card__items dash-card__feed" aria-live="off">
+            @for (item of shown.items; track item.key) {
+              <li class="dash-card__item dash-card__feed-item">
+                <span class="dash-card__time">{{ item.time }}</span>
+                <div>
+                  <p class="dash-card__item-title">{{ item.title }}</p>
+                  <p class="dash-card__item-meta">{{ item.meta }}</p>
+                </div>
+              </li>
+            }
+          </ul>
         </div>
       }
       @case ('issues') {

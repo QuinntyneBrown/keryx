@@ -87,6 +87,9 @@ export {
   type DashboardsApi,
   type DashboardSummary,
   type LayoutEntry,
+  type LiveFeedCardData,
+  type LiveFeedItem,
+  type LiveFeedRun,
   type NewCard,
   type NewDashboard,
 } from './dashboards/dashboards-api';

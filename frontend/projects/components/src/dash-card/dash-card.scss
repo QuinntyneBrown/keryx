@@ -76,6 +76,12 @@
   line-height: var(--line-height-snug);
 }
 
+// The word carries the state; its colour only repeats it.
+.dash-card__live {
+  font: var(--text-caption);
+  color: var(--color-info-fg);
+}
+
 .dash-card__body {
   display: flex;
   flex: 1;
@@ -231,6 +237,25 @@ a.dash-card__item-title:hover {
   margin-top: var(--space-0-5);
   font: var(--text-caption);
   color: var(--color-fg-muted);
+}
+
+.dash-card__feed {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dash-card__feed-item {
+  display: flex;
+  gap: var(--space-2-5);
+}
+
+.dash-card__time {
+  flex: none;
+  width: var(--space-12);
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-subtle);
 }
 
 .dash-card__item-meta strong {

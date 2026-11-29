@@ -333,6 +333,113 @@ export function runStatusData(cardId: string, run: Record<string, unknown> = ove
   };
 }
 
+/** One item of a live feed, as `GET …/cards/{cardId}/data` serves it. */
+export function feedItem(fields: Record<string, unknown> = {}) {
+  return {
+    key: '6d1c0a9f2b3e4c51',
+    kind: 'article',
+    title: 'Grace Barbell Club opens Saturday morning lifting for beginners',
+    source_name: 'Grace Barbell Club',
+    at: '2026-11-28T11:02:00Z',
+    ...fields,
+  };
+}
+
+/** The default mock's live feed: the last run's (run_2418, 6:00 AM) five newest items. */
+export function lastRunFeed() {
+  return [
+    feedItem({
+      key: '0a1b2c3d4e5f6071',
+      title: 'Toronto youth pastors challenge congregations to 100 km in March',
+      source_name: 'Google News · “Toronto church fitness”',
+      at: '2026-11-28T11:03:20Z',
+    }),
+    feedItem({
+      key: '0a1b2c3d4e5f6072',
+      kind: 'event',
+      title: 'Shepherd’s 5K Advent Run',
+      source_name: 'Shepherd’s 5K',
+      at: '2026-11-28T11:03:05Z',
+    }),
+    feedItem({ key: '0a1b2c3d4e5f6073', at: '2026-11-28T11:02:40Z' }),
+    feedItem({
+      key: '0a1b2c3d4e5f6074',
+      kind: 'event',
+      title: 'Torch Athletics Youth Basketball Night',
+      source_name: 'Torch Athletics Brampton',
+      at: '2026-11-28T11:02:10Z',
+    }),
+    feedItem({
+      key: '0a1b2c3d4e5f6075',
+      title: 'Faithful Fuel: a dietitian on fasting and training in Advent',
+      source_name: 'Faithful Fuel Nutrition',
+      at: '2026-11-28T11:01:30Z',
+    }),
+  ];
+}
+
+/** The running mock's live feed: run_2419's five newest items, 9:47 to 9:49 AM. */
+export function runningFeed() {
+  return [
+    feedItem({
+      key: '1b2c3d4e5f607181',
+      title: 'LifePoint Fitness Ministry adds a Saturday run club in Scarborough',
+      source_name: 'LifePoint Fitness Ministry',
+      at: '2026-11-28T14:49:10Z',
+    }),
+    feedItem({
+      key: '1b2c3d4e5f607182',
+      kind: 'event',
+      title: 'Grace Barbell Club Christmas Charity Deadlift',
+      source_name: 'Grace Barbell Club',
+      at: '2026-11-28T14:48:40Z',
+    }),
+    feedItem({
+      key: '1b2c3d4e5f607183',
+      title: 'Temple Fit Markham adds prenatal strength classes',
+      source_name: 'Temple Fit Markham',
+      at: '2026-11-28T14:48:05Z',
+    }),
+    feedItem({
+      key: '1b2c3d4e5f607184',
+      kind: 'event',
+      title: 'Harbourfront Prayer Walk: Advent at the Lake',
+      source_name: 'Harbourfront Prayer Walk',
+      at: '2026-11-28T14:47:30Z',
+    }),
+    feedItem({
+      key: '1b2c3d4e5f607185',
+      title: 'Covenant Cycling Collective announces winter trainer nights',
+      source_name: 'Covenant Cycling Collective',
+      at: '2026-11-28T14:47:02Z',
+    }),
+  ];
+}
+
+/** The last run, which finished at 6:04 AM, and the run in progress since 9:46 AM. */
+export const LAST_FEED_RUN = { id: 'run_2418', started_at: '2026-11-28T11:00:00Z', running: false };
+export const RUNNING_FEED_RUN = {
+  id: 'run_2419',
+  started_at: '2026-11-28T14:46:00Z',
+  running: true,
+};
+
+/** A live feed card's data: its run (none before any run) and its items, newest first. */
+export function liveFeedData(
+  cardId: string,
+  run: Record<string, unknown> | null = LAST_FEED_RUN,
+  items: Record<string, unknown>[] = lastRunFeed(),
+) {
+  return {
+    card_id: cardId,
+    type: 'live_feed',
+    state: items.length ? 'ready' : 'empty',
+    read_at: DASHBOARDS_NOW.toISOString(),
+    run,
+    items,
+  };
+}
+
 /** "Sunday checks" (pages/dashboards/lists.html): the list cards the default dashboard lacks. */
 export function listCards(): FixtureCard[] {
   return [
@@ -530,6 +637,7 @@ export function defaultCardData(): Record<string, unknown> {
     crd_upc0m1ng7d05: eventsListData('crd_upc0m1ng7d05'),
     crd_c0ll3ct10n04: runStatusData('crd_c0ll3ct10n04'),
     crd_fa1l1ngsrc07: sourceHealthData('crd_fa1l1ngsrc07'),
+    crd_l1v3f33d0006: liveFeedData('crd_l1v3f33d0006'),
     crd_upc0m1ng3008: metricData('crd_upc0m1ng3008', 'upcoming_events', 23, 19, '30d'),
     crd_ap1r3qu3st09: metricData('crd_ap1r3qu3st09', 'api_requests', 18_240, 19_452, '24h'),
   };

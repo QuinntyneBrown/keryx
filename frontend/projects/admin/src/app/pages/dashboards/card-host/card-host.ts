@@ -28,11 +28,8 @@ interface CardView {
   view(data: CardData, now: Date, card: DashboardCard): DashCardBody;
 }
 
-/**
- * The view module of each card type built so far, each its own lazy chunk (L2-111 AC1). The other
- * types arrive in later journeys (ADR 0021).
- */
-const VIEWS: Partial<Record<CardType, () => Promise<CardView>>> = {
+/** The view module of each card type, each its own lazy chunk (L2-111 AC1). */
+const VIEWS: Record<CardType, () => Promise<CardView>> = {
   metric: () => import('../cards/metric'),
   latest_event: () => import('../cards/latest-event'),
   events_list: () => import('../cards/events-list'),
@@ -40,15 +37,14 @@ const VIEWS: Partial<Record<CardType, () => Promise<CardView>>> = {
   source_health: () => import('../cards/source-health'),
   run_status: () => import('../cards/run-status'),
   source_feed: () => import('../cards/source-feed'),
+  live_feed: () => import('../cards/live-feed'),
 };
 
 /**
  * One card of the dashboard shown: its made or given title, its size and its body (L2-106). The
  * first time the card comes into view it imports its type's view and asks the page's pool for
  * its data by the dashboard's and its own id (ADR 0018); a skeleton stands in only after 300 ms,
- * and a failure stays in the card with "Try again". A card whose type is not built yet keeps its
- * place, reads "Not available yet" and requests nothing (ADR 0021). Its observer, timer and
- * request end with it.
+ * and a failure stays in the card with "Try again". Its observer, timer and request end with it.
  */
 @Component({
   selector: 'kx-card-host',
@@ -129,9 +125,7 @@ export class CardHost implements AfterViewInit {
   protected readonly title = computed(() => cardTitle(this.card()));
   private readonly shown = signal<DashCardBody | null>(null);
 
-  protected readonly body = computed<DashCardBody>(
-    () => this.shown() ?? (VIEWS[this.card().type] ? { kind: 'waiting' } : { kind: 'unavailable' }),
-  );
+  protected readonly body = computed<DashCardBody>(() => this.shown() ?? { kind: 'waiting' });
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
@@ -142,7 +136,6 @@ export class CardHost implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    if (!VIEWS[this.card().type]) return;
     // The host and the card draw no box of their own: the card's section is what comes into view.
     const section = this.host.nativeElement.querySelector('section');
     if (!section) return;
@@ -183,7 +176,6 @@ export class CardHost implements AfterViewInit {
   /** Imports the type's view and reads the data through the pool, and shows the body. */
   private async load(): Promise<void> {
     const module = VIEWS[this.card().type];
-    if (!module) return;
     const signal = this.controller.signal;
     const card = this.card();
     this.skeleton.run(() => this.shown.set({ kind: 'loading', lines: linesFor(card) }));

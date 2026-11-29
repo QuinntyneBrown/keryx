@@ -199,7 +199,7 @@
       </ul>
     </section>
     <section class="ds-section" id="theming"><h2><a href="#theming">Theming</a></h2>
-      <p>Surface, border and text read semantic tokens. The Live mark uses <code>--color-info-*</code>; the change line is default text with an arrow, never green or red alone.</p>
+      <p>Surface, border and text read semantic tokens. The Live mark is the word “Live” in <code>--color-info-fg</code>, with no dot: the word carries the state; the change line is default text with an arrow, never green or red alone.</p>
     </section>
     <section class="ds-section" id="accessibility"><h2><a href="#accessibility">Accessibility</a></h2>
       <h3>Role and pattern</h3>
@@ -271,10 +271,10 @@
         <tr><td><code>__value</code> / <code>__change</code> / <code>__meta</code></td><td>Metric parts.</td></tr>
         <tr><td><code>__link</code></td><td>A link out of the card (an event’s source), with the external icon.</td></tr>
         <tr><td><code>__event-title</code> / <code>__facts</code> / <code>__fact</code> / <code>__foot</code></td><td>Latest-event parts.</td></tr>
-        <tr><td><code>__items</code> / <code>__item</code> / <code>__item-title</code> / <code>__item-meta</code> / <code>__feed</code> / <code>__feed-item</code> / <code>__time</code></td><td>List and feed parts; <code>__feed</code> gives way to the Pause control, and a new feed item fades in unless reduced motion is preferred.</td></tr>
+        <tr><td><code>__items</code> / <code>__item</code> / <code>__item-title</code> / <code>__item-meta</code> / <code>__feed</code> / <code>__feed-item</code> / <code>__time</code></td><td>List and feed parts; <code>__feed</code> gives way to the Pause control; a new item appears at the top with no animation, so reduced motion needs no exception (L2-110 AC5).</td></tr>
         <tr><td><code>__run</code> / <code>__run-icon</code> (<code>data-tone</code>) / <code>__eyebrow</code> / <code>__run-next</code></td><td>Collection card layout: the outcome’s icon tile, “Last run” or “Current run”, and the next run. The card’s own parts, in the status card’s look; a run in progress adds a <a href="progress.html">progress</a> bar. Failing sources compose <a href="issue-card.html">issue cards</a>.</td></tr>
         <tr><td><code>__state</code> / <code>__state-title</code> / <code>__skeleton</code> / <code>__notice</code></td><td>Loading, empty, error and page notices.</td></tr>
-        <tr><td><code>__pause</code></td><td>“Pause live updates” or “Resume live updates”, a small ghost button at the foot of every live card (live feed, collection, metric) while it shows its data; 44 px tall on a coarse pointer.</td></tr>
+        <tr><td><code>__pause</code></td><td>“Pause live updates” or “Resume live updates”, a small ghost button at the foot of every live card (live feed, collection, metric) while it shows its data; 44 px tall on a coarse pointer, as every small control is.</td></tr>
         <tr><td><code>aria-busy="true"</code></td><td>Loading.</td></tr>
       </tbody></table></div>
     </section>
