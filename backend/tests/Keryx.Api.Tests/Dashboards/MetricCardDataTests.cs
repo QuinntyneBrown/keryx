@@ -114,14 +114,23 @@ public sealed class MetricCardDataTests
     }
 
     [Fact]
-    public async Task Given_a_card_whose_type_has_no_data_yet_When_it_is_read_Then_it_is_501_card_type_unavailable()
+    public async Task Given_every_card_of_the_default_dashboard_When_its_data_is_read_Then_each_answers_200()
     {
         using var factory = new ApiFactory();
+        // The collection card reads the schedule, which the seeded settings give.
+        await StaffClient.SeedAsync(factory);
         using var client = await StaffClient.OpenAsync(factory);
         var (id, cards) = await DefaultAsync(client);
 
-        // Live collection (live_feed) arrives in journey 31.
-        await AssertProblemAsync(client, Data(id, cards[5]), HttpStatusCode.NotImplemented, "card_type_unavailable");
+        // Every type has a reader since journey 31, live collection last (ADR 0021).
+        var statuses = new List<(int Place, HttpStatusCode Status)>();
+        foreach (var (card, place) in cards.Select((card, place) => (card, place)))
+        {
+            using var response = await client.GetAsync(Data(id, card), TestContext.Current.CancellationToken);
+            statuses.Add((place, response.StatusCode));
+        }
+
+        Assert.Equal(cards.Select((_, place) => (place, HttpStatusCode.OK)), statuses);
     }
 
     [Fact]

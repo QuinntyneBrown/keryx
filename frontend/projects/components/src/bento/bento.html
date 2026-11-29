@@ -1,4 +1,8 @@
-<div class="bento" role="group" [attr.aria-label]="label()">
+<div
+  [attr.class]="editing() ? 'bento bento--editing' : 'bento'"
+  role="group"
+  [attr.aria-label]="label()"
+>
   @for (item of cells(); track item.id) {
     <div class="bento__item" [attr.data-size]="item.size">
       <ng-container [ngTemplateOutlet]="cell()" [ngTemplateOutletContext]="{ $implicit: item }" />

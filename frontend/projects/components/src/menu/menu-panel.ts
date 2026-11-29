@@ -1,4 +1,5 @@
 import { Component, inject, InjectionToken } from '@angular/core';
+import { Badge } from '../badge/badge';
 import { Icon } from '../icon/icon';
 import type { MenuItem } from './menu';
 
@@ -22,7 +23,7 @@ export const MENU_PANEL = new InjectionToken<MenuPanelData>('MENU_PANEL');
  */
 @Component({
   selector: 'kx-menu-panel',
-  imports: [Icon],
+  imports: [Badge, Icon],
   templateUrl: './menu-panel.html',
   styleUrl: './menu-panel.scss',
 })

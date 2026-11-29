@@ -8,10 +8,6 @@ namespace Keryx.Application.Dashboards;
 public sealed class CardNotFoundException()
     : KeryxException(404, "card_not_found", "The card was not found.");
 
-/// <summary>The card's type has no data yet: it arrives in a later update (ADR 0021).</summary>
-public sealed class CardTypeUnavailableException()
-    : KeryxException(501, "card_type_unavailable", "This card's data is not available yet.");
-
 /// <summary>
 /// One card's data, read from its saved settings (L2-106 AC1): the request carries none of its
 /// own. Each list is bounded by the card's count, and a metric is one number and its previous.
@@ -25,7 +21,8 @@ internal sealed class GetCardDataHandler(DashboardAccess access, IEnumerable<ICa
     {
         var dashboard = await access.LoadOwnedAsync(request.Id, tracked: false, cancellationToken).ConfigureAwait(false);
         var card = dashboard.Cards.SingleOrDefault(card => card.PublicId == request.CardId) ?? throw new CardNotFoundException();
-        var reader = readers.SingleOrDefault(reader => reader.Type == card.Type) ?? throw new CardTypeUnavailableException();
+        // Every type has a reader (ADR 0021, Journey 31).
+        var reader = readers.Single(reader => reader.Type == card.Type);
         return await reader.ReadAsync(card, time.GetUtcNow(), cancellationToken).ConfigureAwait(false);
     }
 }

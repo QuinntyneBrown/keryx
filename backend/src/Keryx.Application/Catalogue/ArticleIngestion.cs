@@ -33,7 +33,7 @@ public sealed class ArticleIngestion(IAppDbContext db)
 
     public async Task StageAsync(
         Run run, Source source, IReadOnlyList<(FeedItem Item, decimal Score, PublicationStatus Status)> items, bool merge, decimal threshold, IngestionCounts counts,
-        CancellationToken cancellationToken)
+        DateTimeOffset stagedAt, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(run);
         ArgumentNullException.ThrowIfNull(source);
@@ -75,7 +75,7 @@ public sealed class ArticleIngestion(IAppDbContext db)
                 EventSignature = itemEvent is { } known ? $"{known.Start.StartsAtUtc:O}|{known.End?.StartsAtUtc:O}|{known.Place}" : string.Empty,
             };
             var (action, target) = await MatchAsync(run, source, facts, merge, counts, cancellationToken).ConfigureAwait(false);
-            var row = StagedArticle.Of(run.Id, action, target, source.Id, source.OrganizationName, facts);
+            var row = StagedArticle.Of(run.Id, action, target, source.Id, source.OrganizationName, facts, stagedAt);
             if (itemEvent is { } found)
             {
                 row.WithEvent(found.Start, found.End, found.Place);
@@ -167,7 +167,8 @@ public sealed class ArticleIngestion(IAppDbContext db)
 /// <summary>
 /// The publish stage (L2-007): applies every change the run staged to the live articles in one
 /// save, so the API serves the run's records all at once or not at all, then removes the staged
-/// rows. Each source's entry moves to the run's start time. The organization behind each source
+/// rows. Each record is collected and seen at the time its item was staged, so it keeps its own
+/// time (ADR 0026). The organization behind each source
 /// is found by its normalized name or created (L2-010 AC5, L2-017); sources are taken in the
 /// order they were added, so the first source to name an organization gives its name.
 /// </summary>
@@ -189,7 +190,7 @@ public sealed class ArticlePublication(IAppDbContext db)
         {
             if (!articles.TryGetValue(row.TargetUrl ?? row.Url, out var article))
             {
-                article = Article.Collect(row.Facts, organizations.GetValueOrDefault(row.SourceId), row.SourceId, row.SourceName, run.StartedAt);
+                article = Article.Collect(row.Facts, organizations.GetValueOrDefault(row.SourceId), row.SourceId, row.SourceName, row.StagedAt);
                 articles[row.Url] = article;
                 db.Articles.Add(article);
                 servedBefore.TryAdd(article, false);
@@ -202,7 +203,7 @@ public sealed class ArticlePublication(IAppDbContext db)
                     article.Apply(row.Facts);
                 }
 
-                article.Seen(row.SourceId, row.SourceName, row.Url, run.StartedAt);
+                article.Seen(row.SourceId, row.SourceName, row.Url, row.StagedAt);
             }
 
             if (row.EventFacts is { } facts)
@@ -246,13 +247,13 @@ public sealed class ArticlePublication(IAppDbContext db)
 
         if (item is null)
         {
-            item = EventRecord.From(facts, organization, article, row.SourceId, row.SourceName, run.StartedAt);
+            item = EventRecord.From(facts, organization, article, row.SourceId, row.SourceName, row.StagedAt);
             created.Add(item);
             db.Events.Add(item);
             return;
         }
 
-        item.Seen(row.SourceId, row.SourceName, row.Url, run.StartedAt);
+        item.Seen(row.SourceId, row.SourceName, row.Url, row.StagedAt);
     }
 
     /// <summary>The organization behind each source with staged items, found or created, and seen by that source.</summary>

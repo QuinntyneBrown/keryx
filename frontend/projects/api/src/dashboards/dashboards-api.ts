@@ -1,4 +1,5 @@
 import type { OverviewStatus } from '../overview/overview-api';
+import type { Region } from '../sources/sources-api';
 import { InjectionToken } from '@angular/core';
 
 /** A card's place in the bento: its span at 4, 2 and 1 columns (L2-104). */
@@ -27,6 +28,40 @@ export interface DashboardCard {
   source_name?: string;
 }
 
+/**
+ * A card to add (L2-103 AC2): its type, its settings by wire name (a count as a number), a title
+ * of its own (none for the made title), its size, and its place (the end when none).
+ */
+export interface NewCard {
+  type: CardType;
+  settings: Readonly<Record<string, string | number>>;
+  title?: string;
+  size: CardSize;
+  position?: number;
+}
+
+/**
+ * A card's changes (L2-103 AC4): any of its title (`null` for its made title), its settings, which
+ * replace the card's, and its size.
+ */
+export interface CardChanges {
+  title?: string | null;
+  settings?: Readonly<Record<string, string | number>>;
+  size?: CardSize;
+}
+
+/** One card's place in a layout: its id and its size, in the dashboard's order (L2-104). */
+export interface LayoutEntry {
+  id: string;
+  size: CardSize;
+}
+
+/** A source a source feed card can follow. */
+export interface CardSource {
+  id: string;
+  name: string;
+}
+
 /** One dashboard with its cards in their saved order, at most 24 (L2-108 AC3). */
 export interface Dashboard {
   id: string;
@@ -44,6 +79,12 @@ export interface DashboardSummary {
   card_count: number;
   sizes: readonly CardSize[];
   created_at: string;
+}
+
+/** A dashboard to create (L2-101 AC1): its name, and whether it starts empty or from the default layout. */
+export interface NewDashboard {
+  name: string;
+  start: 'empty' | 'default_layout';
 }
 
 /** The person's dashboards, oldest first, and which one is the default. */
@@ -185,6 +226,33 @@ export interface SourceFeedCardData extends CardDataBase {
   items: readonly CardFeedItem[];
 }
 
+/** The run a live feed follows: the run in progress, else the last that finished. */
+export interface LiveFeedRun {
+  id: string;
+  started_at: string;
+  running: boolean;
+}
+
+/**
+ * One item of a live feed: its key (the same staged and published), its kind, its title (`null`
+ * when the source gave none), its source's name and when the run stored it (ADR 0026). Every
+ * string came from a source and is shown as text.
+ */
+export interface LiveFeedItem {
+  key: string;
+  kind: 'article' | 'event';
+  title: string | null;
+  source_name: string;
+  at: string;
+}
+
+/** A live collection card's data: its run (`null` before any run) and its 50 newest items. */
+export interface LiveFeedCardData extends CardDataBase {
+  type: 'live_feed';
+  run: LiveFeedRun | null;
+  items: readonly LiveFeedItem[];
+}
+
 /** One card's data, by its type (L2-106). */
 export type CardData =
   | MetricCardData
@@ -193,19 +261,77 @@ export type CardData =
   | LatestArticlesCardData
   | SourceHealthCardData
   | RunStatusCardData
-  | SourceFeedCardData;
+  | SourceFeedCardData
+  | LiveFeedCardData;
 
 /**
  * Dashboards in the admin API (L2-100, L2-108). Every call takes the screen's `AbortSignal`; a
- * refusal rejects with `ApiProblem` and its `code` (`dashboard_not_found`, `card_not_found`,
- * `card_type_unavailable`).
+ * refusal rejects with `ApiProblem` and its `code` (`dashboard_not_found`, `card_not_found`).
  */
 export interface DashboardsApi {
   /** The first page of 20, which holds every dashboard a person may keep; reading it creates the default (ADR 0020). */
   list(signal: AbortSignal): Promise<DashboardPage>;
   get(id: string, signal: AbortSignal): Promise<Dashboard>;
+  /**
+   * Creates a dashboard of the person's, not their default, and resolves to it. It refuses
+   * `validation_failed`, `dashboard_name_taken` and `dashboard_limit` (L2-101 AC1 to AC4).
+   */
+  create(dashboard: NewDashboard, signal: AbortSignal): Promise<Dashboard>;
+  /**
+   * Renames a dashboard, made from it at `version` (sent as `If-Match`), and resolves to it as
+   * saved. It refuses `validation_failed`, `dashboard_name_taken` and `dashboard_conflict`
+   * (L2-101 AC5, L2-105 AC2).
+   */
+  rename(id: string, name: string, version: number, signal: AbortSignal): Promise<Dashboard>;
+  /**
+   * Makes a dashboard the person's default and resolves to it (L2-101 AC6); the default itself is
+   * answered unchanged. It refuses `dashboard_not_found`.
+   */
+  setDefault(id: string, signal: AbortSignal): Promise<Dashboard>;
+  /**
+   * Deletes a dashboard with its cards and resolves to the person's default's id, to open in its
+   * place (L2-101 AC7, AC8). It refuses `last_dashboard` and `dashboard_not_found`.
+   */
+  remove(id: string, signal: AbortSignal): Promise<string>;
   /** One card's data, read from its saved settings; the request carries none (L2-106 AC1). */
   cardData(id: string, cardId: string, signal: AbortSignal): Promise<CardData>;
+  /**
+   * Adds a card, made from the dashboard at `version` (sent as `If-Match`), and resolves to the
+   * dashboard as saved. It refuses `card_type_unknown`, `card_config_invalid` (naming its
+   * `setting`), `card_limit` and `dashboard_conflict` (L2-103, L2-105 AC2).
+   */
+  addCard(id: string, card: NewCard, version: number, signal: AbortSignal): Promise<Dashboard>;
+  /**
+   * Configures one card, made from the dashboard at `version`, and resolves to the dashboard as
+   * saved. It refuses `card_not_found`, `card_config_invalid` (naming its `setting`) and
+   * `dashboard_conflict`.
+   */
+  updateCard(
+    id: string,
+    cardId: string,
+    changes: CardChanges,
+    version: number,
+    signal: AbortSignal,
+  ): Promise<Dashboard>;
+  /**
+   * Removes one card, made from the dashboard at `version`, and resolves to the dashboard as
+   * saved. It refuses `card_not_found` and `dashboard_conflict` (L2-103 AC5).
+   */
+  removeCard(id: string, cardId: string, version: number, signal: AbortSignal): Promise<Dashboard>;
+  /**
+   * Saves the order and sizes of every card, made from the dashboard at `version`, and resolves to
+   * the dashboard as saved. It refuses `layout_invalid` and `dashboard_conflict` (L2-104 AC4).
+   */
+  saveLayout(
+    id: string,
+    layout: readonly LayoutEntry[],
+    version: number,
+    signal: AbortSignal,
+  ): Promise<Dashboard>;
+  /** The regions a card can be narrowed to, in rank order. */
+  regions(signal: AbortSignal): Promise<Region[]>;
+  /** The first 100 sources of the catalogue a source feed can follow: each id and name. */
+  sources(signal: AbortSignal): Promise<CardSource[]>;
 }
 
 export const DASHBOARDS_API = new InjectionToken<DashboardsApi>('Keryx dashboards');

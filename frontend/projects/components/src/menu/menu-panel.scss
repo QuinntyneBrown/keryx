@@ -12,6 +12,9 @@
   box-shadow: var(--shadow-3);
   animation: scale-in var(--duration-fast) var(--ease-enter);
   transform-origin: top right;
+  // A switcher's 20 dashboards scroll within the menu, never past the viewport.
+  max-height: calc(100vh - var(--space-8));
+  overflow-y: auto;
 }
 
 .menu__item {
@@ -35,6 +38,22 @@
   &:focus-visible {
     background: var(--color-bg-subtle);
   }
+}
+
+// The current choice of a group: a dot at the end, as well as aria-checked.
+.menu__item[aria-checked='true']::after {
+  content: '';
+  width: var(--size-dot);
+  height: var(--size-dot);
+  margin-left: auto;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+.menu__item[aria-disabled='true'] {
+  background: transparent;
+  color: var(--color-fg-disabled);
+  cursor: not-allowed;
 }
 
 .menu__item--danger {

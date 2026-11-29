@@ -75,6 +75,7 @@ export { DashCard } from './dash-card/dash-card';
 export type {
   DashCardBody,
   DashCardIssue,
+  DashCardFeedItem,
   DashCardItem,
   DashCardRun,
 } from './dash-card/dash-card-body';

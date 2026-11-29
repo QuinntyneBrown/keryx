@@ -32,8 +32,8 @@ tab" with "Reload dashboard". Any other failure undoes that change on screen and
 again", and the other changes stay.
 
 Each drag has a single-pointer alternative in the card menu (WCAG 2.5.7): "Size" sets any of the
-five sizes, and "Move earlier" and "Move later" reorder. The drag-and-drop code arrives only when
-"Edit layout" is first pressed.
+five sizes, and "Move earlier" and "Move later" reorder. The drag-and-drop code (Pointer Events,
+ADR 0024) arrives only when "Edit layout" is first pressed.
 
 The feature sits in the `dashboards` subsystem between Keep named dashboards, which owns the
 dashboard records, and Card catalogue and data, which owns what a card shows and the settings
@@ -44,91 +44,134 @@ form both dialogs use.
 **Frontend — `frontend/projects/admin`**
 
 - **`DashboardSaveQueue`** (`dashboards/save-queue.ts`) — provided on the `Dashboards` page with
-  the store. It holds `saved` (the dashboard as the API last answered, with its `version`) and
-  `pending`, an ordered list of `DashboardChange` values. The screen shows `saved` with each
-  pending change applied in order (`applyChange`, a pure domain helper), so a change appears at
-  once. It sends the first pending change with `If-Match: "<saved.version>"` and sends the next
+  the store. The store's `dashboard` is the dashboard as the API last answered, with its
+  `version`; the queue chains each `DashboardChange` on the one before (a promise tail) and
+  counts the changes sent or waiting. A change applied at once is held beside it: `removing`, the
+  ids of the cards taken off and not yet saved, which the page leaves out of the grid, and
+  `arranging`, the moves and resizes not yet saved, which `cards` lays onto the saved cards in the
+  order made (`arrangeCards`), so the grid shows every layout change at once. It sends the first pending change with `If-Match: "<saved.version>"` and sends the next
   only when that answer is in, so no two saves of one dashboard are ever in flight and no older
   request can land after a newer one (`L2-105` AC4). Each answer carries the whole dashboard and
-  its new version, which becomes `saved`; the remaining changes are re-applied on top of it.
-  - On `412` `dashboard_conflict` it drops every pending change and sets the store's state to
-    `conflict` (`L2-105` AC2).
-  - On any other failure it drops only the failed change, so the screen shows `saved` with the
-    rest, and notifies danger "Your change wasn't saved" with the sentence of the change ("Keryx
+  its new version, which the store shows (`saved(dashboard)`); the next change is sent with it.
+  - On `412` `dashboard_conflict` it drops every pending change and sets the store's `conflict`
+    flag, which the page shows as the warning alert with "Reload dashboard"; the dashboard stays
+    in view behind it, and a successful `open` clears the flag (`L2-105` AC2).
+  - On any other failure it drops only the failed change, so the screen shows the dashboard as
+    saved with the rest, and the page notifies danger "Your change wasn't saved" with the sentence of the change ("Keryx
     couldn’t save the new size of Next event. It is back as it was.") and "Try again", which
     enqueues the same change again (`L2-105` AC3).
   - `status` is `saving` while `pending` is not empty and `saved` once it empties; the header
     renders it as text, "Saving…" or "Saved", in a `role="status"` element (`L2-105` AC1).
-  - Its `AbortController` is aborted on destroy. A change still pending when the screen is left
-    is sent no further; `<TO SUPPLY>` whether leaving with pending changes should warn, as Settings
-    does, since no mock shows it.
+  - A change made in a dialog (`add`, `configure`) is not applied on screen: the dialog waits for
+    its answer, busy, and shows any refusal itself; only `remove` (and journey 29's `layout`) is
+    applied at once and put back on failure ([ADR 0023](../../../adr/0023-card-dialogs-save-before-they-close.md)).
+    A `412` still drops every pending change and shows the conflict, and the dialog closes.
+  - Its `AbortController` is aborted on destroy. Leaving does not warn: each change is sent the
+    moment it is made, so the queue holds more than the one in flight only for the length of a
+    request, and no mock shows a warning. Since journey 30 the route's `canDeactivate` guard
+    waits until the queue is empty before the screen is left or another dashboard opens, so a
+    change is never sent with another dashboard's id or version
+    ([ADR 0025](../../../adr/0025-switching-dashboards-waits-for-the-saves-on-their-way.md)).
 - **`DashboardChange`** — `add` (type, settings, title, size, position), `configure` (card id,
-  title, settings, size), `remove` (card id), `layout` (every card's id and size in order) and
-  `rename` (name). Each maps to one request of the table below.
+  title, settings, size), `remove` (card id), `layout` (one card moved to an index, or resized)
+  and `rename` (name). Each maps to one request of the table below. A `layout` change is sent as
+  every card's id and size in order, worked out when its turn comes by laying that one move or
+  resize onto the dashboard as last saved, so a failed layout change is dropped without undoing
+  the ones before or after it, and five quick resizes end with the last one saved (`L2-105` AC4).
+  Journey 28 builds `add`, `configure` and `remove`; journey 29 `layout`; `rename` arrives with
+  journey 30.
 - **`Dashboards` page actions**
-  - "Add card" opens `AddCardDialog` (Card catalogue and data design). When the dashboard holds
-    24 cards the button is `aria-disabled="true"`, still focusable, described by "A dashboard
-    holds up to 24 cards" (`L2-103` AC3). The dialog closes with the new card's type, settings,
-    title and size, which the page enqueues as `add` at the end; when the answer arrives, focus
-    moves to the new card's heading (`h2` with `tabindex="-1"`) and the card loads its data
-    (AC2).
+  - "Add card", in the header while a dashboard is shown and in its empty state, opens
+    `AddCardDialog` (Card catalogue and data design). When the dashboard holds 24 cards the
+    button is `aria-disabled="true"`, still focusable, described by the visible caption "A
+    dashboard holds up to 24 cards", and pressing it opens nothing (`L2-103` AC3, mock
+    `pages/dashboards/full`). The dialog enqueues the new card as `add` at the end and waits;
+    when the answer arrives it closes, focus moves to the new card's heading (`h2` with
+    `tabindex="-1"`) and the card loads its data (AC2).
   - The card menu (`Menu` "Options for <title>") holds "Configure…", the size group "Small",
     "Wide", "Tall", "Large", "Full width" as `menuitemradio` with the current one checked, and
-    "Remove" (danger). In edit mode it adds "Move earlier" and "Move later", disabled on the first
-    and the last card (`L2-104` AC3, AC5).
+    "Remove" (danger), each group between dividers. In edit mode it adds "Move earlier" and
+    "Move later" before "Remove", `aria-disabled` on the first and the last card, still focusable,
+    choosing it doing nothing (`L2-104` AC3, AC5; mock `pages/dashboards/editing-menu`). Journey
+    28 gave it "Configure…" and "Remove"; journey 29 the sizes and moves ([ADR 0021](../../../adr/0021-dashboards-arrive-across-six-journeys.md)).
+    `DashCard` draws the button and the menu from a `menu` input and emits the chosen item's id,
+    so the library card knows no app action.
   - "Configure…" opens `ConfigureCardDialog`, whose save is a `configure` change carrying only
     that card. When it is saved the card's data alone is read again, without a page reload
     (`L2-103` AC4). The dialog stays open on `card_config_invalid`, marking the field the
     answer names (AC6).
   - A size choice enqueues a `layout` change and announces politely "Next event is now large"
-    through the page's live status (`L2-104` AC2).
+    through the page's live status, a visually hidden `role="status"` (`L2-104` AC2). "Move
+    earlier" and "Move later" enqueue a `layout` change with the card one place on, return focus
+    to the card's options button once the grid has moved it, and announce "Next event moved to
+    place 2 of 9" (AC5). A layout change that fails for another reason than a conflict is gone
+    from the screen at once and notifies danger "Your change wasn’t saved" with "Keryx couldn’t
+    save the new size of Next event. It is back as it was." (or "the new place of") and "Try
+    again", which enqueues it again (`L2-105` AC3).
   - "Remove" enqueues `remove`, takes the card off the grid at once, moves focus to the next
-    card's heading or, when none is left, to "Add card", and notifies "Card removed" with "Next
+    card's heading (the card before when it was the last), or, when none is left, to "Add card", and notifies "Card removed" with "Next
     event was removed from My dashboard." and "Undo". Undo, within the notification's 8 seconds
     (`L2-075`), enqueues `add` with the removed card's type, settings, title, size and former
-    position, so it returns at its place (`L2-103` AC5). The returned card has a new id.
-- **Edit mode** — "Edit layout" toggles `editing` in the store. The button reads "Done" with
+    position, so it returns at its place once the answer gives it its new id (`L2-103` AC5,
+    ADR 0023). A removal whose save fails puts the card back and notifies danger "Your change
+    wasn’t saved" / "Keryx couldn’t remove Next event. It is back as it was." with "Try again".
+- **Edit mode** — "Edit layout" toggles the page's `editing` signal. The button reads "Done" with
   `aria-pressed="true"` while it is on; Escape, handled by one `keydown` listener added on entry
-  and removed on exit, also ends it (`L2-104` AC3). A notice reads "Drag a card by its grip to
+  and removed on exit, also ends it, unless it was already used to close a card's menu
+  (`L2-104` AC3). Each `CardHost` takes `editing`, which adds the moves to its menu at once, and
+  `handles`, true once `startEditLayout` is attached, which it passes to `DashCard`'s `editing` so
+  the grip and corner show only when they work. A notice reads "Drag a card by its grip to
   move it and by its corner to resize it, or use each card’s menu: Size, Move earlier, Move
   later. Changes save as you make them."
-- **`DashboardEditGrid`** (`pages/dashboards/edit-grid/`) — imported and created the first time
-  edit mode starts ([ADR 0018](../../../adr/0018-dashboard-cards-load-on-view-without-defer.md)),
-  so the CDK drag-and-drop code is its own chunk (`L2-111` AC1). It renders the same `CardHost`
-  per card as the view grid (card data lives in the store, so nothing is read again) inside a
-  `cdkDropList` with `cdkDropListOrientation="mixed"`, each card a `cdkDrag` whose
-  `cdkDragHandle` is the grip "Move <title>". A drop enqueues a `layout` change with the card at
-  its dropped index (`L2-104` AC4). Reduced motion removes the drag animation.
-- **`ResizeHandle`** (directive on the corner "Resize <title>") — on `pointerdown` it captures
-  the pointer, measures the grid's column width and row height, and on `pointerup` asks
-  `nearestCardSize(columns, rows, gridColumns)` for the size nearest the dragged span and
-  enqueues a `layout` change when it differs. It removes its `pointermove` and `pointerup`
-  listeners on release and on destroy.
+- **`startEditLayout(root, handlers)`** (`dashboards/edit-layout.ts`) — imported the first time
+  edit mode starts ([ADR 0018](../../../adr/0018-dashboard-cards-load-on-view-without-defer.md),
+  [ADR 0024](../../../adr/0024-edit-layout-attaches-drag-and-drop-to-the-grid-shown.md)), so the
+  drag-and-drop code is its own chunk (`L2-111` AC1). It attaches to the grid already shown, so
+  no card is drawn again and none reads its data again. It is Pointer Events, not the CDK's drag
+  and drop, which grew `main` by 2.04 kB of RxJS even when imported lazily (ADR 0024). One
+  `pointerdown` listener on the page's element handles both gestures, each capturing its
+  pointer: a grip moved 4 px lifts its card (`data-dragging`, following the pointer by
+  `--drag-x` and `--drag-y`), outlines the card under the pointer (`data-drop-target`) and,
+  released there, asks the page to move the card to that place (`moved(from, to)`), which
+  enqueues a `layout` change (`L2-104` AC4); a resize corner measures the grid's columns, column
+  width and row height, shows the nearest size on the card while it moves
+  (`nearestCardSize(columns, rows, gridColumns)`), and on release puts the card back as it was
+  and asks the page for the size when it differs (`resized(index, size)`). The cards draw their
+  grips and corners once it is attached, so a handle works from the moment it shows; if the
+  import fails, the menus still size and move every card. Leaving edit mode or the screen
+  disposes the listener and puts back a card in mid-gesture. The drag has no animation, so
+  reduced motion needs no case.
 
 **Frontend — `frontend/projects/domain`**
 
-- **`applyChange(dashboard, change)`** — pure: the dashboard after one change; the case table
-  covers add at the end and at a position, configure, remove, move, resize and rename.
-- **`moveCard(order, cardId, delta)`** — the order after "Move earlier" (−1) or "Move later" (+1);
-  no change at either end.
+- **`arrangeCards(cards, change)`** — pure: the cards after one move (the card at an index, the
+  others keeping their order) or one resize; a card no longer there changes nothing. The case
+  table covers moving to the start, the end and the same place, resizing, and an unknown card.
 - **`nearestCardSize(columns, rows, gridColumns)`** — the size whose span at `gridColumns` is
-  nearest the dragged span, ties going to the smaller size.
-- **`cardSizeName(size)`** and **`sizeAnnouncement(title, size)`** — "Full width",
-  "Next event is now large".
-- **`changeFailedText(change, title)`** — the danger notification's sentence for each change.
+  nearest the dragged span (the sum of the column and row differences), ties going to the earlier
+  of small, wide, tall, large, full.
+- **`CARD_SIZES`**, **`cardSizeName(size)`**, **`sizeAnnouncement(title, size)`** and
+  **`moveAnnouncement(title, place, count)`** — the sizes in order, "Full width", "Next event is
+  now large", "Next event moved to place 2 of 9".
 
 **Frontend — `frontend/projects/components`**
 
-- **`Bento`** (`bento`, modifier `bento--editing`) and **`DashCard`** (`dash-card`, elements
-  `dash-card__head`, `__title`, `__grip`, `__resize`, `__body`, `__notice`) — the grid and the
-  card frame. A card's size is its `data-size` attribute, bound with `[attr.data-size]`; the
+- **`Bento`** (`bento`, modifier `bento--editing` from its `editing` input) and **`DashCard`**
+  (`dash-card`, elements `dash-card__head`, `__title`, `__grip`, `__resize`, `__body`,
+  `__notice`) — the grid and the card frame. `DashCard`'s `editing` input draws the grip and the
+  resize corner, pointer affordances hidden from assistive technology (their keyboard
+  equivalents are the menu's items), and marks the section `data-editing`, since its
+  encapsulated stylesheet cannot read the bento's modifier. A card's size is its `data-size` attribute, bound with `[attr.data-size]`; the
   column and row spans are pure CSS from the design system's stylesheet, so no style binding
   reaches the initial bundle. The design-system pages
   [`components/bento.html`](../../../design-system/components/bento.html) and
   [`components/dash-card.html`](../../../design-system/components/dash-card.html) document both
   (`L2-098` AC5).
-- **`Menu`**, **`Alert`** (`alert--warning` for the conflict, inside `dash-card__notice`),
-  **`Toast`**, **`Btn`** — reused.
+- **`Menu`** — reused; journey 29 gives `MenuItem` a `radio` kind with `checked`
+  (`menuitemradio`, `aria-checked`), `disabled` (`aria-disabled`) and a `divider` before an item,
+  and makes `icon` optional (the size choices have none).
+- **`Alert`** (`alert--warning` for the conflict; `alert--neutral` for the edit-layout notice),
+  **`Toast`**, **`Btn`** (its `pressed` input gives "Done" `aria-pressed="true"`) — reused.
 
 **Frontend — `frontend/projects/api`**
 
@@ -142,7 +185,13 @@ form both dialogs use.
 - **`AdminDashboardCardsController`** (`Dashboards/AdminDashboardCardsController.cs`) — routes
   under `admin/v1/dashboards/{id}`, with the same policy, anti-forgery check, 16 KB request limit,
   `If-Match` pass-through and `ETag` answer as `AdminDashboardsController`. Bodies refuse unknown
-  fields (`JsonUnmappedMemberHandling.Disallow`).
+  fields (`JsonUnmappedMemberHandling.Disallow`), answered `400` `validation_failed`, where other
+  admin endpoints ignore them (`L2-083` AC5). The reason is the settings document: its keys are
+  the catalogue's, and a misspelt or stale field (`titel`, a setting renamed) dropped in silence
+  would save a card other than the one staff configured and answer as if it had worked. Refusing
+  it is what lets the answer name what was wrong. Over-posting, `L2-083` AC5's concern, cannot
+  happen either way, because no body type has a field the endpoint does not expose; the other
+  admin endpoints are unchanged.
 
 **Application — `Keryx.Application/Dashboards`**
 
@@ -173,8 +222,10 @@ form both dialogs use.
 
 **Domain — `Keryx.Domain/Dashboards`**
 
-- **`Dashboard`** gains `AddCard(card, position)`, `UpdateCard(cardId, title, settings, size)`,
-  `RemoveCard(cardId)`, `Arrange(order)` and `Touch(now)`. Each keeps `Position` dense from 0.
+- **`Dashboard`** gains `Add(type, settings, size, title, position)`, `Remove(card)`,
+  `Arrange(order)` (journey 29) and `Touch(now)`, which counts the version; each keeps `Position`
+  dense from 0. **`DashboardCard`** gains `Rename(title)`, `Configure(settings)` and
+  `Resize(size)`, which `UpdateCard` calls for each field sent.
 - **`CardSize`** — `Small`, `Wide`, `Tall`, `Large`, `Full`; written in snake_case on the wire.
 
 **Endpoints** (all under `StaffPolicy`; each answers `200` or `201` with the saved `DashboardDto`
@@ -188,17 +239,19 @@ and its new `ETag`; each refuses `404` `dashboard_not_found`, `412` `dashboard_c
 | `DELETE /admin/v1/dashboards/{id}/cards/{cardId}` | `If-Match` | `404` `card_not_found` |
 | `PUT /admin/v1/dashboards/{id}/layout` | `cards`: every card's `id` and `size`, in order; `If-Match` | `400` `layout_invalid` |
 
-**Request size** — `L2-108` AC4 asks for `400` for a body larger than 16 KB. The API answers an
-oversized admin body with `413` (`AdminBodyLimit`, `L2-083` AC2), which is what RFC 9110 defines
-for it. This design sets the Dashboards limit to 16 KB with `[RequestSizeLimit(16384)]` and keeps
-`413` with code `request_too_large`; the requirement's status is proposed for correction rather
-than worked around.
+**Request size** — the API answers an oversized admin body with `413` (`AdminBodyLimit`,
+`L2-083` AC2), which is what RFC 9110 defines for it. The Dashboards endpoints lower the limit to
+16 KB: a declared length over it is refused before the body is read with `413` ProblemDetails,
+code `request_too_large` (`DashboardBodyLimit`, a resource filter, so it runs before model
+binding reads the body), and the same filter lowers the server's own limit to that size for a
+body of unknown length (`IHttpMaxRequestBodySizeFeature`). `L2-108` AC4
+first asked for `400`; journey 28 corrected it to `413`.
 
-**Screen states taken from the mocks** — `pages/dashboards/editing`, `card-menu`, `saving`,
-`conflict`; `dialogs/add-card/*` and `dialogs/configure-card/*` (Card catalogue and data
+**Screen states taken from the mocks** — `pages/dashboards/editing`, `editing-menu`, `card-menu`, `saving`,
+`conflict`, `full`; `dialogs/add-card/*` and `dialogs/configure-card/*` (Card catalogue and data
 design); `notifications/dashboard-toast/with-action` (Card removed, Undo) and `danger` (a
-failed save). `L2-103` names `notifications/card-removed/*`, which does not exist; the
-`dashboard-toast/with-action` mock holds that state.
+failed save). `L2-103` first named `notifications/card-removed/*`, which does not exist; journey
+28 corrected it to the `dashboard-toast` mocks, and added `full` for the 24-card limit.
 
 ## Requirements
 
@@ -232,7 +285,7 @@ saves the change and its audit entry together in the Keryx database.
 ### Components
 
 `DashboardSaveQueue` sends one change at a time through `DASHBOARDS_API`.
-`DashboardEditGrid`, with the drag-and-drop code, loads only in edit mode. On the server, each
+`startEditLayout`, with the drag-and-drop code, loads only in edit mode. On the server, each
 card handler checks the version through `DashboardAccess` and records through `IAuditTrail`.
 
 ![C4 component view for arranging cards](diagrams/c4-component.png)
@@ -265,3 +318,21 @@ The card leaves at once, focus moves on, and Undo adds it back at its former pos
 settings and size.
 
 ![Sequence diagram for removing a card and undoing](diagrams/sequence-remove-and-undo.png)
+
+## Decisions taken in journey 29
+
+- **A latest event at one row** (small, wide, full) shows its category, region, title in two lines
+  and start; its place, organization and source link need two rows (`L2-104` AC7, decision 24).
+  Every type keeps all five sizes, so the menu and the resize snap need no exceptions.
+- **One grid in both modes** ([ADR 0024](../../../adr/0024-edit-layout-attaches-drag-and-drop-to-the-grid-shown.md)):
+  the drag attaches to the cards already drawn, so entering and leaving edit mode reads nothing
+  again.
+- **The drag is Pointer Events, not the CDK** (ADR 0024): the CDK's drag, imported only by the
+  lazy module, still grew `main` from 232,355 to 234,399 bytes with RxJS's `interval`, `merge`
+  and `animationFrame`; the Pointer Events module is a 2.4 kB chunk and `main` is unchanged.
+- **The grips and corners show once the drag is attached**, so a handle never shows before it
+  works; "Edit layout", the notice and the menu's moves show at once.
+- **A layout change is a move or a resize**, turned into the whole layout when it is sent, so the
+  order the screen shows is always the saved dashboard with the pending changes laid on in order.
+- **Moves are announced** with the card's new place, as sizes are; focus returns to the card's
+  options button.

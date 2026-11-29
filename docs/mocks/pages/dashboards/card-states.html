@@ -55,7 +55,7 @@
       </div>
     </div>
     <div class="page-header__actions">
-      <span class="menu-anchor"><a class="btn" role="button" aria-haspopup="listbox" aria-expanded="false" href="../../pages/dashboards/switcher.html">My dashboard <span class="text-muted">· 3 dashboards</span><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></a></span>
+      <span class="menu-anchor"><a class="btn" role="button" aria-haspopup="menu" aria-expanded="false" href="../../pages/dashboards/switcher.html">My dashboard <span class="text-muted">· 3 dashboards</span><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></a></span>
       <a class="btn btn--primary" role="button" href="../../dialogs/add-card/default.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add card</a>
       <a class="btn" role="button" aria-pressed="false" href="../../pages/dashboards/editing.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></svg>Edit layout</a>
       <span class="menu-anchor"><a class="icon-btn" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for My dashboard" href="../../pages/dashboards/more-menu.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></a></span>
@@ -85,6 +85,7 @@
         <p class="dash-card__value">59</p>
         <p class="dash-card__meta">Last 24 hours</p>
         <p class="dash-card__change"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>Up 12 on the previous 24 hours</p>
+        <button class="btn btn--ghost btn--sm dash-card__pause" type="button"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>Pause live updates</button>
       </div>
     </section></div>
     <div class="bento__item" data-size="small"><section class="dash-card" data-size="small" aria-labelledby="crd_03-title">
@@ -92,6 +93,7 @@
       <div class="dash-card__body dash-card__body--end">
         <p class="dash-card__value">6</p>
         <p class="dash-card__meta">Now</p>
+        <button class="btn btn--ghost btn--sm dash-card__pause" type="button"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>Pause live updates</button>
       </div>
     </section></div>
     <div class="bento__item" data-size="wide"><section class="dash-card" data-size="wide" aria-labelledby="crd_04-title">
@@ -102,6 +104,7 @@
           <div><p class="dash-card__eyebrow">Last run</p><p class="text-h3">Completed with 2 failing sources</p><p class="dash-card__meta">Today, 6:00 AM · took 4m 12s · <span class="mono">run_2418</span></p></div>
           <div class="dash-card__run-next"><p class="dash-card__meta">Next run</p><p class="text-h3 num">12:00 PM</p><p class="dash-card__meta">in 2h 14m</p></div>
         </div>
+        <button class="btn btn--ghost btn--sm dash-card__pause" type="button"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>Pause live updates</button>
       </div>
     </section></div>
     <div class="bento__item" data-size="tall"><section class="dash-card" data-size="tall" aria-labelledby="crd_05-title">
@@ -134,6 +137,7 @@
         <p class="dash-card__value">18,240</p>
         <p class="dash-card__meta">Last 24 hours</p>
         <p class="dash-card__change"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7 10 10"/><path d="M17 7v10H7"/></svg>Down 1,212 on the previous 24 hours</p>
+        <button class="btn btn--ghost btn--sm dash-card__pause" type="button"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>Pause live updates</button>
       </div>
     </section></div>
   </div>
@@ -147,6 +151,7 @@
   <ul class="mock-bar__states">
     <li><a href="default.html">default</a></li>
     <li><a href="editing.html">editing</a></li>
+    <li><a href="editing-menu.html">editing-menu</a></li>
     <li><a href="card-menu.html">card-menu</a></li>
     <li><a href="more-menu.html">more-menu</a></li>
     <li><a href="switcher.html">switcher</a></li>
@@ -159,7 +164,7 @@
     <li><a href="error.html">error</a></li>
     <li><a href="not-found.html">not-found</a></li>
     <li><a href="conflict.html">conflict</a></li>
-    <li><a href="unavailable.html">unavailable</a></li>
+    <li><a href="full.html">full</a></li>
   </ul>
   <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
   <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>

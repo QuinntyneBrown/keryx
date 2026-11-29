@@ -12,7 +12,8 @@ it; and how it stays light in the initial bundle and in memory.
 768 px, LG from 992 px, XL from 1200 px (decision 13 of [L2.md](../../../specs/L2.md))
 
 **page state** — what the screen shows in place of a dashboard: `loading`, `empty`, `error` or
-`not_found` (and `conflict`, owned by the Arrange cards design)
+`not_found`; a conflict is not a page state but a warning shown over the dashboard (Arrange
+cards design)
 
 **initial bundle** — JavaScript and CSS the browser downloads before the first screen renders,
 held to the budget of `L2-088`
@@ -78,8 +79,8 @@ code are lazy chunks, and everything a card acquires is released with it.
 - **Touch** — on a coarse pointer the card menu button, grip, resize corner and card links are at
   least 44 × 44 px, from the design system's `@media (pointer: coarse)` rule (AC4).
 - **Motion** — with reduced motion preferred, moving, resizing and new feed items have no
-  transition or animation, from the design system's `prefers-reduced-motion` rule and
-  `cdkDragPreview` without animation (AC5).
+  transition or animation, from the design system's `prefers-reduced-motion` rule; the drag
+  itself has no animation (AC5, ADR 0024).
 - **Dark theme** — every card type reads tokens by role, never hex, so text, numbers, statuses
   and the focus ring meet `L2-092` in both themes (AC6); the accessibility sweep checks each card
   type in the dark theme.
@@ -93,8 +94,8 @@ code are lazy chunks, and everything a card acquires is released with it.
   (`NewDashboardDialog`, `RenameDashboardDialog`, `DeleteDashboardDialog`, `AddCardDialog`,
   `ConfigureCardDialog`) is imported with `@angular/cdk/dialog` when first opened, as Sources
   does; each card type's view module is imported by `CardHost` when the card is first seen; and
-  `DashboardEditGrid`, which carries `@angular/cdk/drag-drop`, is imported when edit mode first
-  starts.
+  the edit-layout module (`startEditLayout`), Pointer Events with no CDK or RxJS, is imported
+  when edit mode first starts and attaches to the grid shown ([ADR 0024](../../../adr/0024-edit-layout-attaches-drag-and-drop-to-the-grid-shown.md)).
 - No `@defer`, no style binding and no `[class.name]` binding is used: each grew `main` when first
   used in this workspace ([ADR 0018](../../../adr/0018-dashboard-cards-load-on-view-without-defer.md),
   [ADR 0013](../../../adr/0013-the-row-menu-uses-the-cdk-overlay-without-the-cdk-menu.md)). Sizes
@@ -111,7 +112,7 @@ code are lazy chunks, and everything a card acquires is released with it.
 - Every acquisition is released by its owner through `DestroyRef.onDestroy`: each
   `AbortController` (store, pool, save queue), each timer (skeleton delay, polls, announcement),
   each `IntersectionObserver` (one per `CardHost`), the `visibilitychange` and Escape `keydown`
-  listeners, the `ResizeHandle` pointer listeners, the `CollectionWatcher` subscriptions (removed
+  listeners, the edit-layout module's drag refs and resize-corner pointer listeners, the `CollectionWatcher` subscriptions (removed
   through the `destroyRef` it takes), and each CDK Dialog ref, closed before navigating.
 - What grows is bounded: at most 20 dashboards in the switcher, 24 cards, 10 items per list, 50 in
   a live feed buffer, 6 data requests in flight and one save in flight per dashboard.

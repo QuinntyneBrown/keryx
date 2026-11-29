@@ -8,7 +8,7 @@
 <meta name="mock:screen" content="dashboards">
 <meta name="mock:state" content="lists">
 <meta name="mock:requirements" content="L2-042, L2-073, L2-100, L2-101, L2-102, L2-104, L2-105, L2-106, L2-107, L2-109, L2-110, L2-111">
-<meta name="description" content="The list cards: latest articles, a source feed, failing sources, and the empty and removed-source states of each list type">
+<meta name="description" content="The list cards: latest articles, a source feed, failing sources, and the empty and removed-source states of each list type, the live collection’s among them">
 <link rel="stylesheet" href="../../assets/tokens.css">
 <link rel="stylesheet" href="../../assets/ui.css">
 <link rel="stylesheet" href="../../assets/mock.css">
@@ -54,7 +54,7 @@
       </div>
     </div>
     <div class="page-header__actions">
-      <span class="menu-anchor"><a class="btn" role="button" aria-haspopup="listbox" aria-expanded="false" href="../../pages/dashboards/switcher.html">Sunday checks <span class="text-muted">· 3 dashboards</span><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></a></span>
+      <span class="menu-anchor"><a class="btn" role="button" aria-haspopup="menu" aria-expanded="false" href="../../pages/dashboards/switcher.html">Sunday checks <span class="text-muted">· 3 dashboards</span><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></a></span>
       <a class="btn btn--primary" role="button" href="../../dialogs/add-card/default.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add card</a>
       <a class="btn" role="button" aria-pressed="false" href="../../pages/dashboards/editing.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></svg>Edit layout</a>
       <span class="menu-anchor"><a class="icon-btn" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Sunday checks" href="../../pages/dashboards/more-menu.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></a></span>
@@ -91,6 +91,7 @@
       <div class="dash-card__head"><h2 class="dash-card__title" id="crd_05-title">Collection</h2><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Collection"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div>
       <div class="dash-card__body">
         <div class="dash-card__state"><p class="dash-card__state-title"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>No collection is running · next at 12:00 PM</p><p class="dash-card__meta">Runs show here once the first collection has run.</p></div>
+        <button class="btn btn--ghost btn--sm dash-card__pause" type="button"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>Pause live updates</button>
       </div>
     </section></div>
     <div class="bento__item" data-size="wide"><section class="dash-card" data-size="wide" aria-labelledby="crd_06-title">
@@ -105,6 +106,13 @@
         <div class="dash-card__state"><p class="dash-card__state-title"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>No upcoming events in Toronto in the next 30 days</p><p class="dash-card__meta">Events show here as Keryx collects them from its sources.</p></div>
       </div>
     </section></div>
+    <div class="bento__item" data-size="wide"><section class="dash-card" data-size="wide" aria-labelledby="crd_08-title">
+      <div class="dash-card__head"><h2 class="dash-card__title" id="crd_08-title">Live collection</h2><span class="menu-anchor"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for Live collection"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></span></div>
+      <div class="dash-card__body">
+        <div class="dash-card__state"><p class="dash-card__state-title"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>The last run stored nothing new</p><p class="dash-card__meta">Each article and event shows here as the next collection stores it.</p></div>
+        <button class="btn btn--ghost btn--sm dash-card__pause" type="button"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>Pause live updates</button>
+      </div>
+    </section></div>
   </div>
   </div>
 </main>
@@ -116,6 +124,7 @@
   <ul class="mock-bar__states">
     <li><a href="default.html">default</a></li>
     <li><a href="editing.html">editing</a></li>
+    <li><a href="editing-menu.html">editing-menu</a></li>
     <li><a href="card-menu.html">card-menu</a></li>
     <li><a href="more-menu.html">more-menu</a></li>
     <li><a href="switcher.html">switcher</a></li>
@@ -128,7 +137,7 @@
     <li><a href="error.html">error</a></li>
     <li><a href="not-found.html">not-found</a></li>
     <li><a href="conflict.html">conflict</a></li>
-    <li><a href="unavailable.html">unavailable</a></li>
+    <li><a href="full.html">full</a></li>
   </ul>
   <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
   <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>

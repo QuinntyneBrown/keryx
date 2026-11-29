@@ -29,6 +29,36 @@ export class DashboardsPage {
   readonly cardTitles: Locator;
   readonly cardSkeletons: Locator;
   readonly optionsButtons: Locator;
+  /** "Add card" in the header, the empty state's "Add card", and the full dashboard's reason. */
+  readonly addCard: Locator;
+  readonly emptyAddCard: Locator;
+  readonly addCardLimit: Locator;
+  /** The header's "Saving…" / "Saved", and the conflict notice with its "Reload dashboard". */
+  readonly saveStatus: Locator;
+  readonly conflict: Locator;
+  readonly conflictTitle: Locator;
+  readonly conflictReload: Locator;
+  /** The latest notification: its tone, title, sentence and action ("Undo", "Try again"). */
+  readonly toast: Locator;
+  /** The polite announcement of a layout change ("Next event is now wide"). */
+  readonly announcement: Locator;
+  /** "Edit layout" / "Done" (a toggle), its notice, and the cards' grips and resize corners. */
+  readonly editLayout: Locator;
+  readonly editNotice: Locator;
+  readonly grips: Locator;
+  readonly resizeCorners: Locator;
+  readonly toastTitle: Locator;
+  readonly toastText: Locator;
+  readonly toastAction: Locator;
+  /** The switcher (a menu button), its open menu, its dashboard choices and the one checked. */
+  readonly switcher: Locator;
+  readonly switcherMenu: Locator;
+  readonly switcherChoices: Locator;
+  readonly checkedDashboard: Locator;
+  /** "More actions for <name>", its open menu and its items. */
+  readonly more: Locator;
+  readonly moreMenu: Locator;
+  readonly moreItems: Locator;
 
   constructor(private readonly page: Page) {
     const navigation = page.getByRole('navigation', { name: 'Primary' });
@@ -51,6 +81,73 @@ export class DashboardsPage {
     this.cardTitles = this.cards.locator('.dash-card__title');
     this.cardSkeletons = this.cards.locator('.dash-card__skeleton');
     this.optionsButtons = this.cards.locator('.dash-card__head .icon-btn');
+    this.addCard = page.locator('main .page-header__actions .btn', { hasText: 'Add card' });
+    this.emptyAddCard = this.pageState.locator('.empty__actions .btn', { hasText: 'Add card' });
+    this.addCardLimit = page.locator('main #add-card-limit');
+    this.saveStatus = page.locator('main .page-header__heading [role="status"]');
+    this.conflict = this.body.locator('.alert--warning');
+    this.conflictTitle = this.conflict.locator('.alert__title');
+    this.conflictReload = this.conflict.locator('.alert__actions .btn');
+    this.toast = page.locator('.toast-region .toast').last();
+    this.toastTitle = this.toast.locator('.toast__title');
+    this.toastText = this.toast.locator('.toast__text');
+    this.toastAction = this.toast.locator('.toast__action');
+    this.announcement = page.locator('main #layout-announcement');
+    this.editLayout = page.locator('main .page-header__actions .btn[aria-pressed]');
+    this.editNotice = this.body.locator('.alert--neutral');
+    this.grips = this.cards.locator('.dash-card__grip');
+    this.resizeCorners = this.cards.locator('.dash-card__resize');
+    this.switcher = page.locator('main .page-header__actions .btn[aria-haspopup="menu"]');
+    this.switcherMenu = page.getByRole('menu', { name: 'Your dashboards' });
+    this.switcherChoices = this.switcherMenu.getByRole('menuitemradio');
+    this.checkedDashboard = this.switcherMenu.locator(
+      '[role="menuitemradio"][aria-checked="true"]',
+    );
+    this.more = page.locator('main .page-header__actions .icon-btn[aria-haspopup="menu"]');
+    this.moreMenu = page.locator('.menu[aria-label^="More actions for"]');
+    this.moreItems = this.moreMenu.getByRole('menuitem');
+  }
+
+  /** One of the More menu's items by its name ("Rename", "Delete dashboard"). */
+  moreItem(name: string): Locator {
+    return this.moreMenu.getByRole('menuitem', { name, exact: true });
+  }
+
+  /** One of the switcher's dashboards by its name ("My dashboard Default" for the default). */
+  dashboardChoice(name: string): Locator {
+    return this.switcherMenu.getByRole('menuitemradio', { name, exact: true });
+  }
+
+  /** An action of the switcher's menu, such as "New dashboard". */
+  switcherAction(name: string): Locator {
+    return this.switcherMenu.getByRole('menuitem', { name, exact: true });
+  }
+
+  /** The name of the element that has focus, as assistive technology reads it. */
+  focusedName(): Promise<string> {
+    return this.page.evaluate(() => {
+      const element = document.activeElement;
+      return element?.getAttribute('aria-label') ?? element?.textContent?.trim() ?? '';
+    });
+  }
+
+  async goBack(): Promise<void> {
+    await this.page.goBack();
+  }
+
+  async press(key: string): Promise<void> {
+    await this.page.keyboard.press(key);
+  }
+
+  /** The text of the element that has focus, and whether it is a card's heading. */
+  focusedText(): Promise<string> {
+    return this.page.evaluate(() => document.activeElement?.textContent?.trim() ?? '');
+  }
+
+  focusedIsCardHeading(): Promise<boolean> {
+    return this.page.evaluate(
+      () => document.activeElement?.matches('section.dash-card h2.dash-card__title') ?? false,
+    );
   }
 
   /** The card named `title`, a region named by its heading. */
@@ -70,7 +167,102 @@ export class DashboardsPage {
     return this.page.title();
   }
 
-  /** The card's state title ("Not available yet", "This card didn’t load") and its sentence. */
+  /** A card's options button, the open menu's items, and one item by its name. */
+  cardOptions(title: string): Locator {
+    return this.card(title).locator('.dash-card__head .icon-btn');
+  }
+
+  readonly menuItems = (): Locator => this.page.locator('.menu .menu__item');
+
+  menuItem(name: string): Locator {
+    return this.page.locator('.menu').getByRole('menuitem', { name, exact: true });
+  }
+
+  /** The open menu's size choices, the one checked, and one by its name. */
+  sizeChoices(): Locator {
+    return this.page.locator('.menu .menu__item[role="menuitemradio"]');
+  }
+
+  checkedSize(): Locator {
+    return this.page.locator('.menu .menu__item[role="menuitemradio"][aria-checked="true"]');
+  }
+
+  sizeChoice(name: string): Locator {
+    return this.page.locator('.menu').getByRole('menuitemradio', { name, exact: true });
+  }
+
+  /** The bento cell holding a card, which carries its size while a resize corner is dragged. */
+  item(title: string): Locator {
+    return this.items.filter({ has: this.card(title) });
+  }
+
+  /**
+   * Drags a card by its grip and drops it on the middle of another card, in small steps as a
+   * hand would.
+   */
+  async dragOnto(title: string, onto: string): Promise<void> {
+    const from = await this.middle(this.card(title).locator('.dash-card__grip'));
+    const to = await this.middle(this.card(onto));
+    await this.page.mouse.move(from.x, from.y);
+    await this.page.mouse.down();
+    await this.page.mouse.move(from.x + 10, from.y + 10, { steps: 2 });
+    await this.page.mouse.move(to.x, to.y, { steps: 12 });
+    await this.drawn();
+    await this.page.mouse.move(to.x + 1, to.y + 1);
+    await this.page.mouse.up();
+  }
+
+  /**
+   * Presses a card's resize corner and moves it to a fraction of the card's width and height
+   * from its top left, leaving the pointer down; `release` ends the drag.
+   */
+  async pullCorner(title: string, width: number, height: number): Promise<void> {
+    const corner = await this.middle(this.card(title).locator('.dash-card__resize'));
+    const box = await this.card(title).boundingBox();
+    if (!box) throw new Error(`The card "${title}" is not on the screen.`);
+    await this.page.mouse.move(corner.x, corner.y);
+    await this.page.mouse.down();
+    await this.page.mouse.move(box.x + box.width * width, box.y + box.height * height, {
+      steps: 8,
+    });
+  }
+
+  async release(): Promise<void> {
+    await this.page.mouse.up();
+  }
+
+  private async middle(locator: Locator): Promise<{ x: number; y: number }> {
+    const box = await locator.boundingBox();
+    if (!box) throw new Error('The element to drag is not on the screen.');
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  }
+
+  /**
+   * Waits two animation frames, so whatever the last key or click changed has been drawn: a
+   * state that must stay as it was is read only after the screen had its chance to change.
+   */
+  async drawn(): Promise<void> {
+    await this.page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+  }
+
+  /** Whether a card's body holds more than it shows: content cut off at its foot. */
+  overflows(title: string): Promise<boolean> {
+    return this.card(title)
+      .locator('.dash-card__body')
+      .evaluate((body) => body.scrollHeight > body.clientHeight + 1);
+  }
+
+  /** The action a card's state offers, such as a removed source's "Configure card". */
+  cardAction(title: string): Locator {
+    return this.card(title).locator('.dash-card__state .btn');
+  }
+
+  /** The card's state title ("No failing sources", "This card didn’t load") and its sentence. */
   cardState(title: string): Locator {
     return this.card(title).locator('.dash-card__state-title');
   }
@@ -148,6 +340,46 @@ export class DashboardsPage {
       next: run.locator('.dash-card__run-next'),
       progress: this.card(title).getByRole('progressbar'),
     };
+  }
+
+  /**
+   * A live collection card's parts: its "Live" mark, its caption (with the run's id while one
+   * runs), its list and each item's time, title and meta line.
+   */
+  liveFeed(title: string) {
+    const card = this.card(title);
+    const items = card.locator('.dash-card__feed > .dash-card__feed-item');
+    return {
+      live: card.locator('.dash-card__head .dash-card__live'),
+      caption: card.locator('.dash-card__body > .dash-card__meta'),
+      run: card.locator('.dash-card__body > .dash-card__meta .mono'),
+      list: card.locator('.dash-card__feed'),
+      items,
+      times: items.locator('.dash-card__time'),
+      titles: items.locator('.dash-card__item-title'),
+      metas: items.locator('.dash-card__item-meta'),
+    };
+  }
+
+  /** A live card's "Pause live updates", which reads "Resume live updates" while paused. */
+  pause(title: string): Locator {
+    return this.card(title).getByRole('button', { name: /^(Pause|Resume) live updates$/ });
+  }
+
+  /** Scrolls the page back to its top, as a person scrolls away from the cards below. */
+  async scrollToTop(): Promise<void> {
+    await this.page.evaluate(() => window.scrollTo(0, 0));
+  }
+
+  /** Hides or shows the tab, as a person switches away from it and back. */
+  async setTabHidden(hidden: boolean): Promise<void> {
+    await this.page.evaluate((hide) => {
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        get: () => (hide ? 'hidden' : 'visible'),
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
   }
 
   /** Scrolls a card into view, as a person scrolls to it; a card loads when it is seen. */

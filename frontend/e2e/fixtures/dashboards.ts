@@ -1,5 +1,6 @@
 import type { ApiHandlers } from './api-handlers';
 import { overviewStatus } from './overview';
+import { runningDetail } from './runs';
 
 /** "My dashboard", the default every staff member is given on their first visit (L2-100 AC2). */
 export const MY_DASHBOARD_ID = 'dsh_k3v9q2m7x4ab';
@@ -333,6 +334,113 @@ export function runStatusData(cardId: string, run: Record<string, unknown> = ove
   };
 }
 
+/** One item of a live feed, as `GET …/cards/{cardId}/data` serves it. */
+export function feedItem(fields: Record<string, unknown> = {}) {
+  return {
+    key: '6d1c0a9f2b3e4c51',
+    kind: 'article',
+    title: 'Grace Barbell Club opens Saturday morning lifting for beginners',
+    source_name: 'Grace Barbell Club',
+    at: '2026-11-28T11:02:00Z',
+    ...fields,
+  };
+}
+
+/** The default mock's live feed: the last run's (run_2418, 6:00 AM) five newest items. */
+export function lastRunFeed() {
+  return [
+    feedItem({
+      key: '0a1b2c3d4e5f6071',
+      title: 'Toronto youth pastors challenge congregations to 100 km in March',
+      source_name: 'Google News · “Toronto church fitness”',
+      at: '2026-11-28T11:03:20Z',
+    }),
+    feedItem({
+      key: '0a1b2c3d4e5f6072',
+      kind: 'event',
+      title: 'Shepherd’s 5K Advent Run',
+      source_name: 'Shepherd’s 5K',
+      at: '2026-11-28T11:03:05Z',
+    }),
+    feedItem({ key: '0a1b2c3d4e5f6073', at: '2026-11-28T11:02:40Z' }),
+    feedItem({
+      key: '0a1b2c3d4e5f6074',
+      kind: 'event',
+      title: 'Torch Athletics Youth Basketball Night',
+      source_name: 'Torch Athletics Brampton',
+      at: '2026-11-28T11:02:10Z',
+    }),
+    feedItem({
+      key: '0a1b2c3d4e5f6075',
+      title: 'Faithful Fuel: a dietitian on fasting and training in Advent',
+      source_name: 'Faithful Fuel Nutrition',
+      at: '2026-11-28T11:01:30Z',
+    }),
+  ];
+}
+
+/** The running mock's live feed: run_2419's five newest items, 9:47 to 9:49 AM. */
+export function runningFeed() {
+  return [
+    feedItem({
+      key: '1b2c3d4e5f607181',
+      title: 'LifePoint Fitness Ministry adds a Saturday run club in Scarborough',
+      source_name: 'LifePoint Fitness Ministry',
+      at: '2026-11-28T14:49:10Z',
+    }),
+    feedItem({
+      key: '1b2c3d4e5f607182',
+      kind: 'event',
+      title: 'Grace Barbell Club Christmas Charity Deadlift',
+      source_name: 'Grace Barbell Club',
+      at: '2026-11-28T14:48:40Z',
+    }),
+    feedItem({
+      key: '1b2c3d4e5f607183',
+      title: 'Temple Fit Markham adds prenatal strength classes',
+      source_name: 'Temple Fit Markham',
+      at: '2026-11-28T14:48:05Z',
+    }),
+    feedItem({
+      key: '1b2c3d4e5f607184',
+      kind: 'event',
+      title: 'Harbourfront Prayer Walk: Advent at the Lake',
+      source_name: 'Harbourfront Prayer Walk',
+      at: '2026-11-28T14:47:30Z',
+    }),
+    feedItem({
+      key: '1b2c3d4e5f607185',
+      title: 'Covenant Cycling Collective announces winter trainer nights',
+      source_name: 'Covenant Cycling Collective',
+      at: '2026-11-28T14:47:02Z',
+    }),
+  ];
+}
+
+/** The last run, which finished at 6:04 AM, and the run in progress since 9:46 AM. */
+export const LAST_FEED_RUN = { id: 'run_2418', started_at: '2026-11-28T11:00:00Z', running: false };
+export const RUNNING_FEED_RUN = {
+  id: 'run_2419',
+  started_at: '2026-11-28T14:46:00Z',
+  running: true,
+};
+
+/** A live feed card's data: its run (none before any run) and its items, newest first. */
+export function liveFeedData(
+  cardId: string,
+  run: Record<string, unknown> | null = LAST_FEED_RUN,
+  items: Record<string, unknown>[] = lastRunFeed(),
+) {
+  return {
+    card_id: cardId,
+    type: 'live_feed',
+    state: items.length ? 'ready' : 'empty',
+    read_at: DASHBOARDS_NOW.toISOString(),
+    run,
+    items,
+  };
+}
+
 /** "Sunday checks" (pages/dashboards/lists.html): the list cards the default dashboard lacks. */
 export function listCards(): FixtureCard[] {
   return [
@@ -530,6 +638,7 @@ export function defaultCardData(): Record<string, unknown> {
     crd_upc0m1ng7d05: eventsListData('crd_upc0m1ng7d05'),
     crd_c0ll3ct10n04: runStatusData('crd_c0ll3ct10n04'),
     crd_fa1l1ngsrc07: sourceHealthData('crd_fa1l1ngsrc07'),
+    crd_l1v3f33d0006: liveFeedData('crd_l1v3f33d0006'),
     crd_upc0m1ng3008: metricData('crd_upc0m1ng3008', 'upcoming_events', 23, 19, '30d'),
     crd_ap1r3qu3st09: metricData('crd_ap1r3qu3st09', 'api_requests', 18_240, 19_452, '24h'),
   };
@@ -550,6 +659,8 @@ export function cardIdOf(url: string): string {
  */
 export function answerDashboards(api: ApiHandlers): void {
   api.on('GET', '/admin/v1/dashboards', () => ({ json: dashboardList() }));
+  // A live card naming run_2419 in progress hands it to the shell's watcher, which reads it.
+  api.on('GET', '/admin/v1/runs/run_2419', () => ({ json: runningDetail() }));
   api.on('GET', /^\/admin\/v1\/dashboards\/[^/]+$/, (request) =>
     new URL(request.url()).pathname.endsWith(`/${MY_DASHBOARD_ID}`)
       ? { json: dashboard(), headers: { etag: '"1"' } }
@@ -561,4 +672,45 @@ export function answerDashboards(api: ApiHandlers): void {
       ? { json: data }
       : { status: 404, json: { status: 404, code: 'card_not_found', trace_id: 'req_0c4d5e6f' } };
   });
+}
+
+/** A third dashboard of the person's, made from the default layout. */
+export const EVENTS_DESK_ID = 'dsh_e7v3n7sd3sk2';
+
+/**
+ * The person's three dashboards, oldest first: "My dashboard" (the default, nine cards), "Events
+ * desk" (nine cards) and "Sunday checks" (none), each readable by its id with its cards' data.
+ */
+export function threeDashboards() {
+  return dashboardList([
+    dashboardSummary(),
+    dashboardSummary({
+      id: EVENTS_DESK_ID,
+      name: 'Events desk',
+      is_default: false,
+      created_at: '2026-11-28T14:50:00Z',
+    }),
+    dashboardSummary({
+      id: SUNDAY_CHECKS_ID,
+      name: 'Sunday checks',
+      is_default: false,
+      card_count: 0,
+      sizes: [],
+      created_at: '2026-11-28T15:10:00Z',
+    }),
+  ]);
+}
+
+/** Answers the reads of the three dashboards of `threeDashboards`. */
+export function answerThreeDashboards(api: ApiHandlers): void {
+  answerDashboards(api);
+  api.on('GET', '/admin/v1/dashboards', () => ({ json: threeDashboards() }));
+  api.on('GET', `/admin/v1/dashboards/${EVENTS_DESK_ID}`, () => ({
+    json: dashboard({ id: EVENTS_DESK_ID, name: 'Events desk', is_default: false, version: 4 }),
+    headers: { etag: '"4"' },
+  }));
+  api.on('GET', `/admin/v1/dashboards/${SUNDAY_CHECKS_ID}`, () => ({
+    json: dashboard({ id: SUNDAY_CHECKS_ID, name: 'Sunday checks', is_default: false, cards: [] }),
+    headers: { etag: '"1"' },
+  }));
 }

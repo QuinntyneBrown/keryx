@@ -1763,3 +1763,291 @@ Deferred: the collection card's countdown is worked out when the card is read an
 tick, unlike the sidebar's. Overview's own status card does not yet use the shared
 `collectionRun` helper. "Configure card" on a removed source arrives with its dialog in journey
 28 (ADR 0021).
+
+## Journey 28: Staff adds, configures and removes cards
+
+Five slices on `journey/28-add-configure-cards`, cut from `journey/27-dashboard-cards` (PR #25).
+Phase 1 aligned `L2-103`, `L2-105` and `L2-108` with the Arrange cards and Card catalogue
+designs, added ADR 0023 (the card dialogs save before they close) and the mock states the
+dialogs lacked. The slices were `POST` cards, the Add card dialog, "Saving…"/"Saved" and the
+`412` conflict, `PATCH` with the Configure card dialog, and `DELETE` with Remove and Undo. `main`
+ended at 232.35 kB, as on the base, and the initial total at 253.65 kB.
+
+What slowed it:
+- `main` grew twice in slice 2. The first growth was `viewChild` and `ngOnInit`, the first use of
+  each in the app; focus moved to an `ElementRef` query and the reads to a provider. The second
+  was importing `HttpSourcesApi` into the dialogs' graph, which pulled the Sources client into
+  `main`. The dialogs now read regions and sources through `DASHBOARDS_API`, which `main` already
+  pays for.
+- Template edits keyed on exact text missed after Prettier had re-wrapped the files. Edits now
+  run on the file as it is after formatting, with every match asserted.
+- The bento and open specs asserted the header held no "Add card", and the bento and source
+  feed specs that no card had an options button or action: each journey-27 placeholder for "arrives
+  with journey 28" became a failure the moment it arrived, as intended, and was rewritten to
+  the real expectation.
+- The title-only configure test first waited for a card state that never shows on a list card
+  and timed out; it now waits for the list's five items.
+- Every slice's spec was tagged `@critical` at first; one (adding a card) stays, so CI keeps one
+  critical path for the feature.
+
+Decisions taken in the slices (recorded in the designs):
+- A conflict is a store flag beside the dashboard, not a page state: the dashboard stays shown
+  under the warning, and "Reload dashboard" reads it again.
+- `DashboardBodyLimit` is a resource filter, so a declared length over 16 KB is refused before
+  model binding reads the body, and it lowers the server's limit for an unknown length.
+- A card configured with other settings is re-created by keying its grid cell on its id and
+  settings; a title or size alone keeps the host and reads nothing. Mutating the key to the id
+  alone failed two of the configure tests.
+- Removal focuses the next card's heading, the one before when the last was removed, or "Add
+  card" when none is left. A configure save focuses the card's own heading.
+- The menu's host element serves as `menu-anchor`; `DashCard` adds no span of its own.
+- The setting options no mock draws were given words from the catalogue's values ("Next to
+  start", "Newest collected"; "Articles and events", "Articles", "Events"; the article statuses).
+
+Lessons:
+- **A placeholder assertion is a tripwire.** "Nothing here yet" in an earlier journey's spec
+  fails when the thing arrives; grep for the journey's name in specs before the first slice.
+- **Read a contract through the client the screen already loads.** A second API client in a lazy
+  graph can still land in `main` through a shared dependency.
+- **Key re-creation on what changes the data.** Keying a cell by the inputs a reader uses gives
+  "only that card reads again" without a diffing service.
+- **Tag one critical path per feature when the spec is written,** not after every slice.
+
+**How earlier lessons worked.**
+- "Reveal a card before reading it" held: the remove and configure specs scroll to "Upcoming
+  events · 7 days" before opening its menu.
+- "Make test data valid by construction" held: the unknown card in the API tests is
+  `crd_aaaaaaaaaaaa`, well formed for the public-id alphabet.
+- "Diff the initial total after a first use of an Angular API" caught both growths in slice 2
+  within one build each.
+
+Deferred: sizes and moves in the card menu, and edit mode, arrive with journey 29 (ADR 0021).
+Undo is the toast's action and lasts as long as the toast; it is not offered again once the
+toast is gone.
+
+## Journey 29: Staff resizes and reorders cards
+
+Six slices on `journey/29-arrange-cards`, cut from `journey/28-add-configure-cards` (PR #26, on
+#25). Phase 1 settled the latest event at one row (a shorter body: category, region, a two-line
+title and start; every type keeps all five sizes, decision 24), added the `editing-menu` mock and
+ADR 0024 (edit layout attaches its drag to the grid already shown). The slices were
+`PUT /layout` with `400 layout_invalid`, sizes in the card menu, Edit layout and Done, Move
+earlier and Move later, pointer drag and corner resize, and five quick resizes saved in order.
+`main` ended at 232.35 kB, as on the base, and the initial total at 253.65 kB.
+
+What slowed it:
+- The CDK's drag and drop, imported only by the lazy edit-layout module through
+  `createDropListRef` and `createDragRef`, still grew `main` from 232,355 to 234,399 bytes: RxJS's
+  `interval`, `merge` and `animationFrame` scheduler, which `main` already exports through the
+  `rxjs` entry. The drag became about 150 lines of Pointer Events (a 2.4 kB chunk), and ADR 0024
+  records the measurement. The CDK version had passed every drag spec first.
+- The drag specs first failed after the code worked: the module arrives asynchronously, and the
+  spec pressed a grip before it was attached. Grips and corners now show only once it is, which
+  is also right for a user.
+- The Edit layout button's `@if`/`@else` each had an icon and text at its root, so the icon was
+  not projected into its slot (NG8011). The dev server's rebuild did not show the warning; the
+  production build in the next slice did. One icon with a bound name fixed it.
+- Three spec checks passed their mutation at first: Escape guarded by `defaultPrevented` (the
+  state was read before the screen redrew), focus kept on a moved card (Angular moved the other
+  card's node, so focus never left) and five resizes laid on the screen's cards (one card's last
+  size always wins). Each was rewritten until the mutant failed.
+- Mutating with the dev server running needs the rebuild to finish first: two "surviving"
+  mutants were runs against the old bundle. The loop now waits for "Page reload" in the log.
+
+Decisions taken in the slices (recorded in the designs):
+- A layout change is a move or a resize, held in the queue's `arranging` and laid onto the saved
+  cards; it is sent as the whole layout, built from the dashboard as last saved, so a failed one
+  is dropped without undoing the others.
+- `CardHost` takes `editing` (the menu's moves, shown at once) and `handles` (the grip and
+  corner, shown once the drag is attached).
+- A card dragged onto another takes that card's place; the dragged card follows the pointer and
+  the target is outlined, with no animated placeholder.
+- The CDK's `DragDrop` service is deprecated for `createDragRef` and `createDropListRef`; any
+  later use of the CDK's drag should start from those.
+
+Lessons:
+- **Measure a lazy CDK import's cost to `main`, not only its chunk.** A lazy module's RxJS
+  operators land in `main` when `main` already holds the `rxjs` entry; diff the `--stats-json`
+  inputs of `main` after the first build that imports it.
+- **Show a control only when it works.** A handle drawn before its lazy code arrives fails both
+  the user and the spec; tie it to the code being attached.
+- **Read the production build's warnings in every slice.** The dev server hid NG8011.
+- **Prove a mutant against a rebuilt bundle.** With a dev server, wait for its rebuild before
+  running the spec, and restore the same way.
+- **A test of "the others are kept" needs others that differ.** Changes to one card cannot tell
+  "laid on the saved layout" from "laid on the screen".
+
+**How earlier lessons worked.**
+- "A placeholder assertion is a tripwire" (journey 28): the remove-card menu and the open spec's
+  header actions failed when the sizes and Edit layout arrived, and were rewritten.
+- "Diff the initial total after a first use of an Angular API" caught the CDK drag's RxJS in one
+  build and named the six modules.
+- "Tag one critical path per feature when the spec is written": the menu resize spec is the
+  journey's `@critical` path.
+
+Deferred: the dashboard switcher, rename, delete and More arrive with journey 30 (ADR 0021).
+Auto-scroll during a drag is the page's only (near the viewport's edges), not a scroll container's.
+
+## Journey 30: Staff keeps named dashboards
+
+Six slices on `journey/30-named-dashboards`, cut from `journey/29-arrange-cards` (PR #27, on #26
+and #25). Phase 1 settled the design's three open questions: the switcher is a labelled `Menu`
+button of `menuitemradio` items, not a listbox (decision 25, ADR 0021's Journey 30 section);
+"Set as default" is not offered on the default; and leaving or switching with saves on their way
+shows no warning but waits for them (ADR 0025). The slices were the switcher, `POST` create with
+New dashboard, `PATCH` rename with Rename dashboard, `POST /{id}/default`, `DELETE` with its
+confirmation, and another person's id answering `404 dashboard_not_found` to every change.
+`main` stayed at 232,355 B and the initial total at 253.65 kB: the three dialogs are lazy chunks.
+
+What slowed it:
+- `dashboards/:id` is one route, so switching keeps the same component, store and save queue: a
+  change still on its way would have been sent with the next dashboard's id and version. The
+  `canDeactivate` guard that waits for `settled()` fixes it; commenting it out made the spec open
+  "Events desk" while My dashboard's save was pending.
+- `focusAddCard` took the header's first `.btn`, which became the switcher; it now matches
+  "Add card" by its text.
+- The header-actions tripwire specs failed twice, once for the switcher and once for More, and
+  the More item lists in the rename and set-default specs once more when Delete arrived.
+- `toHaveAccessibleDescription` showed the disabled item's description read "· Your only
+  dashboard can’t be deleted": the mock, the design system's Menu page and the component all
+  pointed `aria-describedby` at the span holding the dot. The id moved to an inner span.
+- The delete spec's fixtures still answered three dashboards after the delete, because the
+  screen reads the list again when it opens the default; the fixture now answers the list as the
+  API would after it.
+- A page guard against choosing the disabled Delete survived its mutant: the Menu already
+  ignores a disabled item. The guard was removed rather than kept untested.
+- Slice 6 passed at once, since every handler loads through `DashboardAccess.LoadOwnedAsync`; the
+  honest red came from removing its owner filter (all three cases answered `200`).
+- The design gave no words for a failed Set as default; they were added ("Keryx couldn’t make
+  <name> your default." with Try again), matching the other failed changes, whose text leaves
+  "Try again" to the action.
+- xUnit compares two `JsonElement`s by reference; "nothing changed" compares their raw text.
+
+Decisions taken in the slices (recorded in the designs and ADR 0025):
+- Create is not a dashboard change (there is no version to send); rename is, and goes through
+  the save queue with `If-Match`, its `412` closing the dialog for the page's conflict notice.
+- Create and delete each move the owner's `StaffDashboards` version, so two racing at the
+  20-dashboard limit, or at the last two dashboards, cannot both pass; the loser reads the set
+  again once.
+- "Delete dashboard" waits for the saves on their way before it sends the delete, so none is
+  sent to a dashboard that is gone.
+- Create opens the new dashboard with a history entry; delete opens the default with
+  `replaceUrl`, so Back does not lead to a dashboard that is gone.
+- The confirmation's body comes from `deleteDashboardText` in `domain`: "Its 1 card is deleted
+  with it." and "It has no cards." for one and none.
+- Set as default is announced politely in the screen's status region, with no notification.
+
+Lessons:
+- **A reused route component carries its state across a parameter change.** Anything pending
+  for the old id must finish or be dropped before the new one shows; `canDeactivate` runs on a
+  parameter change too.
+- **Point `aria-describedby` at the words alone.** Decoration inside the described element is
+  read as part of the description.
+- **A fixture answers the reads after a change as the API would.** A screen that reads again
+  after a mutation otherwise shows the old data, and the spec fails for the fixture's reason.
+- **A surviving mutant can mean the code is redundant.** Remove it rather than write a test for
+  it.
+- **For a rule every handler shares, break the shared code to see each case fail.**
+
+**How earlier lessons worked.**
+- "A placeholder assertion is a tripwire" (journey 28): the header actions failed with the
+  switcher and again with More, and were rewritten each time.
+- "Prove a mutant against a rebuilt bundle" (journey 29): each frontend mutant waited for the dev
+  server's rebuild; the replaceUrl, announcement and settle-before-delete mutants each failed.
+- "Measure a lazy import's cost to `main`" (journey 29): the stats diff after each dialog showed
+  `main` unchanged at 232,355 B.
+- "Tag one critical path per feature when the spec is written": creating an empty dashboard and
+  opening it is the journey's `@critical` path.
+
+Deferred: none from this journey. These are admin endpoints, so Christian Fitness, which uses
+only the consumer API, does not see them. Live cards are journey 31.
+
+## Journey 31: Staff watches live cards
+
+Ten commits before this close on `journey/31-live-cards`, cut from `journey/30-named-dashboards` (PR #28, on #27,
+#26 and #25). Phase 1 settled the design's gaps (decision 26, ADR 0026): a `live_feed` read
+returns its 50 newest items, as many as the card holds, so nothing stored between two reads is
+missed and the request still carries no cursor; each item's key is its canonical link hashed,
+the same staged and published; and `StagedArticle.StagedAt` (migration `StagedArticleStagedAt`)
+gives each item its own time, which the publish stage keeps. The slices were the live feed while
+a run stores (backend), its items after the run publishes (backend), the card's first render,
+3-second polling with `LiveSchedule`, the collection card following the watcher, metrics every
+minute and the other types at a run's end, Pause and suspension, and the 30-second summary.
+`main` stayed at 232,355 B and the initial total at 253.65 kB. The hour-long heap sweep held the
+JS object heap at +0.2 % (3,690,464 → 3,699,060 B) over 1,201 live feed reads.
+
+What slowed it:
+- Polling every 3 s and calling `CollectionWatcher.track` on each read would reset the watcher's
+  timer every time, so it would never read; `track` is called only for a run it is not already
+  following.
+- A run-end card answering late with the run still running made the watcher follow it again,
+  see it end again and read every run-end card again: nine reads for one end in the spec. The
+  watcher now ignores the run it last saw end, which also stops a repeated outcome notice.
+- Playwright's `runFor(10_000)` fires one timer whose network answer arrives later in real
+  time, so "read twice in 10 s" saw one read; counting reads needs the step loop.
+- A countdown spec stepping 1 s at a time ran out of real time before 60 fake seconds; a single
+  `runFor(60_000)` and an auto-retrying `toHaveText` was deterministic.
+- `dash-card.scss` hit its 6 kB budget: the feed's arrival animation and the Live mark's dot were
+  dropped (the word carries the state; no animation means reduced motion needs no case), and the
+  design system was aligned.
+- The move-card spec's Shift+Tab met the metric's new Pause control, and under a loaded suite
+  the control was not there yet when the metric's data was still on its way; the spec now waits
+  for it. An articles-search spec failed once in one full run and passed 20 repeats; not seen
+  again.
+- After a mutant was restored with `cp`, the dev server kept serving the mutant chunk (a later
+  rebuild still bundled `mergeFeed(…, 1e9)`), so a heap sweep read +15.5 % and the full e2e run
+  passed against it. A heap snapshot's retainer path (`CardHost.loaded` holding 2,100 items)
+  found it; restarting `ng serve` gave +0.3 %. The full suite was run again on the fresh server.
+- The 50-item spec at first could not fail: the API's 50 newest replaced the card's 30 either
+  way. Sending 70 items made the client's own bound visible, and its mutant failed (70 shown).
+
+Decisions taken in the slices (recorded in the live-cards design):
+- A run's end reads every live card at once, not only the run-end types, so the collection card
+  reads "Last run" within 5 s rather than at its next poll plus the watcher's.
+- A card's body reads the shell's `ScheduleStore.now`, never older than its last answer, so the
+  countdown moves while the watcher, not the card, reads the run.
+- A failed later read keeps what the card shows and is tried again at the next interval.
+- A card added out of view is read once when first seen again, like any card coming back.
+- The live feed bounds what it shows to 50 whatever the answer (fetched content is untrusted).
+
+Lessons:
+- **Idempotent subscription calls must stay idempotent under polling.** A call that resets a
+  timer, made every poll, starves the thing it starts.
+- **Remember what has ended.** A late answer naming a finished run must not restart it.
+- **A bound the server already enforces needs a test that breaks the server's promise** to prove
+  the client's own bound.
+- **Count requests by stepping, not by one long jump**, when each answer arrives in real time.
+- **After a mutant, prove the served bundle is the restored one** (restart the dev server or
+  read the served chunk) before trusting any later run.
+- **A new control in a shared component moves focus order in old specs**: grep for
+  Tab-order assertions and wait for the data that draws the control.
+
+**How earlier lessons worked.**
+- "A placeholder assertion is a tripwire" (journey 28): the bento spec's "Not available yet" for
+  the live feed failed as soon as the card rendered, and was rewritten to prove no card reads it.
+- "Measure a lazy import's cost to `main`" (journey 29): every slice's stats diff left `main` at
+  232,355 B; the schedule, announcer and feed view are in the Dashboards chunk.
+- "Prove a mutant against a rebuilt bundle" (journey 29): the shell-clock, watcher-skip,
+  stale-read, visibility-listener, announcer-throttle and feed-bound mutants each failed.
+- "A fixture answers the reads after a change as the API would" (journey 30): `answerDashboards`
+  now answers the watcher's read of `run_2419`, which a live card naming it starts.
+
+Deferred: none. The flaky backend test seen once in journey 30 did not recur in this journey's
+backend runs. These are admin endpoints and fields Christian Fitness does not read (its
+repository has no `collected_at`, `listed_at` or first-seen use), so the publish stage keeping
+each item's staged time changes nothing it sees.
+
+## Fix: the Articles search flake
+
+The spec "sends a term with markup and wildcards as literal text" failed once in a full run of
+journey 31 and passed on repeat. It was not the test's fault. The no-results words read the
+search term from the address, which changes the moment staff type, but paired it with the page
+already on screen, which answered the previous query. So "No articles match “run”" could show
+before the request for "run" had been sent, and the spec read the last request too early.
+
+- **Words describe what is on screen.** A title or count that sits beside fetched data takes its
+  inputs from the response's own query (`pageQuery` in the store), not from the address that
+  will produce the next one.
+- **A flake that passes 20 repeats still has a cause.** Hold the next answer
+  (`await answered` in the fixture) and the window is there every time; the new spec "names the
+  new term only once its answer has arrived" failed on the old code with the new term shown.

@@ -188,7 +188,8 @@ export default class Articles {
   /** The no-results words, when a search or a filter matched nothing (L2-050 AC4). */
   protected readonly noResults = computed(() => {
     const page = this.store.page();
-    const query = this.query();
+    // The words describe the list on screen, so they follow the query it answered.
+    const query = this.store.pageQuery() ?? this.query();
     const narrowed = !!(searchTerm(query.q) || query.region || query.category);
     if (!page || page.total > 0 || !narrowed) return null;
     const counts = this.store.counts();

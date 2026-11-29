@@ -1,0 +1,42 @@
+<kx-dialog
+  [title]="heading"
+  description="Changes apply to this card only; only its data is read again."
+  [titleId]="titleId"
+  [descriptionId]="descriptionId"
+  [closeDisabled]="busy()"
+  (dismiss)="close()"
+  (submitted)="submit()"
+>
+  @if (form.summary().length) {
+    <kx-alert
+      tone="danger"
+      announcement="alert"
+      [title]="
+        form.summary().length === 1
+          ? 'Check one field'
+          : 'Check ' + form.summary().length + ' fields'
+      "
+      [items]="form.summary()"
+      (follow)="focusField($event)"
+    />
+  } @else if (failed()) {
+    <kx-alert tone="danger" announcement="alert" title="The card wasn’t saved"
+      >Keryx couldn’t save it just now. Your settings are still here; try again.</kx-alert
+    >
+  }
+  <kx-card-settings-form
+    [type]="form.type()"
+    [regions]="choices.regions()"
+    [sources]="choices.sources()"
+    [sourceName]="data.card.source_name"
+    [errors]="form.errors()"
+    [disabled]="busy()"
+    [(title)]="form.title"
+    [(settings)]="form.settings"
+    [(size)]="form.size"
+  />
+  <kx-btn slot="actions" variant="ghost" [disabled]="busy()" (activated)="close()">Cancel</kx-btn>
+  <kx-btn slot="actions" variant="primary" submit [busy]="busy()">{{
+    busy() ? 'Saving card…' : 'Save card'
+  }}</kx-btn>
+</kx-dialog>

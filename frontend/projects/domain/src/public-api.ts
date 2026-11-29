@@ -167,6 +167,27 @@ export {
 } from './articles/export-words';
 export { collectionRecurrence, failingSourcesLabel } from './shell/shell-words';
 export { cardTitle, type TitledCard } from './dashboards/card-title';
+export {
+  CARD_CATALOGUE,
+  CARD_CHOICE_GONE_MESSAGE,
+  CARD_SIZES,
+  CARD_SOURCE_MESSAGE,
+  CARD_TITLE_MAX,
+  CARD_TITLE_MESSAGE,
+  cardSettingDefaults,
+  cardSettingsToSend,
+  cardSettingsValidation,
+  cardType,
+  MAX_DASHBOARD_CARDS,
+  METRICS_COUNTED_NOW,
+  shownSettings,
+  type CardForm,
+  type CardFormErrors,
+  type CardSettingDefinition,
+  type CardSettingOption,
+  type CardSettingValues,
+  type CardTypeDefinition,
+} from './dashboards/card-catalogue';
 export { DEFAULT_LAYOUT_SIZES } from './dashboards/default-layout';
 export {
   metricChange,
@@ -187,4 +208,33 @@ export {
   sourceRemoved,
   type FailingSourceIssue,
 } from './dashboards/list-words';
+export { emptyFeed, feedCaption, feedItemWords } from './dashboards/feed-words';
+export { FeedAnnouncer, newItemsSummary } from './dashboards/feed-announcer';
+export {
+  ANNOUNCE_MS,
+  cadenceOf,
+  FEED_MAX,
+  LIVE_POLL_MS,
+  LiveSchedule,
+  mergeFeed,
+  METRIC_POLL_MS,
+  type LiveCadence,
+} from './dashboards/live-schedule';
 export { RequestPool } from './dashboards/request-pool';
+export {
+  arrangeCards,
+  cardSizeName,
+  type LayoutChange,
+  moveAnnouncement,
+  type MoveChange,
+  nearestCardSize,
+  type ResizeChange,
+  type PlacedCard,
+  sizeAnnouncement,
+} from './dashboards/layout';
+export {
+  DASHBOARD_NAME_TAKEN_MESSAGE,
+  dashboardCountLabel,
+  dashboardNameValidation,
+} from './dashboards/dashboard-name';
+export { deleteDashboardText } from './dashboards/delete-dashboard-text';

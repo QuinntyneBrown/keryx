@@ -112,6 +112,8 @@ internal sealed class StagedArticleConfiguration : IEntityTypeConfiguration<Stag
         builder.Property(staged => staged.TargetUrl).HasMaxLength(ArticleConfiguration.UrlLength);
         builder.Property(staged => staged.OrganizationKey).HasMaxLength(120);
         builder.HasIndex(staged => new { staged.RunId, staged.OrganizationKey });
+        // The live feed reads a run's newest staged rows (ADR 0026).
+        builder.HasIndex(staged => new { staged.RunId, staged.StagedAt });
         builder.Property(staged => staged.Title).HasMaxLength(ArticleTitle.MaxLength);
         builder.Property(staged => staged.Summary).HasMaxLength(ArticleSummary.MaxLength);
         builder.Property(staged => staged.Category).HasMaxLength(ReferenceConfiguration.SlugLength);

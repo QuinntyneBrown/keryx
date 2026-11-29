@@ -18,6 +18,11 @@
   background: var(--color-bg-surface);
 }
 
+.dash-card[data-editing] {
+  border-style: dashed;
+  border-color: var(--color-border-strong);
+}
+
 .dash-card__head {
   display: flex;
   align-items: center;
@@ -25,11 +30,56 @@
   padding: var(--space-2) var(--space-2) var(--space-1) var(--space-4);
 }
 
+.dash-card[data-editing] .dash-card__head {
+  padding-left: var(--space-1);
+}
+
+// Edit layout's grip and resize corner: pointer affordances, the menu being their keyboard way.
+.dash-card__grip {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  border-radius: var(--radius-md);
+  color: var(--color-fg-subtle);
+  cursor: grab;
+  touch-action: none;
+}
+
+.dash-card__resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: end;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  padding: var(--space-1-5);
+  color: var(--color-fg-subtle);
+  cursor: se-resize;
+  touch-action: none;
+}
+
+@media (pointer: coarse) {
+  .dash-card__grip,
+  .dash-card__resize {
+    width: var(--target-comfortable);
+    height: var(--target-comfortable);
+  }
+}
+
 .dash-card__title {
   flex: 1;
   min-width: 0;
   font: var(--text-label);
   line-height: var(--line-height-snug);
+}
+
+// The word carries the state; its colour only repeats it.
+.dash-card__live {
+  font: var(--text-caption);
+  color: var(--color-info-fg);
 }
 
 .dash-card__body {
@@ -89,6 +139,25 @@
 
 a.dash-card__event-title:hover {
   text-decoration: underline;
+}
+
+// A latest event at one row (small, wide, full) keeps its category, region, title in two lines and
+// start; its place and its foot need two rows (L2-104 AC7).
+.dash-card:is([data-size='small'], [data-size='wide'], [data-size='full']) {
+  .dash-card__event-title {
+    margin-top: var(--space-2);
+    -webkit-line-clamp: 2;
+    font: var(--text-h3);
+  }
+
+  .dash-card__facts {
+    margin-top: var(--space-2);
+  }
+
+  .dash-card__fact + .dash-card__fact,
+  .dash-card__foot {
+    display: none;
+  }
 }
 
 .dash-card__link {
@@ -168,6 +237,31 @@ a.dash-card__item-title:hover {
   margin-top: var(--space-0-5);
   font: var(--text-caption);
   color: var(--color-fg-muted);
+}
+
+.dash-card__feed {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dash-card__feed-item {
+  display: flex;
+  gap: var(--space-2-5);
+}
+
+.dash-card__pause {
+  flex: none;
+  align-self: flex-start;
+  margin-top: var(--space-2);
+}
+
+.dash-card__time {
+  flex: none;
+  width: var(--space-12);
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-subtle);
 }
 
 .dash-card__item-meta strong {

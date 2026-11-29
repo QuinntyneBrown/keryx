@@ -278,7 +278,7 @@ public sealed class RetentionTests
 
     private static StagedArticle Staged(Run run) =>
         StagedArticle.Of(run.Id, StagedAction.Add, null, 1, "Example feed",
-            new ArticleFacts($"https://example.org/staged/{run.PublicId}", "Staged", "All welcome.", "events", "toronto", [], null, 0.70m, PublicationStatus.Published));
+            new ArticleFacts($"https://example.org/staged/{run.PublicId}", "Staged", "All welcome.", "events", "toronto", [], null, 0.70m, PublicationStatus.Published), run.StartedAt);
 
     private static Article NewArticle(string title, Organization? organization, DateTimeOffset collectedAt) =>
         Article.Collect(

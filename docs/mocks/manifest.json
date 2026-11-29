@@ -55,6 +55,7 @@
       "states": [
         "default",
         "editing",
+        "editing-menu",
         "card-menu",
         "more-menu",
         "switcher",
@@ -67,7 +68,7 @@
         "error",
         "not-found",
         "conflict",
-        "unavailable"
+        "full"
       ],
       "not_applicable": {},
       "requirements": [

@@ -38,8 +38,14 @@ test.describe('Dashboards screen', () => {
       await expect(screen.caption).toHaveText('Dashboards');
       await expect(screen.defaultBadge).toHaveText('Default');
       await expect(screen.navLink).toHaveAttribute('aria-current', 'page');
-      // The header's actions arrive with their journeys (ADR 0021).
-      await expect(screen.headerActions).toHaveCount(0);
+      // The switcher, "Add card" (journey 28), "Edit layout" (journey 29) and the More icon
+      // button (ADR 0021).
+      await expect(screen.headerActions).toHaveText([
+        'My dashboard · 1 dashboard',
+        'Add card',
+        'Edit layout',
+        '',
+      ]);
 
       // The bare address was replaced: Back returns to Overview.
       await page.goBack();
@@ -155,9 +161,8 @@ test.describe('Dashboards screen', () => {
     await expect(screen.caption).toHaveText('Dashboards');
     await expect.poll(() => screen.title()).toBe('Dashboards · Keryx');
     await expect(screen.pageStateTitle).toHaveText('This dashboard doesn’t exist, or isn’t yours');
-    // The sentence about the switcher returns with the switcher (ADR 0021).
     await expect(screen.pageStateText).toHaveText(
-      'Dashboards belong to the staff member who made them.',
+      'Dashboards belong to the staff member who made them. Yours are listed in the switcher.',
     );
     await expect(screen.pageStateActions).toHaveText(['Open my default dashboard']);
 

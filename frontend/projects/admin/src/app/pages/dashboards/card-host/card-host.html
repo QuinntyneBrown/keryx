@@ -3,6 +3,12 @@
   [heading]="title()"
   [size]="card().size"
   [body]="body()"
+  [menu]="menu()"
+  [editing]="handles()"
+  [live]="live()"
+  [paused]="paused()"
+  (pauseToggled)="togglePause()"
+  (chosen)="choose($event)"
   (retry)="retry()"
   (navigate)="navigate($event)"
 />

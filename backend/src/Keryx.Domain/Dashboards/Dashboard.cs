@@ -56,10 +56,12 @@ public sealed class Dashboard
     }
 
     /// <summary>
-    /// Places a card at the end of the dashboard's order (L2-103 AC2), its settings already
-    /// validated by <see cref="CardCatalogue.Validate"/>. A full dashboard takes no more.
+    /// Places a card at <paramref name="position"/> in the dashboard's order, or at the end when
+    /// none is given (L2-103 AC2, AC5), its settings already validated by
+    /// <see cref="CardCatalogue.Validate"/>. The cards after it move one place on, so positions stay
+    /// dense from 0. A full dashboard takes no more.
     /// </summary>
-    public DashboardCard Add(CardType type, CardSettings settings, CardSize size)
+    public DashboardCard Add(CardType type, CardSettings settings, CardSize size, string? title = null, int? position = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         if (cards.Count >= MaxCards)
@@ -67,15 +69,107 @@ public sealed class Dashboard
             throw new InvalidOperationException($"A dashboard holds up to {MaxCards} cards.");
         }
 
-        var card = DashboardCard.Create(type, settings, size, cards.Count);
+        var order = cards.OrderBy(card => card.Position).ToList();
+        var at = position ?? order.Count;
+        ArgumentOutOfRangeException.ThrowIfNegative(at, nameof(position));
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(at, order.Count, nameof(position));
+        var card = DashboardCard.Create(type, settings, size, at, title);
+        order.Insert(at, card);
         cards.Add(card);
+        Renumber(order);
         return card;
     }
 
-    /// <summary>A dashboard holding the default layout's nine cards (L2-100 AC2).</summary>
-    public static Dashboard CreateDefault(string ownerSubjectId, DateTimeOffset now)
+    /// <summary>
+    /// Takes a card off the dashboard (L2-103 AC5); the cards after it move one place up, so
+    /// positions stay dense from 0.
+    /// </summary>
+    public void Remove(DashboardCard card)
     {
-        var dashboard = Create(ownerSubjectId, DefaultLayout.Name, now);
+        if (!cards.Remove(card))
+        {
+            throw new InvalidOperationException("The card is not on this dashboard.");
+        }
+
+        Renumber([.. cards.OrderBy(shown => shown.Position)]);
+    }
+
+    /// <summary>
+    /// Whether <paramref name="layout"/> names every card of the dashboard exactly once, each with
+    /// one of the five sizes (L2-108 AC4); no layout is none.
+    /// </summary>
+    public bool IsLayout(IReadOnlyList<CardPlacement>? layout) =>
+        layout is not null
+        && layout.Count == cards.Count
+        && layout.All(placement => placement.Size is not null)
+        && layout.Select(placement => placement.CardId).Distinct(StringComparer.Ordinal).Count() == cards.Count
+        && layout.All(placement => cards.Any(card => card.PublicId == placement.CardId));
+
+    /// <summary>
+    /// Puts the cards in the order of <paramref name="layout"/>, with its sizes (L2-104 AC4), and
+    /// says whether anything changed. The layout must be one <see cref="IsLayout"/> accepts.
+    /// </summary>
+    public bool Arrange(IReadOnlyList<CardPlacement> layout)
+    {
+        if (!IsLayout(layout))
+        {
+            throw new ArgumentException("The layout must name every card once, each with a size.", nameof(layout));
+        }
+
+        var changed = false;
+        for (var index = 0; index < layout.Count; index++)
+        {
+            var card = cards.Single(shown => shown.PublicId == layout[index].CardId);
+            var size = layout[index].Size!.Value;
+            changed |= card.Position != index || card.Size != size;
+            card.MoveTo(index);
+            card.Resize(size);
+        }
+
+        return changed;
+    }
+
+    /// <summary>
+    /// Gives the dashboard a new name (L2-101 AC5), trimmed, as a saved change: the version goes
+    /// up. The name is one <see cref="DashboardName.IsValid"/> accepts.
+    /// </summary>
+    public void Rename(string name, DateTimeOffset now)
+    {
+        if (!DashboardName.IsValid(name))
+        {
+            throw new ArgumentException("A dashboard's name is 1 to 60 characters with no control character.", nameof(name));
+        }
+
+        Name = name.Trim();
+        NormalizedName = DashboardName.Normalize(Name);
+        Touch(now);
+    }
+
+    /// <summary>
+    /// Counts a saved change: the version goes up, so a change made from the version before is
+    /// refused, and the time of the change is kept (L2-105 AC2).
+    /// </summary>
+    public void Touch(DateTimeOffset now)
+    {
+        Version++;
+        UpdatedAt = now.ToUniversalTime();
+    }
+
+    private static void Renumber(List<DashboardCard> order)
+    {
+        for (var index = 0; index < order.Count; index++)
+        {
+            order[index].MoveTo(index);
+        }
+    }
+
+    /// <summary>
+    /// A dashboard holding the default layout's nine cards (L2-100 AC2), named "My dashboard"
+    /// unless another name is given (L2-101 AC1, "From the default layout").
+    /// </summary>
+    public static Dashboard CreateDefault(string ownerSubjectId, DateTimeOffset now, string name = DefaultLayout.Name)
+    {
+        var dashboard = Create(ownerSubjectId, name, now);
         foreach (var card in DefaultLayout.Cards)
         {
             dashboard.cards.Add(DashboardCard.Create(card.Type, card.Settings, card.Size, dashboard.cards.Count));
@@ -84,6 +178,9 @@ public sealed class Dashboard
         return dashboard;
     }
 }
+
+/// <summary>One card's place in a layout: its public id and its size, or null for a size not of the five.</summary>
+public sealed record CardPlacement(string CardId, CardSize? Size);
 
 /// <summary>The rule for a dashboard's name (L2-101 AC2).</summary>
 public static class DashboardName
@@ -95,6 +192,16 @@ public static class DashboardName
     {
         ArgumentNullException.ThrowIfNull(name);
         return name.Trim().ToUpperInvariant();
+    }
+
+    /// <summary>
+    /// Whether a name is one a dashboard can take (L2-101 AC2): 1 to 60 characters once trimmed,
+    /// none of them a control character (Unicode category Cc).
+    /// </summary>
+    public static bool IsValid(string? name)
+    {
+        var trimmed = name?.Trim();
+        return trimmed is { Length: >= 1 and <= MaxLength } && !trimmed.Any(char.IsControl);
     }
 }
 
@@ -119,6 +226,19 @@ public sealed class StaffDashboards
 
     /// <summary>Counts changes to the set of dashboards, so two racing changes cannot both pass.</summary>
     public int Version { get; private set; }
+
+    /// <summary>
+    /// Counts a change to the set of dashboards (a create, a delete, a new default), so another
+    /// change made from the same count is refused on save.
+    /// </summary>
+    public void Touch() => Version++;
+
+    /// <summary>Makes another of the owner's dashboards their default (L2-101 AC6, AC8), a change to the set.</summary>
+    public void MakeDefault(long dashboardId)
+    {
+        DefaultDashboardId = dashboardId;
+        Touch();
+    }
 
     public static StaffDashboards Of(Dashboard defaultDashboard)
     {

@@ -38,11 +38,19 @@ export type IconName =
   | 'inbox'
   | 'chevron-left'
   | 'chevron-right'
+  | 'chevron-down'
   | 'play'
+  | 'pause'
   | 'external'
   | 'download'
   | 'eye'
-  | 'eye-off';
+  | 'eye-off'
+  | 'sliders'
+  | 'check'
+  | 'grip'
+  | 'resize'
+  | 'arrow-up'
+  | 'arrow-down';
 
 @Component({ selector: 'kx-icon', templateUrl: './icon.html', styleUrl: './icon.scss' })
 export class Icon {

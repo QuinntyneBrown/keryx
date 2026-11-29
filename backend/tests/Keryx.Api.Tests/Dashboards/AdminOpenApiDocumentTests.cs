@@ -58,19 +58,78 @@ public sealed class AdminOpenApiDocumentTests
         { "/admin/v1/dashboards/{id}", "401", ["session_expired"] },
         { "/admin/v1/dashboards/{id}", "403", ["not_staff"] },
         { "/admin/v1/dashboards/{id}/cards/{cardId}/data", "404", ["card_not_found", "dashboard_not_found"] },
-        { "/admin/v1/dashboards/{id}/cards/{cardId}/data", "501", ["card_type_unavailable"] },
         { "/admin/v1/dashboards/{id}/cards/{cardId}/data", "403", ["not_staff"] },
+    };
+
+    // The card changes of journey 28 (L2-103, L2-105, L2-108 AC4).
+    public static TheoryData<string, string, string, string[]> ChangeErrorCodes => new()
+    {
+        { "/admin/v1/dashboards/{id}/cards", "post", "400", ["card_config_invalid", "card_type_unknown", "validation_failed"] },
+        { "/admin/v1/dashboards/{id}/cards", "post", "404", ["dashboard_not_found"] },
+        { "/admin/v1/dashboards/{id}/cards", "post", "409", ["card_limit"] },
+        { "/admin/v1/dashboards/{id}/cards", "post", "412", ["dashboard_conflict"] },
+        { "/admin/v1/dashboards/{id}/cards", "post", "413", ["request_too_large"] },
+        { "/admin/v1/dashboards/{id}/cards", "post", "428", ["if_match_required"] },
+        { "/admin/v1/dashboards/{id}/cards", "post", "403", ["not_staff"] },
+        { "/admin/v1/dashboards/{id}/cards/{cardId}", "patch", "400", ["card_config_invalid", "validation_failed"] },
+        { "/admin/v1/dashboards/{id}/cards/{cardId}", "patch", "404", ["card_not_found", "dashboard_not_found"] },
+        { "/admin/v1/dashboards/{id}/cards/{cardId}", "patch", "412", ["dashboard_conflict"] },
+        { "/admin/v1/dashboards/{id}/cards/{cardId}", "patch", "413", ["request_too_large"] },
+        { "/admin/v1/dashboards/{id}/cards/{cardId}", "patch", "428", ["if_match_required"] },
+        { "/admin/v1/dashboards/{id}/cards/{cardId}", "delete", "404", ["card_not_found", "dashboard_not_found"] },
+        { "/admin/v1/dashboards/{id}/cards/{cardId}", "delete", "412", ["dashboard_conflict"] },
+        { "/admin/v1/dashboards/{id}/cards/{cardId}", "delete", "428", ["if_match_required"] },
+        { "/admin/v1/dashboards/{id}/layout", "put", "400", ["layout_invalid", "validation_failed"] },
+        { "/admin/v1/dashboards/{id}/layout", "put", "404", ["dashboard_not_found"] },
+        { "/admin/v1/dashboards/{id}/layout", "put", "412", ["dashboard_conflict"] },
+        { "/admin/v1/dashboards/{id}/layout", "put", "413", ["request_too_large"] },
+        { "/admin/v1/dashboards/{id}/layout", "put", "428", ["if_match_required"] },
+        { "/admin/v1/dashboards/{id}/layout", "put", "403", ["not_staff"] },
+
+        // The dashboard changes of journey 30 (L2-101).
+        { "/admin/v1/dashboards", "post", "400", ["validation_failed"] },
+        { "/admin/v1/dashboards", "post", "409", ["dashboard_limit", "dashboard_name_taken"] },
+        { "/admin/v1/dashboards", "post", "413", ["request_too_large"] },
+        { "/admin/v1/dashboards", "post", "403", ["not_staff"] },
+        { "/admin/v1/dashboards/{id}", "patch", "400", ["validation_failed"] },
+        { "/admin/v1/dashboards/{id}", "patch", "404", ["dashboard_not_found"] },
+        { "/admin/v1/dashboards/{id}", "patch", "409", ["dashboard_name_taken"] },
+        { "/admin/v1/dashboards/{id}", "patch", "412", ["dashboard_conflict"] },
+        { "/admin/v1/dashboards/{id}", "patch", "413", ["request_too_large"] },
+        { "/admin/v1/dashboards/{id}", "patch", "428", ["if_match_required"] },
+        { "/admin/v1/dashboards/{id}/default", "post", "404", ["dashboard_not_found"] },
+        { "/admin/v1/dashboards/{id}/default", "post", "403", ["not_staff"] },
+        { "/admin/v1/dashboards/{id}", "delete", "404", ["dashboard_not_found"] },
+        { "/admin/v1/dashboards/{id}", "delete", "409", ["last_dashboard"] },
     };
 
     [Theory]
     [MemberData(nameof(ErrorCodes))]
-    public async Task Given_a_dashboards_operation_When_its_error_responses_are_read_Then_each_status_lists_its_codes_as_a_problem(string path, string status, string[] codes)
+    public async Task Given_a_dashboards_operation_When_its_error_responses_are_read_Then_each_status_lists_its_codes_as_a_problem(string path, string status, string[] codes) =>
+        await AssertCodesAsync(path, "get", status, codes);
+
+    [Theory]
+    [MemberData(nameof(ChangeErrorCodes))]
+    public async Task Given_a_card_change_When_its_error_responses_are_read_Then_each_status_lists_its_codes_as_a_problem(string path, string method, string status, string[] codes) =>
+        await AssertCodesAsync(path, method, status, codes);
+
+    private static async Task AssertCodesAsync(string path, string method, string status, string[] codes)
     {
-        var operation = (await DocumentAsync()).GetProperty("paths").GetProperty(path).GetProperty("get");
+        var operation = (await DocumentAsync()).GetProperty("paths").GetProperty(path).GetProperty(method);
 
         var schema = operation.GetProperty("responses").GetProperty(status).GetProperty("content").GetProperty("application/problem+json").GetProperty("schema");
 
         Assert.Equal(codes, schema.GetProperty("properties").GetProperty("code").GetProperty("enum").EnumerateArray().Select(code => code.GetString()).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task Given_every_card_type_has_data_When_the_card_data_operation_is_read_Then_it_documents_no_501()
+    {
+        var responses = (await DocumentAsync()).GetProperty("paths").GetProperty("/admin/v1/dashboards/{id}/cards/{cardId}/data")
+            .GetProperty("get").GetProperty("responses");
+
+        // card_type_unavailable went with the last type's reader (ADR 0021, Journey 31).
+        Assert.False(responses.TryGetProperty("501", out _));
     }
 
     [Fact]

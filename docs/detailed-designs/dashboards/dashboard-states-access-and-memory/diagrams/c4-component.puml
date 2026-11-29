@@ -9,7 +9,7 @@ Container_Boundary(spa, "Keryx Admin") {
   Component(route, "Dashboards chunk", "loadComponent", "Page, store, pool, save queue, scheduler, announcer, CardHost")
   Component(dialogs, "Dialog chunks (5)", "Dynamic import with @angular/cdk/dialog", "New, rename, delete dashboard; add, configure card")
   Component(views, "Card view chunks (8)", "Dynamic import when a card is first seen", "One per card type")
-  Component(edit, "Edit grid chunk", "Dynamic import on first Edit layout", "@angular/cdk/drag-drop")
+  Component(edit, "Edit layout chunk", "Dynamic import on first Edit layout", "Pointer Events drag and resize")
   Component(lib, "Bento, DashCard, PageHeader, Empty, Skeleton, Menu", "Components library", "CSS-only grid spans; tokens by role")
 }
 Container_Boundary(api, "Keryx API") {

@@ -2,7 +2,9 @@
 
 ## Status
 
-Proposed, 28 November 2026 (Dashboards detailed designs, L2-107).
+Accepted, 28 November 2026 (Dashboards detailed designs, L2-107); built in journey 31.
+Amended by [ADR 0026](0026-the-live-feed-reads-its-50-newest-items-at-their-staged-time.md):
+a live feed reads its 50 newest items, not 10, so none it should hold is missed between reads.
 
 ## Context
 
@@ -51,8 +53,8 @@ Three transports were weighed: polling the card-data endpoint of L2-106, Server-
 - The worker needs no change of transport. The store stage already saves once per source, so a
   stored item is readable within one poll of its source finishing. The time each item was staged
   is added to `StagedArticle` for the feed (Live cards design).
-- A `live_feed` read returns at most 10 items (L2-106 AC5). When more than 10 items are stored
-  between two reads, the feed shows the newest 10 and the summary announcement counts only those
-  shown.
+- A `live_feed` read returns its 50 newest items, as many as the card holds (ADR 0026), so the
+  items stored between two reads all reach the card; the summary announcement counts the items
+  new to the card.
 - If Keryx later gains a broker, or many staff watch dashboards at once, SSE from the API becomes
   the better choice; this ADR is then superseded and the 6-connection budget measured again.

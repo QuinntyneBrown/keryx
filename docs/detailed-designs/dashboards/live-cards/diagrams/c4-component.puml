@@ -10,7 +10,7 @@ Container_Boundary(spa, "Keryx Admin") {
   Component(watcher, "CollectionWatcher", "Service on the shell", "Follows the run every 3 s; reports reads and the end")
   Component(pool, "CardDataPool", "Service on the routed component", "At most 6 in flight")
   Component(announcer, "FeedAnnouncer", "Service on the routed component", "One polite summary per 30 s")
-  Component(domain, "mergeFeed, newItemsSummary, announceDue", "Domain library", "Pure rules")
+  Component(domain, "LiveSchedule, FeedAnnouncer, mergeFeed", "Domain library", "Pure rules")
   Component(contract, "DASHBOARDS_API, RUNS_API", "API library", "cardData, get run")
 }
 Container_Boundary(api, "Keryx API") {

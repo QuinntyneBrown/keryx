@@ -2,8 +2,8 @@
 
 | Design | Effort | Complete |
 |---|---|---|
-| arrange-cards | 6 days | 0% |
-| card-catalogue-and-data | 6 days | 60% |
-| dashboard-states-access-and-memory | 4 days | 70% |
-| keep-named-dashboards | 5 days | 30% |
-| live-cards | 5 days | 0% |
+| arrange-cards | 6 days | 100% |
+| card-catalogue-and-data | 6 days | 100% |
+| dashboard-states-access-and-memory | 4 days | 100% |
+| keep-named-dashboards | 5 days | 100% |
+| live-cards | 5 days | 100% |

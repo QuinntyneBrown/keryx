@@ -73,25 +73,43 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   next to start, or the newest collected.", …, "Failing sources — Sources that are failing, with
   the open issue on each."), and "Cancel" / "Next" (`L2-103` AC1). Step 2, "Add a card · <type
   name>" with the type's line as lead, shows `CardSettingsForm` with the defaults and the size
-  `small`, and "Back" / "Add card". It closes with the new card's values; the Arrange cards
-  design saves it. It shows the danger alert "This dashboard is full" / "A dashboard holds up to
-  24 cards. Remove a card, or add this one to another dashboard." on `card_limit`.
+  `small`, and "Back" / "Add card". "Add card" enqueues the card through the Arrange cards
+  design's `DashboardSaveQueue` and waits, busy ("Adding card…", every field disabled), closing
+  once it is saved ([ADR 0023](../../../adr/0023-card-dialogs-save-before-they-close.md)). It
+  shows the danger alert "This dashboard is full" / "A dashboard holds up to 24 cards. Remove a
+  card, or add this one to another dashboard." on `card_limit`, and on any other failure the
+  Configure card dialog's "The card wasn’t saved" / "Keryx couldn’t save it just now. Your
+  settings are still here; try again."; a `412` closes it and the page shows the conflict.
 - **`ConfigureCardDialog`** (`pages/dashboards/configure-card-dialog/`) — "Configure
   “<title>”", lead "Changes apply to this card only; only its data is read again.", the same
-  form holding the card's values, and "Cancel" / "Save card". On another failure: "The card
-  wasn’t saved" / "Keryx couldn’t save it just now. Your settings are still here; try again."
+  form holding the card's values, and "Cancel" / "Save card" ("Saving card…" while busy). It
+  opens from "Configure…" in the card's menu and from a removed source's "Configure card", and
+  sends its `configure` change as Add card does, waiting for the answer. On another failure: "The
+  card wasn’t saved" / "Keryx couldn’t save it just now. Your settings are still here; try
+  again."
 - **`CardSettingsForm`** (`pages/dashboards/card-settings-form/`) — built from `CARD_CATALOGUE`
   for one type: "Title" (`Field` and `Input`, hint "Optional. Left blank, the card is called
-  “<made title>”.", following the settings as they change); each setting of three values or
-  fewer as a `Segmented` radio group, the others as a `Select`; region options from
-  `SOURCES_API.regions()`, category options from `ARTICLE_CATEGORIES`, source options from
-  `SOURCES_API.list` (`<TO SUPPLY>`: a catalogue of more than 50 sources needs a searchable
-  picker, which no mock shows); and "Size" as `ChoiceCard`s "Small 1 × 1" … "Full width 4 × 1".
+  “<made title>”.", following the settings as they change); each setting as a `Select`, as the
+  mocks draw every one, in the catalogue's order with its default first; region options from
+  `DASHBOARDS_API.regions()` after "Any region", category options from `ARTICLE_CATEGORIES` by
+  their names after "Any category", source options from `DASHBOARDS_API.sources()` (the first 100 the
+  catalogue lists, the most one page holds; a larger catalogue needs a searchable picker, which
+  no mock shows, and waits for one); and "Size" as `ChoiceCard`s "Small 1 × 1" … "Full width
+  4 × 1". The labels are "Order", "Range", "Number of events" (of articles, of items, of
+  sources, by type), "Region", "Category", "Status", "Metric", "Window", "Show" and "Source"; a
+  metric counted now offers no Window.
   It validates with `cardSettingsValidation` before sending: an invalid title shows the alert
   "Check one field" with a link to the field and the message "Enter a title of 1 to 60
-  characters, or leave it blank."; a `card_config_invalid` answer marks the setting it names
-  and the dialog stays open (`L2-103` AC6). The Add card mocks show no "Status" setting for
-  `events_list`, which `L2-102` gives it; the form follows the requirement.
+  characters, or leave it blank."; a source feed with no source "Choose a source."; a
+  `card_config_invalid` answer marks the setting it names with "This choice is no longer
+  available. Choose another." and the dialog stays open (`L2-103` AC6). The Add card and
+  Configure card mocks show the "Status" setting `L2-102` gives `events_list` (journey 28 added
+  it).
+  Both dialogs keep the form's values in one `CardFormState` (`card-settings-form/
+  card-form-state.ts`, signals for type, title, settings and size, the errors and the summary),
+  and read the choices through `CardChoices`, provided on the dialog: the regions and sources
+  come from `DASHBOARDS_API`, so the dashboards screen loads no Sources client and the initial
+  bundle does not grow (journey 28).
 - **`CardHost`** (`pages/dashboards/card-host/`) — one per card, in its saved order. It renders
   `DashCard` with the card's title, `data-size`, `aria-labelledby` its heading and the menu
   "Options for <title>" (from journey 28, [ADR 0021](../../../adr/0021-dashboards-arrive-across-six-journeys.md)),
@@ -101,9 +119,12 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   ([ADR 0018](../../../adr/0018-dashboard-cards-load-on-view-without-defer.md), `L2-106` AC6). It
   starts a 300 ms timer with `skeletonDelay()` and shows the type's skeleton, with
   `aria-busy="true"` on the card, only if no answer has come by then. It disconnects the observer,
-  clears the timer and aborts its request on destroy. A type with no view module yet requests
-  nothing and shows "Not available yet" / "This card's data arrives in an update to Keryx Admin."
-  (ADR 0021); since journey 27 that is `live_feed` alone.
+  clears the timer and aborts its request on destroy. When a saved `configure` change gives its
+  card other settings, the host reads its data again (once it has been in view): the page keys
+  each grid cell by the card's id and settings, so that card's host is drawn afresh, and an answer
+  to the earlier settings is dropped; a change of title or size alone reads nothing, and the
+  other cards, whose settings did not change, read nothing either (`L2-103` AC4). Every type has
+  a view module since journey 31, so the "Not available yet" state of ADR 0021 is gone.
 - **Card view modules** (`pages/dashboards/cards/latest-event.ts`, `events-list.ts`,
   `metric.ts`, `latest-articles.ts`, `run-status.ts`, `live-feed.ts`, `source-feed.ts`,
   `source-health.ts`) — each exports `view(data, now, card): DashCardBody` (the card for its
@@ -118,7 +139,8 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   Live polls go through the same pool. The queue itself is `RequestPool` in the domain library,
   pure and unit-tested; the service only gives it the page's lifetime.
 - **`DashboardsStore.cardData`** (from journey 29, which first re-creates the hosts; until then
-  each `CardHost` holds its own body and `retry` is the card's own) — a map of card id to `CardView` (`state`, `body`, `reference`,
+  each `CardHost` holds its own body, `retry` is the card's own, and a configured card's host
+  reads it again itself) — a map of card id to `CardView` (`state`, `body`, `reference`,
   `readAt`), so leaving and re-entering edit mode, which re-creates the hosts, reads nothing
   again. `retry(cardId)` reads one card again, and a saved `configure` change reads only that
   card (`L2-103` AC4).
@@ -147,8 +169,8 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   collects them."; `run_status`, before any run, "No collection is running · next at <time>"
   with "Runs show here once the first collection has run."; `source_health` "No failing
   sources" with "Every source responded in the last run." (decision 22). A removed source reads
-  "This card's source was removed" / "Pick another source, or remove the card."; its "Configure
-  card" arrives with the Configure card dialog (journey 28, ADR 0021).
+  "This card's source was removed" / "Pick another source, or remove the card.", with "Configure
+  card", which opens the Configure card dialog on that card (journey 28).
 - **`formatListStart(startsAt, timeZone, now)`** — an events-list item's start in the event's own
   zone, as the mock reads it: "Tomorrow · 7:00 AM", "Sat · 10:00 AM" within the next six days,
   then "Sat, Dec 12 · 10:00 AM".
@@ -184,8 +206,7 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   the issue's run is emitted as `navigate` for the app's router. A list item (`__items`,
   `__item`, `__item-title` clamped to two lines, `__item-meta`) links its title to its http(s)
   URL in a new tab, and a latest article shows its status as a `Badge` in words. The event's source link is `__link`, the card's own link style (the mocks first
-  borrowed `section-head__link`, another block's class). A type with no view yet shows the state
-  "Not available yet" (ADR 0021).
+  borrowed `section-head__link`, another block's class).
 - **`ChoiceCard`**, **`ChoiceGrid`**, **`Segmented`**, **`Select`**, **`Field`**, **`Input`**,
   **`Alert`**, **`Badge`**, **`Skeleton`**, **`Btn`** — reused.
 
@@ -244,8 +265,8 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
 - **`GetDashboard`** — gives each `source_feed` card its source's name (`source_name`, one query
   for the dashboard's sources), so the card's made title is known before its data is read; the
   field is written for that type alone.
-- **Types not built yet** — a data request for a card whose type has no reader answers `501`
-  `card_type_unavailable` (ADR 0021): since journey 27, `live_feed` alone.
+- **Every type has a reader** since journey 31 (`LiveFeedReader`, Live cards design), so
+  `501` `card_type_unavailable` (ADR 0021) is no longer answered or documented.
 - **States** — `empty` when the reader finds nothing; `source_removed` when a `source_feed`
   card's source is removed; any other answer is `ready`. An error is the ProblemDetails of the
   request, and the client shows "This card didn’t load" / "The rest of the dashboard is
@@ -255,17 +276,18 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
 
 | Endpoint | Request | Success | Errors (`code`) |
 |---|---|---|---|
-| `GET /admin/v1/dashboards/{id}/cards/{cardId}/data` | — | `200` `CardDataDto` | `404` `dashboard_not_found`, `card_not_found`; `501` `card_type_unavailable` (ADR 0021) |
+| `GET /admin/v1/dashboards/{id}/cards/{cardId}/data` | — | `200` `CardDataDto` | `404` `dashboard_not_found`, `card_not_found` |
 
-**Performance** — every reader is one or two indexed queries bounded by 10 rows or one count;
+**Performance** — every reader is one or two indexed queries bounded by 10 rows (50 for the
+live feed, ADR 0026) or one count;
 the nine default cards answer within `L2-086`'s limits against the fixture (`L2-111` AC4). The
 indexes on `Events (StartsAtUtc)` and `Articles (ListedAt)` the readers need are checked when
 the readers are built; any missing index is added by the readers' migration.
 
 **Screen states taken from the mocks** — `pages/dashboards/default`, `card-states`, `loading`;
 `dialogs/add-card/default`, `settings`, `invalid`, `busy`, `failed`; `dialogs/configure-card/*`.
-The mocks' category options (Running, Walking, Strength, Cycling, Ministry Programs) are not the
-six categories of `L2-015`; the form offers the catalogue's categories.
+The mocks' category options were first not the six categories of `L2-015`, nor their regions the
+seeded ones; journey 28 aligned both with the catalogue.
 
 ## Requirements
 

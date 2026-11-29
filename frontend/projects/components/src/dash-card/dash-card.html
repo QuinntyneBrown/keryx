@@ -11,21 +11,29 @@
     [attr.data-size]="size()"
     [attr.aria-labelledby]="headingId()"
     [attr.aria-busy]="shown.kind === 'loading' || shown.kind === 'waiting' || null"
+    [attr.data-editing]="editing() ? '' : null"
   >
     <div class="dash-card__head">
-      <h2 class="dash-card__title" [attr.id]="headingId()">{{ heading() }}</h2>
+      @if (editing()) {
+        <span class="dash-card__grip" title="Drag to move" aria-hidden="true"
+          ><kx-icon name="grip" size="sm"
+        /></span>
+      }
+      <h2 class="dash-card__title" [attr.id]="headingId()" tabindex="-1">{{ heading() }}</h2>
+      @if (shown.kind === 'feed' && shown.live) {
+        <span class="dash-card__live">Live</span>
+      }
+      @if (menu().length) {
+        <kx-menu
+          [label]="'Options for ' + heading()"
+          [items]="menu()"
+          (chosen)="chosen.emit($event)"
+        />
+      }
     </div>
     @switch (shown.kind) {
       @case ('loading') {
         <div class="dash-card__body"><ng-container [ngTemplateOutlet]="skeleton" /></div>
-      }
-      @case ('unavailable') {
-        <div class="dash-card__body">
-          <div class="dash-card__state">
-            <p class="dash-card__state-title"><kx-icon name="info" size="sm" />Not available yet</p>
-            <p class="dash-card__meta">This card’s data arrives in an update to Keryx Admin.</p>
-          </div>
-        </div>
       }
       @case ('metric') {
         <div class="dash-card__body dash-card__body--end">
@@ -36,6 +44,7 @@
               <kx-icon [name]="trends[change.direction]" size="sm" />{{ change.text }}
             </p>
           }
+          <ng-container [ngTemplateOutlet]="pause" />
         </div>
       }
       @case ('event') {
@@ -170,6 +179,31 @@
           @if (shown.progress; as progress) {
             <kx-progress [label]="progress.label" [value]="progress.value" [max]="progress.max" />
           }
+          <ng-container [ngTemplateOutlet]="pause" />
+        </div>
+      }
+      @case ('feed') {
+        <div class="dash-card__body">
+          @if (shown.caption; as caption) {
+            <p class="dash-card__meta">
+              @if (caption.run; as run) {
+                <span class="mono">{{ run }}</span> ·
+              }
+              {{ caption.text }}
+            </p>
+          }
+          <ul class="dash-card__items dash-card__feed" aria-live="off">
+            @for (item of shown.items; track item.key) {
+              <li class="dash-card__item dash-card__feed-item">
+                <span class="dash-card__time">{{ item.time }}</span>
+                <div>
+                  <p class="dash-card__item-title">{{ item.title }}</p>
+                  <p class="dash-card__item-meta">{{ item.meta }}</p>
+                </div>
+              </li>
+            }
+          </ul>
+          <ng-container [ngTemplateOutlet]="pause" />
         </div>
       }
       @case ('issues') {
@@ -203,15 +237,33 @@
               <kx-icon [name]="shown.icon ?? 'calendar'" size="sm" />{{ shown.title }}
             </p>
             <p class="dash-card__meta">{{ shown.text }}</p>
+            @if (shown.action; as action) {
+              <kx-btn small (activated)="chosen.emit(action.id)">{{ action.label }}</kx-btn>
+            }
           </div>
+          <ng-container [ngTemplateOutlet]="pause" />
         </div>
       }
       @default {
         <div class="dash-card__body"></div>
       }
     }
+    @if (editing()) {
+      <span class="dash-card__resize" title="Drag to resize" aria-hidden="true"
+        ><kx-icon name="resize" size="sm"
+      /></span>
+    }
   </section>
 }
+<ng-template #pause>
+  @if (live()) {
+    <kx-btn class="dash-card__pause" variant="ghost" small (activated)="pauseToggled.emit()"
+      ><kx-icon [name]="paused() ? 'play' : 'pause'" size="sm" />{{
+        paused() ? 'Resume live updates' : 'Pause live updates'
+      }}</kx-btn
+    >
+  }
+</ng-template>
 <ng-template #skeleton>
   <div class="dash-card__skeleton" aria-hidden="true">
     <kx-skeleton shape="title" />

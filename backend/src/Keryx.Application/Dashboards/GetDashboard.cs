@@ -68,6 +68,51 @@ internal sealed class DashboardAccess(IAppDbContext db, ICurrentStaff staff)
             .ConfigureAwait(false) ?? throw new DashboardNotFoundException();
     }
 
+    /// <summary>
+    /// The caller's dashboard, tracked for a change made from the version <paramref name="ifMatch"/>
+    /// names (<c>"7"</c>, L2-105 AC2). No version is <see cref="IfMatchRequiredException"/>; any
+    /// other than the stored one, weak or malformed, is <see cref="DashboardConflictException"/>.
+    /// </summary>
+    public async Task<Dashboard> LoadForChangeAsync(string id, string? ifMatch, CancellationToken cancellationToken)
+    {
+        var dashboard = await LoadOwnedAsync(id, tracked: true, cancellationToken).ConfigureAwait(false);
+        if (string.IsNullOrWhiteSpace(ifMatch))
+        {
+            throw new IfMatchRequiredException();
+        }
+
+        if (ifMatch.Trim() != "\"" + dashboard.Version.ToString(CultureInfo.InvariantCulture) + "\"")
+        {
+            throw new DashboardConflictException();
+        }
+
+        return dashboard;
+    }
+
+    /// <summary>
+    /// Saves a change and its audit entry together. A change saved by another request between the
+    /// version check and this save moved the version on, and ends as a conflict too.
+    /// </summary>
+    public async Task SaveAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new DashboardConflictException();
+        }
+    }
+
+    /// <summary>The dashboard as the API answers it, with its source feed cards' names (decision 22).</summary>
+    public async Task<DashboardDto> ToDtoAsync(Dashboard dashboard, CancellationToken cancellationToken)
+    {
+        var isDefault = await IsDefaultAsync(dashboard, cancellationToken).ConfigureAwait(false);
+        var sourceNames = await SourceFeed.NamesAsync(db, dashboard.Cards, cancellationToken).ConfigureAwait(false);
+        return DashboardDto.Of(dashboard, isDefault, sourceNames);
+    }
+
     /// <summary>Whether this dashboard is the caller's default.</summary>
     public Task<bool> IsDefaultAsync(Dashboard dashboard, CancellationToken cancellationToken)
     {
@@ -80,14 +125,11 @@ internal sealed class DashboardAccess(IAppDbContext db, ICurrentStaff staff)
 /// <summary>One of the caller's dashboards by its id (L2-100 AC4).</summary>
 public sealed record GetDashboard(string Id) : IRequest<DashboardDto>;
 
-internal sealed class GetDashboardHandler(DashboardAccess access, IAppDbContext db) : IRequestHandler<GetDashboard, DashboardDto>
+internal sealed class GetDashboardHandler(DashboardAccess access) : IRequestHandler<GetDashboard, DashboardDto>
 {
     public async Task<DashboardDto> Handle(GetDashboard request, CancellationToken cancellationToken)
     {
         var dashboard = await access.LoadOwnedAsync(request.Id, tracked: false, cancellationToken).ConfigureAwait(false);
-        var isDefault = await access.IsDefaultAsync(dashboard, cancellationToken).ConfigureAwait(false);
-        // One query names every source feed card's source, its made title (decision 22).
-        var sourceNames = await SourceFeed.NamesAsync(db, dashboard.Cards, cancellationToken).ConfigureAwait(false);
-        return DashboardDto.Of(dashboard, isDefault, sourceNames);
+        return await access.ToDtoAsync(dashboard, cancellationToken).ConfigureAwait(false);
     }
 }
