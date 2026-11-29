@@ -1,0 +1,76 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:06.527
+Each staff member has a dashboard of their own, made on the first visit.
+
+00:00:10.324 --> 00:00:15.226
+Dashboards sits in the sidebar, directly after Overview, and opens the dashboards
+
+00:00:15.226 --> 00:00:16.010
+address.
+
+00:00:20.647 --> 00:00:25.551
+The first visit makes one dashboard: My dashboard, the default, with nine cards.
+
+00:00:25.551 --> 00:00:27.384
+Open it again: still one.
+
+00:00:33.552 --> 00:00:38.392
+The nine sit in a bento grid: the next event large, the collection wide, two lists
+
+00:00:38.392 --> 00:00:40.168
+tall, four numbers small.
+
+00:00:46.457 --> 00:00:50.913
+Before anything is collected, each card says what it would show, and why it is
+
+00:00:50.913 --> 00:00:51.556
+empty.
+
+00:00:56.780 --> 00:01:01.757
+On a slow connection, skeletons hold each card's saved size, then each card waits
+
+00:01:01.757 --> 00:01:03.101
+for its own data.
+
+00:01:09.685 --> 00:01:15.034
+After one collection, the numbers are real: eighteen new articles, two need review.
+
+00:01:15.034 --> 00:01:20.253
+The next event: a youth cycling clinic in Oakville, on December eleventh. And the
+
+00:01:20.253 --> 00:01:23.840
+live feed scrolls inside its card, to all eighteen.
+
+00:01:27.751 --> 00:01:31.880
+One column on a phone, two on a tablet, and four on a wide screen.
+
+00:01:38.075 --> 00:01:43.134
+What the tests prove: one default dashboard, nine cards, and a skeleton only when a
+
+00:01:43.134 --> 00:01:44.226
+card is slow.
+
+00:01:48.399 --> 00:01:53.536
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:53.536 --> 00:01:59.146
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:59.146 --> 00:02:00.595
+around the world.
+
+00:02:00.940 --> 00:02:04.192
+It is an API first, with no public website:
+
+00:02:04.537 --> 00:02:09.584
+background workers search daily and add or update records, other products (such as
+
+00:02:09.584 --> 00:02:13.208
+Christian Fitness) call the API for what they publish,
+
+00:02:13.553 --> 00:02:18.973
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:18.973 --> 00:02:20.478
+run minor queries.

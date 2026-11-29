@@ -1,0 +1,70 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:07.029
+Staff shape their dashboard card by card: add one, change it, remove it.
+
+00:00:10.324 --> 00:00:15.347
+Add card opens a dialog with eight card types, each with one line of what it shows.
+
+00:00:15.347 --> 00:00:20.428
+Choose one, and its settings appear with their defaults; the size starts small.
+
+00:00:25.809 --> 00:00:30.730
+Add card sends the dashboard's version, one; the answer is version two. The card
+
+00:00:30.730 --> 00:00:33.060
+lands last, focus on its heading.
+
+00:00:38.714 --> 00:00:44.180
+Configure, in the card's menu, opens the same settings. Seven days had no events;
+
+00:00:44.180 --> 00:00:48.462
+ninety days has three. Only that card's data is read again.
+
+00:00:54.199 --> 00:00:59.344
+Remove takes the card off at once, with Undo. The header reads Saving, then Saved;
+
+00:00:59.344 --> 00:01:03.157
+there is no save button. Undo puts it back at place two.
+
+00:01:09.685 --> 00:01:15.348
+Another tab saved first. This tab still holds version five, so the API answers four
+
+00:01:15.348 --> 00:01:21.011
+twelve, and nothing is overwritten. The screen says so, with Reload dashboard. Each
+
+00:01:21.011 --> 00:01:23.494
+saved change is one audit entry.
+
+00:01:27.751 --> 00:01:31.258
+On a phone the dialog is a sheet, its actions in reach.
+
+00:01:38.075 --> 00:01:43.051
+What the tests prove: every change carries its version, a stale one changes nothing,
+
+00:01:43.051 --> 00:01:44.950
+and one card is read again.
+
+00:01:48.399 --> 00:01:53.536
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:53.536 --> 00:01:59.146
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:59.146 --> 00:02:00.595
+around the world.
+
+00:02:00.940 --> 00:02:04.192
+It is an API first, with no public website:
+
+00:02:04.537 --> 00:02:09.584
+background workers search daily and add or update records, other products (such as
+
+00:02:09.584 --> 00:02:13.208
+Christian Fitness) call the API for what they publish,
+
+00:02:13.553 --> 00:02:18.973
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:18.973 --> 00:02:20.478
+run minor queries.

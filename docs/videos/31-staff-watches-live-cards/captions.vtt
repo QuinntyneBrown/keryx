@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:06.166
+When a collection runs, the dashboard watches it happen, live.
+
+00:00:10.324 --> 00:00:15.616
+The dashboard stays open in one tab. In another, Run now on Overview: Collection
+
+00:00:15.616 --> 00:00:17.900
+started, checking six sources.
+
+00:00:23.228 --> 00:00:28.421
+Within seconds, Live collection fills from the run: each item at the top as it is
+
+00:00:28.421 --> 00:00:33.741
+stored, with its kind, its source and its time. Covenant Cycling arrives on a later
+
+00:00:33.741 --> 00:00:34.362
+read.
+
+00:00:38.714 --> 00:00:43.557
+The collection card follows the same run: three of six sources checked, then four.
+
+00:00:49.038 --> 00:00:54.215
+Pause live updates, and the card stops asking: six seconds, not one read, though the
+
+00:00:54.215 --> 00:00:57.904
+run had two more waiting. Resume, and it reads at once.
+
+00:01:04.523 --> 00:01:09.399
+The run ends with one failing source. Next event, upcoming events and failing
+
+00:01:09.399 --> 00:01:14.639
+sources are read again. The metric waits for its minute, then reads seventeen.
+
+00:01:20.009 --> 00:01:23.997
+On a phone the cards stack in one column, the live card among them.
+
+00:01:30.332 --> 00:01:35.214
+What the tests prove: fifty items at most, no reads while paused, and each card on
+
+00:01:35.214 --> 00:01:36.347
+its own timer.
+
+00:01:40.656 --> 00:01:45.793
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:45.793 --> 00:01:51.403
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:51.403 --> 00:01:52.852
+around the world.
+
+00:01:53.197 --> 00:01:56.449
+It is an API first, with no public website:
+
+00:01:56.794 --> 00:02:01.841
+background workers search daily and add or update records, other products (such as
+
+00:02:01.841 --> 00:02:05.465
+Christian Fitness) call the API for what they publish,
+
+00:02:05.810 --> 00:02:11.230
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:11.230 --> 00:02:12.735
+run minor queries.

@@ -1,0 +1,81 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "bars": 4,
+      "lines": [
+        "At a glance: what's coming up, what's new, and what's failing."
+      ]
+    },
+    {
+      "id": "events",
+      "bars": 5,
+      "lines": [
+        "Before a run, Upcoming events finds nothing in the next seven days. After it: a hill run in Toronto, Thursday at eight thirty."
+      ]
+    },
+    {
+      "id": "articles",
+      "bars": 6,
+      "lines": [
+        "Latest articles shows the five newest, each with its status, organization, region and age, of twenty stored. The wheel scrolls the card to the fifth."
+      ]
+    },
+    {
+      "id": "sources",
+      "bars": 6,
+      "lines": [
+        "Failing sources names each one with its open issue: a feed that's gone, and two that turned Keryx away; the wheel brings the third into view. Collection reads the last run, and the next at six."
+      ]
+    },
+    {
+      "id": "feed",
+      "bars": 5,
+      "lines": [
+        "A source feed card shows one source's newest items. Each title is plain text, and links only to a web address."
+      ]
+    },
+    {
+      "id": "removed",
+      "bars": 5,
+      "lines": [
+        "Remove that source, and only its card changes: it says the source was removed, and offers Configure card."
+      ]
+    },
+    {
+      "id": "proof",
+      "bars": 4,
+      "lines": [
+        "What the tests prove: each card reads its own data, bounded, and says why when it is empty."
+      ]
+    },
+    {
+      "id": "close",
+      "bars": 14,
+      "lines": [
+        {
+          "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+          "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world."
+        },
+        "It is an API first, with no public website:",
+        {
+          "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+          "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish,"
+        },
+        "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+      ]
+    }
+  ]
+}

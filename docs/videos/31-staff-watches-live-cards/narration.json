@@ -1,0 +1,88 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "bars": 4,
+      "lines": [
+        "When a collection runs, the dashboard watches it happen, live."
+      ]
+    },
+    {
+      "id": "start",
+      "bars": 5,
+      "lines": [
+        "The dashboard stays open in one tab. In another, Run now on Overview: Collection started, checking six sources."
+      ]
+    },
+    {
+      "id": "live",
+      "bars": 6,
+      "lines": [
+        "Within seconds, Live collection fills from the run: each item at the top as it is stored, with its kind, its source and its time. Covenant Cycling arrives on a later read."
+      ]
+    },
+    {
+      "id": "progress",
+      "bars": 4,
+      "lines": [
+        "The collection card follows the same run: three of six sources checked, then four."
+      ]
+    },
+    {
+      "id": "paused",
+      "bars": 6,
+      "lines": [
+        "Pause live updates, and the card stops asking: six seconds, not one read, though the run had two more waiting. Resume, and it reads at once."
+      ]
+    },
+    {
+      "id": "ended",
+      "bars": 6,
+      "lines": [
+        "The run ends with one failing source. Next event, upcoming events and failing sources are read again. The metric waits for its minute, then reads seventeen."
+      ]
+    },
+    {
+      "id": "widths",
+      "bars": 4,
+      "lines": [
+        "On a phone the cards stack in one column, the live card among them."
+      ]
+    },
+    {
+      "id": "proof",
+      "bars": 4,
+      "lines": [
+        "What the tests prove: fifty items at most, no reads while paused, and each card on its own timer."
+      ]
+    },
+    {
+      "id": "close",
+      "bars": 14,
+      "lines": [
+        {
+          "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+          "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world."
+        },
+        "It is an API first, with no public website:",
+        {
+          "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+          "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish,"
+        },
+        "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+      ]
+    }
+  ]
+}

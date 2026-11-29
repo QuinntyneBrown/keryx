@@ -1,0 +1,88 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "bars": 4,
+      "lines": [
+        "Staff arrange their dashboard: five sizes, any order, saved as they go."
+      ]
+    },
+    {
+      "id": "size",
+      "bars": 5,
+      "lines": [
+        "Size, in a card's menu, offers five sizes, the current one checked. Choose large, and Needs review is now large."
+      ]
+    },
+    {
+      "id": "edit",
+      "bars": 5,
+      "lines": [
+        "Edit layout turns on edit mode: the button reads Done, and every card shows a grip and a resize corner."
+      ]
+    },
+    {
+      "id": "move",
+      "bars": 6,
+      "lines": [
+        "Edit mode adds Move earlier and Move later to the menu. On the first card, Move earlier is unavailable. Move later: Next event moved to place two of nine."
+      ]
+    },
+    {
+      "id": "drag",
+      "bars": 7,
+      "lines": [
+        "With a pointer, drag a card by its grip and drop it on another: Collection moves to place one. Drag a corner, and the card snaps to the nearest size: Next event is now small, still showing its title and start."
+      ]
+    },
+    {
+      "id": "saved",
+      "bars": 6,
+      "lines": [
+        "Five sizes in quick succession, each saved in order, version six to eleven; the saved layout matches the screen. Reload, or open another browser: the same layout."
+      ]
+    },
+    {
+      "id": "widths",
+      "bars": 4,
+      "lines": [
+        "Edit mode works at every width: one column on a phone, then two, then four."
+      ]
+    },
+    {
+      "id": "proof",
+      "bars": 4,
+      "lines": [
+        "What the tests prove: a layout reads back in another session, five quick saves keep the last, and a drop moves one card."
+      ]
+    },
+    {
+      "id": "close",
+      "bars": 14,
+      "lines": [
+        {
+          "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+          "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world."
+        },
+        "It is an API first, with no public website:",
+        {
+          "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+          "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish,"
+        },
+        "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+      ]
+    }
+  ]
+}
