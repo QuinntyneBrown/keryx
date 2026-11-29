@@ -30,7 +30,7 @@ const SPANS: Readonly<Record<string, string>> = {
 };
 
 /** The card's type and settings and the title staff gave it, if any. */
-export type TitledCard = Pick<DashboardCard, 'type' | 'title' | 'settings'>;
+export type TitledCard = Pick<DashboardCard, 'type' | 'title' | 'settings' | 'source_name'>;
 
 /**
  * A card's title: the one staff gave it, or the title made from its type and settings, as the
@@ -62,6 +62,6 @@ export function cardTitle(card: TitledCard): string {
       return status ? `Latest articles · ${status}` : 'Latest articles';
     }
     case 'source_feed':
-      return 'Source feed';
+      return card.source_name ?? 'Source feed';
   }
 }

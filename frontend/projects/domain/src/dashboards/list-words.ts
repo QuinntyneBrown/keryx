@@ -180,3 +180,19 @@ export function collectionRun(
     next,
   };
 }
+
+/** A source feed card whose source has collected nothing yet (L2-106 AC4). */
+export function emptySourceFeed(source: string): { title: string; text: string } {
+  return {
+    title: `No items from ${source} yet`,
+    text: 'Its articles show here as Keryx collects them.',
+  };
+}
+
+/** A source feed card whose source was removed (L2-102 AC6). */
+export function sourceRemoved(): { title: string; text: string } {
+  return {
+    title: 'This card’s source was removed',
+    text: 'Pick another source, or remove the card.',
+  };
+}

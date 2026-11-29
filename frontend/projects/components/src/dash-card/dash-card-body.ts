@@ -46,7 +46,8 @@ export type DashCardBody =
       readonly kind: 'empty';
       readonly title: string;
       readonly text: string;
-      readonly icon?: 'calendar' | 'info' | 'success';
+      /** Its decorative icon; `success` and `warning` take their tone (a removed source warns). */
+      readonly icon?: 'calendar' | 'info' | 'success' | 'warning';
     }
   | { readonly kind: 'error'; readonly reference: string | null };
 

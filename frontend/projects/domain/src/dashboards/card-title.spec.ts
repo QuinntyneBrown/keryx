@@ -26,6 +26,16 @@ describe('cardTitle', () => {
     expect(cardTitle({ type, title: null, settings })).toBe(title);
   });
 
+  // A source feed is made its source's name, which the dashboard read gives (decision 22).
+  it.each([
+    [{ source_name: 'Grace Barbell Club' }, 'Grace Barbell Club'],
+    [{}, 'Source feed'],
+  ] as const)('a source feed %j reads %s', (named, title) => {
+    expect(
+      cardTitle({ type: 'source_feed', title: null, settings: { source: 'src_1' }, ...named }),
+    ).toBe(title);
+  });
+
   it('reads the title staff gave a card in place of its made title', () => {
     expect(
       cardTitle({ type: 'metric', title: 'Sunday sign-ups', settings: { metric: 'new_articles' } }),

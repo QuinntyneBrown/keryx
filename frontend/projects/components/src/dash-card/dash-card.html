@@ -196,7 +196,9 @@
           <div class="dash-card__state">
             <p
               class="dash-card__state-title"
-              [attr.data-tone]="shown.icon === 'success' ? 'success' : null"
+              [attr.data-tone]="
+                shown.icon === 'success' || shown.icon === 'warning' ? shown.icon : null
+              "
             >
               <kx-icon [name]="shown.icon ?? 'calendar'" size="sm" />{{ shown.title }}
             </p>

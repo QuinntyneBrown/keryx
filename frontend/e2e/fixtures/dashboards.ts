@@ -16,6 +16,8 @@ export interface FixtureCard {
   title: string | null;
   settings: Record<string, string | number>;
   size: CardSize;
+  /** A source feed card's source's name, as the dashboard read gives it. */
+  source_name?: string;
 }
 
 /** The nine cards of L2-100 AC2 in their order and sizes, as the API creates them. */
@@ -342,11 +344,27 @@ export function listCards(): FixtureCard[] {
       size: 'tall',
     },
     {
+      id: 'crd_gr4c3f33d002',
+      type: 'source_feed',
+      title: null,
+      settings: { count: 5, source: 'src_gr4c3b4rb3l1' },
+      size: 'tall',
+      source_name: 'Grace Barbell Club',
+    },
+    {
       id: 'crd_r3v13w4rt003',
       type: 'latest_articles',
       title: null,
       settings: { category: 'any', count: 5, region: 'any', status: 'needs_review' },
       size: 'wide',
+    },
+    {
+      id: 'crd_c0v3n4ntf004',
+      type: 'source_feed',
+      title: null,
+      settings: { count: 5, source: 'src_c0v3n4ntcyc' },
+      size: 'wide',
+      source_name: 'Covenant Cycling Collective',
     },
   ];
 }
@@ -419,24 +437,81 @@ export function latestArticlesData(
   };
 }
 
+/** The mock's four Grace Barbell Club articles, newest first: 44 minutes to 8 days old. */
+export function graceFeed() {
+  return [
+    {
+      id: 'art_gr4c3b4rb3l1',
+      title: 'Grace Barbell Club opens Saturday morning lifting for beginners',
+      listed_at: '2026-11-28T14:02:00Z',
+      url: 'https://gracebarbell.ca/news/saturday',
+    },
+    {
+      id: 'art_gr4c34dv3nt',
+      title: 'Our Advent strength and scripture series starts Dec 1',
+      listed_at: '2026-11-27T14:46:00Z',
+      url: 'https://gracebarbell.ca/news/advent',
+    },
+    {
+      id: 'art_gr4c3f1v3l1',
+      title: 'Coach Sam’s five lifts for beginners over forty',
+      listed_at: '2026-11-23T14:46:00Z',
+      url: 'https://gracebarbell.ca/news/five-lifts',
+    },
+    {
+      id: 'art_gr4c3d34d11',
+      title: 'Members raised $4,200 for the food bank deadlift-a-thon',
+      listed_at: '2026-11-20T14:46:00Z',
+      url: 'https://gracebarbell.ca/news/deadlift-a-thon',
+    },
+  ];
+}
+
+/** A source feed card's data: its source and items; `removed` for a source that was removed. */
+export function sourceFeedData(
+  cardId: string,
+  source: { id: string; name: string | null } = {
+    id: 'src_gr4c3b4rb3l1',
+    name: 'Grace Barbell Club',
+  },
+  items: Record<string, unknown>[] = graceFeed(),
+  removed = false,
+) {
+  return {
+    card_id: cardId,
+    type: 'source_feed',
+    state: removed ? 'source_removed' : items.length ? 'ready' : 'empty',
+    read_at: DASHBOARDS_NOW.toISOString(),
+    source,
+    items: removed ? [] : items,
+  };
+}
+
 /** The data of "Sunday checks"' cards, by card id. */
 export function listCardData(): Record<string, unknown> {
   return {
     crd_l4t3st4rt001: latestArticlesData('crd_l4t3st4rt001'),
+    crd_gr4c3f33d002: sourceFeedData('crd_gr4c3f33d002'),
     crd_r3v13w4rt003: latestArticlesData('crd_r3v13w4rt003', []),
+    crd_c0v3n4ntf004: sourceFeedData(
+      'crd_c0v3n4ntf004',
+      { id: 'src_c0v3n4ntcyc', name: 'Covenant Cycling Collective' },
+      [],
+      true,
+    ),
   };
 }
 
 /**
  * Answers "Sunday checks", the person's second dashboard, holding the list cards, with its cards'
- * data from `data` (by default the mock's).
+ * data from `data` and its cards from `cards` (by default the mock's).
  */
 export function answerListCards(
   api: ApiHandlers,
   data: Record<string, unknown> = listCardData(),
+  cards: FixtureCard[] = listCards(),
 ): void {
   answerDashboards(api);
-  const cards = listCards();
   api.on('GET', `/admin/v1/dashboards/${SUNDAY_CHECKS_ID}`, () => ({
     json: dashboard({ id: SUNDAY_CHECKS_ID, name: 'Sunday checks', is_default: false, cards }),
   }));

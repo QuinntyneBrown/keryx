@@ -255,6 +255,10 @@ a.dash-card__item-title:hover {
   color: var(--color-success-icon);
 }
 
+.dash-card__state-title[data-tone='warning'] kx-icon {
+  color: var(--color-warning-icon);
+}
+
 .dash-card__skeleton {
   display: flex;
   flex: 1;

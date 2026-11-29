@@ -23,6 +23,8 @@ export interface DashboardCard {
   title: string | null;
   settings: Readonly<Record<string, string | number>>;
   size: CardSize;
+  /** A source feed card's source's name, its made title; absent once the source no longer exists. */
+  source_name?: string;
 }
 
 /** One dashboard with its cards in their saved order, at most 24 (L2-108 AC3). */
@@ -65,7 +67,8 @@ export interface CardMetric {
 /** What every card's data carries: its card, its state and when it was read. */
 interface CardDataBase {
   card_id: string;
-  state: 'ready' | 'empty';
+  /** `source_removed` only for a source feed whose source is removed or gone (L2-102 AC6). */
+  state: 'ready' | 'empty' | 'source_removed';
   read_at: string;
 }
 
@@ -167,6 +170,21 @@ export interface RunStatusCardData extends CardDataBase {
   run: OverviewStatus;
 }
 
+/** One of a source's articles, as its feed card shows it. */
+export interface CardFeedItem {
+  id: string;
+  title: string | null;
+  listed_at: string;
+  url: string;
+}
+
+/** A source feed card's data: its source (no name once it is gone) and its newest articles. */
+export interface SourceFeedCardData extends CardDataBase {
+  type: 'source_feed';
+  source: { id: string; name: string | null };
+  items: readonly CardFeedItem[];
+}
+
 /** One card's data, by its type (L2-106). */
 export type CardData =
   | MetricCardData
@@ -174,7 +192,8 @@ export type CardData =
   | EventsListCardData
   | LatestArticlesCardData
   | SourceHealthCardData
-  | RunStatusCardData;
+  | RunStatusCardData
+  | SourceFeedCardData;
 
 /**
  * Dashboards in the admin API (L2-100, L2-108). Every call takes the screen's `AbortSignal`; a

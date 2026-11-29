@@ -4,6 +4,8 @@ import {
   collectionRun,
   emptyCollection,
   emptySourceHealth,
+  emptySourceFeed,
+  sourceRemoved,
   failingSourceIssue,
   formatListStart,
 } from '../public-api';
@@ -193,6 +195,23 @@ describe('emptyCollection', () => {
     expect(emptyCollection('2026-11-28T17:00:00Z', 'America/Toronto')).toEqual({
       title: 'No collection is running · next at 12:00 PM',
       text: 'Runs show here once the first collection has run.',
+    });
+  });
+});
+
+// A source feed card with no items, and once its source is removed (L2-106 AC4, L2-102 AC6).
+describe('source feed words', () => {
+  it('names the source with no items', () => {
+    expect(emptySourceFeed('Grace Barbell Club')).toEqual({
+      title: 'No items from Grace Barbell Club yet',
+      text: 'Its articles show here as Keryx collects them.',
+    });
+  });
+
+  it('says the source was removed', () => {
+    expect(sourceRemoved()).toEqual({
+      title: 'This card’s source was removed',
+      text: 'Pick another source, or remove the card.',
     });
   });
 });

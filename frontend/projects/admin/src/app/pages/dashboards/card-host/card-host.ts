@@ -36,6 +36,7 @@ const VIEWS: Partial<Record<CardType, () => Promise<CardView>>> = {
   latest_articles: () => import('../cards/latest-articles'),
   source_health: () => import('../cards/source-health'),
   run_status: () => import('../cards/run-status'),
+  source_feed: () => import('../cards/source-feed'),
 };
 
 /**
