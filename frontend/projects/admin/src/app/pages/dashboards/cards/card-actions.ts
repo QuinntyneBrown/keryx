@@ -9,6 +9,8 @@ export const CARD_ACTIONS = {
   configure: 'configure',
   configureSource: 'configure-source',
   remove: 'remove',
+  moveEarlier: 'move-earlier',
+  moveLater: 'move-later',
 } as const;
 
 const SIZE = 'size-';

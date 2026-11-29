@@ -69,6 +69,9 @@ export class CardHost implements AfterViewInit {
   readonly card = input.required<DashboardCard>();
   /** Edit layout: the card shows its grip and resize corner (L2-104 AC3). */
   readonly editing = input(false);
+  /** Whether the card is first or last in the order: its move that way is disabled (L2-104 AC5). */
+  readonly first = input(false);
+  readonly last = input(false);
 
   /**
    * "Configure…" was chosen in the card's menu, or "Configure card" on its removed source (`true`):
@@ -82,6 +85,9 @@ export class CardHost implements AfterViewInit {
   /** A size was chosen in the card's menu: the page resizes the card (L2-104 AC2). */
   readonly sizeChosen = output<CardSize>();
 
+  /** "Move earlier" (-1) or "Move later" (+1) was chosen in edit mode (L2-104 AC3). */
+  readonly moved = output<-1 | 1>();
+
   /** The card's menu: "Configure…", the five sizes with its own checked, and "Remove" (L2-104 AC2). */
   protected readonly menu = computed<readonly MenuItem[]>(() => {
     const size = this.card().size;
@@ -94,6 +100,23 @@ export class CardHost implements AfterViewInit {
         checked: each.size === size,
         divider: index === 0,
       })),
+      ...(this.editing()
+        ? [
+            {
+              id: CARD_ACTIONS.moveEarlier,
+              label: 'Move earlier',
+              icon: 'arrow-up' as const,
+              disabled: this.first(),
+              divider: true,
+            },
+            {
+              id: CARD_ACTIONS.moveLater,
+              label: 'Move later',
+              icon: 'arrow-down' as const,
+              disabled: this.last(),
+            },
+          ]
+        : []),
       { id: CARD_ACTIONS.remove, label: 'Remove', icon: 'trash', danger: true },
     ];
   });
@@ -141,6 +164,8 @@ export class CardHost implements AfterViewInit {
       this.configure.emit(id === CARD_ACTIONS.configureSource);
     } else if (id === CARD_ACTIONS.remove) {
       this.remove.emit();
+    } else if (id === CARD_ACTIONS.moveEarlier || id === CARD_ACTIONS.moveLater) {
+      this.moved.emit(id === CARD_ACTIONS.moveEarlier ? -1 : 1);
     }
   }
 

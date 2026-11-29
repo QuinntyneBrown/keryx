@@ -46,7 +46,9 @@ export type IconName =
   | 'sliders'
   | 'check'
   | 'grip'
-  | 'resize';
+  | 'resize'
+  | 'arrow-up'
+  | 'arrow-down';
 
 @Component({ selector: 'kx-icon', templateUrl: './icon.html', styleUrl: './icon.scss' })
 export class Icon {

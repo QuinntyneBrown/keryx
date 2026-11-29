@@ -213,6 +213,9 @@ export {
   arrangeCards,
   cardSizeName,
   type LayoutChange,
+  moveAnnouncement,
+  type MoveChange,
+  type ResizeChange,
   type PlacedCard,
   sizeAnnouncement,
 } from './dashboards/layout';

@@ -21,7 +21,13 @@ import {
   PageBody,
   PageHeader,
 } from '@kx/components';
-import { cardTitle, DEFAULT_LAYOUT_SIZES, MAX_DASHBOARD_CARDS, sizeAnnouncement } from '@kx/domain';
+import {
+  cardTitle,
+  DEFAULT_LAYOUT_SIZES,
+  MAX_DASHBOARD_CARDS,
+  moveAnnouncement,
+  sizeAnnouncement,
+} from '@kx/domain';
 import { CardDataPool } from '../../dashboards/card-data-pool';
 import { DashboardsStore } from '../../dashboards/dashboards-store';
 import { HttpDashboardsApi } from '../../dashboards/http-dashboards-api';
@@ -222,6 +228,30 @@ export default class Dashboards {
     }
   }
 
+  /**
+   * "Move earlier" or "Move later": the card takes the place before or after at once, focus
+   * stays on its options button, its new place is announced and the layout is saved; a failed
+   * save puts it back and offers "Try again" (L2-104 AC5, L2-105 AC3).
+   */
+  protected async move(card: DashboardCard, delta: -1 | 1): Promise<void> {
+    const shown = this.cells();
+    const to = shown.findIndex((cell) => cell.card.id === card.id) + delta;
+    if (to < 0 || to >= shown.length) return;
+    const title = cardTitle(card);
+    this.announcement.set(moveAnnouncement(title, to + 1, shown.length));
+    const moving = this.queue.arrange({ kind: 'move', cardId: card.id, to });
+    this.focusOptions(card.id);
+    try {
+      await moving;
+    } catch (error) {
+      this.failed(
+        error,
+        `Keryx couldn’t save the new place of ${title}. It is back as it was.`,
+        () => this.move(card, delta),
+      );
+    }
+  }
+
   /** Undo: the removed card is added back at its place with its settings, title and size. */
   private async undo(card: DashboardCard, position: number): Promise<void> {
     try {
@@ -259,6 +289,19 @@ export default class Dashboards {
     afterNextRender(
       () =>
         this.host.nativeElement.querySelector<HTMLElement>('.page-header__actions .btn')?.focus(),
+      { injector: this.injector },
+    );
+  }
+
+  /** Moves focus to a card's options button once the grid has moved it. */
+  private focusOptions(cardId: string): void {
+    afterNextRender(
+      () =>
+        document
+          .getElementById(`${cardId}-title`)
+          ?.closest('section')
+          ?.querySelector<HTMLElement>('.dash-card__head .icon-btn')
+          ?.focus(),
       { injector: this.injector },
     );
   }

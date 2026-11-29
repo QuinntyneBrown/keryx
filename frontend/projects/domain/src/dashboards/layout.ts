@@ -18,8 +18,20 @@ export interface ResizeChange {
   size: CardSize;
 }
 
+/** A card moved to another place in the order, by its index from 0; the others keep theirs. */
+export interface MoveChange {
+  kind: 'move';
+  cardId: string;
+  to: number;
+}
+
 /** One change to a dashboard's layout (Arrange cards design). */
-export type LayoutChange = ResizeChange;
+export type LayoutChange = ResizeChange | MoveChange;
+
+/** The polite announcement of a move (L2-104 AC5): "Next event moved to place 2 of 9". */
+export function moveAnnouncement(title: string, place: number, count: number): string {
+  return `${title} moved to place ${place} of ${count}`;
+}
 
 /** What a layout change needs of a card: its id and its size. */
 export interface PlacedCard {
@@ -32,5 +44,12 @@ export interface PlacedCard {
  * save queue lays each pending change onto the saved cards in the order made.
  */
 export function arrangeCards<T extends PlacedCard>(cards: readonly T[], change: LayoutChange): T[] {
-  return cards.map((card) => (card.id === change.cardId ? { ...card, size: change.size } : card));
+  if (change.kind === 'resize') {
+    return cards.map((card) => (card.id === change.cardId ? { ...card, size: change.size } : card));
+  }
+  const moved = cards.find((card) => card.id === change.cardId);
+  if (!moved) return [...cards];
+  const others = cards.filter((card) => card !== moved);
+  const to = Math.min(Math.max(change.to, 0), others.length);
+  return [...others.slice(0, to), moved, ...others.slice(to)];
 }
