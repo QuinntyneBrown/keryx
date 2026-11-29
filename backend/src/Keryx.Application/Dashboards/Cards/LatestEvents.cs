@@ -45,6 +45,10 @@ public static class LatestEvents
         var events = settings["status"] == "any"
             ? db.Events.Where(item => item.Title != null)
             : ServedRecordFilters.ServedEvents(db.Events);
+        // An event is served by the link it was first seen at, so only an http(s) one is kept (L2-112 AC3).
+        events = events.Where(item =>
+            item.Provenance.OrderBy(entry => entry.FirstSeenAt).Select(entry => entry.Url).First().StartsWith(WebLinks.Http)
+            || item.Provenance.OrderBy(entry => entry.FirstSeenAt).Select(entry => entry.Url).First().StartsWith(WebLinks.Https));
         if (settings["region"] is { } region && region != "any")
         {
             events = events.Where(item => item.RegionSlug == region);

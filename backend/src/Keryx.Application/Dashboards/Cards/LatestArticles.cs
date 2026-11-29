@@ -23,7 +23,9 @@ public static class LatestArticles
     {
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(settings);
-        var articles = db.Articles.AsNoTracking();
+        // Only an article with an http(s) link is served (L2-112 AC3).
+        var articles = db.Articles.AsNoTracking()
+            .Where(article => article.Url.StartsWith(WebLinks.Http) || article.Url.StartsWith(WebLinks.Https));
         if (settings["status"] is { } status && status != "any")
         {
             var wanted = ListAdminArticles.StatusOf(status);

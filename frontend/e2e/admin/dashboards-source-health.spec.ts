@@ -1,6 +1,6 @@
 // Acceptance Test
 // Traces to: L2-102 AC2, AC7; L2-106 AC4; L2-110 AC7; L2-045 AC2, AC3; L2-100 AC2 ("Failing sources");
-// L2-112 AC2; ADR 0027
+// L2-112 AC2, AC4; ADR 0027
 // Description: The "Failing sources" card lists each failing source as Overview's issue card, its
 // worst open issue's severity in words, title, source and when, leading to the run it last
 // occurred in; a source whose issue is muted says so and leads to no run. Each also links to the
@@ -147,6 +147,19 @@ test.describe('Dashboards failing sources card', () => {
 
     await expect.poll(() => sources.search()).toBe('?kind=news_query');
     await expect.poll(() => queries).toEqual(['?page=1&page_size=12&kind=news_query']);
+  });
+
+  // L2-112 AC4: a site that is not http(s) never opens; the source is found in Sources instead.
+  test('finds a source in Sources when its site is not http(s)', async ({ page, api }) => {
+    answerHealth(api, sourceHealthData(CARD, [failingSource({ site_url: 'javascript:alert(1)' })]));
+    const screen = new DashboardsPage(page);
+
+    await screen.open(`/dashboards/${MY_DASHBOARD_ID}`);
+    await screen.reveal(TITLE);
+    const issues = screen.issueCards(TITLE);
+
+    await expect(issues.siteLinks).toHaveText(['Find in Sources: Redeemed Run Club Toronto']);
+    await expect(issues.siteLinks).toHaveAttribute('href', '/sources?kind=rss');
   });
 
   test('says a source’s issue is muted, and leads to no run but to its site', async ({

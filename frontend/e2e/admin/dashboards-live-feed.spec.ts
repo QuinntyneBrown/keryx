@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-102 AC2 (live_feed), AC7; L2-106 AC4; L2-110 AC7; L2-107 AC1; L2-112 AC1;
+// Traces to: L2-102 AC2 (live_feed), AC7; L2-106 AC4; L2-110 AC7; L2-107 AC1; L2-112 AC1, AC4;
 // decision 26; ADR 0021
 // Description: The "Live collection" card reads what the collection stores: with no run in
 // progress, the last run's newest items, each with its time, kind and source; while a run is in
@@ -115,6 +115,29 @@ test.describe('Dashboards live collection card', () => {
       await expect(feed.links.nth(index)).toHaveAttribute('target', '_blank');
       await expect(feed.links.nth(index)).toHaveAttribute('rel', 'noopener noreferrer');
     }
+  });
+
+  // L2-112 AC4: the API serves only http(s) links, but the card still opens nothing else.
+  test('leaves a title as text when its link is not http(s)', async ({ page, api }) => {
+    answerFeed(
+      api,
+      liveFeedData(CARD, RUNNING_FEED_RUN, [
+        feedItem({ key: 'aaaaaaaaaaaaaaa4', title: 'Javascript news', url: 'javascript:alert(1)' }),
+        feedItem({ key: 'aaaaaaaaaaaaaaa5', title: 'Grace news' }),
+      ]),
+    );
+    const screen = new DashboardsPage(page);
+
+    await screen.open(`/dashboards/${MY_DASHBOARD_ID}`);
+    await screen.reveal(TITLE);
+    const feed = screen.liveFeed(TITLE);
+
+    await expect(feed.titles).toHaveText(['Javascript news', 'Grace news(opens in a new tab)']);
+    await expect(feed.links).toHaveCount(1);
+    await expect(feed.links).toHaveAttribute(
+      'href',
+      'https://gracebarbell.ca/news/saturday-lifting',
+    );
   });
 
   test('renders a source’s title as text, and names an untitled item', async ({ page, api }) => {

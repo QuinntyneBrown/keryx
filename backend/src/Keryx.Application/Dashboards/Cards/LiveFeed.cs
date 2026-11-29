@@ -45,7 +45,10 @@ public static class LiveFeed
             return await LastRunAsync(db, show, cancellationToken).ConfigureAwait(false);
         }
 
-        var staged = db.StagedArticles.AsNoTracking().Where(row => row.RunId == current.Id && row.Action == StagedAction.Add);
+        // Only an item with an http(s) link is served (L2-112 AC3).
+        var staged = db.StagedArticles.AsNoTracking()
+            .Where(row => row.RunId == current.Id && row.Action == StagedAction.Add)
+            .Where(row => row.Url.StartsWith(WebLinks.Http) || row.Url.StartsWith(WebLinks.Https));
         staged = show switch
         {
             "articles" => staged.Where(row => row.EventStartsAtUtc == null),
@@ -78,7 +81,9 @@ public static class LiveFeed
             return (null, []);
         }
 
-        var collected = db.Articles.AsNoTracking().Where(article => article.CollectedAt >= last.StartedAt);
+        var collected = db.Articles.AsNoTracking()
+            .Where(article => article.CollectedAt >= last.StartedAt)
+            .Where(article => article.Url.StartsWith(WebLinks.Http) || article.Url.StartsWith(WebLinks.Https));
         if (last.FinishedAt is { } until)
         {
             collected = collected.Where(article => article.CollectedAt <= until);

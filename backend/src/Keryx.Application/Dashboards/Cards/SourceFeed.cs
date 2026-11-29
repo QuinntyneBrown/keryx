@@ -37,6 +37,7 @@ public static class SourceFeed
 
         var items = await db.Articles.AsNoTracking()
             .Where(article => article.SourceId == source.Id)
+            .Where(article => article.Url.StartsWith(WebLinks.Http) || article.Url.StartsWith(WebLinks.Https))
             .OrderByDescending(article => article.ListedAt).ThenByDescending(article => article.Id)
             .Take(CardCounts.Of(settings))
             .Select(article => new CardFeedItemDto(article.PublicId, article.Title, article.ListedAt, article.Url))
