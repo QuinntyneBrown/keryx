@@ -127,10 +127,16 @@ export default class Dashboards {
   /** The More menu's name: "More actions for <name>" (L2-100 AC6). */
   protected readonly moreLabel = computed(() => `More actions for ${this.heading()}`);
 
-  /** The More menu: New dashboard and Rename (Keep named dashboards design). */
+  /**
+   * The More menu: New dashboard, Rename, and Set as default but not on the default (Keep named
+   * dashboards design, L2-101 AC6).
+   */
   protected readonly moreItems = computed<MenuItem[]>(() => [
     { id: NEW_DASHBOARD, label: 'New dashboard', icon: 'plus' },
     { id: 'rename', label: 'Rename', icon: 'pencil' },
+    ...(this.isDefault()
+      ? []
+      : [{ id: 'default', label: 'Set as default', icon: 'star' as const }]),
   ]);
 
   /** A dashboard is shown: its header offers "Add card". */
@@ -227,6 +233,24 @@ export default class Dashboards {
   protected act(id: string): void {
     if (id === NEW_DASHBOARD) void this.newDashboard();
     else if (id === 'rename') void this.rename();
+    else if (id === 'default') void this.setDefault();
+  }
+
+  /**
+   * "Set as default": once saved, the dashboard is marked "Default" and the change is announced
+   * politely, with no notification; a failure notifies with "Try again" (L2-101 AC6, L2-105 AC3).
+   */
+  private async setDefault(): Promise<void> {
+    const dashboard = this.store.dashboard();
+    if (!dashboard) return;
+    try {
+      await this.store.setDefault(dashboard.id);
+      this.announcement.set(`${dashboard.name} is now your default dashboard`);
+    } catch (error) {
+      this.failed(error, `Keryx couldn’t make ${dashboard.name} your default.`, () =>
+        this.setDefault(),
+      );
+    }
   }
 
   /**

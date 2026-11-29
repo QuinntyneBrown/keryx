@@ -40,6 +40,14 @@ export class HttpDashboardsApi implements DashboardsApi {
     });
   }
 
+  async setDefault(id: string, signal: AbortSignal): Promise<Dashboard> {
+    const token = await antiforgeryToken(signal);
+    return readJson<Dashboard>(`/admin/v1/dashboards/${encodeURIComponent(id)}/default`, signal, {
+      method: 'POST',
+      headers: { 'X-XSRF-TOKEN': token },
+    });
+  }
+
   cardData(id: string, cardId: string, signal: AbortSignal): Promise<CardData> {
     return readJson<CardData>(
       `/admin/v1/dashboards/${encodeURIComponent(id)}/cards/${encodeURIComponent(cardId)}/data`,

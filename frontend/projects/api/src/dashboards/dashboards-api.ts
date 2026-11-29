@@ -256,6 +256,11 @@ export interface DashboardsApi {
    * (L2-101 AC5, L2-105 AC2).
    */
   rename(id: string, name: string, version: number, signal: AbortSignal): Promise<Dashboard>;
+  /**
+   * Makes a dashboard the person's default and resolves to it (L2-101 AC6); the default itself is
+   * answered unchanged. It refuses `dashboard_not_found`.
+   */
+  setDefault(id: string, signal: AbortSignal): Promise<Dashboard>;
   /** One card's data, read from its saved settings; the request carries none (L2-106 AC1). */
   cardData(id: string, cardId: string, signal: AbortSignal): Promise<CardData>;
   /**

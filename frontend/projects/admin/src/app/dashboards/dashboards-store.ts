@@ -129,6 +129,24 @@ export class DashboardsStore {
     return created;
   }
 
+  /**
+   * Makes the dashboard the default and, once saved, marks it so in the header and the switcher,
+   * the previous default no longer marked (L2-101 AC6); a refusal rejects with its `ApiProblem`.
+   */
+  async setDefault(id: string): Promise<void> {
+    const answered = await this.api.setDefault(id, this.controller.signal);
+    const shown = this.dashboard();
+    if (shown?.id === id) this.dashboard.set({ ...shown, is_default: answered.is_default });
+    this.list.update(
+      (list) =>
+        list && {
+          ...list,
+          default_id: id,
+          items: list.items.map((item) => ({ ...item, is_default: item.id === id })),
+        },
+    );
+  }
+
   /** A change was saved: the screen shows the dashboard as the API answered it (L2-105). */
   saved(dashboard: Dashboard): void {
     if (this.dashboard()?.id === dashboard.id) this.dashboard.set(dashboard);

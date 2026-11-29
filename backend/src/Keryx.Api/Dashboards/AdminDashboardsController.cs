@@ -74,6 +74,16 @@ public sealed class AdminDashboardsController(ISender sender) : ControllerBase
     }
 
     /// <summary>
+    /// Makes the dashboard the caller's default, so the bare address opens it from then on
+    /// (L2-101 AC6); the default itself is answered unchanged.
+    /// </summary>
+    [HttpPost("{id}/default")]
+    [ProducesResponseType<DashboardDto>(StatusCodes.Status200OK)]
+    [ProducesErrorCode(StatusCodes.Status404NotFound, "dashboard_not_found")]
+    public Task<DashboardDto> SetDefault(string id, CancellationToken cancellationToken) =>
+        sender.Send(new SetDefaultDashboard(id), cancellationToken);
+
+    /// <summary>
     /// Saves the order and sizes of the dashboard's cards: every card's id and size, in order, made
     /// from the version in <c>If-Match</c> (L2-104 AC4, L2-105 AC4).
     /// </summary>

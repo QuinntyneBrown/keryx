@@ -98,6 +98,8 @@ public sealed class AdminOpenApiDocumentTests
         { "/admin/v1/dashboards/{id}", "patch", "412", ["dashboard_conflict"] },
         { "/admin/v1/dashboards/{id}", "patch", "413", ["request_too_large"] },
         { "/admin/v1/dashboards/{id}", "patch", "428", ["if_match_required"] },
+        { "/admin/v1/dashboards/{id}/default", "post", "404", ["dashboard_not_found"] },
+        { "/admin/v1/dashboards/{id}/default", "post", "403", ["not_staff"] },
     };
 
     [Theory]

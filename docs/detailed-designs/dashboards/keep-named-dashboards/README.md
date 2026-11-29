@@ -98,7 +98,9 @@ The slice runs from the routed Dashboards page through the admin API to the rela
   is not offered on the default dashboard (`L2-101` AC6; the mock showed it disabled, and was
   corrected to the requirement's words). Chosen, it marks the dashboard "Default", the previous
   default loses the mark in the switcher, and the change is announced politely ("Events desk is
-  now your default dashboard") in the screen's status region, with no notification. On the
+  now your default dashboard") in the screen's status region, with no notification; a failure
+  changes no mark and notifies "Your change wasn’t saved" / "Keryx couldn’t make <name> your
+  default." with "Try again" (`L2-105` AC3). On the
   owner's only dashboard "Delete dashboard" is disabled (`aria-disabled="true"`, still
   focusable, choosing it does nothing) and reads "· Your only dashboard can’t be deleted", its
   description and not part of its name (AC8, `pages/dashboards/more-menu.html`).

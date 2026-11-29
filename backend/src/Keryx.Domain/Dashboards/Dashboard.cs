@@ -233,6 +233,13 @@ public sealed class StaffDashboards
     /// </summary>
     public void Touch() => Version++;
 
+    /// <summary>Makes another of the owner's dashboards their default (L2-101 AC6, AC8), a change to the set.</summary>
+    public void MakeDefault(long dashboardId)
+    {
+        DefaultDashboardId = dashboardId;
+        Touch();
+    }
+
     public static StaffDashboards Of(Dashboard defaultDashboard)
     {
         ArgumentNullException.ThrowIfNull(defaultDashboard);
