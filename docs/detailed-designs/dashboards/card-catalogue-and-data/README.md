@@ -191,7 +191,8 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   without `www.`, as the Sources row menu's `sourceSiteLink` reads it) opening that address in a
   new tab; otherwise, for a news query or any other address, "Find in Sources" opening
   `/sources?kind=<source_kind>` in the app, where failing sources are listed first (`L2-062`
-  AC1, AC4). It returns `{ text, href, external }`. **`emptySourceHealth()`**, **`emptySourceFeed(source)`** and **`sourceRemoved()`** give
+  AC1, AC4). It returns `{ text, detail, href, external }`; `detail` is what a screen reader hears
+  after "Find in Sources" (": Toronto church fitness"), so each such link names its source. **`emptySourceHealth()`**, **`emptySourceFeed(source)`** and **`sourceRemoved()`** give
   the words above.
 - **`safeHttpUrl(url)`** — reused: a source link renders only for `http` or `https`
   (`L2-102` AC7).
@@ -212,7 +213,8 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   the issue's run is emitted as `navigate` for the app's router, and gives each card its source's
   own link as the issue card's `site` ([ADR 0027](../../../adr/0027-an-issue-card-can-carry-a-second-link.md)).
   The live feed's item title is a link as a list item's is (`L2-112` AC1).
-- **`IssueCard`** (`issue-card`) — gains an optional `site` input (`{ text, href, external }`).
+- **`IssueCard`** (`issue-card`) — gains an optional `site` input (`IssueCardSite`: `{ text,
+  detail, href, external }`).
   Without it the card is unchanged: one `<a class="issue-card">` to its run, or a `<div>`.
   With it, the card is a `<div class="issue-card">` holding the run link `__main` and, after it,
   the footer `__foot` with the source link `__site`; the two are siblings, never nested. The run
@@ -280,12 +282,13 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
 | `live_feed` | `url` | during a run, the staged row's `StagedArticle.Url`; after it, the published article's `Article.Url`, the same canonical link (Live cards design, ADR 0026) |
 | `source_health` | `site_url` | the source's `Address` when it is an absolute `http(s)` URL; `null` for a `news_query`, whose address is query text |
 
-  Each reader keeps only records whose link starts `http://` or `https://`, in the query and
-  before its count is taken (`WebLinks.IsWeb` in `Keryx.Application/Dashboards/Cards/`), so a
+  Each reader keeps only records whose link starts `http://` or `https://` (`WebLinks.Http` and
+  `WebLinks.Https` in `Keryx.Application/Dashboards/Cards/`, tested with `StartsWith`, a `LIKE`
+  on PostgreSQL), in the query and before its count is taken, so a
   card's data never carries an item without a link (`L2-112` AC3). Ingestion already refuses any
   other link (`L2-023` AC5), and canonical links have a lower-case scheme, so with stored data
   nothing is left out; the filter makes the guarantee hold for any data. A source whose address
-  is not `http(s)` gets `site_url: null`, as a news query does. The fields are added to the admin
+  is not an absolute `http(s)` URL (`WebLinks.IsWeb`) gets `site_url: null`, as a news query does. The fields are added to the admin
   API only, documented in OpenAPI; nothing is renamed or removed, and the consumer API (`/v1`)
   is unchanged (`L2-108` AC6).
 

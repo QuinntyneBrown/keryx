@@ -1,6 +1,6 @@
 # Estimates
 
-- Overall effort: 178 days
+- Overall effort: 179 days
 - Complete: 87%
 
 | Subsystem | Effort | Complete |
@@ -11,7 +11,7 @@
 | [operations](operations.md) | 21 days | 82% |
 | [admin-app](admin-app.md) | 41 days | 82% |
 | [consumer-api](consumer-api.md) | 30 days | 86% |
-| [dashboards](dashboards.md) | 26 days | 100% |
+| [dashboards](dashboards.md) | 27 days | 100% |
 
 ## Roadmap
 

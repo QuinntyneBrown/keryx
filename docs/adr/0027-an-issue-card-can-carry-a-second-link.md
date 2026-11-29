@@ -36,7 +36,8 @@ Four ways were weighed:
 
 ## Decision
 
-- **`IssueCard` takes an optional `site`** (`{ text, href, external }`). Without it, the card is
+- **`IssueCard` takes an optional `site`** (`{ text, detail, href, external }`, where `detail`
+  is what a screen reader hears after the words, ": Toronto church fitness"). Without it, the card is
   exactly as before, so Overview and Runs do not change. With it, the card is
   `<div class="issue-card">` holding `<a class="issue-card__main">` (its run, when it has one; a
   `<span>` otherwise) and `<div class="issue-card__foot">` with `<a class="issue-card__site">`.

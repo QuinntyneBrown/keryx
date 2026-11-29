@@ -98,6 +98,8 @@ package "Keryx.Application" {
     +CardIssueDto? Issue
   }
   class WebLinks <<static>> {
+    +Http = "http://"
+    +Https = "https://"
     +IsWeb(url): bool
   }
   class CardSettingsRules
