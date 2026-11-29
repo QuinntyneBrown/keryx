@@ -1,4 +1,13 @@
+import type { OverviewStatus } from '@kx/api';
+import { formatCollectedAt } from '../articles/article-words';
 import { issueSeverityWord, issueTitle, issueWhen } from '../overview/issue-words';
+import {
+  formatClockTime,
+  formatCountdown,
+  formatDuration,
+  runHeadline,
+  runTone,
+} from '../overview/run-words';
 import { dayKey, dayName, timeOfDay } from './event-words';
 
 /** The zone runs and their issues read in, Keryx's schedule's (as on Overview and Runs). */
@@ -107,5 +116,67 @@ export function failingSourceIssue(
     title: issueTitle(issue.kind),
     meta: issueWhen(issue.since, issue.consecutive_runs, now, RUN_ZONE),
     href: issue.run_id ? `/runs?run=${encodeURIComponent(issue.run_id)}` : null,
+  };
+}
+
+/** A collection card before any run (L2-106 AC4): the next run is still due. */
+export function emptyCollection(
+  nextRunAt: string,
+  timeZone: string,
+): { title: string; text: string } {
+  return {
+    title: `No collection is running · next at ${formatClockTime(nextRunAt, timeZone)}`,
+    text: 'Runs show here once the first collection has run.',
+  };
+}
+
+/**
+ * A collection card's run in Overview's words (L2-043 AC1–AC4): the run in progress when there
+ * is one, with how far it has got, otherwise the last run with its time, length and id; and the
+ * next run with its countdown. Null before any run.
+ */
+export function collectionRun(
+  status: OverviewStatus,
+  now: Date,
+): {
+  tone: 'success' | 'warning' | 'danger' | 'info';
+  eyebrow: string;
+  headline: string;
+  meta: string;
+  reference: string | null;
+  progress: { label: string; value: number; max: number } | null;
+  next: { time: string; countdown: string };
+} | null {
+  const zone = status.time_zone;
+  const next = {
+    time: formatClockTime(status.next_run_at, zone),
+    countdown: formatCountdown(now, status.next_run_at),
+  };
+  const current = status.current_run;
+  if (current) {
+    return {
+      tone: runTone(current.outcome),
+      eyebrow: 'Current run',
+      headline: runHeadline(current),
+      meta: `Started ${formatClockTime(current.started_at, zone)} · ${current.sources_checked} of ${current.sources_total} sources checked`,
+      reference: null,
+      progress: {
+        label: 'Sources checked',
+        value: current.sources_checked,
+        max: current.sources_total,
+      },
+      next,
+    };
+  }
+  const last = status.last_run;
+  if (!last) return null;
+  return {
+    tone: runTone(last.outcome),
+    eyebrow: 'Last run',
+    headline: runHeadline(last),
+    meta: `${formatCollectedAt(last.started_at, now, zone)} · took ${formatDuration(last.duration_ms ?? 0)}`,
+    reference: last.id,
+    progress: null,
+    next,
   };
 }

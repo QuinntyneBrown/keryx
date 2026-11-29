@@ -1,6 +1,8 @@
 import {
   emptyArticlesList,
   emptyEventsList,
+  collectionRun,
+  emptyCollection,
   emptySourceHealth,
   failingSourceIssue,
   formatListStart,
@@ -121,5 +123,76 @@ describe('failingSourceIssue', () => {
     ],
   ] as const)('%j reads %j', (issue, words) => {
     expect(failingSourceIssue(issue, NOW_IN_TORONTO)).toEqual(words);
+  });
+});
+
+// The collection card reads Overview's status in its own words (L2-043 AC1-AC4, L2-106 AC4).
+describe('collectionRun', () => {
+  const NOW = new Date('2026-11-28T14:46:00Z');
+  const run = {
+    id: 'run_2418',
+    started_at: '2026-11-28T11:00:00Z',
+    finished_at: '2026-11-28T11:04:12Z',
+    duration_ms: 252_000,
+    outcome: 'completed_with_issues' as const,
+    failure_code: null,
+    added: 47,
+    sources_ok: 62,
+    sources_checked: 64,
+    sources_total: 64,
+  };
+  const status = {
+    last_run: run,
+    current_run: null,
+    has_sources: true,
+    has_runs: true,
+    next_run_at: '2026-11-28T17:00:00Z',
+    time_zone: 'America/Toronto',
+  };
+
+  it('reads the last run with its time, length and id, and the next run', () => {
+    expect(collectionRun(status, NOW)).toEqual({
+      tone: 'warning',
+      eyebrow: 'Last run',
+      headline: 'Completed with 2 failing sources',
+      meta: 'Today, 6:00 AM · took 4m 12s',
+      reference: 'run_2418',
+      progress: null,
+      next: { time: '12:00 PM', countdown: 'in 2h 14m' },
+    });
+  });
+
+  it('reads the run in progress over the last one, with how far it has got', () => {
+    const current = {
+      ...run,
+      id: 'run_2419',
+      started_at: '2026-11-28T14:43:00Z',
+      finished_at: null,
+      duration_ms: null,
+      outcome: 'running' as const,
+      sources_checked: 38,
+    };
+    expect(collectionRun({ ...status, current_run: current }, NOW)).toEqual({
+      tone: 'info',
+      eyebrow: 'Current run',
+      headline: 'Collecting news now…',
+      meta: 'Started 9:43 AM · 38 of 64 sources checked',
+      reference: null,
+      progress: { label: 'Sources checked', value: 38, max: 64 },
+      next: { time: '12:00 PM', countdown: 'in 2h 14m' },
+    });
+  });
+
+  it('reads nothing before any run', () => {
+    expect(collectionRun({ ...status, last_run: null, has_runs: false }, NOW)).toBeNull();
+  });
+});
+
+describe('emptyCollection', () => {
+  it('names the next run in the schedule’s zone', () => {
+    expect(emptyCollection('2026-11-28T17:00:00Z', 'America/Toronto')).toEqual({
+      title: 'No collection is running · next at 12:00 PM',
+      text: 'Runs show here once the first collection has run.',
+    });
   });
 });

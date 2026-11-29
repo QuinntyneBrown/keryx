@@ -136,6 +136,20 @@ export class DashboardsPage {
     };
   }
 
+  /** A collection card's run: its tone, eyebrow, headline, meta, next run and progress. */
+  runCard(title: string) {
+    const run = this.card(title).locator('.dash-card__run');
+    return {
+      icon: run.locator('.dash-card__run-icon'),
+      eyebrow: run.locator('.dash-card__eyebrow'),
+      headline: run.locator('.dash-card__eyebrow + .text-h3'),
+      meta: run.locator('.dash-card__eyebrow ~ .dash-card__meta'),
+      reference: run.locator('.mono'),
+      next: run.locator('.dash-card__run-next'),
+      progress: this.card(title).getByRole('progressbar'),
+    };
+  }
+
   /** Scrolls a card into view, as a person scrolls to it; a card loads when it is seen. */
   async reveal(title: string): Promise<void> {
     await this.card(title).scrollIntoViewIfNeeded();

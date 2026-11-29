@@ -1,4 +1,5 @@
 import type { ApiHandlers } from './api-handlers';
+import { overviewStatus } from './overview';
 
 /** "My dashboard", the default every staff member is given on their first visit (L2-100 AC2). */
 export const MY_DASHBOARD_ID = 'dsh_k3v9q2m7x4ab';
@@ -319,6 +320,17 @@ export function sourceHealthData(
   };
 }
 
+/** A collection card's data: Overview's status, the mock's last run by default. */
+export function runStatusData(cardId: string, run: Record<string, unknown> = overviewStatus()) {
+  return {
+    card_id: cardId,
+    type: 'run_status',
+    state: run['has_runs'] ? 'ready' : 'empty',
+    read_at: DASHBOARDS_NOW.toISOString(),
+    run,
+  };
+}
+
 /** "Sunday checks" (pages/dashboards/lists.html): the list cards the default dashboard lacks. */
 export function listCards(): FixtureCard[] {
   return [
@@ -441,6 +453,7 @@ export function defaultCardData(): Record<string, unknown> {
     crd_n3wart1cl002: metricData('crd_n3wart1cl002', 'new_articles', 59, 47, '24h'),
     crd_r3v13wcnt003: metricData('crd_r3v13wcnt003', 'needs_review', 6, null, null),
     crd_upc0m1ng7d05: eventsListData('crd_upc0m1ng7d05'),
+    crd_c0ll3ct10n04: runStatusData('crd_c0ll3ct10n04'),
     crd_fa1l1ngsrc07: sourceHealthData('crd_fa1l1ngsrc07'),
     crd_upc0m1ng3008: metricData('crd_upc0m1ng3008', 'upcoming_events', 23, 19, '30d'),
     crd_ap1r3qu3st09: metricData('crd_ap1r3qu3st09', 'api_requests', 18_240, 19_452, '24h'),

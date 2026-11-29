@@ -6,7 +6,9 @@ import { Btn } from '../btn/btn';
 import { Cluster } from '../cluster/cluster';
 import { Icon } from '../icon/icon';
 import { IssueCard } from '../issue-card/issue-card';
+import { Progress } from '../progress/progress';
 import { Skeleton } from '../skeleton/skeleton';
+import { Spinner } from '../spinner/spinner';
 import { Stack } from '../stack/stack';
 import type { DashCardBody } from './dash-card-body';
 
@@ -20,7 +22,18 @@ const LINE_WIDTHS = [80, 60, 80, 40, 60] as const;
  */
 @Component({
   selector: 'kx-dash-card',
-  imports: [Badge, Btn, Cluster, Icon, IssueCard, NgTemplateOutlet, Skeleton, Stack],
+  imports: [
+    Badge,
+    Btn,
+    Cluster,
+    Icon,
+    IssueCard,
+    NgTemplateOutlet,
+    Progress,
+    Skeleton,
+    Spinner,
+    Stack,
+  ],
   templateUrl: './dash-card.html',
   styleUrl: './dash-card.scss',
 })

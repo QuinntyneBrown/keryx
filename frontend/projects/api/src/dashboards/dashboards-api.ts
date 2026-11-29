@@ -1,3 +1,4 @@
+import type { OverviewStatus } from '../overview/overview-api';
 import { InjectionToken } from '@angular/core';
 
 /** A card's place in the bento: its span at 4, 2 and 1 columns (L2-104). */
@@ -160,13 +161,20 @@ export interface SourceHealthCardData extends CardDataBase {
   sources: readonly CardFailingSource[];
 }
 
+/** A collection card's data: Overview's status, the state `empty` before any run. */
+export interface RunStatusCardData extends CardDataBase {
+  type: 'run_status';
+  run: OverviewStatus;
+}
+
 /** One card's data, by its type (L2-106). */
 export type CardData =
   | MetricCardData
   | LatestEventCardData
   | EventsListCardData
   | LatestArticlesCardData
-  | SourceHealthCardData;
+  | SourceHealthCardData
+  | RunStatusCardData;
 
 /**
  * Dashboards in the admin API (L2-100, L2-108). Every call takes the screen's `AbortSignal`; a

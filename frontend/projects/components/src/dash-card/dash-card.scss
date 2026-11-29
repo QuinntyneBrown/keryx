@@ -1,3 +1,5 @@
+@use '../breakpoints' as bp;
+
 // The dashboard card (docs/design-system/components/dash-card.html).
 
 // The card is the grid cell's own child, so it fills the bento item.
@@ -187,6 +189,61 @@ a.dash-card__item-title:hover {
   align-items: center;
   gap: var(--space-1-5);
   font: var(--text-label);
+}
+
+// The collection card's run, in the status card's look but the card's own parts.
+.dash-card__run {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.dash-card__run-next {
+  margin-left: auto;
+  text-align: right;
+}
+
+// Its icon's tone repeats what the headline's words say; it is never the only sign of it.
+.dash-card__run-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-tile-lg);
+  height: var(--size-tile-lg);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+  color: var(--color-fg-muted);
+}
+
+.dash-card__run-icon[data-tone='success'] {
+  background: var(--color-success-bg);
+  color: var(--color-success-icon);
+}
+
+.dash-card__run-icon[data-tone='warning'] {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-icon);
+}
+
+.dash-card__run-icon[data-tone='danger'] {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-icon);
+}
+
+.dash-card__run-icon[data-tone='info'] {
+  background: var(--color-info-bg);
+  color: var(--color-info-icon);
+}
+
+.dash-card__eyebrow {
+  color: var(--color-fg-muted);
+}
+
+@include bp.until(640) {
+  .dash-card__run-next {
+    display: none;
+  }
 }
 
 // The state's icon carries its tone; its words carry its meaning.

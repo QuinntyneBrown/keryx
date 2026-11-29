@@ -120,8 +120,8 @@ public sealed class MetricCardDataTests
         using var client = await StaffClient.OpenAsync(factory);
         var (id, cards) = await DefaultAsync(client);
 
-        // Collection (run_status) arrives in journey 27.
-        await AssertProblemAsync(client, Data(id, cards[3]), HttpStatusCode.NotImplemented, "card_type_unavailable");
+        // Live collection (live_feed) arrives in journey 31.
+        await AssertProblemAsync(client, Data(id, cards[5]), HttpStatusCode.NotImplemented, "card_type_unavailable");
     }
 
     [Fact]

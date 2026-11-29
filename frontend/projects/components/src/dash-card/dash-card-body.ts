@@ -10,6 +10,7 @@
  *   where, who published it, when it was first seen, and the link to where it was found.
  * - `items`: a list, in order: each title (a link only when `href` is http(s)), its leading words
  *   in bold ("Tomorrow · 7:00 AM"), its badge in words ("Needs review"), and its meta line.
+ * - `run`: the collection's last or current run in Overview's words, and the next run.
  * - `issues`: failing sources as issue cards: each issue's severity in words, title, source and
  *   when, leading to its run (`href`, followed through `navigate`) or nowhere.
  * - `empty`: nothing to show, and why, with its decorative icon (a calendar by default).
@@ -40,6 +41,7 @@ export type DashCardBody =
     }
   | { readonly kind: 'items'; readonly items: readonly DashCardItem[] }
   | { readonly kind: 'issues'; readonly issues: readonly DashCardIssue[] }
+  | ({ readonly kind: 'run' } & DashCardRun)
   | {
       readonly kind: 'empty';
       readonly title: string;
@@ -70,4 +72,19 @@ export interface DashCardIssue {
   readonly source: string;
   readonly meta: string;
   readonly href: string | null;
+}
+
+/** A collection card's run, as Overview's status card words it. */
+export interface DashCardRun {
+  readonly tone: 'success' | 'warning' | 'danger' | 'info';
+  readonly eyebrow: string;
+  readonly headline: string;
+  readonly meta: string;
+  readonly reference: string | null;
+  readonly progress: {
+    readonly label: string;
+    readonly value: number;
+    readonly max: number;
+  } | null;
+  readonly next: { readonly time: string; readonly countdown: string };
 }
