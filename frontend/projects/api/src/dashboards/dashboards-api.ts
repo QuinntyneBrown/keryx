@@ -81,6 +81,12 @@ export interface DashboardSummary {
   created_at: string;
 }
 
+/** A dashboard to create (L2-101 AC1): its name, and whether it starts empty or from the default layout. */
+export interface NewDashboard {
+  name: string;
+  start: 'empty' | 'default_layout';
+}
+
 /** The person's dashboards, oldest first, and which one is the default. */
 export interface DashboardPage {
   items: readonly DashboardSummary[];
@@ -239,6 +245,11 @@ export interface DashboardsApi {
   /** The first page of 20, which holds every dashboard a person may keep; reading it creates the default (ADR 0020). */
   list(signal: AbortSignal): Promise<DashboardPage>;
   get(id: string, signal: AbortSignal): Promise<Dashboard>;
+  /**
+   * Creates a dashboard of the person's, not their default, and resolves to it. It refuses
+   * `validation_failed`, `dashboard_name_taken` and `dashboard_limit` (L2-101 AC1 to AC4).
+   */
+  create(dashboard: NewDashboard, signal: AbortSignal): Promise<Dashboard>;
   /** One card's data, read from its saved settings; the request carries none (L2-106 AC1). */
   cardData(id: string, cardId: string, signal: AbortSignal): Promise<CardData>;
   /**

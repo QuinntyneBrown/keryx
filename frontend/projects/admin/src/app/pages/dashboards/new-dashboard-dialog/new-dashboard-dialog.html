@@ -1,0 +1,61 @@
+<kx-dialog
+  small
+  title="New dashboard"
+  description="Make a dashboard for another view of the data."
+  [titleId]="titleId"
+  [descriptionId]="descriptionId"
+  [closeDisabled]="busy()"
+  (dismiss)="close()"
+  (submitted)="submit()"
+>
+  @if (failure() === 'limit') {
+    <kx-alert tone="danger" announcement="alert" title="You have 20 dashboards"
+      >You can keep up to 20 dashboards. Delete one to add another.</kx-alert
+    >
+  } @else if (failure() === 'other') {
+    <kx-alert tone="danger" announcement="alert" title="The dashboard wasn’t created"
+      >Keryx couldn’t create it just now. Try again.</kx-alert
+    >
+  }
+  <kx-field
+    label="Name"
+    for="dashboard-name"
+    [error]="error()"
+    errorId="dashboard-name-error"
+    [help]="error() ? undefined : '1 to 60 characters. Only you see your dashboards.'"
+    helpId="dashboard-name-help"
+  >
+    <kx-input
+      controlId="dashboard-name"
+      [invalid]="!!error()"
+      [describedBy]="error() ? 'dashboard-name-error' : 'dashboard-name-help'"
+      [disabled]="busy()"
+      [(value)]="name"
+    />
+  </kx-field>
+  <fieldset [disabled]="busy()">
+    <legend>Start with</legend>
+    <kx-choice-grid>
+      <kx-choice-card
+        name="dashboard-start"
+        value="empty"
+        [checked]="start() === 'empty'"
+        [disabled]="busy()"
+        (chosen)="choose($event)"
+        >Empty</kx-choice-card
+      >
+      <kx-choice-card
+        name="dashboard-start"
+        value="default_layout"
+        [checked]="start() === 'default_layout'"
+        [disabled]="busy()"
+        (chosen)="choose($event)"
+        >From the default layout</kx-choice-card
+      >
+    </kx-choice-grid>
+  </fieldset>
+  <kx-btn slot="actions" variant="ghost" [disabled]="busy()" (activated)="close()">Cancel</kx-btn>
+  <kx-btn slot="actions" variant="primary" submit [busy]="busy()">{{
+    busy() ? 'Creating…' : 'Create dashboard'
+  }}</kx-btn>
+</kx-dialog>

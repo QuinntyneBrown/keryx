@@ -1,5 +1,11 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
-import { ApiProblem, DASHBOARDS_API, type Dashboard, type DashboardPage } from '@kx/api';
+import {
+  ApiProblem,
+  DASHBOARDS_API,
+  type Dashboard,
+  type DashboardPage,
+  type NewDashboard,
+} from '@kx/api';
 import { skeletonDelay } from '@kx/domain';
 
 /** What the screen shows in place of a dashboard, or `ready` when it shows one (L2-109). */
@@ -94,6 +100,33 @@ export class DashboardsStore {
     } finally {
       this.settle();
     }
+  }
+
+  /**
+   * Creates a dashboard and resolves to it once saved; a refusal rejects with its `ApiProblem`
+   * (L2-101 AC1 to AC4). The list gains it at once, so the switcher names it as it opens.
+   */
+  async create(request: NewDashboard): Promise<Dashboard> {
+    const created = await this.api.create(request, this.controller.signal);
+    this.list.update(
+      (list) =>
+        list && {
+          ...list,
+          items: [
+            ...list.items,
+            {
+              id: created.id,
+              name: created.name,
+              is_default: false,
+              card_count: created.cards.length,
+              sizes: created.cards.map((card) => card.size),
+              created_at: new Date().toISOString(),
+            },
+          ],
+          total: list.total + 1,
+        },
+    );
+    return created;
   }
 
   /** A change was saved: the screen shows the dashboard as the API answered it (L2-105). */

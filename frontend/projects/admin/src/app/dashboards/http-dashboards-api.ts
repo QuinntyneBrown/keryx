@@ -8,6 +8,7 @@ import type {
   DashboardsApi,
   LayoutEntry,
   NewCard,
+  NewDashboard,
   Region,
 } from '@kx/api';
 import { antiforgeryToken } from '../session/antiforgery';
@@ -22,6 +23,15 @@ export class HttpDashboardsApi implements DashboardsApi {
 
   get(id: string, signal: AbortSignal): Promise<Dashboard> {
     return readJson<Dashboard>(`/admin/v1/dashboards/${encodeURIComponent(id)}`, signal);
+  }
+
+  async create(dashboard: NewDashboard, signal: AbortSignal): Promise<Dashboard> {
+    const token = await antiforgeryToken(signal);
+    return readJson<Dashboard>('/admin/v1/dashboards', signal, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': token },
+      body: JSON.stringify(dashboard),
+    });
   }
 
   cardData(id: string, cardId: string, signal: AbortSignal): Promise<CardData> {

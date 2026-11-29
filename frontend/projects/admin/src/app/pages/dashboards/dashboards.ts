@@ -38,6 +38,9 @@ import { HttpDashboardsApi } from '../../dashboards/http-dashboards-api';
 import { DashboardSaveQueue } from '../../dashboards/save-queue';
 import { CardHost } from './card-host/card-host';
 
+/** The switcher's action that opens "New dashboard" (no dashboard id has this shape). */
+const NEW_DASHBOARD = 'new-dashboard';
+
 /**
  * Dashboards (docs/mocks/pages/dashboards/): the person's own dashboard of cards (L2-100). The
  * bare address opens the default and replaces itself with the default's (L2-100 AC4); another
@@ -109,13 +112,16 @@ export default class Dashboards {
   /** The person's dashboards, oldest first, the one shown checked and the default marked. */
   protected readonly switcherItems = computed<MenuItem[]>(() => {
     const shown = this.store.state() === 'not_found' ? null : this.store.summary()?.id;
-    return (this.store.list()?.items ?? []).map((item) => ({
-      id: item.id,
-      label: item.name,
-      radio: true,
-      checked: item.id === shown,
-      ...(item.is_default ? { badge: 'Default' } : {}),
-    }));
+    return [
+      ...(this.store.list()?.items ?? []).map((item) => ({
+        id: item.id,
+        label: item.name,
+        radio: true,
+        checked: item.id === shown,
+        ...(item.is_default ? { badge: 'Default' } : {}),
+      })),
+      { id: NEW_DASHBOARD, label: 'New dashboard', icon: 'plus', divider: true },
+    ];
   });
 
   /** A dashboard is shown: its header offers "Add card". */
@@ -179,10 +185,33 @@ export default class Dashboards {
     return true;
   }
 
-  /** A dashboard chosen in the switcher opens with a history entry (L2-100 AC7). */
+  /**
+   * A dashboard chosen in the switcher opens with a history entry (L2-100 AC7); "New dashboard"
+   * opens its dialog.
+   */
   protected choose(id: string): void {
+    if (id === NEW_DASHBOARD) {
+      void this.newDashboard();
+      return;
+    }
     if (id === this.store.dashboard()?.id && this.store.state() === 'ready') return;
     void this.router.navigate(['/dashboards', id]);
+  }
+
+  /**
+   * "New dashboard": once it is created, it opens at its own address with a history entry and
+   * "Dashboard created" says so (L2-101 AC1).
+   */
+  private async newDashboard(): Promise<void> {
+    const { openNewDashboard } = await import('../../dashboards/dashboard-dialogs');
+    const created = await openNewDashboard(this.injector);
+    if (!created) return;
+    await this.router.navigate(['/dashboards', created.id]);
+    this.notifier.notify({
+      tone: 'success',
+      title: 'Dashboard created',
+      text: `${created.name} is open. Add cards for what you watch.`,
+    });
   }
 
   /** "Edit layout" and "Done": edit mode on or off (L2-104 AC3). */

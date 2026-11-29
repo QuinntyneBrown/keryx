@@ -86,6 +86,12 @@ public sealed class AdminOpenApiDocumentTests
         { "/admin/v1/dashboards/{id}/layout", "put", "413", ["request_too_large"] },
         { "/admin/v1/dashboards/{id}/layout", "put", "428", ["if_match_required"] },
         { "/admin/v1/dashboards/{id}/layout", "put", "403", ["not_staff"] },
+
+        // The dashboard changes of journey 30 (L2-101).
+        { "/admin/v1/dashboards", "post", "400", ["validation_failed"] },
+        { "/admin/v1/dashboards", "post", "409", ["dashboard_limit", "dashboard_name_taken"] },
+        { "/admin/v1/dashboards", "post", "413", ["request_too_large"] },
+        { "/admin/v1/dashboards", "post", "403", ["not_staff"] },
     };
 
     [Theory]
