@@ -42,4 +42,12 @@ public sealed class DashboardCard
     };
 
     internal void MoveTo(int position) => Position = position;
+
+    /// <summary>A title of its own, trimmed, or none for its made title (L2-102 AC5).</summary>
+    public void Rename(string? title) => Title = title;
+
+    /// <summary>Other settings, already validated by <see cref="CardCatalogue.Validate"/> (L2-103 AC4).</summary>
+    public void Configure(CardSettings settings) => Settings = settings ?? throw new ArgumentNullException(nameof(settings));
+
+    public void Resize(CardSize size) => Size = size;
 }

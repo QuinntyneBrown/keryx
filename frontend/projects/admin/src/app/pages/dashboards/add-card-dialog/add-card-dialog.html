@@ -15,7 +15,7 @@
           <kx-choice-card
             name="card-type"
             [value]="option.type"
-            [checked]="type() === option.type"
+            [checked]="form.type() === option.type"
             (chosen)="choose($event)"
             ><span
               ><strong>{{ option.name }}</strong
@@ -28,14 +28,16 @@
       </kx-choice-grid>
     </fieldset>
   } @else {
-    @if (summary().length) {
+    @if (form.summary().length) {
       <kx-alert
         tone="danger"
         announcement="alert"
         [title]="
-          summary().length === 1 ? 'Check one field' : 'Check ' + summary().length + ' fields'
+          form.summary().length === 1
+            ? 'Check one field'
+            : 'Check ' + form.summary().length + ' fields'
         "
-        [items]="summary()"
+        [items]="form.summary()"
         (follow)="focusField($event)"
       />
     } @else if (failure() === 'card_limit') {
@@ -49,14 +51,14 @@
       >
     }
     <kx-card-settings-form
-      [type]="type()"
+      [type]="form.type()"
       [regions]="choices.regions()"
       [sources]="choices.sources()"
-      [errors]="errors()"
+      [errors]="form.errors()"
       [disabled]="busy()"
-      [(title)]="title"
-      [(settings)]="settings"
-      [(size)]="size"
+      [(title)]="form.title"
+      [(settings)]="form.settings"
+      [(size)]="form.size"
     />
   }
   @if (step() === 'type') {

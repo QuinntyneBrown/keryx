@@ -48,6 +48,8 @@ export type DashCardBody =
       readonly text: string;
       /** Its decorative icon; `success` and `warning` take their tone (a removed source warns). */
       readonly icon?: 'calendar' | 'info' | 'success' | 'warning';
+      /** What staff can do about it, emitted by id as the card's `chosen`: "Configure card". */
+      readonly action?: { readonly id: string; readonly label: string };
     }
   | { readonly kind: 'error'; readonly reference: string | null };
 

@@ -72,6 +72,11 @@ public sealed class AdminOpenApiDocumentTests
         { "/admin/v1/dashboards/{id}/cards", "post", "413", ["request_too_large"] },
         { "/admin/v1/dashboards/{id}/cards", "post", "428", ["if_match_required"] },
         { "/admin/v1/dashboards/{id}/cards", "post", "403", ["not_staff"] },
+        { "/admin/v1/dashboards/{id}/cards/{cardId}", "patch", "400", ["card_config_invalid", "validation_failed"] },
+        { "/admin/v1/dashboards/{id}/cards/{cardId}", "patch", "404", ["card_not_found", "dashboard_not_found"] },
+        { "/admin/v1/dashboards/{id}/cards/{cardId}", "patch", "412", ["dashboard_conflict"] },
+        { "/admin/v1/dashboards/{id}/cards/{cardId}", "patch", "413", ["request_too_large"] },
+        { "/admin/v1/dashboards/{id}/cards/{cardId}", "patch", "428", ["if_match_required"] },
     };
 
     [Theory]

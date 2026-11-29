@@ -1,5 +1,11 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
-import { ApiProblem, DASHBOARDS_API, type Dashboard, type NewCard } from '@kx/api';
+import {
+  ApiProblem,
+  type CardChanges,
+  DASHBOARDS_API,
+  type Dashboard,
+  type NewCard,
+} from '@kx/api';
 import { DashboardsStore } from './dashboards-store';
 
 const CONFLICT = 'dashboard_conflict';
@@ -10,8 +16,15 @@ interface AddChange {
   card: NewCard;
 }
 
+/** One card's new title, settings or size. */
+interface ConfigureChange {
+  kind: 'configure';
+  cardId: string;
+  changes: CardChanges;
+}
+
 /** A change to the dashboard shown, as one request saves it (Arrange cards design). */
-export type DashboardChange = AddChange;
+export type DashboardChange = AddChange | ConfigureChange;
 
 /**
  * The Dashboards screen's save queue (Arrange cards design, L2-105): each change is sent with the
@@ -49,6 +62,14 @@ export class DashboardSaveQueue {
     return saved.cards.find((shown) => !before.has(shown.id))?.id ?? null;
   }
 
+  /**
+   * Configures one card and resolves once it is saved; a refusal rejects with its `ApiProblem`
+   * (L2-103 AC4). Nothing is shown before the answer (ADR 0023).
+   */
+  async configure(cardId: string, changes: CardChanges): Promise<void> {
+    await this.enqueue({ kind: 'configure', cardId, changes });
+  }
+
   private enqueue(change: DashboardChange): Promise<Dashboard> {
     this.pending.update((count) => count + 1);
     const made = this.conflicts;
@@ -63,7 +84,16 @@ export class DashboardSaveQueue {
     if (!shown) throw new Error('No dashboard is shown.');
     const signal = this.controller.signal;
     try {
-      const saved = await this.api.addCard(shown.id, change.card, shown.version, signal);
+      const saved =
+        change.kind === 'add'
+          ? await this.api.addCard(shown.id, change.card, shown.version, signal)
+          : await this.api.updateCard(
+              shown.id,
+              change.cardId,
+              change.changes,
+              shown.version,
+              signal,
+            );
       if (!signal.aborted) this.store.saved(saved);
       return saved;
     } catch (error) {

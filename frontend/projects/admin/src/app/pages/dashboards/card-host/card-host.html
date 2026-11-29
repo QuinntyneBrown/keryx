@@ -3,6 +3,8 @@
   [heading]="title()"
   [size]="card().size"
   [body]="body()"
+  [menu]="menu"
+  (chosen)="choose($event)"
   (retry)="retry()"
   (navigate)="navigate($event)"
 />

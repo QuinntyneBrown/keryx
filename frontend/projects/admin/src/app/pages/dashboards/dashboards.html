@@ -43,7 +43,7 @@
       }
       @if (store.dashboard(); as dashboard) {
         @if (dashboard.cards.length) {
-          <kx-bento [cells]="dashboard.cards" [cell]="card" [label]="label()" />
+          <kx-bento [cells]="cells()" [cell]="card" [label]="label()" />
         } @else {
           <kx-empty
             card
@@ -89,7 +89,10 @@
     }
   }
 </kx-page-body>
-<ng-template #card let-card
-  ><kx-card-host [dashboardId]="store.dashboard()!.id" [card]="card"
+<ng-template #card let-cell
+  ><kx-card-host
+    [dashboardId]="store.dashboard()!.id"
+    [card]="cell.card"
+    (configure)="configure(cell.card, $event)"
 /></ng-template>
 <ng-template #skeleton let-cell><kx-dash-card placeholder [size]="cell.size" /></ng-template>

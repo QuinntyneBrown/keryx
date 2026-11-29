@@ -77,6 +77,7 @@ export {
   type LatestEventCardData,
   type CardMetric,
   type MetricCardData,
+  type CardChanges,
   type CardSize,
   type CardSource,
   type CardType,

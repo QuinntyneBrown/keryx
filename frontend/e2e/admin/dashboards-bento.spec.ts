@@ -45,8 +45,9 @@ test.describe('Dashboards bento', () => {
         'This card’s data arrives in an update to Keryx Admin.',
       );
     }
-    // The options button arrives with its menu (ADR 0021).
-    await expect(screen.optionsButtons).toHaveCount(0);
+    // Each card has its options button, named for it (journey 28).
+    await expect(screen.optionsButtons).toHaveCount(DEFAULT_TITLES.length);
+    await expect(screen.cardOptions('Next event')).toHaveAccessibleName('Options for Next event');
   });
 
   // L2-104 AC1, L2-110 AC1: 1 column below 768 px, 2 from 768 px, 4 from 1280 px.

@@ -1,6 +1,6 @@
 import { afterNextRender, Component, computed, DestroyRef, inject, Injector } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DASHBOARDS_API } from '@kx/api';
+import { DASHBOARDS_API, type DashboardCard } from '@kx/api';
 import {
   Alert,
   Badge,
@@ -58,6 +58,19 @@ export default class Dashboards {
       (this.store.dashboard()?.is_default ?? this.store.summary()?.is_default ?? false),
   );
 
+  /**
+   * The grid's cells, one per card in its saved order. A cell is keyed by its card's id and
+   * settings, so a card configured with other settings is drawn afresh and reads its data again,
+   * and the other cards, and a change of title or size alone, read nothing (L2-103 AC4).
+   */
+  protected readonly cells = computed(() =>
+    (this.store.dashboard()?.cards ?? []).map((card) => ({
+      id: `${card.id} ${JSON.stringify(card.settings)}`,
+      size: card.size,
+      card,
+    })),
+  );
+
   /** A dashboard is shown: its header offers "Add card". */
   protected readonly shown = computed(
     () => this.store.state() === 'ready' && this.store.dashboard() !== null,
@@ -111,8 +124,22 @@ export default class Dashboards {
     if (!dashboard || this.full()) return;
     const { openAddCard } = await import('../../dashboards/card-dialogs');
     const id = await openAddCard(this.injector, dashboard.name);
-    if (!id) return;
-    afterNextRender(() => document.getElementById(`${id}-title`)?.focus(), {
+    if (id) this.focusHeading(id);
+  }
+
+  /**
+   * Opens "Configure card" on a card; once it is saved, focus moves to the card's heading and the
+   * card shows data for its new settings (L2-103 AC4).
+   */
+  protected async configure(card: DashboardCard, sourceRemoved: boolean): Promise<void> {
+    const { openConfigureCard } = await import('../../dashboards/card-dialogs');
+    if (!(await openConfigureCard(this.injector, card, sourceRemoved))) return;
+    this.focusHeading(card.id);
+  }
+
+  /** Moves focus to a card's heading once the grid shows it. */
+  private focusHeading(cardId: string): void {
+    afterNextRender(() => document.getElementById(`${cardId}-title`)?.focus(), {
       injector: this.injector,
     });
   }

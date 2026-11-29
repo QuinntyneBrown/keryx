@@ -19,6 +19,7 @@ public enum AuditAction
     SettingsSaved,
     DashboardCreated,
     CardAdded,
+    CardConfigured,
 }
 
 /// <summary>

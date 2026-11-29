@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import type {
+  CardChanges,
   CardData,
   CardSource,
   Dashboard,
@@ -47,6 +48,22 @@ export class HttpDashboardsApi implements DashboardsApi {
     });
   }
 
+  async updateCard(
+    id: string,
+    cardId: string,
+    changes: CardChanges,
+    version: number,
+    signal: AbortSignal,
+  ): Promise<Dashboard> {
+    return this.change(
+      `${this.cards(id)}/${encodeURIComponent(cardId)}`,
+      'PATCH',
+      version,
+      signal,
+      changes,
+    );
+  }
+
   async regions(signal: AbortSignal): Promise<Region[]> {
     return (await readJson<{ items: Region[] }>('/admin/v1/regions', signal)).items;
   }
@@ -57,5 +74,27 @@ export class HttpDashboardsApi implements DashboardsApi {
       signal,
     );
     return page.items.map((source) => ({ id: source.id, name: source.organization_name }));
+  }
+
+  private cards(id: string): string {
+    return `/admin/v1/dashboards/${encodeURIComponent(id)}/cards`;
+  }
+
+  /** A change, made from the dashboard at `version` (sent as `If-Match`), with its token. */
+  private async change(
+    url: string,
+    method: 'POST' | 'PATCH' | 'DELETE',
+    version: number,
+    signal: AbortSignal,
+    body?: unknown,
+  ): Promise<Dashboard> {
+    const token = await antiforgeryToken(signal);
+    const headers: Record<string, string> = { 'If-Match': `"${version}"`, 'X-XSRF-TOKEN': token };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    return readJson<Dashboard>(url, signal, {
+      method,
+      headers,
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
   }
 }

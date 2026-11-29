@@ -14,6 +14,13 @@
   >
     <div class="dash-card__head">
       <h2 class="dash-card__title" [attr.id]="headingId()" tabindex="-1">{{ heading() }}</h2>
+      @if (menu().length) {
+        <kx-menu
+          [label]="'Options for ' + heading()"
+          [items]="menu()"
+          (chosen)="chosen.emit($event)"
+        />
+      }
     </div>
     @switch (shown.kind) {
       @case ('loading') {
@@ -203,6 +210,9 @@
               <kx-icon [name]="shown.icon ?? 'calendar'" size="sm" />{{ shown.title }}
             </p>
             <p class="dash-card__meta">{{ shown.text }}</p>
+            @if (shown.action; as action) {
+              <kx-btn small (activated)="chosen.emit(action.id)">{{ action.label }}</kx-btn>
+            }
           </div>
         </div>
       }

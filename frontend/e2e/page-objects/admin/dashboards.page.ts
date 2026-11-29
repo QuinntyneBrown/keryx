@@ -97,6 +97,22 @@ export class DashboardsPage {
     return this.page.title();
   }
 
+  /** A card's options button, the open menu's items, and one item by its name. */
+  cardOptions(title: string): Locator {
+    return this.card(title).locator('.dash-card__head .icon-btn');
+  }
+
+  readonly menuItems = (): Locator => this.page.locator('.menu .menu__item');
+
+  menuItem(name: string): Locator {
+    return this.page.locator('.menu').getByRole('menuitem', { name, exact: true });
+  }
+
+  /** The action a card's state offers, such as a removed source's "Configure card". */
+  cardAction(title: string): Locator {
+    return this.card(title).locator('.dash-card__state .btn');
+  }
+
   /** The card's state title ("Not available yet", "This card didn’t load") and its sentence. */
   cardState(title: string): Locator {
     return this.card(title).locator('.dash-card__state-title');

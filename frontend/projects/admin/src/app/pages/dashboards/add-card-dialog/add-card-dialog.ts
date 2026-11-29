@@ -1,19 +1,11 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectorRef, Component, computed, ElementRef, inject, signal } from '@angular/core';
-import { ApiProblem, type CardSize, type CardType } from '@kx/api';
-import { Alert, type AlertItem, Btn, ChoiceCard, ChoiceGrid, Dialog } from '@kx/components';
-import {
-  CARD_CATALOGUE,
-  CARD_CHOICE_GONE_MESSAGE,
-  type CardFormErrors,
-  type CardSettingValues,
-  cardSettingDefaults,
-  cardSettingsToSend,
-  cardSettingsValidation,
-  cardType,
-} from '@kx/domain';
+import { ApiProblem, type CardType } from '@kx/api';
+import { Alert, Btn, ChoiceCard, ChoiceGrid, Dialog } from '@kx/components';
+import { CARD_CATALOGUE, cardSettingsToSend, cardType } from '@kx/domain';
 import { DashboardSaveQueue } from '../../../dashboards/save-queue';
 import { CardChoices } from '../card-settings-form/card-choices';
+import { CardFormState } from '../card-settings-form/card-form-state';
 import { CardSettingsForm } from '../card-settings-form/card-settings-form';
 
 /** What the dialog is opened with: the dashboard the card is added to. */
@@ -53,18 +45,10 @@ export class AddCardDialog {
   protected readonly descriptionId = ADD_CARD_DESCRIPTION_ID;
   protected readonly catalogue = CARD_CATALOGUE;
   protected readonly step = signal<'type' | 'settings'>('type');
-  protected readonly type = signal<CardType>('events_list');
-  protected readonly title = signal('');
-  protected readonly settings = signal<CardSettingValues>(cardSettingDefaults('events_list'));
-  protected readonly size = signal<CardSize>('small');
+  protected readonly form = new CardFormState();
   protected readonly busy = signal(false);
   protected readonly failure = signal<Failure | null>(null);
-  /** Whether staff have tried to add: from then on each field's error follows its entry. */
-  private readonly attempted = signal(false);
-  /** The setting the API refused, for as long as it holds the value it refused. */
-  private readonly refused = signal<{ name: string; value: string | number } | null>(null);
-
-  protected readonly entry = computed(() => cardType(this.type()));
+  protected readonly entry = computed(() => cardType(this.form.type()));
   protected readonly heading = computed(() =>
     this.step() === 'type' ? 'Add a card' : `Add a card · ${this.entry().name}`,
   );
@@ -76,44 +60,14 @@ export class AddCardDialog {
   protected readonly submitText = computed(() =>
     this.step() === 'type' ? 'Next' : this.busy() ? 'Adding card…' : 'Add card',
   );
-  protected readonly errors = computed<CardFormErrors>(() => {
-    const errors: Record<string, string> = this.attempted()
-      ? {
-          ...cardSettingsValidation(this.type(), {
-            title: this.title(),
-            settings: this.settings(),
-          }),
-        }
-      : {};
-    const refused = this.refused();
-    if (refused && !errors[refused.name] && this.settings()[refused.name] === refused.value) {
-      errors[refused.name] = CARD_CHOICE_GONE_MESSAGE;
-    }
-    return errors;
-  });
-  /** The error summary's lines: each wrong field, by its label, in the form's order. */
-  protected readonly summary = computed<readonly AlertItem[]>(() => {
-    const errors = this.errors();
-    if (!this.attempted()) return [];
-    const fields = [
-      { name: 'title', label: 'Title' },
-      ...this.entry().settings.map((setting) => ({ name: setting.name, label: setting.label })),
-    ];
-    return fields
-      .filter((field) => errors[field.name])
-      .map((field) => ({ id: `card-${field.name}`, text: field.label }));
-  });
-
   protected choose(type: string): void {
-    this.type.set(type as CardType);
+    this.form.type.set(type as CardType);
   }
 
   /** "Next": the chosen type's settings at their defaults. */
   protected next(): void {
-    this.settings.set(cardSettingDefaults(this.type()));
-    if (this.type() === 'source_feed') this.choices.readSources();
-    this.attempted.set(false);
-    this.refused.set(null);
+    this.form.start(this.form.type());
+    if (this.form.type() === 'source_feed') this.choices.readSources();
     this.failure.set(null);
     this.step.set('settings');
     // The settings are drawn before focus moves to the title, as the mock's autofocus has it.
@@ -131,8 +85,7 @@ export class AddCardDialog {
       this.next();
       return;
     }
-    this.attempted.set(true);
-    const first = this.summary()[0];
+    const first = this.form.attempt();
     if (first) {
       this.focusField(first.id);
       return;
@@ -151,13 +104,14 @@ export class AddCardDialog {
     this.busy.set(true);
     this.failure.set(null);
     this.ref.disableClose = true;
-    const title = this.title().trim();
+    const form = this.form;
+    const title = form.savedTitle();
     try {
       const id = await this.queue.add({
-        type: this.type(),
-        settings: cardSettingsToSend(this.type(), this.settings()),
+        type: form.type(),
+        settings: cardSettingsToSend(form.type(), form.settings()),
         ...(title ? { title } : {}),
-        size: this.size(),
+        size: form.size(),
       });
       this.ref.disableClose = false;
       this.ref.close(id ?? undefined);
@@ -171,7 +125,7 @@ export class AddCardDialog {
       }
       if (problem?.code === 'card_config_invalid' && problem.setting) {
         const name = problem.setting;
-        this.refused.set({ name, value: this.settings()[name] ?? '' });
+        this.form.refuse(name);
         // The form is enabled again before focus moves to the refused field.
         this.changes.detectChanges();
         this.focusField(`card-${name}`);
