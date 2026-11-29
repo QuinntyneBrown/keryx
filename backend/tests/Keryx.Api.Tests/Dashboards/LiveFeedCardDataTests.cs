@@ -16,16 +16,16 @@ using static Keryx.Api.Tests.Runs.CollectionRuns;
 namespace Keryx.Api.Tests.Dashboards;
 
 // Acceptance Test
-// Traces to: L2-107 AC1; L2-102 AC2 (live_feed); L2-106 AC1, AC5; decision 26; ADR 0026
+// Traces to: L2-107 AC1; L2-102 AC2 (live_feed); L2-106 AC1, AC5; L2-112 AC3; decision 26; ADR 0026
 // Description: While a collection runs, the live collection card reads each item the run has
-// stored so far, newest first, with its kind, title, source and the time the run stored it (not
-// the run's start), and names the run in progress. A source still being fetched adds nothing yet.
+// stored so far, newest first, with its kind, title, source, the time the run stored it (not
+// the run's start) and the http(s) link it was fetched from, and names the run in progress. A source still being fetched adds nothing yet.
 // Once the run has published, the card reads the run's items with the same keys and each its own
 // time, and the run as finished.
 public sealed class LiveFeedCardDataTests
 {
     private static readonly string[] DataKeys = ["card_id", "items", "read_at", "run", "state", "type"];
-    private static readonly string[] ItemKeys = ["at", "key", "kind", "source_name", "title"];
+    private static readonly string[] ItemKeys = ["at", "key", "kind", "source_name", "title", "url"];
     private static readonly string[] RunKeys = ["id", "running", "started_at"];
 
     private const string Redeemed = "https://redeemedrun.ca/feed";
@@ -92,6 +92,10 @@ public sealed class LiveFeedCardDataTests
                 items.Select(item => item.GetProperty("title").GetString()));
             Assert.All(items, item => Assert.Equal(("article", "Redeemed Run Club", storedAt), (item.GetProperty("kind").GetString(), item.GetProperty("source_name").GetString(), item.GetProperty("at").GetDateTimeOffset())));
             Assert.All(items, item => Assert.Matches("^[0-9a-f]{16}$", item.GetProperty("key").GetString()));
+            // Each staged item links to the page it was fetched from, before it is published (L2-112 AC3).
+            Assert.Equal(
+                ["https://redeemedrun.ca/n/2", "https://redeemedrun.ca/n/1"],
+                items.Select(item => item.GetProperty("url").GetString()));
             Assert.NotEqual(items[0].GetProperty("key").GetString(), items[1].GetProperty("key").GetString());
             keys = [.. items.Select(item => item.GetProperty("key").GetString()!)];
         }
@@ -107,13 +111,13 @@ public sealed class LiveFeedCardDataTests
 
         Assert.Equal((runId, false), (after.GetProperty("run").GetProperty("id").GetString(), after.GetProperty("run").GetProperty("running").GetBoolean()));
         var published = after.GetProperty("items").EnumerateArray()
-            .Select(item => (item.GetProperty("title").GetString(), item.GetProperty("source_name").GetString(), item.GetProperty("at").GetDateTimeOffset()))
+            .Select(item => (item.GetProperty("title").GetString(), item.GetProperty("source_name").GetString(), item.GetProperty("at").GetDateTimeOffset(), item.GetProperty("url").GetString()))
             .ToList();
         Assert.Equal(
             [
-                ("Faith and fitness night for Toronto youth", "LifePoint Fitness", storedAt.AddMinutes(2)),
-                ("Redeemed Run Club adds a Saturday hill session", "Redeemed Run Club", storedAt),
-                ("Sunrise running group meets weekly at the lake", "Redeemed Run Club", storedAt),
+                ("Faith and fitness night for Toronto youth", "LifePoint Fitness", storedAt.AddMinutes(2), "https://lifepointfit.ca/e/1"),
+                ("Redeemed Run Club adds a Saturday hill session", "Redeemed Run Club", storedAt, "https://redeemedrun.ca/n/2"),
+                ("Sunrise running group meets weekly at the lake", "Redeemed Run Club", storedAt, "https://redeemedrun.ca/n/1"),
             ],
             published);
         Assert.Equal(keys, after.GetProperty("items").EnumerateArray().Skip(1).Select(item => item.GetProperty("key").GetString()!));

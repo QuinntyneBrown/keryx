@@ -14,9 +14,10 @@ public sealed record LiveFeedRunDto(string Id, DateTimeOffset StartedAt, bool Ru
 /// <summary>
 /// One item of a live feed: a stable key (its canonical link, hashed, the same staged and
 /// published), its kind (<c>article</c> or <c>event</c>), its title (null when the source gave
-/// none), its source's name and the time the run stored it (ADR 0026).
+/// none), its source's name, the time the run stored it (ADR 0026) and the link it was fetched
+/// from, its provenance, the same staged and published (L2-112 AC3).
 /// </summary>
-public sealed record LiveFeedItemDto(string Key, string Kind, string? Title, string SourceName, DateTimeOffset At);
+public sealed record LiveFeedItemDto(string Key, string Kind, string? Title, string SourceName, DateTimeOffset At, string Url);
 
 /// <summary>
 /// Finds a live feed's items (L2-102 AC2, L2-107 AC1): while a collection runs, the items it has
@@ -58,7 +59,7 @@ public static class LiveFeed
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         return (
             new LiveFeedRunDto(current.PublicId, current.StartedAt, Running: true),
-            [.. rows.Select(row => new LiveFeedItemDto(Key(row.Url), row.IsEvent ? "event" : "article", row.Title, row.SourceName, row.StagedAt))]);
+            [.. rows.Select(row => new LiveFeedItemDto(Key(row.Url), row.IsEvent ? "event" : "article", row.Title, row.SourceName, row.StagedAt, row.Url))]);
     }
 
     /// <summary>
@@ -105,7 +106,7 @@ public static class LiveFeed
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         return (
             new LiveFeedRunDto(last.PublicId, last.StartedAt, Running: false),
-            [.. rows.Select(row => new LiveFeedItemDto(Key(row.Url), row.IsEvent ? "event" : "article", row.Title, row.SourceName, row.CollectedAt))]);
+            [.. rows.Select(row => new LiveFeedItemDto(Key(row.Url), row.IsEvent ? "event" : "article", row.Title, row.SourceName, row.CollectedAt, row.Url))]);
     }
 
     /// <summary>An item's key: the first 16 hex digits of its canonical link's SHA-256.</summary>
