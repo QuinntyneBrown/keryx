@@ -360,7 +360,7 @@ export class DashboardsPage {
 
   /**
    * A live collection card's parts: its "Live" mark, its caption (with the run's id while one
-   * runs), its list and each item's time, title and meta line.
+   * runs), its list and each item's time, title (a link when its source is http(s)) and meta line.
    */
   liveFeed(title: string) {
     const card = this.card(title);
@@ -373,6 +373,7 @@ export class DashboardsPage {
       items,
       times: items.locator('.dash-card__time'),
       titles: items.locator('.dash-card__item-title'),
+      links: items.locator('a.dash-card__item-title'),
       metas: items.locator('.dash-card__item-meta'),
     };
   }

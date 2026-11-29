@@ -244,6 +244,8 @@ export interface LiveFeedItem {
   title: string | null;
   source_name: string;
   at: string;
+  /** The link it was fetched from, its provenance: absolute http(s) from the API (L2-112 AC3). */
+  url: string;
 }
 
 /** A live collection card's data: its run (`null` before any run) and its 50 newest items. */

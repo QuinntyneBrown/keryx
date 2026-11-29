@@ -82,7 +82,9 @@ test.describe('Dashboards live collection updates', () => {
       await expect(async () => {
         await page.clock.runFor(STEP_MS);
         waited += STEP_MS;
-        await expect(feed.titles.first()).toHaveText(stored.title, { timeout: 0 });
+        await expect(feed.titles.first()).toHaveText(`${stored.title}(opens in a new tab)`, {
+          timeout: 0,
+        });
       }).toPass({ intervals: [0], timeout: 15_000 });
 
       expect(waited).toBeLessThanOrEqual(5000);
@@ -108,16 +110,16 @@ test.describe('Dashboards live collection updates', () => {
     items = range(1, 70);
     await expect(async () => {
       await page.clock.runFor(STEP_MS);
-      await expect(feed.titles.first()).toHaveText('Item 70', { timeout: 0 });
+      await expect(feed.titles.first()).toHaveText('Item 70(opens in a new tab)', { timeout: 0 });
     }).toPass({ intervals: [0], timeout: 15_000 });
 
     await expect(feed.items).toHaveCount(50);
-    await expect(feed.titles.last()).toHaveText('Item 21');
+    await expect(feed.titles.last()).toHaveText('Item 21(opens in a new tab)');
 
     // A later read that repeats what it holds changes nothing.
     await page.clock.runFor(3000);
     await expect(feed.items).toHaveCount(50);
-    await expect(feed.titles.first()).toHaveText('Item 70');
+    await expect(feed.titles.first()).toHaveText('Item 70(opens in a new tab)');
   });
 
   test('waits for an answer before asking again', async ({ page, api }) => {

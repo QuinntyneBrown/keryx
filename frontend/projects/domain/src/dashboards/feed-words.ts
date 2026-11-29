@@ -1,5 +1,5 @@
 import type { LiveFeedItem, LiveFeedRun } from '@kx/api';
-import { dayAndTime, titleLabel } from '../articles/article-words';
+import { dayAndTime, safeHttpUrl, titleLabel } from '../articles/article-words';
 import { formatClockTime } from '../overview/run-words';
 
 /** The zone runs read in, Keryx's schedule's (as on Overview and Runs). */
@@ -21,12 +21,21 @@ export function feedCaption(
   return { run: null, text: `No collection running · last run ${when}, ${time}` };
 }
 
-/** One live feed item as the card reads it: "9:49 AM", its title, and "Article · <source>". */
-export function feedItemWords(item: LiveFeedItem): { time: string; title: string; meta: string } {
+/**
+ * One live feed item as the card reads it: "9:49 AM", its title, "Article · <source>", and the
+ * page it was found on, only when that is http(s) (L2-112 AC1, AC4).
+ */
+export function feedItemWords(item: LiveFeedItem): {
+  time: string;
+  title: string;
+  meta: string;
+  href: string | null;
+} {
   return {
     time: formatClockTime(item.at, RUN_ZONE),
     title: titleLabel(item.title),
     meta: `${item.kind === 'event' ? 'Event' : 'Article'} · ${item.source_name}`,
+    href: safeHttpUrl(item.url),
   };
 }
 

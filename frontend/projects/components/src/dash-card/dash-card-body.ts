@@ -12,7 +12,7 @@
  * - `run`: the collection's last or current run in Overview's words, and the next run.
  * - `feed`: what the collection stores, newest first: its caption (the run in progress by its
  *   id, or the last run), whether it is live (a run in progress: the head's "Live" mark), and
- *   each item's time, title and "Article · <source>".
+ *   each item's time, title (a link only when `href` is http(s)) and "Article · <source>".
  * - `issues`: failing sources as issue cards: each issue's severity in words, title, source and
  *   when, leading to its run (`href`, followed through `navigate`) or nowhere.
  * - `empty`: nothing to show, and why, with its decorative icon (a calendar by default).
@@ -78,6 +78,7 @@ export interface DashCardFeedItem {
   readonly key: string;
   readonly time: string;
   readonly title: string;
+  readonly href: string | null;
   readonly meta: string;
 }
 
