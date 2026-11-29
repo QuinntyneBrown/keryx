@@ -1887,3 +1887,77 @@ Lessons:
 
 Deferred: the dashboard switcher, rename, delete and More arrive with journey 30 (ADR 0021).
 Auto-scroll during a drag is the page's only (near the viewport's edges), not a scroll container's.
+
+## Journey 30: Staff keeps named dashboards
+
+Six slices on `journey/30-named-dashboards`, cut from `journey/29-arrange-cards` (PR #27, on #26
+and #25). Phase 1 settled the design's three open questions: the switcher is a labelled `Menu`
+button of `menuitemradio` items, not a listbox (decision 25, ADR 0021's Journey 30 section);
+"Set as default" is not offered on the default; and leaving or switching with saves on their way
+shows no warning but waits for them (ADR 0025). The slices were the switcher, `POST` create with
+New dashboard, `PATCH` rename with Rename dashboard, `POST /{id}/default`, `DELETE` with its
+confirmation, and another person's id answering `404 dashboard_not_found` to every change.
+`main` stayed at 232,355 B and the initial total at 253.65 kB: the three dialogs are lazy chunks.
+
+What slowed it:
+- `dashboards/:id` is one route, so switching keeps the same component, store and save queue: a
+  change still on its way would have been sent with the next dashboard's id and version. The
+  `canDeactivate` guard that waits for `settled()` fixes it; commenting it out made the spec open
+  "Events desk" while My dashboard's save was pending.
+- `focusAddCard` took the header's first `.btn`, which became the switcher; it now matches
+  "Add card" by its text.
+- The header-actions tripwire specs failed twice, once for the switcher and once for More, and
+  the More item lists in the rename and set-default specs once more when Delete arrived.
+- `toHaveAccessibleDescription` showed the disabled item's description read "· Your only
+  dashboard can’t be deleted": the mock, the design system's Menu page and the component all
+  pointed `aria-describedby` at the span holding the dot. The id moved to an inner span.
+- The delete spec's fixtures still answered three dashboards after the delete, because the
+  screen reads the list again when it opens the default; the fixture now answers the list as the
+  API would after it.
+- A page guard against choosing the disabled Delete survived its mutant: the Menu already
+  ignores a disabled item. The guard was removed rather than kept untested.
+- Slice 6 passed at once, since every handler loads through `DashboardAccess.LoadOwnedAsync`; the
+  honest red came from removing its owner filter (all three cases answered `200`).
+- The design gave no words for a failed Set as default; they were added ("Keryx couldn’t make
+  <name> your default." with Try again), matching the other failed changes, whose text leaves
+  "Try again" to the action.
+- xUnit compares two `JsonElement`s by reference; "nothing changed" compares their raw text.
+
+Decisions taken in the slices (recorded in the designs and ADR 0025):
+- Create is not a dashboard change (there is no version to send); rename is, and goes through
+  the save queue with `If-Match`, its `412` closing the dialog for the page's conflict notice.
+- Create and delete each move the owner's `StaffDashboards` version, so two racing at the
+  20-dashboard limit, or at the last two dashboards, cannot both pass; the loser reads the set
+  again once.
+- "Delete dashboard" waits for the saves on their way before it sends the delete, so none is
+  sent to a dashboard that is gone.
+- Create opens the new dashboard with a history entry; delete opens the default with
+  `replaceUrl`, so Back does not lead to a dashboard that is gone.
+- The confirmation's body comes from `deleteDashboardText` in `domain`: "Its 1 card is deleted
+  with it." and "It has no cards." for one and none.
+- Set as default is announced politely in the screen's status region, with no notification.
+
+Lessons:
+- **A reused route component carries its state across a parameter change.** Anything pending
+  for the old id must finish or be dropped before the new one shows; `canDeactivate` runs on a
+  parameter change too.
+- **Point `aria-describedby` at the words alone.** Decoration inside the described element is
+  read as part of the description.
+- **A fixture answers the reads after a change as the API would.** A screen that reads again
+  after a mutation otherwise shows the old data, and the spec fails for the fixture's reason.
+- **A surviving mutant can mean the code is redundant.** Remove it rather than write a test for
+  it.
+- **For a rule every handler shares, break the shared code to see each case fail.**
+
+**How earlier lessons worked.**
+- "A placeholder assertion is a tripwire" (journey 28): the header actions failed with the
+  switcher and again with More, and were rewritten each time.
+- "Prove a mutant against a rebuilt bundle" (journey 29): each frontend mutant waited for the dev
+  server's rebuild; the replaceUrl, announcement and settle-before-delete mutants each failed.
+- "Measure a lazy import's cost to `main`" (journey 29): the stats diff after each dialog showed
+  `main` unchanged at 232,355 B.
+- "Tag one critical path per feature when the spec is written": creating an empty dashboard and
+  opening it is the journey's `@critical` path.
+
+Deferred: none from this journey. These are admin endpoints, so Christian Fitness, which uses
+only the consumer API, does not see them. Live cards are journey 31.
