@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-102 AC2 (live_feed), AC7; L2-106 AC4; L2-107 AC1; decision 26; ADR 0021
+// Traces to: L2-102 AC2 (live_feed), AC7; L2-106 AC4; L2-110 AC7; L2-107 AC1; decision 26; ADR 0021
 // Description: The "Live collection" card reads what the collection stores: with no run in
 // progress, the last run's newest items, each with its time, kind and source; while a run is in
 // progress, the run's items under "run_2419 · storing as it collects" and a "Live" mark. Source
@@ -134,4 +134,27 @@ test.describe('Dashboards live collection card', () => {
       await expect(screen.cardStateText(TITLE)).toHaveText(text);
     });
   }
+
+  // L2-110 AC7: a feed longer than its card scrolls inside it to its oldest item.
+  test('scrolls a feed longer than the card to its oldest item', async ({ page, api }) => {
+    const items = Array.from({ length: 12 }, (_, n) =>
+      feedItem({
+        key: `0f0e0d0c0b0a09${String(n).padStart(2, '0')}`,
+        title: `Feed item ${n + 1}`,
+        at: new Date(Date.parse('2026-11-28T11:03:00Z') - n * 60_000).toISOString(),
+      }),
+    );
+    answerFeed(api, liveFeedData(CARD, LAST_FEED_RUN, items));
+    const screen = new DashboardsPage(page);
+
+    await screen.open(`/dashboards/${MY_DASHBOARD_ID}`);
+    await screen.reveal(TITLE);
+    const oldest = screen.liveFeed(TITLE).titles.last();
+    await expect(oldest).toHaveText('Feed item 12');
+    expect(await screen.shownWhole(TITLE, oldest)).toBe(false);
+
+    await screen.wheelOver(TITLE, 1200);
+
+    await expect.poll(() => screen.shownWhole(TITLE, oldest)).toBe(true);
+  });
 });

@@ -2051,3 +2051,15 @@ before the request for "run" had been sent, and the spec read the last request t
 - **A flake that passes 20 repeats still has a cause.** Hold the next answer
   (`await answered` in the fixture) and the window is there every time; the new spec "names the
   new term only once its answer has arrived" failed on the old code with the new term shown.
+
+## Fix: list cards hid what did not fit
+
+The journey 26 and 27 films, recorded against the real stack, showed the "Failing sources" card
+with one and a half of its three sources, and no way to reach the rest. The design system had
+chosen "the body scrolls nothing and hides overflow, so content is sized to fit", and every e2e
+fixture held only as many items as the mock's card shows, so no spec ever met a longer list.
+
+- **Real data finds what fixtures were shaped to avoid.** Give at least one spec per list more
+  items than its container shows.
+- **Hidden overflow is lost content.** A card's body and feed now scroll (L2-110 AC7); the two
+  new specs turn the wheel over the card and failed on the old styles.
