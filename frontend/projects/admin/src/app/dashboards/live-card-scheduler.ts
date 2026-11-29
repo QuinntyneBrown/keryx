@@ -23,8 +23,16 @@ export class LiveCardScheduler {
     });
   }
 
-  add(id: string, cadence: LiveCadence, read: () => Promise<unknown>): void {
-    this.schedule.add(id, cadence, read);
+  add(id: string, cadence: LiveCadence, read: () => Promise<unknown>, inView: boolean): void {
+    this.schedule.add(id, cadence, read, inView);
+  }
+
+  setInView(id: string, inView: boolean): void {
+    this.schedule.setInView(id, inView);
+  }
+
+  setPaused(id: string, paused: boolean): void {
+    this.schedule.setPaused(id, paused);
   }
 
   remove(id: string): void {

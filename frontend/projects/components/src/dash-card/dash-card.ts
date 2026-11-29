@@ -54,6 +54,16 @@ export class DashCard {
    */
   readonly editing = input(false, { transform: booleanAttribute });
 
+  /**
+   * A live card (L2-107 AC5): while it shows its data, its foot has "Pause live updates", which
+   * reads "Resume live updates" while `paused`; each press emits `pauseToggled`.
+   */
+  readonly live = input(false, { transform: booleanAttribute });
+  readonly paused = input(false, { transform: booleanAttribute });
+
+  /** "Pause live updates" or "Resume live updates" was pressed. */
+  readonly pauseToggled = output<void>();
+
   /** The decorative icon of a metric's change: the words carry the direction. */
   protected readonly trends = { up: 'trend-up', down: 'trend-down', none: 'trend-flat' } as const;
 

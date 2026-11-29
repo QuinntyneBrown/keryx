@@ -118,7 +118,10 @@ test.describe('Move a card from its menu', () => {
       cards: swapped().map((card) => ({ id: card.id, size: card.size })),
     });
 
-    // Tab reads the cards in their new order: back from the moved card is the one now before it.
+    // Tab reads the cards in their new order: back from the moved card is the one now before it,
+    // a metric, whose last control is its "Pause live updates" (L2-107 AC5).
+    await page.keyboard.press('Shift+Tab');
+    await expect(screen.pause(DEFAULT_TITLES[1])).toBeFocused();
     await page.keyboard.press('Shift+Tab');
     await expect(screen.cardOptions(DEFAULT_TITLES[1])).toBeFocused();
 

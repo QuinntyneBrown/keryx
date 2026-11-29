@@ -40,6 +40,7 @@ export type IconName =
   | 'chevron-right'
   | 'chevron-down'
   | 'play'
+  | 'pause'
   | 'external'
   | 'download'
   | 'eye'

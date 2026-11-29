@@ -361,6 +361,27 @@ export class DashboardsPage {
     };
   }
 
+  /** A live card's "Pause live updates", which reads "Resume live updates" while paused. */
+  pause(title: string): Locator {
+    return this.card(title).getByRole('button', { name: /^(Pause|Resume) live updates$/ });
+  }
+
+  /** Scrolls the page back to its top, as a person scrolls away from the cards below. */
+  async scrollToTop(): Promise<void> {
+    await this.page.evaluate(() => window.scrollTo(0, 0));
+  }
+
+  /** Hides or shows the tab, as a person switches away from it and back. */
+  async setTabHidden(hidden: boolean): Promise<void> {
+    await this.page.evaluate((hide) => {
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        get: () => (hide ? 'hidden' : 'visible'),
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+  }
+
   /** Scrolls a card into view, as a person scrolls to it; a card loads when it is seen. */
   async reveal(title: string): Promise<void> {
     await this.card(title).scrollIntoViewIfNeeded();

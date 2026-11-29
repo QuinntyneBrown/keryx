@@ -58,7 +58,8 @@ const VIEWS: Record<CardType, () => Promise<CardView>> = {
  * its data by the dashboard's and its own id (ADR 0018); a skeleton stands in only after 300 ms,
  * and a failure stays in the card with "Try again". A live type is then read again on the page's
  * schedule, each answer merged into what it shows; a failed later read keeps what it shows. Its
- * observer, timers and request end with it.
+ * observer stays on to tell the schedule when it leaves and comes back into view. Its observer,
+ * timers and request end with it.
  */
 @Component({
   selector: 'kx-card-host',
@@ -140,6 +141,13 @@ export class CardHost implements AfterViewInit {
   });
 
   protected readonly title = computed(() => cardTitle(this.card()));
+  /** A live, collection or metric card shows its data with "Pause live updates" (L2-107 AC5). */
+  protected readonly live = computed(
+    () => this.loaded() !== null && cadenceOf(this.card().type) !== 'run_end',
+  );
+  protected readonly paused = signal(false);
+  /** Whether the card's section is in view, which the observer keeps telling (L2-107 AC6). */
+  private inView = false;
   /** A state before or instead of data: waiting, loading or the error. */
   private readonly shown = signal<DashCardBody | null>(null);
   /** The data shown and its type's view, which a later answer merges into. */
@@ -178,14 +186,25 @@ export class CardHost implements AfterViewInit {
     // The host and the card draw no box of their own: the card's section is what comes into view.
     const section = this.host.nativeElement.querySelector('section');
     if (!section) return;
+    // The first sight loads the card; later sights and departures start and stop its reads.
+    let seen = false;
     this.observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        this.observer?.disconnect();
-        this.observer = null;
+      const entry = entries.at(-1);
+      if (!entry) return;
+      this.inView = entry.isIntersecting;
+      this.scheduler.setInView(this.card().id, this.inView);
+      if (this.inView && !seen) {
+        seen = true;
         void this.load();
       }
     });
     this.observer.observe(section);
+  }
+
+  /** Pauses or resumes the card's reads; resuming reads it once at once (L2-107 AC5). */
+  protected togglePause(): void {
+    this.paused.update((paused) => !paused);
+    this.scheduler.setPaused(this.card().id, this.paused());
   }
 
   /** Opens a failing source's run in the app (L2-045 AC3). */
@@ -253,7 +272,8 @@ export class CardHost implements AfterViewInit {
       ]);
       if (signal.aborted) return;
       this.show(view, data);
-      this.scheduler.add(card.id, cadenceOf(card.type), () => this.refresh(view));
+      this.scheduler.add(card.id, cadenceOf(card.type), () => this.refresh(view), this.inView);
+      this.scheduler.setPaused(card.id, this.paused());
     } catch (error) {
       if (signal.aborted) return;
       this.shown.set({

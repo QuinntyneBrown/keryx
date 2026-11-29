@@ -44,6 +44,7 @@
               <kx-icon [name]="trends[change.direction]" size="sm" />{{ change.text }}
             </p>
           }
+          <ng-container [ngTemplateOutlet]="pause" />
         </div>
       }
       @case ('event') {
@@ -178,6 +179,7 @@
           @if (shown.progress; as progress) {
             <kx-progress [label]="progress.label" [value]="progress.value" [max]="progress.max" />
           }
+          <ng-container [ngTemplateOutlet]="pause" />
         </div>
       }
       @case ('feed') {
@@ -201,6 +203,7 @@
               </li>
             }
           </ul>
+          <ng-container [ngTemplateOutlet]="pause" />
         </div>
       }
       @case ('issues') {
@@ -238,6 +241,7 @@
               <kx-btn small (activated)="chosen.emit(action.id)">{{ action.label }}</kx-btn>
             }
           </div>
+          <ng-container [ngTemplateOutlet]="pause" />
         </div>
       }
       @default {
@@ -251,6 +255,15 @@
     }
   </section>
 }
+<ng-template #pause>
+  @if (live()) {
+    <kx-btn class="dash-card__pause" variant="ghost" small (activated)="pauseToggled.emit()"
+      ><kx-icon [name]="paused() ? 'play' : 'pause'" size="sm" />{{
+        paused() ? 'Resume live updates' : 'Pause live updates'
+      }}</kx-btn
+    >
+  }
+</ng-template>
 <ng-template #skeleton>
   <div class="dash-card__skeleton" aria-hidden="true">
     <kx-skeleton shape="title" />
