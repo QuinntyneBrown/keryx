@@ -11,8 +11,14 @@
     [attr.data-size]="size()"
     [attr.aria-labelledby]="headingId()"
     [attr.aria-busy]="shown.kind === 'loading' || shown.kind === 'waiting' || null"
+    [attr.data-editing]="editing() ? '' : null"
   >
     <div class="dash-card__head">
+      @if (editing()) {
+        <span class="dash-card__grip" title="Drag to move" aria-hidden="true"
+          ><kx-icon name="grip" size="sm"
+        /></span>
+      }
       <h2 class="dash-card__title" [attr.id]="headingId()" tabindex="-1">{{ heading() }}</h2>
       @if (menu().length) {
         <kx-menu
@@ -219,6 +225,11 @@
       @default {
         <div class="dash-card__body"></div>
       }
+    }
+    @if (editing()) {
+      <span class="dash-card__resize" title="Drag to resize" aria-hidden="true"
+        ><kx-icon name="resize" size="sm"
+      /></span>
     }
   </section>
 }

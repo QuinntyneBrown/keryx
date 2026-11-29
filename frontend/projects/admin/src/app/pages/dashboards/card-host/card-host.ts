@@ -67,6 +67,8 @@ export class CardHost implements AfterViewInit {
 
   readonly dashboardId = input.required<string>();
   readonly card = input.required<DashboardCard>();
+  /** Edit layout: the card shows its grip and resize corner (L2-104 AC3). */
+  readonly editing = input(false);
 
   /**
    * "Configure…" was chosen in the card's menu, or "Configure card" on its removed source (`true`):

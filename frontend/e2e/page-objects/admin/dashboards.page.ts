@@ -42,6 +42,11 @@ export class DashboardsPage {
   readonly toast: Locator;
   /** The polite announcement of a layout change ("Next event is now wide"). */
   readonly announcement: Locator;
+  /** "Edit layout" / "Done" (a toggle), its notice, and the cards' grips and resize corners. */
+  readonly editLayout: Locator;
+  readonly editNotice: Locator;
+  readonly grips: Locator;
+  readonly resizeCorners: Locator;
   readonly toastTitle: Locator;
   readonly toastText: Locator;
   readonly toastAction: Locator;
@@ -79,6 +84,10 @@ export class DashboardsPage {
     this.toastText = this.toast.locator('.toast__text');
     this.toastAction = this.toast.locator('.toast__action');
     this.announcement = page.locator('main #layout-announcement');
+    this.editLayout = page.locator('main .page-header__actions .btn[aria-pressed]');
+    this.editNotice = this.body.locator('.alert--neutral');
+    this.grips = this.cards.locator('.dash-card__grip');
+    this.resizeCorners = this.cards.locator('.dash-card__resize');
   }
 
   /** The text of the element that has focus, and whether it is a card's heading. */
@@ -131,6 +140,19 @@ export class DashboardsPage {
 
   sizeChoice(name: string): Locator {
     return this.page.locator('.menu').getByRole('menuitemradio', { name, exact: true });
+  }
+
+  /**
+   * Waits two animation frames, so whatever the last key or click changed has been drawn: a
+   * state that must stay as it was is read only after the screen had its chance to change.
+   */
+  async drawn(): Promise<void> {
+    await this.page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
   }
 
   /** Whether a card's body holds more than it shows: content cut off at its foot. */

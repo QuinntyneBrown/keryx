@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, input, TemplateRef } from '@angular/core';
+import { booleanAttribute, Component, input, TemplateRef } from '@angular/core';
 import type { CardSize } from '@kx/api';
 
 /** One cell of the grid: what it holds is drawn by the `cell` template. */
@@ -30,4 +30,6 @@ export class Bento<T extends BentoCell = BentoCell> {
   readonly cell = input.required<TemplateRef<BentoCellContext<T>>>();
   /** The group's name: "<dashboard name> cards". */
   readonly label = input.required<string>();
+  /** Edit layout: the grid is marked `bento--editing` (L2-104 AC3). */
+  readonly editing = input(false, { transform: booleanAttribute });
 }

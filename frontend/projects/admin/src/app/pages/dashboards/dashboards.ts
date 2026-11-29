@@ -93,6 +93,13 @@ export default class Dashboards {
     () => this.shown() && (this.store.dashboard()?.cards.length ?? 0) >= MAX_DASHBOARD_CARDS,
   );
 
+  /** Edit layout is on: "Done", the notice, and each card's grip and corner (L2-104 AC3). */
+  protected readonly editing = signal(false);
+  /** Ends edit mode on Escape; added on entry and removed on exit (Arrange cards design). */
+  private readonly escape = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape' && !event.defaultPrevented) this.setEditing(false);
+  };
+
   /** The polite announcement of the last layout change ("Next event is now wide", L2-104 AC2). */
   protected readonly announcement = signal('');
 
@@ -115,7 +122,22 @@ export default class Dashboards {
       this.id = map.get('id');
       void this.read();
     });
-    inject(DestroyRef).onDestroy(() => params.unsubscribe());
+    inject(DestroyRef).onDestroy(() => {
+      params.unsubscribe();
+      document.removeEventListener('keydown', this.escape);
+    });
+  }
+
+  /** "Edit layout" and "Done": edit mode on or off (L2-104 AC3). */
+  protected toggleEditing(): void {
+    this.setEditing(!this.editing());
+  }
+
+  private setEditing(on: boolean): void {
+    if (on === this.editing()) return;
+    this.editing.set(on);
+    if (on) document.addEventListener('keydown', this.escape);
+    else document.removeEventListener('keydown', this.escape);
   }
 
   /** Opens the dashboard the address names, or moves to the default's address. */
