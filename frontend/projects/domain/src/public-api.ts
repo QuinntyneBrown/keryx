@@ -209,6 +209,16 @@ export {
   type FailingSourceIssue,
 } from './dashboards/list-words';
 export { emptyFeed, feedCaption, feedItemWords } from './dashboards/feed-words';
+export {
+  ANNOUNCE_MS,
+  cadenceOf,
+  FEED_MAX,
+  LIVE_POLL_MS,
+  LiveSchedule,
+  mergeFeed,
+  METRIC_POLL_MS,
+  type LiveCadence,
+} from './dashboards/live-schedule';
 export { RequestPool } from './dashboards/request-pool';
 export {
   arrangeCards,

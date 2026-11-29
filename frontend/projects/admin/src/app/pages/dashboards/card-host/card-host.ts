@@ -19,14 +19,22 @@ import {
 } from '@kx/api';
 import { Router } from '@angular/router';
 import { DashCard, type DashCardBody, type MenuItem } from '@kx/components';
-import { CARD_SIZES, cardTitle, skeletonDelay } from '@kx/domain';
+import { CARD_SIZES, cadenceOf, cardTitle, skeletonDelay } from '@kx/domain';
 import { CardDataPool } from '../../../dashboards/card-data-pool';
+import { LiveCardScheduler } from '../../../dashboards/live-card-scheduler';
 import { CARD_ACTIONS, chosenSize, sizeAction } from '../cards/card-actions';
 
-/** A type's view module: it turns the card's data into the body the card draws. */
+/**
+ * A type's view module: it turns the card's data into the body the card draws, and a live type
+ * merges a later answer into the one shown.
+ */
 interface CardView {
   view(data: CardData, now: Date, card: DashboardCard): DashCardBody;
+  merge?(previous: CardData, next: CardData): CardData;
 }
+
+/** The types read again on a timer so far: the live feed every 3 s (L2-107 AC1). */
+const POLLED: ReadonlySet<CardType> = new Set(['live_feed']);
 
 /** The view module of each card type, each its own lazy chunk (L2-111 AC1). */
 const VIEWS: Record<CardType, () => Promise<CardView>> = {
@@ -44,7 +52,9 @@ const VIEWS: Record<CardType, () => Promise<CardView>> = {
  * One card of the dashboard shown: its made or given title, its size and its body (L2-106). The
  * first time the card comes into view it imports its type's view and asks the page's pool for
  * its data by the dashboard's and its own id (ADR 0018); a skeleton stands in only after 300 ms,
- * and a failure stays in the card with "Try again". Its observer, timer and request end with it.
+ * and a failure stays in the card with "Try again". A live type is then read again on the page's
+ * schedule, each answer merged into what it shows; a failed later read keeps what it shows. Its
+ * observer, timers and request end with it.
  */
 @Component({
   selector: 'kx-card-host',
@@ -57,6 +67,7 @@ export class CardHost implements AfterViewInit {
   private readonly pool = inject(CardDataPool);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly router = inject(Router);
+  private readonly scheduler = inject(LiveCardScheduler);
   private readonly controller = new AbortController();
   private readonly skeleton = skeletonDelay();
   private observer: IntersectionObserver | null = null;
@@ -124,12 +135,15 @@ export class CardHost implements AfterViewInit {
 
   protected readonly title = computed(() => cardTitle(this.card()));
   private readonly shown = signal<DashCardBody | null>(null);
+  /** The data shown, which a later answer merges into. */
+  private data: CardData | null = null;
 
   protected readonly body = computed<DashCardBody>(() => this.shown() ?? { kind: 'waiting' });
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.observer?.disconnect();
+      this.scheduler.remove(this.card().id);
       this.skeleton.cancel();
       this.controller.abort();
     });
@@ -173,6 +187,20 @@ export class CardHost implements AfterViewInit {
     void this.load();
   }
 
+  /** Reads a live card again and merges the answer into what it shows (L2-107 AC1, AC2). */
+  private async refresh(view: CardView): Promise<void> {
+    const signal = this.controller.signal;
+    const card = this.card();
+    const next = await this.pool.run(
+      () => this.api.cardData(this.dashboardId(), card.id, signal),
+      signal,
+    );
+    if (signal.aborted) return;
+    const data = this.data && view.merge ? view.merge(this.data, next) : next;
+    this.data = data;
+    this.shown.set(view.view(data, new Date(), card));
+  }
+
   /** Imports the type's view and reads the data through the pool, and shows the body. */
   private async load(): Promise<void> {
     const module = VIEWS[this.card().type];
@@ -184,7 +212,11 @@ export class CardHost implements AfterViewInit {
         module(),
         this.pool.run(() => this.api.cardData(this.dashboardId(), card.id, signal), signal),
       ]);
-      if (!signal.aborted) this.shown.set(view.view(data, new Date(), card));
+      if (signal.aborted) return;
+      this.data = data;
+      this.shown.set(view.view(data, new Date(), card));
+      if (POLLED.has(card.type))
+        this.scheduler.add(card.id, cadenceOf(card.type), () => this.refresh(view));
     } catch (error) {
       if (signal.aborted) return;
       this.shown.set({

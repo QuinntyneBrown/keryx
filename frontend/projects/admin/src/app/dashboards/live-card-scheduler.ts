@@ -1,0 +1,30 @@
+import { DestroyRef, inject, Injectable } from '@angular/core';
+import { type LiveCadence, LiveSchedule } from '@kx/domain';
+
+/**
+ * When each card of the dashboard shown is read again (Live cards design, L2-107): the domain's
+ * `LiveSchedule`, told when the tab is hidden or shown. Provided on the Dashboards screen, so its
+ * timers and listener end with the visit (L2-111 AC3).
+ */
+@Injectable()
+export class LiveCardScheduler {
+  private readonly schedule = new LiveSchedule();
+
+  constructor() {
+    const visibility = (): void => this.schedule.setHidden(document.visibilityState === 'hidden');
+    visibility();
+    document.addEventListener('visibilitychange', visibility);
+    inject(DestroyRef).onDestroy(() => {
+      document.removeEventListener('visibilitychange', visibility);
+      this.schedule.destroy();
+    });
+  }
+
+  add(id: string, cadence: LiveCadence, read: () => Promise<unknown>): void {
+    this.schedule.add(id, cadence, read);
+  }
+
+  remove(id: string): void {
+    this.schedule.remove(id);
+  }
+}

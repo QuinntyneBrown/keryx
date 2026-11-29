@@ -32,6 +32,7 @@ import {
   sizeAnnouncement,
 } from '@kx/domain';
 import { CardDataPool } from '../../dashboards/card-data-pool';
+import { LiveCardScheduler } from '../../dashboards/live-card-scheduler';
 import type { EditLayout } from '../../dashboards/edit-layout';
 import { DashboardsStore } from '../../dashboards/dashboards-store';
 import { HttpDashboardsApi } from '../../dashboards/http-dashboards-api';
@@ -57,6 +58,7 @@ const NEW_DASHBOARD = 'new-dashboard';
     DashboardsStore,
     DashboardSaveQueue,
     CardDataPool,
+    LiveCardScheduler,
   ],
 })
 export default class Dashboards {
