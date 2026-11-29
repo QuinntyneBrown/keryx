@@ -64,7 +64,15 @@ test.describe('Remove a card', () => {
     await screen.open(`/dashboards/${MY_DASHBOARD_ID}`);
     await screen.reveal(TITLE);
     await screen.cardOptions(TITLE).click();
-    await expect(screen.menuItems()).toHaveText(['Configure…', 'Remove']);
+    await expect(screen.menuItems()).toHaveText([
+      'Configure…',
+      'Small',
+      'Wide',
+      'Tall',
+      'Large',
+      'Full width',
+      'Remove',
+    ]);
 
     await screen.menuItem('Remove').click();
 

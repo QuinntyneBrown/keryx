@@ -41,6 +41,7 @@
           >
         </kx-alert>
       }
+      <p id="layout-announcement" class="visually-hidden" role="status">{{ announcement() }}</p>
       @if (store.dashboard(); as dashboard) {
         @if (cells().length) {
           <kx-bento [cells]="cells()" [cell]="card" [label]="label()" />
@@ -95,5 +96,6 @@
     [card]="cell.card"
     (configure)="configure(cell.card, $event)"
     (remove)="remove(cell.card)"
+    (sizeChosen)="resize(cell.card, $event)"
 /></ng-template>
 <ng-template #skeleton let-cell><kx-dash-card placeholder [size]="cell.size" /></ng-template>

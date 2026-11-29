@@ -209,3 +209,10 @@ export {
   type FailingSourceIssue,
 } from './dashboards/list-words';
 export { RequestPool } from './dashboards/request-pool';
+export {
+  arrangeCards,
+  cardSizeName,
+  type LayoutChange,
+  type PlacedCard,
+  sizeAnnouncement,
+} from './dashboards/layout';

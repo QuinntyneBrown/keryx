@@ -8,7 +8,7 @@
   (focusout)="data.focusout($event, menu)"
 >
   @for (item of data.items; track item.id) {
-    @if (item.danger) {
+    @if (item.danger || item.divider) {
       <div class="menu__divider" role="separator"></div>
     }
     @if (item.href) {
@@ -20,18 +20,26 @@
         target="_blank"
         rel="noopener noreferrer"
         (click)="data.followed()"
-        ><kx-icon [name]="item.icon" size="sm" />{{ item.label
-        }}<span class="visually-hidden">&ngsp;(opens in a new tab)</span></a
+      >
+        @if (item.icon) {
+          <kx-icon [name]="item.icon" size="sm" />
+        }
+        {{ item.label }}<span class="visually-hidden">&ngsp;(opens in a new tab)</span></a
       >
     } @else {
       <button
         [attr.class]="item.danger ? 'menu__item menu__item--danger' : 'menu__item'"
-        role="menuitem"
+        [attr.role]="item.radio ? 'menuitemradio' : 'menuitem'"
+        [attr.aria-checked]="item.radio ? !!item.checked : null"
+        [attr.aria-disabled]="item.disabled || null"
         tabindex="-1"
         type="button"
         (click)="data.choose(item.id)"
       >
-        <kx-icon [name]="item.icon" size="sm" />{{ item.label }}
+        @if (item.icon) {
+          <kx-icon [name]="item.icon" size="sm" />
+        }
+        {{ item.label }}
       </button>
     }
   }

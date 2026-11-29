@@ -86,5 +86,6 @@ export {
   type DashboardPage,
   type DashboardsApi,
   type DashboardSummary,
+  type LayoutEntry,
   type NewCard,
 } from './dashboards/dashboards-api';

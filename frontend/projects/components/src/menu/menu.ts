@@ -10,15 +10,25 @@ import { Icon, type IconName } from '../icon/icon';
 import { IconBtn } from '../icon-btn/icon-btn';
 import { MENU_PANEL, MenuPanel, type MenuPanelData } from './menu-panel';
 
-/** One item of a menu: an action it emits by `id`, or a link that opens `href` in a new tab. */
+/**
+ * One item of a menu: an action it emits by `id`, or a link that opens `href` in a new tab. A
+ * `radio` item is one of a group of choices, `checked` when it is the current one.
+ */
 export interface MenuItem {
   id: string;
   label: string;
-  icon: IconName;
+  icon?: IconName;
   /** A link out of Keryx, opened in a new tab; the consumer passes only http(s). */
   href?: string;
   /** Destructive, in the danger colour, after a divider. */
   danger?: boolean;
+  /** A choice of a group (`menuitemradio`), checked when current. */
+  radio?: boolean;
+  checked?: boolean;
+  /** Cannot act here: it stays focusable, `aria-disabled`, and choosing it does nothing. */
+  disabled?: boolean;
+  /** Starts a group: a divider is drawn before it. */
+  divider?: boolean;
 }
 
 /**
@@ -81,6 +91,7 @@ export class Menu {
   }
 
   private choose(id: string): void {
+    if (this.items().find((item) => item.id === id)?.disabled) return;
     this.close(true);
     this.chosen.emit(id);
   }

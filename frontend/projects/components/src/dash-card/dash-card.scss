@@ -91,6 +91,25 @@ a.dash-card__event-title:hover {
   text-decoration: underline;
 }
 
+// A latest event at one row (small, wide, full) keeps its category, region, title in two lines and
+// start; its place and its foot need two rows (L2-104 AC7).
+.dash-card:is([data-size='small'], [data-size='wide'], [data-size='full']) {
+  .dash-card__event-title {
+    margin-top: var(--space-2);
+    -webkit-line-clamp: 2;
+    font: var(--text-h3);
+  }
+
+  .dash-card__facts {
+    margin-top: var(--space-2);
+  }
+
+  .dash-card__fact + .dash-card__fact,
+  .dash-card__foot {
+    display: none;
+  }
+}
+
 .dash-card__link {
   display: inline-flex;
   align-items: center;

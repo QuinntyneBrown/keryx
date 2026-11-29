@@ -50,6 +50,12 @@ export interface CardChanges {
   size?: CardSize;
 }
 
+/** One card's place in a layout: its id and its size, in the dashboard's order (L2-104). */
+export interface LayoutEntry {
+  id: string;
+  size: CardSize;
+}
+
 /** A source a source feed card can follow. */
 export interface CardSource {
   id: string;
@@ -258,6 +264,16 @@ export interface DashboardsApi {
    * saved. It refuses `card_not_found` and `dashboard_conflict` (L2-103 AC5).
    */
   removeCard(id: string, cardId: string, version: number, signal: AbortSignal): Promise<Dashboard>;
+  /**
+   * Saves the order and sizes of every card, made from the dashboard at `version`, and resolves to
+   * the dashboard as saved. It refuses `layout_invalid` and `dashboard_conflict` (L2-104 AC4).
+   */
+  saveLayout(
+    id: string,
+    layout: readonly LayoutEntry[],
+    version: number,
+    signal: AbortSignal,
+  ): Promise<Dashboard>;
   /** The regions a card can be narrowed to, in rank order. */
   regions(signal: AbortSignal): Promise<Region[]>;
   /** The first 100 sources of the catalogue a source feed can follow: each id and name. */

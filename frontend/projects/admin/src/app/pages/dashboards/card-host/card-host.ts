@@ -12,15 +12,16 @@ import {
 import {
   ApiProblem,
   type CardData,
+  type CardSize,
   type CardType,
   DASHBOARDS_API,
   type DashboardCard,
 } from '@kx/api';
 import { Router } from '@angular/router';
 import { DashCard, type DashCardBody, type MenuItem } from '@kx/components';
-import { cardTitle, skeletonDelay } from '@kx/domain';
+import { CARD_SIZES, cardTitle, skeletonDelay } from '@kx/domain';
 import { CardDataPool } from '../../../dashboards/card-data-pool';
-import { CARD_ACTIONS } from '../cards/card-actions';
+import { CARD_ACTIONS, chosenSize, sizeAction } from '../cards/card-actions';
 
 /** A type's view module: it turns the card's data into the body the card draws. */
 interface CardView {
@@ -76,11 +77,24 @@ export class CardHost implements AfterViewInit {
   /** "Remove" was chosen in the card's menu: the page takes the card off (L2-103 AC5). */
   readonly remove = output<void>();
 
-  /** The card's menu (L2-103 AC4); the sizes and moves arrive with journey 29 (ADR 0021). */
-  protected readonly menu: readonly MenuItem[] = [
-    { id: CARD_ACTIONS.configure, label: 'Configure…', icon: 'settings' },
-    { id: CARD_ACTIONS.remove, label: 'Remove', icon: 'trash', danger: true },
-  ];
+  /** A size was chosen in the card's menu: the page resizes the card (L2-104 AC2). */
+  readonly sizeChosen = output<CardSize>();
+
+  /** The card's menu: "Configure…", the five sizes with its own checked, and "Remove" (L2-104 AC2). */
+  protected readonly menu = computed<readonly MenuItem[]>(() => {
+    const size = this.card().size;
+    return [
+      { id: CARD_ACTIONS.configure, label: 'Configure…', icon: 'settings' },
+      ...CARD_SIZES.map((each, index) => ({
+        id: sizeAction(each.size),
+        label: each.name,
+        radio: true,
+        checked: each.size === size,
+        divider: index === 0,
+      })),
+      { id: CARD_ACTIONS.remove, label: 'Remove', icon: 'trash', danger: true },
+    ];
+  });
 
   protected readonly title = computed(() => cardTitle(this.card()));
   private readonly shown = signal<DashCardBody | null>(null);
@@ -118,7 +132,10 @@ export class CardHost implements AfterViewInit {
   }
 
   protected choose(id: string): void {
-    if (id === CARD_ACTIONS.configure || id === CARD_ACTIONS.configureSource) {
+    const size = chosenSize(id);
+    if (size) {
+      if (size !== this.card().size) this.sizeChosen.emit(size);
+    } else if (id === CARD_ACTIONS.configure || id === CARD_ACTIONS.configureSource) {
       this.configure.emit(id === CARD_ACTIONS.configureSource);
     } else if (id === CARD_ACTIONS.remove) {
       this.remove.emit();

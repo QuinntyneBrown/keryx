@@ -6,9 +6,10 @@ import {
   ElementRef,
   inject,
   Injector,
+  signal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ApiProblem, DASHBOARDS_API, type DashboardCard, NOTIFIER } from '@kx/api';
+import { ApiProblem, type CardSize, DASHBOARDS_API, type DashboardCard, NOTIFIER } from '@kx/api';
 import {
   Alert,
   Badge,
@@ -20,7 +21,7 @@ import {
   PageBody,
   PageHeader,
 } from '@kx/components';
-import { cardTitle, DEFAULT_LAYOUT_SIZES, MAX_DASHBOARD_CARDS } from '@kx/domain';
+import { cardTitle, DEFAULT_LAYOUT_SIZES, MAX_DASHBOARD_CARDS, sizeAnnouncement } from '@kx/domain';
 import { CardDataPool } from '../../dashboards/card-data-pool';
 import { DashboardsStore } from '../../dashboards/dashboards-store';
 import { HttpDashboardsApi } from '../../dashboards/http-dashboards-api';
@@ -72,16 +73,14 @@ export default class Dashboards {
    * The grid's cells, one per card in its saved order. A cell is keyed by its card's id and
    * settings, so a card configured with other settings is drawn afresh and reads its data again,
    * and the other cards, and a change of title or size alone, read nothing (L2-103 AC4). A card
-   * being removed is already gone (L2-103 AC5).
+   * being removed is already gone (L2-103 AC5), and a move or resize shows at once (L2-104).
    */
   protected readonly cells = computed(() =>
-    (this.store.dashboard()?.cards ?? [])
-      .filter((card) => !this.queue.removing().has(card.id))
-      .map((card) => ({
-        id: `${card.id} ${JSON.stringify(card.settings)}`,
-        size: card.size,
-        card,
-      })),
+    this.queue.cards().map((card) => ({
+      id: `${card.id} ${JSON.stringify(card.settings)}`,
+      size: card.size,
+      card,
+    })),
   );
 
   /** A dashboard is shown: its header offers "Add card". */
@@ -93,6 +92,9 @@ export default class Dashboards {
   protected readonly full = computed(
     () => this.shown() && (this.store.dashboard()?.cards.length ?? 0) >= MAX_DASHBOARD_CARDS,
   );
+
+  /** The polite announcement of the last layout change ("Next event is now wide", L2-104 AC2). */
+  protected readonly announcement = signal('');
 
   /** The grid's name: "<dashboard name> cards". */
   protected readonly label = computed(() => `${this.heading()} cards`);
@@ -176,6 +178,24 @@ export default class Dashboards {
     } catch (error) {
       this.failed(error, `Keryx couldn’t remove ${title}. It is back as it was.`, () =>
         this.remove(card),
+      );
+    }
+  }
+
+  /**
+   * A size from the card's menu: the card takes it at once, the change is announced, and the
+   * layout is saved; a failed save puts the size back and offers "Try again" (L2-104 AC2, L2-105).
+   */
+  protected async resize(card: DashboardCard, size: CardSize): Promise<void> {
+    const title = cardTitle(card);
+    this.announcement.set(sizeAnnouncement(title, size));
+    try {
+      await this.queue.arrange({ kind: 'resize', cardId: card.id, size });
+    } catch (error) {
+      this.failed(
+        error,
+        `Keryx couldn’t save the new size of ${title}. It is back as it was.`,
+        () => this.resize(card, size),
       );
     }
   }

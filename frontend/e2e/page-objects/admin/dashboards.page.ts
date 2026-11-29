@@ -40,6 +40,8 @@ export class DashboardsPage {
   readonly conflictReload: Locator;
   /** The latest notification: its tone, title, sentence and action ("Undo", "Try again"). */
   readonly toast: Locator;
+  /** The polite announcement of a layout change ("Next event is now wide"). */
+  readonly announcement: Locator;
   readonly toastTitle: Locator;
   readonly toastText: Locator;
   readonly toastAction: Locator;
@@ -76,6 +78,7 @@ export class DashboardsPage {
     this.toastTitle = this.toast.locator('.toast__title');
     this.toastText = this.toast.locator('.toast__text');
     this.toastAction = this.toast.locator('.toast__action');
+    this.announcement = page.locator('main #layout-announcement');
   }
 
   /** The text of the element that has focus, and whether it is a card's heading. */
@@ -115,6 +118,26 @@ export class DashboardsPage {
 
   menuItem(name: string): Locator {
     return this.page.locator('.menu').getByRole('menuitem', { name, exact: true });
+  }
+
+  /** The open menu's size choices, the one checked, and one by its name. */
+  sizeChoices(): Locator {
+    return this.page.locator('.menu .menu__item[role="menuitemradio"]');
+  }
+
+  checkedSize(): Locator {
+    return this.page.locator('.menu .menu__item[role="menuitemradio"][aria-checked="true"]');
+  }
+
+  sizeChoice(name: string): Locator {
+    return this.page.locator('.menu').getByRole('menuitemradio', { name, exact: true });
+  }
+
+  /** Whether a card's body holds more than it shows: content cut off at its foot. */
+  overflows(title: string): Promise<boolean> {
+    return this.card(title)
+      .locator('.dash-card__body')
+      .evaluate((body) => body.scrollHeight > body.clientHeight + 1);
   }
 
   /** The action a card's state offers, such as a removed source's "Configure card". */

@@ -4,8 +4,10 @@ import {
   type CardChanges,
   DASHBOARDS_API,
   type Dashboard,
+  type DashboardCard,
   type NewCard,
 } from '@kx/api';
+import { arrangeCards, type LayoutChange } from '@kx/domain';
 import { DashboardsStore } from './dashboards-store';
 
 const CONFLICT = 'dashboard_conflict';
@@ -29,8 +31,17 @@ interface RemoveChange {
   cardId: string;
 }
 
+/**
+ * One card moved or resized; the screen shows it at once. It is sent as the whole layout, laid
+ * onto the dashboard as last saved when its turn comes.
+ */
+interface ArrangeChange {
+  kind: 'layout';
+  change: LayoutChange;
+}
+
 /** A change to the dashboard shown, as one request saves it (Arrange cards design). */
-export type DashboardChange = AddChange | ConfigureChange | RemoveChange;
+export type DashboardChange = AddChange | ConfigureChange | RemoveChange | ArrangeChange;
 
 /**
  * The Dashboards screen's save queue (Arrange cards design, L2-105): each change is sent with the
@@ -56,6 +67,18 @@ export class DashboardSaveQueue {
    * failed removal puts its card back (ADR 0023).
    */
   readonly removing = signal<ReadonlySet<string>>(new Set());
+  /** The moves and resizes not yet saved, in the order made (L2-104). */
+  private readonly arranging = signal<readonly LayoutChange[]>([]);
+  /**
+   * The cards the screen shows: the dashboard as saved, with each move and resize not yet saved
+   * laid on in order, and without the cards being removed.
+   */
+  readonly cards = computed<readonly DashboardCard[]>(() => {
+    const removing = this.removing();
+    return this.arranging()
+      .reduce((cards, change) => arrangeCards(cards, change), this.store.dashboard()?.cards ?? [])
+      .filter((card) => !removing.has(card.id));
+  });
   /** "Saving…" while a change is on its way, "Saved" once every one is in (L2-105 AC1). */
   readonly status = computed(() => (this.pending() > 0 ? 'saving' : 'saved'));
 
@@ -94,6 +117,19 @@ export class DashboardSaveQueue {
     }
   }
 
+  /**
+   * Moves or resizes a card at once and resolves once the layout is saved; a refusal takes the
+   * change off the screen and rejects with its `ApiProblem` (L2-104, L2-105 AC3, AC4).
+   */
+  async arrange(change: LayoutChange): Promise<void> {
+    this.arranging.update((changes) => [...changes, change]);
+    try {
+      await this.enqueue({ kind: 'layout', change });
+    } finally {
+      this.arranging.update((changes) => changes.filter((each) => each !== change));
+    }
+  }
+
   private enqueue(change: DashboardChange): Promise<Dashboard> {
     this.pending.update((count) => count + 1);
     const made = this.conflicts;
@@ -108,7 +144,7 @@ export class DashboardSaveQueue {
     if (!shown) throw new Error('No dashboard is shown.');
     const signal = this.controller.signal;
     try {
-      const saved = await this.request(shown.id, change, shown.version, signal);
+      const saved = await this.request(shown, change, signal);
       if (!signal.aborted) this.store.saved(saved);
       return saved;
     } catch (error) {
@@ -122,11 +158,11 @@ export class DashboardSaveQueue {
 
   /** The one request that saves a change. */
   private request(
-    id: string,
+    shown: Dashboard,
     change: DashboardChange,
-    version: number,
     signal: AbortSignal,
   ): Promise<Dashboard> {
+    const { id, version } = shown;
     switch (change.kind) {
       case 'add':
         return this.api.addCard(id, change.card, version, signal);
@@ -134,6 +170,13 @@ export class DashboardSaveQueue {
         return this.api.updateCard(id, change.cardId, change.changes, version, signal);
       case 'remove':
         return this.api.removeCard(id, change.cardId, version, signal);
+      case 'layout': {
+        const layout = arrangeCards(shown.cards, change.change).map((card) => ({
+          id: card.id,
+          size: card.size,
+        }));
+        return this.api.saveLayout(shown.id, layout, version, signal);
+      }
     }
   }
 }
