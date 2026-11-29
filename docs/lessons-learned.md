@@ -1961,3 +1961,78 @@ Lessons:
 
 Deferred: none from this journey. These are admin endpoints, so Christian Fitness, which uses
 only the consumer API, does not see them. Live cards are journey 31.
+
+## Journey 31: Staff watches live cards
+
+Ten commits before this close on `journey/31-live-cards`, cut from `journey/30-named-dashboards` (PR #28, on #27,
+#26 and #25). Phase 1 settled the design's gaps (decision 26, ADR 0026): a `live_feed` read
+returns its 50 newest items, as many as the card holds, so nothing stored between two reads is
+missed and the request still carries no cursor; each item's key is its canonical link hashed,
+the same staged and published; and `StagedArticle.StagedAt` (migration `StagedArticleStagedAt`)
+gives each item its own time, which the publish stage keeps. The slices were the live feed while
+a run stores (backend), its items after the run publishes (backend), the card's first render,
+3-second polling with `LiveSchedule`, the collection card following the watcher, metrics every
+minute and the other types at a run's end, Pause and suspension, and the 30-second summary.
+`main` stayed at 232,355 B and the initial total at 253.65 kB. The hour-long heap sweep held the
+JS object heap at +0.2 % (3,690,464 → 3,699,060 B) over 1,201 live feed reads.
+
+What slowed it:
+- Polling every 3 s and calling `CollectionWatcher.track` on each read would reset the watcher's
+  timer every time, so it would never read; `track` is called only for a run it is not already
+  following.
+- A run-end card answering late with the run still running made the watcher follow it again,
+  see it end again and read every run-end card again: nine reads for one end in the spec. The
+  watcher now ignores the run it last saw end, which also stops a repeated outcome notice.
+- Playwright's `runFor(10_000)` fires one timer whose network answer arrives later in real
+  time, so "read twice in 10 s" saw one read; counting reads needs the step loop.
+- A countdown spec stepping 1 s at a time ran out of real time before 60 fake seconds; a single
+  `runFor(60_000)` and an auto-retrying `toHaveText` was deterministic.
+- `dash-card.scss` hit its 6 kB budget: the feed's arrival animation and the Live mark's dot were
+  dropped (the word carries the state; no animation means reduced motion needs no case), and the
+  design system was aligned.
+- The move-card spec's Shift+Tab met the metric's new Pause control, and under a loaded suite
+  the control was not there yet when the metric's data was still on its way; the spec now waits
+  for it. An articles-search spec failed once in one full run and passed 20 repeats; not seen
+  again.
+- After a mutant was restored with `cp`, the dev server kept serving the mutant chunk (a later
+  rebuild still bundled `mergeFeed(…, 1e9)`), so a heap sweep read +15.5 % and the full e2e run
+  passed against it. A heap snapshot's retainer path (`CardHost.loaded` holding 2,100 items)
+  found it; restarting `ng serve` gave +0.3 %. The full suite was run again on the fresh server.
+- The 50-item spec at first could not fail: the API's 50 newest replaced the card's 30 either
+  way. Sending 70 items made the client's own bound visible, and its mutant failed (70 shown).
+
+Decisions taken in the slices (recorded in the live-cards design):
+- A run's end reads every live card at once, not only the run-end types, so the collection card
+  reads "Last run" within 5 s rather than at its next poll plus the watcher's.
+- A card's body reads the shell's `ScheduleStore.now`, never older than its last answer, so the
+  countdown moves while the watcher, not the card, reads the run.
+- A failed later read keeps what the card shows and is tried again at the next interval.
+- A card added out of view is read once when first seen again, like any card coming back.
+- The live feed bounds what it shows to 50 whatever the answer (fetched content is untrusted).
+
+Lessons:
+- **Idempotent subscription calls must stay idempotent under polling.** A call that resets a
+  timer, made every poll, starves the thing it starts.
+- **Remember what has ended.** A late answer naming a finished run must not restart it.
+- **A bound the server already enforces needs a test that breaks the server's promise** to prove
+  the client's own bound.
+- **Count requests by stepping, not by one long jump**, when each answer arrives in real time.
+- **After a mutant, prove the served bundle is the restored one** (restart the dev server or
+  read the served chunk) before trusting any later run.
+- **A new control in a shared component moves focus order in old specs**: grep for
+  Tab-order assertions and wait for the data that draws the control.
+
+**How earlier lessons worked.**
+- "A placeholder assertion is a tripwire" (journey 28): the bento spec's "Not available yet" for
+  the live feed failed as soon as the card rendered, and was rewritten to prove no card reads it.
+- "Measure a lazy import's cost to `main`" (journey 29): every slice's stats diff left `main` at
+  232,355 B; the schedule, announcer and feed view are in the Dashboards chunk.
+- "Prove a mutant against a rebuilt bundle" (journey 29): the shell-clock, watcher-skip,
+  stale-read, visibility-listener, announcer-throttle and feed-bound mutants each failed.
+- "A fixture answers the reads after a change as the API would" (journey 30): `answerDashboards`
+  now answers the watcher's read of `run_2419`, which a live card naming it starts.
+
+Deferred: none. The flaky backend test seen once in journey 30 did not recur in this journey's
+backend runs. These are admin endpoints and fields Christian Fitness does not read (its
+repository has no `collected_at`, `listed_at` or first-seen use), so the publish stage keeping
+each item's staged time changes nothing it sees.

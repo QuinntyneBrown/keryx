@@ -1,6 +1,6 @@
 # User journeys
 
-The Settings percentage includes completed slices on `journey/18-change-settings` through `4b9f506`. The observability percentage follows the [operations estimate](estimates/operations.md). Journeys 26 to 31 are Dashboards (`L1-025`, `L2-100` to `L2-111`): requirements, mocks, design-system pages and [detailed designs](detailed-designs/dashboards/) are done; journeys 26 to 30 are built (`journey/26-open-dashboard` to `journey/30-named-dashboards`); journey 31 has no product code yet, so it stands at 0. Each Dashboards journey also meets `L2-109` to `L2-111` (states, every viewport by touch and keyboard, lazy loading and a stable heap) for what it adds.
+The Settings percentage includes completed slices on `journey/18-change-settings` through `4b9f506`. The observability percentage follows the [operations estimate](estimates/operations.md). Journeys 26 to 31 are Dashboards (`L1-025`, `L2-100` to `L2-111`): requirements, mocks, design-system pages and [detailed designs](detailed-designs/dashboards/) are done; journeys 26 to 31 are built (`journey/26-open-dashboard` to `journey/31-live-cards`). Each Dashboards journey also meets `L2-109` to `L2-111` (states, every viewport by touch and keyboard, lazy loading and a stable heap) for what it adds.
 
 | # | Name | Description | Effort (days) | Complete % |
 |---|---|---|---|---|
@@ -34,4 +34,4 @@ The Settings percentage includes completed slices on `journey/18-change-settings
 | 28 | Staff adds, configures and removes cards | Add card and Configure dialogs with validated settings; Remove with Undo; every change saved with a version and audited | 5 | 100 |
 | 29 | Staff resizes and reorders cards | Edit layout with grips and resize corners, five sizes, Move earlier and later from the card menu and keyboard | 4 | 100 |
 | 30 | Staff keeps named dashboards | Create, rename, delete, switch and set a default dashboard, within 20 per person; another person's dashboard is not found | 4 | 100 |
-| 31 | Staff watches live cards | Live collection and run status update within 5 s while a run stores items, keep at most 50 items, and can be paused | 3 | 0 |
+| 31 | Staff watches live cards | Live collection and run status update within 5 s while a run stores items, keep at most 50 items, and can be paused | 3 | 100 |

@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 28 November 2026 (Dashboards detailed designs, L2-107).
+Accepted, 28 November 2026 (Dashboards detailed designs, L2-107); built in journey 31.
 Amended by [ADR 0026](0026-the-live-feed-reads-its-50-newest-items-at-their-staged-time.md):
 a live feed reads its 50 newest items, not 10, so none it should hold is missed between reads.
 

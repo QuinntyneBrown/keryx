@@ -15,40 +15,70 @@ title Class structure — Live cards
 
 package "frontend/projects/admin" {
   class LiveCardScheduler <<injectable route>> {
-    -entries: Map<string, LiveCardEntry>
+    -schedule: LiveSchedule
     -onVisibility: () => void
-    +register(cardId, type, read, destroyRef): void
+    +add(cardId, cadence, read, inView): void
+    +remove(cardId): void
     +setInView(cardId, inView): void
-    +pause(cardId): void
-    +resume(cardId): void
-  }
-  class LiveCardEntry {
-    +type: CardType
-    +everyMs: number | null
-    +paused: boolean
-    +inView: boolean
-    +inFlight: boolean
-    +timer: Timeout | undefined
-  }
-  class FeedAnnouncer <<injectable route>> {
-    +message: Signal<string>
-    -pending: Map<string, number>
-    -lastAt: number
-    +arrived(title, count): void
+    +setPaused(cardId, paused): void
   }
   class CollectionWatcher <<injectable shell>> {
     +active: Signal<ActiveRun | null>
+    -ended: string | null
     +track(run): void
     +onRead(read, destroyRef): void
     +onEnd(ended, destroyRef): void
   }
+  class ScheduleStore <<injectable shell>> {
+    +now: Signal<Date>
+  }
   class CardDataPool <<injectable route>>
-  class CardHost <<component>>
+  class CardHost <<component>> {
+    +paused: Signal<boolean>
+    +arrived: Output<number>
+    -loaded: Signal<{view, data} | null>
+    -refresh(view): Promise<void>
+  }
+  class Dashboards <<page>> {
+    #announcement: Signal<string>
+    -feeds: FeedAnnouncer
+    #arrived(card, count): void
+  }
+  interface CardView {
+    +view(data, now, card): DashCardBody
+    +merge?(previous, next): {data, added}
+    +running?(data): {id, started_at} | null
+    +advance?(data, run): CardData
+  }
 }
 package "frontend/projects/domain" {
+  class LiveSchedule {
+    -cards: Map<string, Entry>
+    -hidden: boolean
+    +add(id, cadence, read, inView): void
+    +setPaused(id, paused): void
+    +setInView(id, inView): void
+    +setHidden(hidden): void
+    +runEnded(): void
+    +destroy(): void
+  }
+  class Entry {
+    +cadence: LiveCadence
+    +paused: boolean
+    +inView: boolean
+    +inFlight: boolean
+    +stale: boolean
+    +timer: Timeout | undefined
+  }
+  class FeedAnnouncer {
+    -pending: Map<string, number>
+    -last: number
+    +arrived(title, count): void
+    +destroy(): void
+  }
   class "mergeFeed(held, incoming, max)" as merge <<function>>
-  class "newItemsSummary(count, title)" as summary <<function>>
-  class "announceDue(lastAt, now, every)" as due <<function>>
+  class "newItemsSummary(counts)" as summary <<function>>
+  class "cadenceOf(type)" as cadence <<function>>
   class LiveConstants <<const>> {
     LIVE_POLL_MS = 3000
     METRIC_POLL_MS = 60000
@@ -60,7 +90,7 @@ package "Keryx.Application" {
   class LiveFeedReader {
     +ReadAsync(card, now, ct): Task<CardDataDto>
   }
-  class FeedItemDto {
+  class LiveFeedItemDto {
     +string Key
     +string Kind
     +string? Title
@@ -85,17 +115,22 @@ package "Keryx.Domain" {
   }
 }
 
-CardHost ..> LiveCardScheduler : registers
-LiveCardScheduler *-- "0..24" LiveCardEntry
-LiveCardScheduler ..> CardDataPool : reads through
-LiveCardScheduler ..> CollectionWatcher : track, onRead, onEnd
-LiveCardScheduler ..> FeedAnnouncer : arrived
-LiveCardScheduler ..> merge
-LiveCardScheduler ..> LiveConstants
+CardHost ..> LiveCardScheduler : add, setInView, setPaused
+CardHost ..> CardDataPool : reads through
+CardHost ..> CollectionWatcher : track, onRead
+CardHost ..> ScheduleStore : now
+CardHost ..> CardView
+CardHost ..> cadence
+Dashboards *-- FeedAnnouncer
+Dashboards ..> CardHost : arrived
+LiveCardScheduler *-- LiveSchedule
+LiveCardScheduler ..> CollectionWatcher : onEnd
+LiveSchedule *-- "0..24" Entry
+LiveSchedule ..> LiveConstants
+CardView ..> merge : live feed
 FeedAnnouncer ..> summary
-FeedAnnouncer ..> due
 LiveFeedReader ..> StagedArticle : during a run
 LiveFeedReader ..> Run : current or last
-LiveFeedReader ..> FeedItemDto
+LiveFeedReader ..> LiveFeedItemDto
 StagedArticle --> Run : RunId
 @enduml

@@ -41,14 +41,21 @@ item.
 **Frontend — `frontend/projects/admin`**
 
 - **`LiveCardScheduler`** (`dashboards/live-card-scheduler.ts`) — provided on the `Dashboards`
-  page. Each `CardHost` of a live type registers with it, giving its card id, type, a `read()`
-  callback and its visibility from its `IntersectionObserver`. For each card it keeps one timer
-  and a `paused`, `inView` and `inFlight` flag, and arms the timer only after the previous answer,
-  so requests never stack. Every read goes through `CardDataPool` (at most 6 in flight).
+  page; it wraps the domain's `LiveSchedule`, tells it when the tab is hidden or shown (one
+  `visibilitychange` listener) and when `CollectionWatcher.onEnd` reports a run's end. Each
+  `CardHost` adds its card after its first answer, giving its id, `cadenceOf(type)`, a `read()`
+  callback and whether its `IntersectionObserver` sees it, and then reports each change of view
+  and of pause. For each card the schedule keeps one timer and a `paused`, `inView`, `inFlight`
+  and `stale` flag, and arms the timer only after the previous answer, so requests never stack.
+  Every read goes through `CardDataPool` (at most 6 in flight); a failed later read keeps what
+  the card shows and is tried again at the next interval.
   - `live_feed` and `run_status`: read again `LIVE_POLL_MS` (3000 ms) after the last answer
-    (`L2-107` AC1, AC3).
+    (`L2-107` AC1, AC3), and at once when a run ends.
   - `metric`: read again `METRIC_POLL_MS` (60 000 ms) after the last answer (AC4).
   - The five other types: read once when `CollectionWatcher.onEnd` reports a run's end (AC4).
+  - Each type's view module turns data into the card's body, and may also `merge` a later
+    answer into the data shown, name the run in progress it shows (`running`), and take a
+    watcher's read of that run (`advance`).
   - Suspension: a card is read only while `!paused && inView && !document.hidden`. One
     `visibilitychange` listener on `document`, added by the scheduler and removed on destroy,
     suspends every card when the tab is hidden; when it is visible again each card in view is
@@ -61,18 +68,21 @@ item.
   outcome notification once (`L2-076`). While `CollectionWatcher.active()` is set, a `run_status`
   card renders each read the watcher hands out (`onRead`) and makes no request of its own; the
   run is read by one poll at a time (`L2-058` AC2). When the watcher reports the end, the card is
-  read once and returns to "Last run", as the Overview status card does (`L2-043`).
+  read once and returns to "Last run", as the Overview status card does (`L2-043`). The watcher
+  does not follow again a run it has seen end, so a card's late answer that still names it
+  running ends no run twice.
 - **Live feed** — each answer's items are merged into the card's buffer with
   `mergeFeed(held, incoming, 50)`: new items by `key` go first, the buffer is cut to the 50
   newest, and the rest are released (`L2-107` AC2). The list is `aria-live="off"`; new items
-  appear at the top, without animation when reduced motion is preferred (`L2-110` AC5). The card
+  appear at the top with no animation, so reduced motion needs no exception (`L2-110` AC5). The card
   reads "run_2419 · storing as it collects" with a `dash-card__live` "Live" marker while a run is
   in progress, and "No collection running · last run today, 6:00 AM" otherwise.
-- **`FeedAnnouncer`** (`dashboards/feed-announcer.ts`) — counts new items per card and, through
-  the page's one polite `role="status"` region (visually hidden), says
-  `newItemsSummary(count, title)` ("3 new items in Live collection") at most once every
-  `ANNOUNCE_MS` (30 000 ms), summing what arrived since the last summary (`L2-107` AC7). Its
-  timer is released on destroy.
+- **Announcing new items** — a live feed's later read counts the items it did not show and its
+  `CardHost` emits `arrived`; the `Dashboards` page hands the count, with the card's title, to
+  its `FeedAnnouncer` (domain), which says the summary through the page's one polite
+  `role="status"` region (visually hidden, shared with layout announcements): "3 new items in
+  Live collection", the first arrivals at once and then at most once every `ANNOUNCE_MS`
+  (30 000 ms), summing what arrived meanwhile (`L2-107` AC7). Its timer is released on destroy.
 - **Pause control** — a `Btn` (`btn--sm btn--ghost`) at the foot of each live card while it
   shows its data, reading "Pause live updates" or "Resume live updates", with no `aria-pressed`
   (`L2-107` AC5). Resuming reads the card once. `L2-107` AC5 gives it to every live card, and the
@@ -80,25 +90,30 @@ item.
 
 **Frontend — `frontend/projects/domain`**
 
+- **`LiveSchedule`** and **`cadenceOf(type)`** (`dashboards/live-schedule.ts`) — the timers,
+  flags and rules of the scheduler above, unit-tested with fake timers.
 - **`mergeFeed(held, incoming, max)`** — pure: dedupes by `key`, newest `at` first, at most
-  `max`; one case per row of its table, including 70 items arriving for an hour.
-- **`newItemsSummary(count, title)`** — "1 new item in Live collection", "3 new items in Live
-  collection".
-- **`announceDue(lastAt, now, every)`** — whether a summary may be said now.
+  `max`; one case per row of its table, including 70 items arriving every minute for an hour.
+- **`FeedAnnouncer`** and **`newItemsSummary(counts)`** (`dashboards/feed-announcer.ts`) — "1 new
+  item in Live collection", "3 new items in Live collection"; at most one summary per
+  `ANNOUNCE_MS`.
+- **`feedCaption`**, **`feedItemWords`**, **`emptyFeed`** (`dashboards/feed-words.ts`) — the
+  live feed's words: its caption, each item's time, title and "Article · <source>", and why it
+  is empty.
 - **`LIVE_POLL_MS`**, **`METRIC_POLL_MS`**, **`ANNOUNCE_MS`**, **`FEED_MAX`** (50) — the
   constants, read by the tests.
 
 **Admin API and Application**
 
-- **`LiveFeedReader`** (`Keryx.Application/Dashboards/Cards/LiveFeedReader.cs`) — an
-  `ICardDataReader` (Card catalogue and data design).
-  - With a collection run in progress: the run's `StagedArticle` rows whose action is `New`,
+- **`LiveFeedReader`** (`Keryx.Application/Dashboards/Cards/LiveFeed.cs`, with the query
+  `LiveFeed.FindAsync`) — an `ICardDataReader` (Card catalogue and data design).
+  - With a collection run in progress: the run's `StagedArticle` rows whose action is `Add`,
     newest `StagedAt` first, filtered by `show` (`events` are rows with an event start, `articles`
     the rest), at most 50 (`FEED_MAX`, ADR 0026).
   - With none: the articles and events first collected by the last finished run (`Article
     .CollectedAt` within that run's start and finish; an article with a linked event is an
     event), newest first, at most 50.
-  - Answer `feed`: `run` (`id`, `started_at`, `running`), `items` of `key` (the item's canonical link,
+  - Answer of type `live_feed`, state `ready` or `empty`: `run` (`id`, `started_at`, `running`), `items` of `key` (the item's canonical link,
     hashed, so it is stable across the staged and published forms), `kind`
     (`article` or `event`), `title`, `source_name` and `at`.
   - Titles and source names are served as stored: already bounded and sanitized by ingestion,
@@ -177,8 +192,8 @@ most every 30 seconds.
 
 ### Class structure
 
-The scheduler holds one `LiveCardEntry` per live card; the live feed's buffer is cut by
-`mergeFeed`. On the server, `LiveFeedReader` reads staged rows during a run and published records
+The admin scheduler wraps the domain's `LiveSchedule`, which holds one entry per card; the live
+feed's data is cut by `mergeFeed`, and the page's `FeedAnnouncer` speaks its new items. On the server, `LiveFeedReader` reads staged rows during a run and published records
 after it.
 
 ![Class diagram for live cards](diagrams/class-structure.png)
