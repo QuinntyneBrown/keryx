@@ -2036,3 +2036,18 @@ Deferred: none. The flaky backend test seen once in journey 30 did not recur in 
 backend runs. These are admin endpoints and fields Christian Fitness does not read (its
 repository has no `collected_at`, `listed_at` or first-seen use), so the publish stage keeping
 each item's staged time changes nothing it sees.
+
+## Fix: the Articles search flake
+
+The spec "sends a term with markup and wildcards as literal text" failed once in a full run of
+journey 31 and passed on repeat. It was not the test's fault. The no-results words read the
+search term from the address, which changes the moment staff type, but paired it with the page
+already on screen, which answered the previous query. So "No articles match “run”" could show
+before the request for "run" had been sent, and the spec read the last request too early.
+
+- **Words describe what is on screen.** A title or count that sits beside fetched data takes its
+  inputs from the response's own query (`pageQuery` in the store), not from the address that
+  will produce the next one.
+- **A flake that passes 20 repeats still has a cause.** Hold the next answer
+  (`await answered` in the fixture) and the window is there every time; the new spec "names the
+  new term only once its answer has arrived" failed on the old code with the new term shown.

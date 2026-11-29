@@ -166,4 +166,29 @@ test.describe('Articles search and filters', () => {
     expect(sent.at(-1)).toBe(term);
     await expect(page.locator('main img')).toHaveCount(0);
   });
+
+  // L2-050 AC4: the no-results words name the search the shown list answered, never one still
+  // on its way.
+  test('names the new term only once its answer has arrived', async ({ page, api }) => {
+    let answer: () => void = () => undefined;
+    const answered = new Promise<void>((resolve) => (answer = resolve));
+    api.on('GET', '/admin/v1/articles', async (request) => {
+      if (new URL(request.url()).searchParams.get('q') === 'run') await answered;
+      return { json: articlePage(1, 0) };
+    });
+    const articles = new ArticlesPage(page);
+    await articles.open();
+    await articles.search.fill('walk');
+    await expect(articles.emptyTitle).toHaveText('No articles match “walk”');
+
+    const asked = page.waitForRequest(
+      (request) => new URL(request.url()).searchParams.get('q') === 'run',
+    );
+    await articles.search.fill('run');
+
+    await asked;
+    await expect(articles.emptyTitle).toHaveText('No articles match “walk”');
+    answer();
+    await expect(articles.emptyTitle).toHaveText('No articles match “run”');
+  });
 });

@@ -30,6 +30,8 @@ export class ArticlesStore {
 
   readonly status = signal<'loading' | 'ready' | 'error'>('loading');
   readonly page = signal<ArticlePage | null>(null);
+  /** The query the shown page answers; the address may already name the next one. */
+  readonly pageQuery = signal<ArticleQuery | null>(null);
   readonly counts = signal<ArticleCounts | null>(null);
   readonly regions = signal<readonly Region[]>([]);
   readonly reference = signal<string | null>(null);
@@ -214,6 +216,7 @@ export class ArticlesStore {
       if (signal.aborted) return false;
       this.settle();
       this.page.set(page);
+      this.pageQuery.set(query);
       this.counts.set(counts);
       this.regions.set(regions);
       this.status.set('ready');
