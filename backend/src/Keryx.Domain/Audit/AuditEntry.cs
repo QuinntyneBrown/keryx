@@ -21,6 +21,7 @@ public enum AuditAction
     CardAdded,
     CardConfigured,
     CardRemoved,
+    LayoutSaved,
 }
 
 /// <summary>

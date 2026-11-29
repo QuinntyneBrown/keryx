@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Keryx.Api.Errors;
 using Keryx.Application.Dashboards;
 using MediatR;
@@ -30,7 +31,43 @@ public sealed class AdminDashboardsController(ISender sender) : ControllerBase
         Response.Headers.ETag = DashboardETag.Of(dashboard.Version);
         return dashboard;
     }
+
+    /// <summary>
+    /// Saves the order and sizes of the dashboard's cards: every card's id and size, in order, made
+    /// from the version in <c>If-Match</c> (L2-104 AC4, L2-105 AC4).
+    /// </summary>
+    [HttpPut("{id}/layout")]
+    [DashboardBodyLimit]
+    [ProducesResponseType<DashboardDto>(StatusCodes.Status200OK)]
+    [ProducesErrorCode(StatusCodes.Status400BadRequest, "layout_invalid")]
+    [ProducesErrorCode(StatusCodes.Status400BadRequest, "validation_failed")]
+    [ProducesErrorCode(StatusCodes.Status404NotFound, "dashboard_not_found")]
+    [ProducesErrorCode(StatusCodes.Status412PreconditionFailed, "dashboard_conflict")]
+    [ProducesErrorCode(StatusCodes.Status413PayloadTooLarge, "request_too_large")]
+    [ProducesErrorCode(StatusCodes.Status428PreconditionRequired, "if_match_required")]
+    public async Task<DashboardDto> SaveLayout(
+        string id,
+        SaveLayoutBody body,
+        [FromHeader(Name = "If-Match")] string? ifMatch,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        var dashboard = await sender.Send(new SaveLayout(id, ifMatch, body.Cards?.Select(card => new LayoutEntry(card?.Id, card?.Size)).ToList()), cancellationToken);
+        Response.Headers.ETag = DashboardETag.Of(dashboard.Version);
+        return dashboard;
+    }
 }
+
+/// <summary>
+/// A dashboard's layout: every card's id and size, in order. Fields it does not define are refused,
+/// as a card's are (Arrange cards design).
+/// </summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record SaveLayoutBody(IReadOnlyList<LayoutEntryBody>? Cards);
+
+/// <summary>One card's place in a layout: its id and its size (small, wide, tall, large or full).</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record LayoutEntryBody(string? Id, string? Size);
 
 /// <summary>A dashboard's version as its entity tag: <c>"7"</c>.</summary>
 internal static class DashboardETag
