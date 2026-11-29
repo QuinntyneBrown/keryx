@@ -8,7 +8,7 @@
 <meta name="mock:screen" content="dashboards">
 <meta name="mock:state" content="switcher">
 <meta name="mock:requirements" content="L2-042, L2-073, L2-100, L2-101, L2-102, L2-104, L2-105, L2-106, L2-107, L2-109, L2-110, L2-111">
-<meta name="description" content="The switcher lists only this person’s dashboards, the default marked in words. Choosing one changes the address to /dashboards/{id}.">
+<meta name="description" content="The switcher is a menu button: it lists only this person’s dashboards, the one shown checked and the default marked “Default” in words, then the action New dashboard. Choosing one opens /dashboards/{id} as a new history entry, so Back returns to the one before.">
 <link rel="stylesheet" href="../../assets/tokens.css">
 <link rel="stylesheet" href="../../assets/ui.css">
 <link rel="stylesheet" href="../../assets/mock.css">
@@ -55,12 +55,12 @@
       </div>
     </div>
     <div class="page-header__actions">
-      <span class="menu-anchor"><a class="btn" role="button" aria-haspopup="listbox" aria-expanded="true" href="../../pages/dashboards/default.html">My dashboard <span class="text-muted">· 3 dashboards</span><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></a><div class="menu" role="listbox" aria-label="Your dashboards">
-          <a class="menu__item" role="option" aria-selected="true" aria-checked="true" href="../../pages/dashboards/default.html">My dashboard <span class="badge badge--brand">Default</span></a>
-          <a class="menu__item" role="option" aria-selected="false" href="../../pages/dashboards/default.html">Events desk</a>
-          <a class="menu__item" role="option" aria-selected="false" href="../../pages/dashboards/default.html">Sunday checks</a>
+      <span class="menu-anchor"><a class="btn" role="button" aria-haspopup="menu" aria-expanded="true" href="../../pages/dashboards/default.html">My dashboard <span class="text-muted">· 3 dashboards</span><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></a><div class="menu" role="menu" aria-label="Your dashboards">
+          <a class="menu__item" role="menuitemradio" aria-checked="true" href="../../pages/dashboards/default.html">My dashboard <span class="badge badge--brand">Default</span></a>
+          <a class="menu__item" role="menuitemradio" aria-checked="false" href="../../pages/dashboards/default.html">Events desk</a>
+          <a class="menu__item" role="menuitemradio" aria-checked="false" href="../../pages/dashboards/default.html">Sunday checks</a>
           <div class="menu__divider" role="separator"></div>
-          <a class="menu__item" role="option" aria-selected="false" href="../../dialogs/new-dashboard/default.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>New dashboard</a>
+          <a class="menu__item" role="menuitem" href="../../dialogs/new-dashboard/default.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>New dashboard</a>
         </div></span>
       <a class="btn btn--primary" role="button" href="../../dialogs/add-card/default.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add card</a>
       <a class="btn" role="button" aria-pressed="false" href="../../pages/dashboards/editing.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></svg>Edit layout</a>
@@ -164,7 +164,7 @@
   </div>
 </main>
 </div>
-<p class="mock-note" style="bottom: 5rem; right: 1rem;">The switcher lists only this person’s dashboards, the default marked in words. Choosing one changes the address to /dashboards/{id}.</p>
+<p class="mock-note" style="bottom: 5rem; right: 1rem;">The switcher is a menu button: it lists only this person’s dashboards, the one shown checked and the default marked “Default” in words, then the action New dashboard. Choosing one opens /dashboards/{id} as a new history entry, so Back returns to the one before.</p>
 <nav class="mock-bar" aria-label="Mock navigation">
   <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
   <span class="mock-bar__screen">Dashboards</span>

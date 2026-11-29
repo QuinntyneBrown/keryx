@@ -66,11 +66,12 @@ form both dialogs use.
     its answer, busy, and shows any refusal itself; only `remove` (and journey 29's `layout`) is
     applied at once and put back on failure ([ADR 0023](../../../adr/0023-card-dialogs-save-before-they-close.md)).
     A `412` still drops every pending change and shows the conflict, and the dialog closes.
-  - Its `AbortController` is aborted on destroy. A change still pending when the screen is left
-    is sent no further, and leaving does not warn: each change is sent the moment it is made, so
-    the queue holds more than the one in flight only for the length of a request, and no mock
-    shows a warning. A change whose request was already sent may still be saved by the API; the
-    next visit reads the dashboard as saved.
+  - Its `AbortController` is aborted on destroy. Leaving does not warn: each change is sent the
+    moment it is made, so the queue holds more than the one in flight only for the length of a
+    request, and no mock shows a warning. Since journey 30 the route's `canDeactivate` guard
+    waits until the queue is empty before the screen is left or another dashboard opens, so a
+    change is never sent with another dashboard's id or version
+    ([ADR 0025](../../../adr/0025-switching-dashboards-waits-for-the-saves-on-their-way.md)).
 - **`DashboardChange`** — `add` (type, settings, title, size, position), `configure` (card id,
   title, settings, size), `remove` (card id), `layout` (one card moved to an index, or resized)
   and `rename` (name). Each maps to one request of the table below. A `layout` change is sent as

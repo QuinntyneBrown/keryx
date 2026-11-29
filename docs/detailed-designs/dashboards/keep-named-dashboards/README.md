@@ -64,30 +64,44 @@ The slice runs from the routed Dashboards page through the admin API to the rela
   the default and replaces the address with `/dashboards/{id}` (`replaceUrl`), so Back does not
   return to the bare path (`L2-100` AC4). It composes `PageHeader`, the switcher, "Add card",
   "Edit layout", the More menu, the save status and the grid. It closes any open CDK Dialog by
-  its ref before navigating (`L2-074`). Until journeys 28 to 30 the header holds the caption, the
-  name and the "Default" badge only: the switcher, "Add card", "Edit layout", More and the save
-  status are absent ([ADR 0021](../../../adr/0021-dashboards-arrive-across-six-journeys.md)).
+  its ref before navigating (`L2-074`). The switcher leads the header's actions whenever the list
+  has been read, also while a dashboard loads, after the page error and on the not-found state;
+  "Add card", "Edit layout" and More only while a dashboard is shown
+  ([ADR 0021](../../../adr/0021-dashboards-arrive-across-six-journeys.md)). The
+  `dashboards/:id` route's `canDeactivate` guard asks the page, which answers once its save
+  queue is empty, so the switcher, New dashboard, Delete, Back and leaving the screen each wait
+  for the saves on their way, with no warning; edit mode ends when another dashboard opens
+  ([ADR 0025](../../../adr/0025-switching-dashboards-waits-for-the-saves-on-their-way.md)).
 - **`DashboardsStore`** — screen store in signals (`dashboards/dashboards-store.ts`). It holds
   `list` (the owner's `DashboardSummary` values, the default first-marked by `is_default`),
   `dashboard` (the `Dashboard` shown, with its `version`), `state`: `loading`, `ready`,
   `not_found` or `error`, and `conflict`, a flag the save queue sets on a `412` while the
   dashboard stays shown (Arrange cards design). `open(id)` reads the list and the dashboard in parallel
   with one `AbortController` per screen, aborted on destroy. `openDefault()` reads the list, which
-  creates the default when there is none, and resolves its `default_id`. `create`, `rename`,
-  `setDefault` and `remove` call the contract and update `list` and `dashboard` from each answer.
+  creates the default when there is none, and resolves its `default_id`. `create`, `setDefault`
+  and `remove` call the contract and update `list` and `dashboard` from each answer. A rename is
+  a dashboard change sent through the save queue (Arrange cards design), and `saved(dashboard)`
+  also gives the list's entry its new name.
 - **Switcher** — a `Menu` in its labelled-button form: the button reads the dashboard's name and
-  "· 3 dashboards", and the menu lists each dashboard by name as a `menuitemradio`, the shown one
-  checked, the default followed by the word "Default" (`L2-100` AC6), then a divider and "New
+  "· 3 dashboards" ("Your dashboards" on the not-found state), and the menu "Your dashboards"
+  lists each dashboard by name as a `menuitemradio`, oldest first, the shown one checked, the
+  default followed by the badge "Default" in words (`L2-100` AC6), then a divider and "New
   dashboard". Choosing a dashboard navigates to `/dashboards/{id}` with a history entry, so Back
-  returns to the one before (AC7). The mock draws a `listbox` holding a "New dashboard" option;
-  a listbox cannot hold an action, so the switcher follows the WAI-ARIA menu button pattern the
-  library's `Menu` already implements ([ADR 0013](../../../adr/0013-the-row-menu-uses-the-cdk-overlay-without-the-cdk-menu.md)).
+  returns to the one before (AC7); choosing the one shown changes nothing. The mock drew a
+  `listbox` holding a "New dashboard" option; a listbox cannot hold an action, so the switcher
+  follows the WAI-ARIA menu button pattern the library's `Menu` already implements
+  ([ADR 0013](../../../adr/0013-the-row-menu-uses-the-cdk-overlay-without-the-cdk-menu.md)), and
+  journey 30 corrected the mocks to it. The menu scrolls within the viewport when 20 dashboards
+  do not fit.
 - **More menu** — the `Menu` icon button "More actions for <name>" with "New dashboard",
-  "Rename", "Set as default" and "Delete dashboard" (danger). "Set as default" is not offered on
-  the default dashboard (`L2-101` AC6; the mock shows it disabled, and the requirement's words
-  are followed). On the owner's only dashboard "Delete dashboard" is disabled
-  (`aria-disabled="true"`, still focusable) with the reason "Your only dashboard can't be
-  deleted" as its description (AC8).
+  "Rename", "Set as default" and "Delete dashboard" (danger, after a divider). "Set as default"
+  is not offered on the default dashboard (`L2-101` AC6; the mock showed it disabled, and was
+  corrected to the requirement's words). Chosen, it marks the dashboard "Default", the previous
+  default loses the mark in the switcher, and the change is announced politely ("Events desk is
+  now your default dashboard") in the screen's status region, with no notification. On the
+  owner's only dashboard "Delete dashboard" is disabled (`aria-disabled="true"`, still
+  focusable, choosing it does nothing) and reads "· Your only dashboard can’t be deleted", its
+  description and not part of its name (AC8, `pages/dashboards/more-menu.html`).
 - **`NewDashboardDialog`** (`pages/dashboards/new-dashboard-dialog/`) — CDK Dialog "New
   dashboard", lead "Make a dashboard for another view of the data.", the field "Name" with the
   hint "1 to 60 characters. Only you see your dashboards.", the choice "Start with" of "Empty" and
@@ -96,22 +110,30 @@ The slice runs from the routed Dashboards page through the admin API to the rela
   60 characters", AC2). On `dashboard_name_taken` the field reads "You already have a dashboard
   with this name" (AC3); on `dashboard_limit` the danger alert reads "You have 20 dashboards" /
   "You can keep up to 20 dashboards. Delete one to add another." (AC4). While busy it reads
-  "Creating…" and ignores Close, Cancel, Escape and the backdrop. It closes with the created
-  dashboard; the page opens it and notifies success "Dashboard created" with "<name> is open. Add
-  cards for what you watch." (AC1).
+  "Creating…" and ignores Close, Cancel, Escape and the backdrop. Any other failure shows the
+  danger alert "The dashboard wasn’t created" / "Keryx couldn’t create it just now. Try again.",
+  in the place and shape of the rename dialog's failed state, with every entry kept. It closes
+  with the created dashboard; the page opens it at `/dashboards/{id}` with a history entry and
+  notifies success "Dashboard created" with "<name> is open. Add cards for what you watch." (AC1).
+  From the default layout, the new dashboard holds the nine cards of `DefaultLayout`, as the
+  first visit's does.
 - **`RenameDashboardDialog`** (`pages/dashboards/rename-dashboard-dialog/`) — "Rename dashboard",
   lead "Only you see this name.", the name field holding the current name selected, "Cancel" and
   "Save name". It follows the same validation and refusals, shows "The name wasn’t saved" /
   "Keryx couldn’t save it just now. Try again." on another failure, and on success the heading
-  and switcher show the new name and a notification reads "Dashboard renamed" (AC5). The rename
-  is a dashboard change and carries `If-Match` (Arrange cards design).
+  and switcher show the new name and a notification reads "Dashboard renamed" / "It is now called
+  <name>." (AC5). The rename is a dashboard change: it goes through the save queue and carries
+  `If-Match` (Arrange cards design), and a `412` closes the dialog and shows the conflict on the
+  page, as the card dialogs do (ADR 0023).
 - **`DeleteDashboardDialog`** (`pages/dashboards/delete-dashboard-dialog/`) — `dialog__panel--sm`
   titled "Delete <name>?", lead "This can’t be undone.", body "Its 9 cards are deleted with it.
   Your other dashboards stay as they are, and <next default> becomes your default." (the last
   clause only when the default is deleted), "Cancel" with initial focus and "Delete dashboard"
   (`btn--danger-solid`) (AC7). On failure: "The dashboard wasn’t deleted" / "Keryx couldn’t
-  delete it just now. Nothing changed; try again." On success the page opens the default and a
-  notification reads "Dashboard deleted".
+  delete it just now. Nothing changed; try again." On success the page opens the default in
+  place of the deleted dashboard's address (`replaceUrl`, so Back does not lead to a dashboard
+  that is gone) and a notification reads "Dashboard deleted" / "<name> was deleted. <default> is
+  open."
 - **`HttpDashboardsApi`** (`dashboards/http-dashboards-api.ts`) — implements `DashboardsApi` over
   `fetch` with the staff session's cookie through `readJson` and `send` (ADR 0005), and an
   `X-XSRF-TOKEN` from `antiforgeryToken` on every state change, as `HttpRunsApi` does.
@@ -120,8 +142,9 @@ The slice runs from the routed Dashboards page through the admin API to the rela
 
 - **`DashboardsApi` / `DASHBOARDS_API`** (`dashboards/dashboards-api.ts`) — the contract, every
   call taking an `AbortSignal` and returning a `Promise`: `list(signal)` (the first page of 20,
-  which holds every dashboard a person may keep), `get(id, signal)`, `create(request, signal)`, `rename(id, name, version, signal)`, `setDefault(id,
-  signal)` and `remove(id, signal)`; the card calls belong to the Arrange cards and Card catalogue
+  which holds every dashboard a person may keep), `get(id, signal)`, `create(request, signal)`,
+  `rename(id, name, version, signal)`, `setDefault(id, signal)` and `remove(id, signal)`, which
+  resolves to the new `default_id`; the card calls belong to the Arrange cards and Card catalogue
   and data designs. A refusal rejects with `ApiProblem` and its `code`. Types: `DashboardSummary`
   (`id`, `name`, `is_default`, `card_count`, `sizes`, `created_at`), `DashboardPage` (`items`,
   `total`, `page`, `page_size`, `default_id`), `Dashboard` (`id`, `name`, `is_default`,
@@ -140,9 +163,13 @@ The slice runs from the routed Dashboards page through the admin API to the rela
 - **`PageHeader`** (`page-header`) — caption "Dashboards", the name as `h1`, the `Badge`
   "Default" (`badge--brand`) on the default, and the save status (Arrange cards design).
 - **`Menu`** (`menu`) — gains what the design-system menu page shows and the current component
-  lacks: a labelled-button trigger, `menuitemradio` items with `aria-checked`, and disabled items
-  with a reason. `MenuItem` gains `checked?: boolean`, `disabled?: boolean`, `reason?: string`
-  and an optional `icon`.
+  lacks. Since journey 29 it has `menuitemradio` items with `aria-checked` and disabled items
+  (`MenuItem.radio`, `checked`, `disabled`, `icon`). Journey 30 adds the labelled-button trigger
+  (`text`, and a muted `detail` such as "· 3 dashboards", drawn as the library's `Btn` with a
+  chevron, `aria-haspopup="menu"` and `aria-expanded`), `MenuItem.badge` (a word such as
+  "Default" in a brand `Badge`, part of the item's name) and `MenuItem.reason` (a disabled
+  item's reason after a middle dot, its description). `Btn` gains `haspopup` and `expanded` for
+  it. The design-system menu page draws both.
 - **`Dialog`**, **`Field`**, **`Input`**, **`ChoiceCard`** / **`ChoiceGrid`**, **`Alert`**,
   **`Btn`**, **`Badge`**, **`Toast`** — reused as in the mocks.
 
@@ -304,3 +331,10 @@ The only dashboard cannot be deleted. Deleting the default makes the oldest rema
 the default, which the page then opens.
 
 ![Sequence diagram for deleting a dashboard](diagrams/sequence-delete-dashboard.png)
+
+## Open questions
+
+None open. Journey 30 settled the three this design had: the switcher is a menu button, not a
+listbox (the mocks are corrected); "Set as default" is not offered on the default (the More menu
+mock is corrected); and leaving the screen or switching dashboards with saves on their way shows
+no warning but waits for them ([ADR 0025](../../../adr/0025-switching-dashboards-waits-for-the-saves-on-their-way.md)).
