@@ -182,8 +182,9 @@ public sealed class RespectfulFetchTests(RespectfulFetchTests.Factory factory) :
             Content = new ByteArrayContent(body) { Headers = { ContentType = new MediaTypeHeaderValue("text/calendar") { CharSet = "utf-8" } } },
         });
 
-        var result = await factory.Services.GetRequiredService<ISourceFetcher>()
-            .FetchAsync(new SourceFetchRequest(Keryx.Domain.Sources.SourceKind.Ical, new Uri("https://folded.example/ical/embed.ics"), TimeSpan.FromSeconds(30)), TestContext.Current.CancellationToken);
+        // robots.txt is fetched first, so the calendar waits out the host's spacing on the fake clock.
+        var result = await SpacedAsync(factory.Services.GetRequiredService<ISourceFetcher>()
+            .FetchAsync(new SourceFetchRequest(Keryx.Domain.Sources.SourceKind.Ical, new Uri("https://folded.example/ical/embed.ics"), TimeSpan.FromSeconds(30)), TestContext.Current.CancellationToken));
 
         Assert.True(result.Succeeded);
         Assert.Contains("LOCATION:Sports\u00A0hall", result.Content, StringComparison.Ordinal);
