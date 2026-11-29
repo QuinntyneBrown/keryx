@@ -1,5 +1,6 @@
 using Keryx.Application.Abstractions;
 using Keryx.Application.Runs;
+using Keryx.Application.Sources;
 using Keryx.Domain.Collection;
 using Keryx.Domain.Dashboards;
 using Keryx.Domain.Sources;
@@ -10,8 +11,12 @@ namespace Keryx.Application.Dashboards.Cards;
 /// <summary>A failing source's most severe open issue, as Overview's issue card shows it, and the run it last occurred in.</summary>
 public sealed record CardIssueDto(string Id, string RunId, string Severity, string Kind, int ConsecutiveRuns, DateTimeOffset Since);
 
-/// <summary>A failing source and its most severe open issue, or null when its issue is muted.</summary>
-public sealed record CardFailingSourceDto(string SourceId, string SourceName, CardIssueDto? Issue);
+/// <summary>
+/// A failing source, its kind, its site (its address when that is an absolute http(s) URL; null for
+/// a news query, which has no site, L2-112 AC2, AC3), and its most severe open issue, or null when
+/// its issue is muted.
+/// </summary>
+public sealed record CardFailingSourceDto(string SourceId, string SourceName, string SourceKind, string? SiteUrl, CardIssueDto? Issue);
 
 /// <summary>
 /// Finds a failing-sources card's sources: those the failing-sources metric counts (not removed,
@@ -28,7 +33,7 @@ public static class SourceHealthList
         // The query filter on Sources already leaves out removed sources.
         var failing = await db.Sources.AsNoTracking()
             .Where(source => source.Health == SourceHealth.Failing)
-            .Select(source => new { source.Id, source.PublicId, source.OrganizationName })
+            .Select(source => new { source.Id, source.PublicId, source.OrganizationName, source.Kind, source.Address })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         var ids = failing.Select(source => source.Id).ToList();
         var issues = await db.RunIssues.AsNoTracking()
@@ -55,16 +60,19 @@ public static class SourceHealthList
         var withIssue = chosen.Select(issue =>
         {
             var source = byId[issue.SourceId!.Value];
-            return new CardFailingSourceDto(source.PublicId, source.OrganizationName, new CardIssueDto(
+            return new CardFailingSourceDto(source.PublicId, source.OrganizationName, SourceWords.Kind(source.Kind), SiteOf(source.Address), new CardIssueDto(
                 issue.PublicId, runs.GetValueOrDefault(issue.Id, string.Empty), RunWords.Severity(issue.Severity), RunWords.Kind(issue.Kind),
                 issue.ConsecutiveRuns, issue.Since));
         });
         var withIssueIds = worst.Select(issue => issue.SourceId!.Value).ToHashSet();
         var withoutIssue = failing.Where(source => !withIssueIds.Contains(source.Id))
             .OrderBy(source => source.OrganizationName, StringComparer.Ordinal).ThenBy(source => source.Id)
-            .Select(source => new CardFailingSourceDto(source.PublicId, source.OrganizationName, null));
+            .Select(source => new CardFailingSourceDto(source.PublicId, source.OrganizationName, SourceWords.Kind(source.Kind), SiteOf(source.Address), null));
         return [.. withIssue.Concat(withoutIssue).Take(count)];
     }
+
+    /// <summary>A source's site: its address when it is an absolute http(s) URL; a news query's address is query text, so it has none.</summary>
+    private static string? SiteOf(string address) => WebLinks.IsWeb(address) ? address : null;
 }
 
 /// <summary>A failing-sources card: its failing sources, or none (L2-102 AC2, L2-106 AC4).</summary>

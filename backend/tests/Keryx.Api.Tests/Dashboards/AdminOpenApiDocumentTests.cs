@@ -152,6 +152,7 @@ public sealed class AdminOpenApiDocumentTests
     // L2-112 AC3: every item a card lists documents the link to its source.
     [Theory]
     [InlineData("LiveFeedItemDto", new[] { "at", "key", "kind", "source_name", "title", "url" })]
+    [InlineData("CardFailingSourceDto", new[] { "issue", "site_url", "source_id", "source_kind", "source_name" })]
     public async Task Given_the_card_data_When_an_item_schema_is_read_Then_it_documents_its_link(string schema, string[] fields)
     {
         var schemas = (await DocumentAsync()).GetProperty("components").GetProperty("schemas");
