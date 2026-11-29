@@ -69,8 +69,9 @@ The slice runs from the routed Dashboards page through the admin API to the rela
   status are absent ([ADR 0021](../../../adr/0021-dashboards-arrive-across-six-journeys.md)).
 - **`DashboardsStore`** — screen store in signals (`dashboards/dashboards-store.ts`). It holds
   `list` (the owner's `DashboardSummary` values, the default first-marked by `is_default`),
-  `dashboard` (the `Dashboard` shown, with its `version`), and `state`: `loading`, `ready`,
-  `not_found`, `error` or `conflict`. `open(id)` reads the list and the dashboard in parallel
+  `dashboard` (the `Dashboard` shown, with its `version`), `state`: `loading`, `ready`,
+  `not_found` or `error`, and `conflict`, a flag the save queue sets on a `412` while the
+  dashboard stays shown (Arrange cards design). `open(id)` reads the list and the dashboard in parallel
   with one `AbortController` per screen, aborted on destroy. `openDefault()` reads the list, which
   creates the default when there is none, and resolves its `default_id`. `create`, `rename`,
   `setDefault` and `remove` call the contract and update `list` and `dashboard` from each answer.

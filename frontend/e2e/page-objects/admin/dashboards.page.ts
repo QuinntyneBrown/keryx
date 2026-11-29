@@ -29,6 +29,20 @@ export class DashboardsPage {
   readonly cardTitles: Locator;
   readonly cardSkeletons: Locator;
   readonly optionsButtons: Locator;
+  /** "Add card" in the header, the empty state's "Add card", and the full dashboard's reason. */
+  readonly addCard: Locator;
+  readonly emptyAddCard: Locator;
+  readonly addCardLimit: Locator;
+  /** The header's "Saving…" / "Saved", and the conflict notice with its "Reload dashboard". */
+  readonly saveStatus: Locator;
+  readonly conflict: Locator;
+  readonly conflictTitle: Locator;
+  readonly conflictReload: Locator;
+  /** The latest notification: its tone, title, sentence and action ("Undo", "Try again"). */
+  readonly toast: Locator;
+  readonly toastTitle: Locator;
+  readonly toastText: Locator;
+  readonly toastAction: Locator;
 
   constructor(private readonly page: Page) {
     const navigation = page.getByRole('navigation', { name: 'Primary' });
@@ -51,6 +65,28 @@ export class DashboardsPage {
     this.cardTitles = this.cards.locator('.dash-card__title');
     this.cardSkeletons = this.cards.locator('.dash-card__skeleton');
     this.optionsButtons = this.cards.locator('.dash-card__head .icon-btn');
+    this.addCard = page.locator('main .page-header__actions .btn', { hasText: 'Add card' });
+    this.emptyAddCard = this.pageState.locator('.empty__actions .btn', { hasText: 'Add card' });
+    this.addCardLimit = page.locator('main #add-card-limit');
+    this.saveStatus = page.locator('main .page-header__heading [role="status"]');
+    this.conflict = this.body.locator('.alert--warning');
+    this.conflictTitle = this.conflict.locator('.alert__title');
+    this.conflictReload = this.conflict.locator('.alert__actions .btn');
+    this.toast = page.locator('.toast-region .toast').last();
+    this.toastTitle = this.toast.locator('.toast__title');
+    this.toastText = this.toast.locator('.toast__text');
+    this.toastAction = this.toast.locator('.toast__action');
+  }
+
+  /** The text of the element that has focus, and whether it is a card's heading. */
+  focusedText(): Promise<string> {
+    return this.page.evaluate(() => document.activeElement?.textContent?.trim() ?? '');
+  }
+
+  focusedIsCardHeading(): Promise<boolean> {
+    return this.page.evaluate(
+      () => document.activeElement?.matches('section.dash-card h2.dash-card__title') ?? false,
+    );
   }
 
   /** The card named `title`, a region named by its heading. */
@@ -68,6 +104,22 @@ export class DashboardsPage {
 
   title(): Promise<string> {
     return this.page.title();
+  }
+
+  /** A card's options button, the open menu's items, and one item by its name. */
+  cardOptions(title: string): Locator {
+    return this.card(title).locator('.dash-card__head .icon-btn');
+  }
+
+  readonly menuItems = (): Locator => this.page.locator('.menu .menu__item');
+
+  menuItem(name: string): Locator {
+    return this.page.locator('.menu').getByRole('menuitem', { name, exact: true });
+  }
+
+  /** The action a card's state offers, such as a removed source's "Configure card". */
+  cardAction(title: string): Locator {
+    return this.card(title).locator('.dash-card__state .btn');
   }
 
   /** The card's state title ("Not available yet", "This card didn’t load") and its sentence. */

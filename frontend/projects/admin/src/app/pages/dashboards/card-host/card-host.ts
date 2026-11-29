@@ -6,6 +6,7 @@ import {
   ElementRef,
   inject,
   input,
+  output,
   signal,
 } from '@angular/core';
 import {
@@ -16,9 +17,10 @@ import {
   type DashboardCard,
 } from '@kx/api';
 import { Router } from '@angular/router';
-import { DashCard, type DashCardBody } from '@kx/components';
+import { DashCard, type DashCardBody, type MenuItem } from '@kx/components';
 import { cardTitle, skeletonDelay } from '@kx/domain';
 import { CardDataPool } from '../../../dashboards/card-data-pool';
+import { CARD_ACTIONS } from '../cards/card-actions';
 
 /** A type's view module: it turns the card's data into the body the card draws. */
 interface CardView {
@@ -65,6 +67,21 @@ export class CardHost implements AfterViewInit {
   readonly dashboardId = input.required<string>();
   readonly card = input.required<DashboardCard>();
 
+  /**
+   * "Configure…" was chosen in the card's menu, or "Configure card" on its removed source (`true`):
+   * the page opens the Configure card dialog.
+   */
+  readonly configure = output<boolean>();
+
+  /** "Remove" was chosen in the card's menu: the page takes the card off (L2-103 AC5). */
+  readonly remove = output<void>();
+
+  /** The card's menu (L2-103 AC4); the sizes and moves arrive with journey 29 (ADR 0021). */
+  protected readonly menu: readonly MenuItem[] = [
+    { id: CARD_ACTIONS.configure, label: 'Configure…', icon: 'settings' },
+    { id: CARD_ACTIONS.remove, label: 'Remove', icon: 'trash', danger: true },
+  ];
+
   protected readonly title = computed(() => cardTitle(this.card()));
   private readonly shown = signal<DashCardBody | null>(null);
 
@@ -98,6 +115,14 @@ export class CardHost implements AfterViewInit {
   /** Opens a failing source's run in the app (L2-045 AC3). */
   protected navigate(href: string): void {
     void this.router.navigateByUrl(href);
+  }
+
+  protected choose(id: string): void {
+    if (id === CARD_ACTIONS.configure || id === CARD_ACTIONS.configureSource) {
+      this.configure.emit(id === CARD_ACTIONS.configureSource);
+    } else if (id === CARD_ACTIONS.remove) {
+      this.remove.emit();
+    }
   }
 
   /** Reads the card again after its error (L2-106 AC3). */

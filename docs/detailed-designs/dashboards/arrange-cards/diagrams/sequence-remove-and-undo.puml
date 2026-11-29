@@ -44,12 +44,16 @@ opt Undo within the notification's 8 seconds (L2-075)
   actor -> notifier : "Undo"
   notifier -> page : action.run()
   page -> queue : enqueue(add latest_event, same settings, title and size, position 0)
-  queue --> page : Card back at its place at once
   queue -> client : addCard(dsh_…, card, version N+1)
   client -> controller : POST …/cards, If-Match "N+1"
   controller -> handler : Send AddCard
   handler -> db : Insert at position 0 (new id crd_…); Record(card_added); save
   controller --> client : 201 DashboardDto, ETag "N+2"
+  queue --> page : Card back at its place, with its new id (ADR 0023)
   page -> page : Card loads its data
+end
+opt The DELETE fails for a reason other than a conflict
+  queue --> page : Card back at its place
+  page -> notifier : notify danger("Your change wasn’t saved", Try again)
 end
 @enduml

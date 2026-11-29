@@ -1,5 +1,15 @@
 import { Injectable } from '@angular/core';
-import type { CardData, Dashboard, DashboardPage, DashboardsApi } from '@kx/api';
+import type {
+  CardChanges,
+  CardData,
+  CardSource,
+  Dashboard,
+  DashboardPage,
+  DashboardsApi,
+  NewCard,
+  Region,
+} from '@kx/api';
+import { antiforgeryToken } from '../session/antiforgery';
 import { readJson } from '../session/read-json';
 
 /** Dashboards over fetch, with the staff session's cookie (ADR 0005). */
@@ -18,5 +28,82 @@ export class HttpDashboardsApi implements DashboardsApi {
       `/admin/v1/dashboards/${encodeURIComponent(id)}/cards/${encodeURIComponent(cardId)}/data`,
       signal,
     );
+  }
+
+  async addCard(
+    id: string,
+    card: NewCard,
+    version: number,
+    signal: AbortSignal,
+  ): Promise<Dashboard> {
+    const token = await antiforgeryToken(signal);
+    return readJson<Dashboard>(`/admin/v1/dashboards/${encodeURIComponent(id)}/cards`, signal, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'If-Match': `"${version}"`,
+        'X-XSRF-TOKEN': token,
+      },
+      body: JSON.stringify(card),
+    });
+  }
+
+  async updateCard(
+    id: string,
+    cardId: string,
+    changes: CardChanges,
+    version: number,
+    signal: AbortSignal,
+  ): Promise<Dashboard> {
+    return this.change(
+      `${this.cards(id)}/${encodeURIComponent(cardId)}`,
+      'PATCH',
+      version,
+      signal,
+      changes,
+    );
+  }
+
+  removeCard(id: string, cardId: string, version: number, signal: AbortSignal): Promise<Dashboard> {
+    return this.change(
+      `${this.cards(id)}/${encodeURIComponent(cardId)}`,
+      'DELETE',
+      version,
+      signal,
+    );
+  }
+
+  async regions(signal: AbortSignal): Promise<Region[]> {
+    return (await readJson<{ items: Region[] }>('/admin/v1/regions', signal)).items;
+  }
+
+  async sources(signal: AbortSignal): Promise<CardSource[]> {
+    const page = await readJson<{ items: { id: string; organization_name: string }[] }>(
+      '/admin/v1/sources?page=1&page_size=100',
+      signal,
+    );
+    return page.items.map((source) => ({ id: source.id, name: source.organization_name }));
+  }
+
+  private cards(id: string): string {
+    return `/admin/v1/dashboards/${encodeURIComponent(id)}/cards`;
+  }
+
+  /** A change, made from the dashboard at `version` (sent as `If-Match`), with its token. */
+  private async change(
+    url: string,
+    method: 'POST' | 'PATCH' | 'DELETE',
+    version: number,
+    signal: AbortSignal,
+    body?: unknown,
+  ): Promise<Dashboard> {
+    const token = await antiforgeryToken(signal);
+    const headers: Record<string, string> = { 'If-Match': `"${version}"`, 'X-XSRF-TOKEN': token };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    return readJson<Dashboard>(url, signal, {
+      method,
+      headers,
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
   }
 }

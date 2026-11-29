@@ -6,6 +6,7 @@ import { Btn } from '../btn/btn';
 import { Cluster } from '../cluster/cluster';
 import { Icon } from '../icon/icon';
 import { IssueCard } from '../issue-card/issue-card';
+import { Menu, type MenuItem } from '../menu/menu';
 import { Progress } from '../progress/progress';
 import { Skeleton } from '../skeleton/skeleton';
 import { Spinner } from '../spinner/spinner';
@@ -17,8 +18,9 @@ const LINE_WIDTHS = [80, 60, 80, 40, 60] as const;
 
 /**
  * One card of a dashboard (docs/design-system/components/dash-card.html): a region named by its
- * title, with its body drawn from `body`. A `placeholder` card stands in, hidden from assistive
- * technology, while the dashboard itself loads.
+ * title, with its body drawn from `body` and its options from `menu`, each emitted by id as
+ * `chosen`. A `placeholder` card stands in, hidden from assistive technology, while the
+ * dashboard itself loads.
  */
 @Component({
   selector: 'kx-dash-card',
@@ -28,6 +30,7 @@ const LINE_WIDTHS = [80, 60, 80, 40, 60] as const;
     Cluster,
     Icon,
     IssueCard,
+    Menu,
     NgTemplateOutlet,
     Progress,
     Skeleton,
@@ -48,6 +51,12 @@ export class DashCard {
 
   /** The decorative icon of a metric's change: the words carry the direction. */
   protected readonly trends = { up: 'trend-up', down: 'trend-down', none: 'trend-flat' } as const;
+
+  /** The card's options, "Options for <title>"; none draws no button. */
+  readonly menu = input<readonly MenuItem[]>([]);
+
+  /** An option of the card's menu, or its state's action, was chosen: its id. */
+  readonly chosen = output<string>();
 
   /** "Try again" on a card whose data did not load. */
   readonly retry = output<void>();

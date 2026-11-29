@@ -61,8 +61,8 @@ test.describe('Dashboards source feed card', () => {
     await expect(screen.cardStateText('Covenant Cycling Collective')).toHaveText(
       'Pick another source, or remove the card.',
     );
-    // "Configure card" arrives with its dialog (journey 28, ADR 0021).
-    await expect(screen.card('Covenant Cycling Collective').getByRole('button')).toHaveCount(0);
+    // "Configure card" opens the Configure card dialog to pick another source (journey 28).
+    await expect(screen.cardAction('Covenant Cycling Collective')).toHaveText('Configure card');
     await expect(screen.listCard('Grace Barbell Club').items).toHaveCount(4);
     await expect(screen.listCard('Latest articles').items).toHaveCount(5);
   });

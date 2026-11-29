@@ -11,6 +11,40 @@ internal static class DashboardCards
 {
     public static Uri Data(string id, string cardId) => new($"/admin/v1/dashboards/{id}/cards/{cardId}/data", UriKind.Relative);
 
+    public static Uri Cards(string id) => new($"/admin/v1/dashboards/{id}/cards", UriKind.Relative);
+
+    public static Uri Card(string id, string cardId) => new($"/admin/v1/dashboards/{id}/cards/{cardId}", UriKind.Relative);
+
+    /// <summary>
+    /// Sends a change as the admin app does: a JSON body of known length (none for a removal) and
+    /// the version it was made from as <c>If-Match</c>, sent as given (none when null).
+    /// </summary>
+    public static async Task<HttpResponseMessage> SendAsync(HttpClient client, HttpMethod method, Uri uri, string? body, string? ifMatch)
+    {
+        using var request = new HttpRequestMessage(method, uri);
+        if (body is not null)
+        {
+            request.Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
+        }
+
+        if (ifMatch is not null)
+        {
+            request.Headers.TryAddWithoutValidation("If-Match", ifMatch);
+        }
+
+        return await client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Asserts a refusal: its status, a ProblemDetails body and its code. Returns the body.</summary>
+    public static async Task<JsonElement> ProblemAsync(HttpResponseMessage response, System.Net.HttpStatusCode status, string code)
+    {
+        Assert.Equal(status, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        Assert.Equal(code, problem.GetProperty("code").GetString());
+        return problem;
+    }
+
     /// <summary>The caller's default dashboard (created by reading the list) and its cards' ids in order.</summary>
     public static async Task<(string Id, List<string> Cards)> DefaultAsync(HttpClient client)
     {

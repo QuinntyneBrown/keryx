@@ -167,6 +167,27 @@ export {
 } from './articles/export-words';
 export { collectionRecurrence, failingSourcesLabel } from './shell/shell-words';
 export { cardTitle, type TitledCard } from './dashboards/card-title';
+export {
+  CARD_CATALOGUE,
+  CARD_CHOICE_GONE_MESSAGE,
+  CARD_SIZES,
+  CARD_SOURCE_MESSAGE,
+  CARD_TITLE_MAX,
+  CARD_TITLE_MESSAGE,
+  cardSettingDefaults,
+  cardSettingsToSend,
+  cardSettingsValidation,
+  cardType,
+  MAX_DASHBOARD_CARDS,
+  METRICS_COUNTED_NOW,
+  shownSettings,
+  type CardForm,
+  type CardFormErrors,
+  type CardSettingDefinition,
+  type CardSettingOption,
+  type CardSettingValues,
+  type CardTypeDefinition,
+} from './dashboards/card-catalogue';
 export { DEFAULT_LAYOUT_SIZES } from './dashboards/default-layout';
 export {
   metricChange,

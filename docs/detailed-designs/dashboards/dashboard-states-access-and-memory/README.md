@@ -12,7 +12,8 @@ it; and how it stays light in the initial bundle and in memory.
 768 px, LG from 992 px, XL from 1200 px (decision 13 of [L2.md](../../../specs/L2.md))
 
 **page state** — what the screen shows in place of a dashboard: `loading`, `empty`, `error` or
-`not_found` (and `conflict`, owned by the Arrange cards design)
+`not_found`; a conflict is not a page state but a warning shown over the dashboard (Arrange
+cards design)
 
 **initial bundle** — JavaScript and CSS the browser downloads before the first screen renders,
 held to the budget of `L2-088`

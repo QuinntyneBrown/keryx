@@ -2,6 +2,26 @@
   @if (isDefault()) {
     <kx-badge slot="heading" tone="brand"><kx-icon name="star" size="sm" />Default</kx-badge>
   }
+  @if (shown()) {
+    <span slot="heading" class="text-caption text-muted" role="status">{{
+      queue.status() === 'saving' ? 'Saving…' : 'Saved'
+    }}</span>
+  }
+  @if (shown()) {
+    <kx-btn
+      slot="actions"
+      variant="primary"
+      [unavailable]="full()"
+      [describedBy]="full() ? 'add-card-limit' : undefined"
+      (activated)="addCard()"
+      ><kx-icon slot="icon" name="plus" size="sm" />Add card</kx-btn
+    >
+  }
+  @if (full()) {
+    <p slot="actions" class="text-caption text-muted" id="add-card-limit">
+      A dashboard holds up to 24 cards
+    </p>
+  }
 </kx-page-header>
 <kx-page-body [busy]="store.slow()">
   @switch (store.state()) {
@@ -12,17 +32,28 @@
       }
     }
     @case ('ready') {
+      @if (store.conflict()) {
+        <kx-alert tone="warning" announcement="alert" title="This dashboard changed in another tab"
+          >Your last change wasn’t saved, so nothing was overwritten. Reload to see the dashboard as
+          it is now.
+          <kx-btn slot="actions" small [busy]="store.retrying()" (activated)="reload()"
+            >Reload dashboard</kx-btn
+          >
+        </kx-alert>
+      }
       @if (store.dashboard(); as dashboard) {
-        @if (dashboard.cards.length) {
-          <kx-bento [cells]="dashboard.cards" [cell]="card" [label]="label()" />
+        @if (cells().length) {
+          <kx-bento [cells]="cells()" [cell]="card" [label]="label()" />
         } @else {
-          <!-- "Add card" arrives with the Add card dialog (ADR 0021). -->
           <kx-empty
             card
             title="This dashboard has no cards yet"
             text="Add cards for the events, numbers and feeds you watch."
           >
             <kx-icon slot="icon" name="dashboards" size="lg" />
+            <kx-btn slot="actions" variant="primary" (activated)="addCard()"
+              ><kx-icon slot="icon" name="plus" size="sm" />Add card</kx-btn
+            >
           </kx-empty>
         }
       }
@@ -58,7 +89,11 @@
     }
   }
 </kx-page-body>
-<ng-template #card let-card
-  ><kx-card-host [dashboardId]="store.dashboard()!.id" [card]="card"
+<ng-template #card let-cell
+  ><kx-card-host
+    [dashboardId]="store.dashboard()!.id"
+    [card]="cell.card"
+    (configure)="configure(cell.card, $event)"
+    (remove)="remove(cell.card)"
 /></ng-template>
 <ng-template #skeleton let-cell><kx-dash-card placeholder [size]="cell.size" /></ng-template>

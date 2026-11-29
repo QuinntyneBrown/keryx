@@ -42,6 +42,7 @@ dialog -> form : cardSettingsValidation
 alt title out of bounds
   form --> actor : "Check one field" and "Enter a title of 1 to 60 characters, or leave it blank."; nothing sent
 else valid
+  dialog --> actor : "Adding card…", every field disabled; the dialog waits (ADR 0023)
   dialog -> queue : enqueue(add events_list, settings, size small)
   queue -> client : addCard(dsh_…, card, version N)
   client -> controller : POST …/cards, If-Match "N"
@@ -52,6 +53,8 @@ else valid
   else value not listed, setting not taken, or region or source unknown
     rules --> client : 400 card_config_invalid, setting "range" (L2-102 AC1)
     client --> form : Mark that field; dialog stays open (L2-103 AC6)
+  else 409 card_limit
+    client --> dialog : "This dashboard is full"; entries kept
   else valid
     controller -> handler : Send AddCard
     handler -> handler : CardCatalogue.Validate into CardSettings; card_limit at 24

@@ -1,0 +1,60 @@
+<fieldset class="card-settings-form" [disabled]="disabled()">
+  <kx-field
+    label="Title"
+    for="card-title"
+    [error]="errors()['title']"
+    errorId="card-title-error"
+    [help]="errors()['title'] ? undefined : titleHelp()"
+    helpId="card-title-help"
+  >
+    <kx-input
+      controlId="card-title"
+      [invalid]="!!errors()['title']"
+      [describedBy]="errors()['title'] ? 'card-title-error' : 'card-title-help'"
+      [disabled]="disabled()"
+      [(value)]="title"
+    />
+  </kx-field>
+  @if (shown().length) {
+    <kx-field-grid>
+      @for (item of shown(); track item.setting.name) {
+        @let name = item.setting.name;
+        @let error = errors()[name];
+        <kx-field
+          [label]="item.setting.label"
+          [for]="'card-' + name"
+          [error]="error"
+          [errorId]="'card-' + name + '-error'"
+        >
+          <kx-select
+            [controlId]="'card-' + name"
+            [options]="item.options"
+            [placeholder]="item.placeholder"
+            [invalid]="!!error"
+            [describedBy]="error ? 'card-' + name + '-error' : undefined"
+            [disabled]="disabled()"
+            [value]="value(name)"
+            (valueChange)="choose(name, $event)"
+          />
+        </kx-field>
+      }
+    </kx-field-grid>
+  }
+  <fieldset>
+    <legend>Size</legend>
+    <kx-choice-grid>
+      @for (option of sizes; track option.size) {
+        <kx-choice-card
+          name="card-size"
+          [value]="option.size"
+          [checked]="size() === option.size"
+          [disabled]="disabled()"
+          (chosen)="size.set($any($event))"
+          >{{ option.name }}&ngsp;<span class="mono text-muted">{{
+            option.span
+          }}</span></kx-choice-card
+        >
+      }
+    </kx-choice-grid>
+  </fieldset>
+</fieldset>

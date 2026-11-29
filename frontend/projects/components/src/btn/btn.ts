@@ -39,6 +39,13 @@ export class Btn {
   readonly name = input<string>();
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly busy = input(false, { transform: booleanAttribute });
+  /**
+   * Unavailable but still focusable, so its reason is read (`aria-disabled="true"`): pressing it
+   * emits nothing. The reason is the element `describedBy` names.
+   */
+  readonly unavailable = input(false, { transform: booleanAttribute });
+  /** The id of the element that describes it, such as an unavailable button's reason. */
+  readonly describedBy = input<string>();
   /** Submits the form it is in: Enter in a field presses it too. */
   readonly submit = input(false, { transform: booleanAttribute });
   /** The id of the form it submits when it sits outside it, as a save bar's button does. */
@@ -62,6 +69,10 @@ export class Btn {
   /** Moves focus to it, as when a dialog it opened closes. */
   focus(): void {
     this.host.nativeElement.querySelector<HTMLElement>('.btn')?.focus();
+  }
+
+  protected press(): void {
+    if (!this.unavailable()) this.activated.emit();
   }
 
   protected follow(event: MouseEvent, href: string): void {

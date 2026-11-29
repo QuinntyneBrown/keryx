@@ -31,12 +31,23 @@ public sealed class DashboardCard
     /// <summary>Its place in the dashboard's order, dense from 0.</summary>
     public int Position { get; private set; }
 
-    internal static DashboardCard Create(CardType type, CardSettings settings, CardSize size, int position) => new()
+    internal static DashboardCard Create(CardType type, CardSettings settings, CardSize size, int position, string? title = null) => new()
     {
         PublicId = PublicIds.New("crd"),
         Type = type,
+        Title = title,
         Settings = settings,
         Size = size,
         Position = position,
     };
+
+    internal void MoveTo(int position) => Position = position;
+
+    /// <summary>A title of its own, trimmed, or none for its made title (L2-102 AC5).</summary>
+    public void Rename(string? title) => Title = title;
+
+    /// <summary>Other settings, already validated by <see cref="CardCatalogue.Validate"/> (L2-103 AC4).</summary>
+    public void Configure(CardSettings settings) => Settings = settings ?? throw new ArgumentNullException(nameof(settings));
+
+    public void Resize(CardSize size) => Size = size;
 }

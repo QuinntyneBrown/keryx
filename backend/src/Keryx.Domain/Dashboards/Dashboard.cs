@@ -56,10 +56,12 @@ public sealed class Dashboard
     }
 
     /// <summary>
-    /// Places a card at the end of the dashboard's order (L2-103 AC2), its settings already
-    /// validated by <see cref="CardCatalogue.Validate"/>. A full dashboard takes no more.
+    /// Places a card at <paramref name="position"/> in the dashboard's order, or at the end when
+    /// none is given (L2-103 AC2, AC5), its settings already validated by
+    /// <see cref="CardCatalogue.Validate"/>. The cards after it move one place on, so positions stay
+    /// dense from 0. A full dashboard takes no more.
     /// </summary>
-    public DashboardCard Add(CardType type, CardSettings settings, CardSize size)
+    public DashboardCard Add(CardType type, CardSettings settings, CardSize size, string? title = null, int? position = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         if (cards.Count >= MaxCards)
@@ -67,9 +69,47 @@ public sealed class Dashboard
             throw new InvalidOperationException($"A dashboard holds up to {MaxCards} cards.");
         }
 
-        var card = DashboardCard.Create(type, settings, size, cards.Count);
+        var order = cards.OrderBy(card => card.Position).ToList();
+        var at = position ?? order.Count;
+        ArgumentOutOfRangeException.ThrowIfNegative(at, nameof(position));
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(at, order.Count, nameof(position));
+        var card = DashboardCard.Create(type, settings, size, at, title);
+        order.Insert(at, card);
         cards.Add(card);
+        Renumber(order);
         return card;
+    }
+
+    /// <summary>
+    /// Takes a card off the dashboard (L2-103 AC5); the cards after it move one place up, so
+    /// positions stay dense from 0.
+    /// </summary>
+    public void Remove(DashboardCard card)
+    {
+        if (!cards.Remove(card))
+        {
+            throw new InvalidOperationException("The card is not on this dashboard.");
+        }
+
+        Renumber([.. cards.OrderBy(shown => shown.Position)]);
+    }
+
+    /// <summary>
+    /// Counts a saved change: the version goes up, so a change made from the version before is
+    /// refused, and the time of the change is kept (L2-105 AC2).
+    /// </summary>
+    public void Touch(DateTimeOffset now)
+    {
+        Version++;
+        UpdatedAt = now.ToUniversalTime();
+    }
+
+    private static void Renumber(List<DashboardCard> order)
+    {
+        for (var index = 0; index < order.Count; index++)
+        {
+            order[index].MoveTo(index);
+        }
     }
 
     /// <summary>A dashboard holding the default layout's nine cards (L2-100 AC2).</summary>

@@ -54,6 +54,14 @@ internal sealed partial class ProblemDetailsMapper(IProblemDetailsService proble
             problem.Extensions.TryAdd(Code, "not_staff");
         }
 
+        // A body the framework could not bind (malformed JSON, a field of the wrong type, a field a
+        // Dashboards body does not define) is refused before any validator runs; on the admin API it
+        // carries the code every refused body does.
+        if (problem.Status == StatusCodes.Status400BadRequest && context.HttpContext.Request.Path.StartsWithSegments("/admin/v1"))
+        {
+            problem.Extensions.TryAdd(Code, ErrorCodes.ValidationFailed);
+        }
+
         if (!problem.Extensions.ContainsKey(Code) && CodeOf(problem.Status) is { } code)
         {
             problem.Extensions[Code] = code;
