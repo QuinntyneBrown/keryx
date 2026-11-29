@@ -26,6 +26,11 @@ export class DashboardsStore {
   readonly slow = signal(false);
   /** Try again is repeating the requests. */
   readonly retrying = signal(false);
+  /**
+   * A change was refused because the dashboard changed in another tab: the screen says so until
+   * the dashboard is read again (L2-105 AC2).
+   */
+  readonly conflict = signal(false);
   /** The id of the dashboard asked for, before it has arrived. */
   private readonly wanted = signal<string | null>(null);
 
@@ -82,6 +87,7 @@ export class DashboardsStore {
       const [, shown] = await Promise.all([listed, this.api.get(id, signal)]);
       if (signal.aborted) return;
       this.dashboard.set(shown);
+      this.conflict.set(false);
       this.state.set('ready');
     } catch (error) {
       this.fail(error, signal);

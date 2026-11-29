@@ -33,6 +33,11 @@ export class DashboardsPage {
   readonly addCard: Locator;
   readonly emptyAddCard: Locator;
   readonly addCardLimit: Locator;
+  /** The header's "Saving…" / "Saved", and the conflict notice with its "Reload dashboard". */
+  readonly saveStatus: Locator;
+  readonly conflict: Locator;
+  readonly conflictTitle: Locator;
+  readonly conflictReload: Locator;
 
   constructor(private readonly page: Page) {
     const navigation = page.getByRole('navigation', { name: 'Primary' });
@@ -58,6 +63,10 @@ export class DashboardsPage {
     this.addCard = page.locator('main .page-header__actions .btn', { hasText: 'Add card' });
     this.emptyAddCard = this.pageState.locator('.empty__actions .btn', { hasText: 'Add card' });
     this.addCardLimit = page.locator('main #add-card-limit');
+    this.saveStatus = page.locator('main .page-header__heading [role="status"]');
+    this.conflict = this.body.locator('.alert--warning');
+    this.conflictTitle = this.conflict.locator('.alert__title');
+    this.conflictReload = this.conflict.locator('.alert__actions .btn');
   }
 
   /** The text of the element that has focus, and whether it is a card's heading. */

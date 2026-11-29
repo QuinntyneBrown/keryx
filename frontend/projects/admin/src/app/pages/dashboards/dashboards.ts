@@ -1,7 +1,17 @@
 import { afterNextRender, Component, computed, DestroyRef, inject, Injector } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DASHBOARDS_API } from '@kx/api';
-import { Badge, Bento, Btn, DashCard, Empty, Icon, PageBody, PageHeader } from '@kx/components';
+import {
+  Alert,
+  Badge,
+  Bento,
+  Btn,
+  DashCard,
+  Empty,
+  Icon,
+  PageBody,
+  PageHeader,
+} from '@kx/components';
 import { DEFAULT_LAYOUT_SIZES, MAX_DASHBOARD_CARDS } from '@kx/domain';
 import { CardDataPool } from '../../dashboards/card-data-pool';
 import { DashboardsStore } from '../../dashboards/dashboards-store';
@@ -17,7 +27,7 @@ import { CardHost } from './card-host/card-host';
  */
 @Component({
   selector: 'kx-dashboards',
-  imports: [Badge, Bento, Btn, CardHost, DashCard, Empty, Icon, PageBody, PageHeader],
+  imports: [Alert, Badge, Bento, Btn, CardHost, DashCard, Empty, Icon, PageBody, PageHeader],
   templateUrl: './dashboards.html',
   styleUrl: './dashboards.scss',
   providers: [
@@ -29,6 +39,7 @@ import { CardHost } from './card-host/card-host';
 })
 export default class Dashboards {
   protected readonly store = inject(DashboardsStore);
+  protected readonly queue = inject(DashboardSaveQueue);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   /** The id the address names, or null on the bare address. */
@@ -104,6 +115,11 @@ export default class Dashboards {
     afterNextRender(() => document.getElementById(`${id}-title`)?.focus(), {
       injector: this.injector,
     });
+  }
+
+  /** "Reload dashboard" after a conflict: the dashboard as it is now (L2-105 AC2). */
+  protected reload(): void {
+    void this.store.retry(() => this.read());
   }
 
   protected retry(): void {

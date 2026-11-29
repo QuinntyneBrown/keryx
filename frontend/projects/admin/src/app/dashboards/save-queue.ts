@@ -1,6 +1,8 @@
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
-import { DASHBOARDS_API, type Dashboard, type NewCard } from '@kx/api';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { ApiProblem, DASHBOARDS_API, type Dashboard, type NewCard } from '@kx/api';
 import { DashboardsStore } from './dashboards-store';
+
+const CONFLICT = 'dashboard_conflict';
 
 /** A card to add, at the end or at its position. */
 interface AddChange {
@@ -15,8 +17,9 @@ export type DashboardChange = AddChange;
  * The Dashboards screen's save queue (Arrange cards design, L2-105): each change is sent with the
  * version of the dashboard as last saved, one at a time in the order made, so no two saves of one
  * dashboard are in flight and no older answer lands after a newer one (AC4). Each answer is the
- * dashboard as saved, which the store then shows. Provided on the routed screen; leaving aborts
- * the change in flight and sends no more.
+ * dashboard as saved, which the store then shows. A `412` drops every change still waiting and
+ * the store shows the conflict (AC2). Provided on the routed screen; leaving aborts the change in
+ * flight and sends no more.
  */
 @Injectable()
 export class DashboardSaveQueue {
@@ -26,7 +29,11 @@ export class DashboardSaveQueue {
   /** The last change sent or waiting; the next waits for it. */
   private tail: Promise<unknown> = Promise.resolve();
   /** How many changes are sent or waiting. */
-  readonly pending = signal(0);
+  private readonly pending = signal(0);
+  /** Counts the conflicts: a change waiting since before the last one is dropped. */
+  private conflicts = 0;
+  /** "Saving…" while a change is on its way, "Saved" once every one is in (L2-105 AC1). */
+  readonly status = computed(() => (this.pending() > 0 ? 'saving' : 'saved'));
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.controller.abort());
@@ -44,17 +51,27 @@ export class DashboardSaveQueue {
 
   private enqueue(change: DashboardChange): Promise<Dashboard> {
     this.pending.update((count) => count + 1);
-    const sent = this.tail.then(() => this.send(change));
+    const made = this.conflicts;
+    const sent = this.tail.then(() => this.send(change, made));
     this.tail = sent.catch(() => undefined);
     return sent.finally(() => this.pending.update((count) => count - 1));
   }
 
-  private async send(change: DashboardChange): Promise<Dashboard> {
+  private async send(change: DashboardChange, made: number): Promise<Dashboard> {
     const shown = this.store.dashboard();
+    if (made !== this.conflicts) throw new ApiProblem(412, CONFLICT);
     if (!shown) throw new Error('No dashboard is shown.');
     const signal = this.controller.signal;
-    const saved = await this.api.addCard(shown.id, change.card, shown.version, signal);
-    if (!signal.aborted) this.store.saved(saved);
-    return saved;
+    try {
+      const saved = await this.api.addCard(shown.id, change.card, shown.version, signal);
+      if (!signal.aborted) this.store.saved(saved);
+      return saved;
+    } catch (error) {
+      if (error instanceof ApiProblem && error.code === CONFLICT && !signal.aborted) {
+        this.conflicts += 1;
+        this.store.conflict.set(true);
+      }
+      throw error;
+    }
   }
 }

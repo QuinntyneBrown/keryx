@@ -3,6 +3,11 @@
     <kx-badge slot="heading" tone="brand"><kx-icon name="star" size="sm" />Default</kx-badge>
   }
   @if (shown()) {
+    <span slot="heading" class="text-caption text-muted" role="status">{{
+      queue.status() === 'saving' ? 'Saving…' : 'Saved'
+    }}</span>
+  }
+  @if (shown()) {
     <kx-btn
       slot="actions"
       variant="primary"
@@ -27,6 +32,15 @@
       }
     }
     @case ('ready') {
+      @if (store.conflict()) {
+        <kx-alert tone="warning" announcement="alert" title="This dashboard changed in another tab"
+          >Your last change wasn’t saved, so nothing was overwritten. Reload to see the dashboard as
+          it is now.
+          <kx-btn slot="actions" small [busy]="store.retrying()" (activated)="reload()"
+            >Reload dashboard</kx-btn
+          >
+        </kx-alert>
+      }
       @if (store.dashboard(); as dashboard) {
         @if (dashboard.cards.length) {
           <kx-bento [cells]="dashboard.cards" [cell]="card" [label]="label()" />
