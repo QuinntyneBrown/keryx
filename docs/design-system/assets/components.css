@@ -675,6 +675,9 @@ a.table__title::after { content: ""; position: absolute; inset: 0; }
   .bento > [data-size="full"] { grid-column: span 4; }
 }
 .bento--editing { outline: 0; }
+/* Edit layout's drag (ADR 0024): the card in hand follows the pointer; the card it would take the place of is outlined. */
+.bento__item[data-dragging] { position: relative; z-index: var(--z-raised); transform: translate(var(--drag-x, 0), var(--drag-y, 0)); border-radius: var(--radius-lg); box-shadow: var(--shadow-3); opacity: 0.9; }
+.bento__item[data-drop-target] { border-radius: var(--radius-lg); outline: var(--border-width-thick) dashed var(--color-border-emphasis); outline-offset: var(--space-1); }
 
 /* ---------- Dashboard card ----------------------------------------------- */
 .dash-card { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-lg); background: var(--color-bg-surface); }

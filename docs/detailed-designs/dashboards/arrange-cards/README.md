@@ -32,8 +32,8 @@ tab" with "Reload dashboard". Any other failure undoes that change on screen and
 again", and the other changes stay.
 
 Each drag has a single-pointer alternative in the card menu (WCAG 2.5.7): "Size" sets any of the
-five sizes, and "Move earlier" and "Move later" reorder. The drag-and-drop code arrives only when
-"Edit layout" is first pressed.
+five sizes, and "Move earlier" and "Move later" reorder. The drag-and-drop code (Pointer Events,
+ADR 0024) arrives only when "Edit layout" is first pressed.
 
 The feature sits in the `dashboards` subsystem between Keep named dashboards, which owns the
 dashboard records, and Card catalogue and data, which owns what a card shows and the settings
@@ -114,9 +114,12 @@ form both dialogs use.
     position, so it returns at its place once the answer gives it its new id (`L2-103` AC5,
     ADR 0023). A removal whose save fails puts the card back and notifies danger "Your change
     wasn’t saved" / "Keryx couldn’t remove Next event. It is back as it was." with "Try again".
-- **Edit mode** — "Edit layout" toggles `editing` in the store. The button reads "Done" with
+- **Edit mode** — "Edit layout" toggles the page's `editing` signal. The button reads "Done" with
   `aria-pressed="true"` while it is on; Escape, handled by one `keydown` listener added on entry
-  and removed on exit, also ends it (`L2-104` AC3). A notice reads "Drag a card by its grip to
+  and removed on exit, also ends it, unless it was already used to close a card's menu
+  (`L2-104` AC3). Each `CardHost` takes `editing`, which adds the moves to its menu at once, and
+  `handles`, true once `startEditLayout` is attached, which it passes to `DashCard`'s `editing` so
+  the grip and corner show only when they work. A notice reads "Drag a card by its grip to
   move it and by its corner to resize it, or use each card’s menu: Size, Move earlier, Move
   later. Changes save as you make them."
 - **`startEditLayout(root, handlers)`** (`dashboards/edit-layout.ts`) — imported the first time
