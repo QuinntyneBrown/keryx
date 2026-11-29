@@ -119,7 +119,8 @@ test.describe('Move a card from its menu', () => {
     });
 
     // Tab reads the cards in their new order: back from the moved card is the one now before it,
-    // a metric, whose last control is its "Pause live updates" (L2-107 AC5).
+    // a metric, whose last control is its "Pause live updates" (L2-107 AC5) once its data is in.
+    await expect(screen.pause(DEFAULT_TITLES[1])).toBeVisible();
     await page.keyboard.press('Shift+Tab');
     await expect(screen.pause(DEFAULT_TITLES[1])).toBeFocused();
     await page.keyboard.press('Shift+Tab');

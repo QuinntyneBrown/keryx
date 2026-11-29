@@ -132,5 +132,6 @@
     (configure)="configure(cell.card, $event)"
     (remove)="remove(cell.card)"
     (sizeChosen)="resize(cell.card, $event)"
+    (arrived)="arrived(cell.card, $event)"
 /></ng-template>
 <ng-template #skeleton let-cell><kx-dash-card placeholder [size]="cell.size" /></ng-template>

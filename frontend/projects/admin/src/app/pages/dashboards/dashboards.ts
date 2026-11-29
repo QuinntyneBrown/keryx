@@ -27,6 +27,7 @@ import {
   cardTitle,
   dashboardCountLabel,
   DEFAULT_LAYOUT_SIZES,
+  FeedAnnouncer,
   MAX_DASHBOARD_CARDS,
   moveAnnouncement,
   sizeAnnouncement,
@@ -177,6 +178,8 @@ export default class Dashboards {
 
   /** The polite announcement of the last layout change ("Next event is now wide", L2-104 AC2). */
   protected readonly announcement = signal('');
+  /** A live feed's new items, one polite summary at most every 30 s, in the same region (L2-107 AC7). */
+  private readonly feeds = new FeedAnnouncer((summary) => this.announcement.set(summary));
 
   /** The grid's name: "<dashboard name> cards". */
   protected readonly label = computed(() => `${this.heading()} cards`);
@@ -203,7 +206,13 @@ export default class Dashboards {
       params.unsubscribe();
       document.removeEventListener('keydown', this.escape);
       this.detachLayout();
+      this.feeds.destroy();
     });
+  }
+
+  /** A card's later read brought new items: they join the next summary. */
+  protected arrived(card: DashboardCard, count: number): void {
+    this.feeds.arrived(cardTitle(card), count);
   }
 
   /**

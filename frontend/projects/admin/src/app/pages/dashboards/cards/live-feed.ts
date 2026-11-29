@@ -4,13 +4,16 @@ import { emptyFeed, FEED_MAX, feedCaption, feedItemWords, mergeFeed } from '@kx/
 
 /**
  * A later answer merged into the one shown (L2-107 AC2, ADR 0026): for the same run, each item
- * once, newest first, the 50 newest kept and the rest released; for another run, the answer alone.
+ * once, newest first, the 50 newest kept and the rest released; for another run, the answer
+ * alone. `added` counts the items not shown before, for the summary (L2-107 AC7).
  */
-export function merge(previous: CardData, next: CardData): CardData {
-  if (previous.type !== 'live_feed' || next.type !== 'live_feed') return next;
-  if (previous.run?.id !== next.run?.id) return next;
-  const { items } = mergeFeed(previous.items, next.items, FEED_MAX);
-  return { ...next, state: items.length ? 'ready' : 'empty', items };
+export function merge(previous: CardData, next: CardData): { data: CardData; added: number } {
+  if (previous.type !== 'live_feed' || next.type !== 'live_feed') return { data: next, added: 0 };
+  const held = previous.run?.id === next.run?.id ? previous.items : [];
+  const { items } = mergeFeed(held, next.items, FEED_MAX);
+  const shown = new Set(previous.items.map((item) => item.key));
+  const added = items.filter((item) => !shown.has(item.key)).length;
+  return { data: { ...next, state: items.length ? 'ready' : 'empty', items }, added };
 }
 
 /**

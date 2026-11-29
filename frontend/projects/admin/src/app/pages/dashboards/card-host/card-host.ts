@@ -33,7 +33,7 @@ import { CARD_ACTIONS, chosenSize, sizeAction } from '../cards/card-actions';
  */
 interface CardView {
   view(data: CardData, now: Date, card: DashboardCard): DashCardBody;
-  merge?(previous: CardData, next: CardData): CardData;
+  merge?(previous: CardData, next: CardData): { data: CardData; added: number };
   /** The run in progress the data names, which the shell's watcher follows (decision 26). */
   running?(data: CardData): { id: string; started_at: string } | null;
   /** A read of the run in progress taken into the data (L2-107 AC3), or the data as it was. */
@@ -103,6 +103,9 @@ export class CardHost implements AfterViewInit {
 
   /** A size was chosen in the card's menu: the page resizes the card (L2-104 AC2). */
   readonly sizeChosen = output<CardSize>();
+
+  /** A later read brought this many items the card did not show: the page sums them (L2-107 AC7). */
+  readonly arrived = output<number>();
 
   /** "Move earlier" (-1) or "Move later" (+1) was chosen in edit mode (L2-104 AC3). */
   readonly moved = output<-1 | 1>();
@@ -248,7 +251,9 @@ export class CardHost implements AfterViewInit {
       signal,
     );
     if (signal.aborted) return;
-    this.show(view, shown && view.merge ? view.merge(shown, next) : next);
+    const merged = shown && view.merge ? view.merge(shown, next) : { data: next, added: 0 };
+    this.show(view, merged.data);
+    if (merged.added > 0) this.arrived.emit(merged.added);
   }
 
   /** Shows the data, and hands the run in progress it names to the watcher if not followed yet. */

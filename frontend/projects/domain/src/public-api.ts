@@ -209,6 +209,7 @@ export {
   type FailingSourceIssue,
 } from './dashboards/list-words';
 export { emptyFeed, feedCaption, feedItemWords } from './dashboards/feed-words';
+export { FeedAnnouncer, newItemsSummary } from './dashboards/feed-announcer';
 export {
   ANNOUNCE_MS,
   cadenceOf,
