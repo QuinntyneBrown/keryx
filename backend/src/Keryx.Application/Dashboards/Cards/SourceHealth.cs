@@ -25,8 +25,9 @@ public static class SourceHealthList
     {
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(settings);
+        // The query filter on Sources already leaves out removed sources.
         var failing = await db.Sources.AsNoTracking()
-            .Where(source => source.RemovedAt == null && source.Health == SourceHealth.Failing)
+            .Where(source => source.Health == SourceHealth.Failing)
             .Select(source => new { source.Id, source.PublicId, source.OrganizationName })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         var ids = failing.Select(source => source.Id).ToList();
