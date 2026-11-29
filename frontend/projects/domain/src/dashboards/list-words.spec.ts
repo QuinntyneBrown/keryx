@@ -1,4 +1,10 @@
-import { emptyArticlesList, emptyEventsList, formatListStart } from '../public-api';
+import {
+  emptyArticlesList,
+  emptyEventsList,
+  emptySourceHealth,
+  failingSourceIssue,
+  formatListStart,
+} from '../public-api';
 
 const ZONE = 'America/Toronto';
 const NOW = new Date('2026-11-28T14:46:00Z'); // Saturday 9:46 AM in Toronto
@@ -51,5 +57,69 @@ describe('emptyArticlesList', () => {
       title,
       text: 'Articles show here as Keryx collects them from its sources.',
     });
+  });
+});
+
+// What a failing-sources card says with none failing (L2-106 AC4).
+describe('emptySourceHealth', () => {
+  it('reads no failing sources', () => {
+    expect(emptySourceHealth()).toEqual({
+      title: 'No failing sources',
+      text: 'Every source responded in the last run.',
+    });
+  });
+});
+
+// A failing source as an issue card reads it (L2-045 AC2), with its issue or, muted, without.
+describe('failingSourceIssue', () => {
+  const NOW_IN_TORONTO = new Date('2026-11-28T14:46:00Z');
+
+  it.each([
+    [
+      {
+        id: 'iss_1',
+        run_id: 'run_2418',
+        severity: 'error',
+        kind: 'source_not_found',
+        consecutive_runs: 1,
+        since: '2026-11-28T11:01:00Z',
+      },
+      {
+        severity: 'error',
+        severityWord: 'Error:',
+        title: 'Feed returned 404',
+        meta: 'Today, 6:01 AM',
+        href: '/runs?run=run_2418',
+      },
+    ],
+    [
+      {
+        id: 'iss_2',
+        run_id: 'run_2418',
+        severity: 'error',
+        kind: 'source_timeout',
+        consecutive_runs: 4,
+        since: '2026-11-27T11:00:00Z',
+      },
+      {
+        severity: 'error',
+        severityWord: 'Error:',
+        title: 'Source timed out',
+        meta: '4 runs in a row · since Yesterday, 6:00 AM',
+        href: '/runs?run=run_2418',
+      },
+    ],
+    [
+      null,
+      {
+        severity: 'warning',
+        severityWord: 'Warning:',
+        title: 'Issue muted',
+        meta: 'Still failing',
+        href: null,
+      },
+    ],
+  ] as const)('%j reads %j', (issue, words) => {
+    expect(failingSourceIssue(issue, NOW_IN_TORONTO)).toEqual(words);
   });
 });

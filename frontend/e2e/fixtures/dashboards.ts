@@ -269,6 +269,56 @@ export function eventsListData(
   };
 }
 
+/** A failing source and its worst open issue (null when muted), as a failing-sources card reads it. */
+export function failingSource(fields: Record<string, unknown> = {}) {
+  return {
+    source_id: 'src_r3d33m3dr0n',
+    source_name: 'Redeemed Run Club Toronto',
+    issue: {
+      id: 'iss_n0tf0und001',
+      run_id: 'run_2418',
+      severity: 'error',
+      kind: 'source_not_found',
+      consecutive_runs: 1,
+      since: '2026-11-28T11:01:00Z',
+    },
+    ...fields,
+  };
+}
+
+/** The mock's two failing sources, worst first: the longest streak of errors leads. */
+export function failingSources() {
+  return [
+    failingSource({
+      source_id: 'src_c0v3n4ntcyc',
+      source_name: 'Covenant Cycling Collective',
+      issue: {
+        id: 'iss_t1m30ut0002',
+        run_id: 'run_2418',
+        severity: 'error',
+        kind: 'source_timeout',
+        consecutive_runs: 4,
+        since: '2026-11-27T11:00:00Z',
+      },
+    }),
+    failingSource(),
+  ];
+}
+
+/** A failing-sources card's data: its failing sources (none, and the state `empty`). */
+export function sourceHealthData(
+  cardId: string,
+  sources: Record<string, unknown>[] = failingSources(),
+) {
+  return {
+    card_id: cardId,
+    type: 'source_health',
+    state: sources.length ? 'ready' : 'empty',
+    read_at: DASHBOARDS_NOW.toISOString(),
+    sources,
+  };
+}
+
 /** "Sunday checks" (pages/dashboards/lists.html): the list cards the default dashboard lacks. */
 export function listCards(): FixtureCard[] {
   return [
@@ -391,6 +441,7 @@ export function defaultCardData(): Record<string, unknown> {
     crd_n3wart1cl002: metricData('crd_n3wart1cl002', 'new_articles', 59, 47, '24h'),
     crd_r3v13wcnt003: metricData('crd_r3v13wcnt003', 'needs_review', 6, null, null),
     crd_upc0m1ng7d05: eventsListData('crd_upc0m1ng7d05'),
+    crd_fa1l1ngsrc07: sourceHealthData('crd_fa1l1ngsrc07'),
     crd_upc0m1ng3008: metricData('crd_upc0m1ng3008', 'upcoming_events', 23, 19, '30d'),
     crd_ap1r3qu3st09: metricData('crd_ap1r3qu3st09', 'api_requests', 18_240, 19_452, '24h'),
   };

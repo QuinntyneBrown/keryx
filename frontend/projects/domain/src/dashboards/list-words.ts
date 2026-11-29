@@ -1,4 +1,8 @@
+import { issueSeverityWord, issueTitle, issueWhen } from '../overview/issue-words';
 import { dayKey, dayName, timeOfDay } from './event-words';
+
+/** The zone runs and their issues read in, Keryx's schedule's (as on Overview and Runs). */
+const RUN_ZONE = 'America/Toronto';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -56,5 +60,52 @@ export function emptyArticlesList(status: string): { title: string; text: string
   return {
     title: EMPTY_ARTICLES[status] ?? EMPTY_ARTICLES['any'],
     text: 'Articles show here as Keryx collects them from its sources.',
+  };
+}
+
+/** What a failing-sources card with none failing says (L2-106 AC4). */
+export function emptySourceHealth(): { title: string; text: string } {
+  return { title: 'No failing sources', text: 'Every source responded in the last run.' };
+}
+
+/** A failing source's worst open issue, as a failing-sources card receives it. */
+export interface FailingSourceIssue {
+  readonly run_id: string;
+  readonly severity: 'error' | 'warning';
+  readonly kind: string;
+  readonly consecutive_runs: number;
+  readonly since: string;
+}
+
+/**
+ * A failing source as its issue card reads it (L2-045 AC2, AC3): its issue's severity in words,
+ * title and when, leading to the run it last occurred in; a source whose issue is muted reads
+ * "Issue muted" / "Still failing" and leads nowhere. Times read in Toronto, as runs do.
+ */
+export function failingSourceIssue(
+  issue: FailingSourceIssue | null,
+  now: Date,
+): {
+  severity: 'error' | 'warning';
+  severityWord: string;
+  title: string;
+  meta: string;
+  href: string | null;
+} {
+  if (issue === null) {
+    return {
+      severity: 'warning',
+      severityWord: issueSeverityWord('warning'),
+      title: 'Issue muted',
+      meta: 'Still failing',
+      href: null,
+    };
+  }
+  return {
+    severity: issue.severity,
+    severityWord: issueSeverityWord(issue.severity),
+    title: issueTitle(issue.kind),
+    meta: issueWhen(issue.since, issue.consecutive_runs, now, RUN_ZONE),
+    href: issue.run_id ? `/runs?run=${encodeURIComponent(issue.run_id)}` : null,
   };
 }

@@ -123,6 +123,19 @@ export class DashboardsPage {
     };
   }
 
+  /** A failing-sources card's issue cards: each link, severity word, title, source and when. */
+  issueCards(title: string) {
+    const cards = this.card(title).locator('.issue-card');
+    return {
+      cards,
+      links: this.card(title).locator('a.issue-card'),
+      severityWords: cards.locator('.issue-card__body > .visually-hidden'),
+      titles: cards.locator('.issue-card__title'),
+      sources: cards.locator('.issue-card__source'),
+      metas: cards.locator('.issue-card__meta'),
+    };
+  }
+
   /** Scrolls a card into view, as a person scrolls to it; a card loads when it is seen. */
   async reveal(title: string): Promise<void> {
     await this.card(title).scrollIntoViewIfNeeded();

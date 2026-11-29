@@ -5,7 +5,9 @@ import { Badge } from '../badge/badge';
 import { Btn } from '../btn/btn';
 import { Cluster } from '../cluster/cluster';
 import { Icon } from '../icon/icon';
+import { IssueCard } from '../issue-card/issue-card';
 import { Skeleton } from '../skeleton/skeleton';
+import { Stack } from '../stack/stack';
 import type { DashCardBody } from './dash-card-body';
 
 /** The widths of a skeleton's text lines, in turn. */
@@ -18,7 +20,7 @@ const LINE_WIDTHS = [80, 60, 80, 40, 60] as const;
  */
 @Component({
   selector: 'kx-dash-card',
-  imports: [Badge, Btn, Cluster, Icon, NgTemplateOutlet, Skeleton],
+  imports: [Badge, Btn, Cluster, Icon, IssueCard, NgTemplateOutlet, Skeleton, Stack],
   templateUrl: './dash-card.html',
   styleUrl: './dash-card.scss',
 })
@@ -36,6 +38,9 @@ export class DashCard {
 
   /** "Try again" on a card whose data did not load. */
   readonly retry = output<void>();
+
+  /** A plain click on a failing source's issue, which opens its run, for the app's router. */
+  readonly navigate = output<string>();
 
   protected readonly headingId = computed(() => `${this.cardId()}-title`);
 

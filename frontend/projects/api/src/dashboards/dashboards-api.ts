@@ -137,9 +137,36 @@ export interface LatestArticlesCardData extends CardDataBase {
   articles: readonly CardArticle[];
 }
 
+/** A failing source's most severe open issue and the run it last occurred in. */
+export interface CardIssue {
+  id: string;
+  run_id: string;
+  severity: 'error' | 'warning';
+  kind: string;
+  consecutive_runs: number;
+  since: string;
+}
+
+/** A failing source and its most severe open issue, or `null` when its issue is muted. */
+export interface CardFailingSource {
+  source_id: string;
+  source_name: string;
+  issue: CardIssue | null;
+}
+
+/** A failing-sources card's data: its failing sources, worst first. */
+export interface SourceHealthCardData extends CardDataBase {
+  type: 'source_health';
+  sources: readonly CardFailingSource[];
+}
+
 /** One card's data, by its type (L2-106). */
 export type CardData =
-  MetricCardData | LatestEventCardData | EventsListCardData | LatestArticlesCardData;
+  | MetricCardData
+  | LatestEventCardData
+  | EventsListCardData
+  | LatestArticlesCardData
+  | SourceHealthCardData;
 
 /**
  * Dashboards in the admin API (L2-100, L2-108). Every call takes the screen's `AbortSignal`; a

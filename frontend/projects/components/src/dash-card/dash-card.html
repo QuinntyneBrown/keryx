@@ -141,6 +141,25 @@
           </ol>
         </div>
       }
+      @case ('issues') {
+        <div class="dash-card__body">
+          <kx-stack list gap="sm">
+            @for (issue of shown.issues; track issue.id) {
+              <li>
+                <kx-issue-card
+                  [severity]="issue.severity"
+                  [severityWord]="issue.severityWord"
+                  [title]="issue.title"
+                  [source]="issue.source"
+                  [meta]="issue.meta"
+                  [href]="issue.href"
+                  (navigate)="navigate.emit($event)"
+                />
+              </li>
+            }
+          </kx-stack>
+        </div>
+      }
       @case ('empty') {
         <div class="dash-card__body">
           <div class="dash-card__state">
