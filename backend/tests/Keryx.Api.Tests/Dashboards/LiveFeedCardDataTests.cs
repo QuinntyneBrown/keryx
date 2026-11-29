@@ -20,6 +20,8 @@ namespace Keryx.Api.Tests.Dashboards;
 // Description: While a collection runs, the live collection card reads each item the run has
 // stored so far, newest first, with its kind, title, source and the time the run stored it (not
 // the run's start), and names the run in progress. A source still being fetched adds nothing yet.
+// Once the run has published, the card reads the run's items with the same keys and each its own
+// time, and the run as finished.
 public sealed class LiveFeedCardDataTests
 {
     private static readonly string[] DataKeys = ["card_id", "items", "read_at", "run", "state", "type"];
@@ -61,6 +63,7 @@ public sealed class LiveFeedCardDataTests
         factory.Time.Advance(TimeSpan.FromMinutes(1));
         var storedAt = factory.Time.GetUtcNow();
         var running = SendAsync(factory);
+        List<string> keys;
         try
         {
             try
@@ -90,13 +93,30 @@ public sealed class LiveFeedCardDataTests
             Assert.All(items, item => Assert.Equal(("article", "Redeemed Run Club", storedAt), (item.GetProperty("kind").GetString(), item.GetProperty("source_name").GetString(), item.GetProperty("at").GetDateTimeOffset())));
             Assert.All(items, item => Assert.Matches("^[0-9a-f]{16}$", item.GetProperty("key").GetString()));
             Assert.NotEqual(items[0].GetProperty("key").GetString(), items[1].GetProperty("key").GetString());
+            keys = [.. items.Select(item => item.GetProperty("key").GetString()!)];
         }
         finally
         {
-            // The slow source answers now, whatever was asserted, so the run ends with the test.
+            // The slow source answers two minutes later, whatever was asserted, so the run ends with the test.
+            factory.Time.Advance(TimeSpan.FromMinutes(2));
             slow.TrySetResult(SourceFetchResult.Fetched(Feed(("Faith and fitness night for Toronto youth", "https://lifepointfit.ca/e/1", "Games.")), "application/rss+xml"));
             await running;
         }
+
+        var after = await client.GetFromJsonAsync<JsonElement>(DashboardCards.Data(id, liveFeed), TestContext.Current.CancellationToken);
+
+        Assert.Equal((runId, false), (after.GetProperty("run").GetProperty("id").GetString(), after.GetProperty("run").GetProperty("running").GetBoolean()));
+        var published = after.GetProperty("items").EnumerateArray()
+            .Select(item => (item.GetProperty("title").GetString(), item.GetProperty("source_name").GetString(), item.GetProperty("at").GetDateTimeOffset()))
+            .ToList();
+        Assert.Equal(
+            [
+                ("Faith and fitness night for Toronto youth", "LifePoint Fitness", storedAt.AddMinutes(2)),
+                ("Redeemed Run Club adds a Saturday hill session", "Redeemed Run Club", storedAt),
+                ("Sunrise running group meets weekly at the lake", "Redeemed Run Club", storedAt),
+            ],
+            published);
+        Assert.Equal(keys, after.GetProperty("items").EnumerateArray().Skip(1).Select(item => item.GetProperty("key").GetString()!));
     }
 
     /// <summary>A pending run named by the lease, as a slot makes it: its id and start.</summary>

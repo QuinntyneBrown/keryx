@@ -20,8 +20,9 @@ public sealed record LiveFeedItemDto(string Key, string Kind, string? Title, str
 
 /// <summary>
 /// Finds a live feed's items (L2-102 AC2, L2-107 AC1): while a collection runs, the items it has
-/// newly stored so far, newest first, filtered by the card's Show setting, at most the 50 the card
-/// holds (ADR 0026).
+/// newly stored so far; otherwise, the items the last finished run first collected, an article
+/// with a linked event being an event. Newest first, filtered by the card's Show setting, at most
+/// the 50 the card holds (ADR 0026).
 /// </summary>
 public static class LiveFeed
 {
@@ -40,7 +41,7 @@ public static class LiveFeed
             .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         if (current is null)
         {
-            return (null, []);
+            return await LastRunAsync(db, show, cancellationToken).ConfigureAwait(false);
         }
 
         var staged = db.StagedArticles.AsNoTracking().Where(row => row.RunId == current.Id && row.Action == StagedAction.Add);
@@ -58,6 +59,53 @@ public static class LiveFeed
         return (
             new LiveFeedRunDto(current.PublicId, current.StartedAt, Running: true),
             [.. rows.Select(row => new LiveFeedItemDto(Key(row.Url), row.IsEvent ? "event" : "article", row.Title, row.SourceName, row.StagedAt))]);
+    }
+
+    /// <summary>
+    /// The last finished run's items: the articles it first collected, each at the time it was
+    /// staged, which publish kept (ADR 0026); an article whose event it linked is an event.
+    /// </summary>
+    private static async Task<(LiveFeedRunDto? Run, IReadOnlyList<LiveFeedItemDto> Items)> LastRunAsync(IAppDbContext db, string show, CancellationToken cancellationToken)
+    {
+        var last = await db.Runs.AsNoTracking()
+            .Where(run => run.Worker == RunWorker.Collection && run.Outcome != RunOutcome.Running)
+            .OrderByDescending(run => run.StartedAt).ThenByDescending(run => run.Id)
+            .Select(run => new { run.PublicId, run.StartedAt, run.FinishedAt })
+            .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        if (last is null)
+        {
+            return (null, []);
+        }
+
+        var collected = db.Articles.AsNoTracking().Where(article => article.CollectedAt >= last.StartedAt);
+        if (last.FinishedAt is { } until)
+        {
+            collected = collected.Where(article => article.CollectedAt <= until);
+        }
+
+        var found = collected
+            .Select(article => new
+            {
+                article.Id,
+                article.Url,
+                article.Title,
+                article.CollectedAt,
+                SourceName = article.Provenance.OrderBy(entry => entry.FirstSeenAt).Select(entry => entry.SourceName).First(),
+                IsEvent = db.Events.Any(item => item.LinkedArticleId == article.Id),
+            });
+        found = show switch
+        {
+            "articles" => found.Where(row => !row.IsEvent),
+            "events" => found.Where(row => row.IsEvent),
+            _ => found,
+        };
+        var rows = await found
+            .OrderByDescending(row => row.CollectedAt).ThenByDescending(row => row.Id)
+            .Take(MaxItems)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        return (
+            new LiveFeedRunDto(last.PublicId, last.StartedAt, Running: false),
+            [.. rows.Select(row => new LiveFeedItemDto(Key(row.Url), row.IsEvent ? "event" : "article", row.Title, row.SourceName, row.CollectedAt))]);
     }
 
     /// <summary>An item's key: the first 16 hex digits of its canonical link's SHA-256.</summary>
