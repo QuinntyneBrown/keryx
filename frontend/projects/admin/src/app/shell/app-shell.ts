@@ -12,7 +12,12 @@ import {
   Toast,
   ToastRegion,
 } from '@kx/components';
-import { failingSourcesLabel } from '@kx/domain';
+import {
+  collectionRecurrence,
+  failingSourcesLabel,
+  formatClockTime,
+  formatCountdown,
+} from '@kx/domain';
 import { NotifierStore } from '../notifier/notifier-store';
 import { CollectionWatcher } from '../schedule/collection-watcher';
 import { ScheduleStore } from '../schedule/schedule-store';
@@ -43,18 +48,34 @@ export default class AppShell {
   protected readonly notifier = inject(NotifierStore);
   /** The signed-in person, read by the staff guard before the shell matched. */
   protected readonly staff = inject(CURRENT_STAFF).profile;
-  private readonly schedule = inject(ScheduleStore).schedule;
+  /** The schedule every screen shares: the next collection, its clock and whether one runs. */
+  protected readonly schedule = inject(ScheduleStore);
   /** The sources failing, counted on the Runs link while any are (L2-042 AC3). */
-  protected readonly failing = computed(() => this.schedule()?.failing_sources ?? 0);
+  protected readonly failing = computed(() => this.schedule.schedule()?.failing_sources ?? 0);
   protected readonly failingLabel = computed(
     () => failingSourcesLabel(this.failing()) ?? undefined,
   );
   /** The path shown, without its query or fragment; it marks the current navigation link. */
   private readonly path = signal(this.pathOf(this.router.url));
 
+  /** The next collection in the sidebar footer, in the schedule's zone (L2-042 AC1). */
+  protected readonly nextCollection = computed(() => {
+    const next = this.schedule.schedule();
+    return next ? formatClockTime(next.next_run_at, next.time_zone) : undefined;
+  });
+  /** How long until then; it moves on with the store's clock, with no request (AC6). */
+  protected readonly countdown = computed(() => {
+    const next = this.schedule.schedule();
+    return next ? formatCountdown(this.schedule.now(), next.next_run_at) : undefined;
+  });
+  protected readonly recurrence = computed(() => {
+    const next = this.schedule.schedule();
+    return next ? collectionRecurrence(next.interval_hours, next.time_zone) : undefined;
+  });
+
   constructor() {
     // The schedule is read on any screen, so the shell learns when a scheduled run begins.
-    inject(ScheduleStore).load();
+    this.schedule.load();
     const navigations = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) this.path.set(this.pathOf(event.urlAfterRedirects));
     });

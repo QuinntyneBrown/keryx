@@ -1689,3 +1689,19 @@ of the default dashboard with every card in view. JavaScript objects went from 3
 visit 2 to 3,193,988 B after visit 20 (+0.3 %), with 0 `RequestPool` instances retained (1 while
 open) and 0 detached nodes. V8's used size went from 8,495,404 B to 9,563,128 B (+12.6 %); Runs,
 the control, grew +18.4 %. The hour of live collection in L2-111 AC2 is measured with journey 31.
+
+## Issue 6: The sidebar shows the next collection
+
+One slice, frontend only, stacked on issue 5. `Sidebar` already took the next collection, the
+countdown, the schedule and `collecting`; `ScheduleStore` already ticked its clock and asked
+again once the time passed. The shell now binds them, with `collectionRecurrence` added to the
+domain helpers.
+
+Lessons:
+- **A regular expression in `toHaveText` is not whitespace-normalized; a string is.** Anchor
+  the end, not the start, when the component's text begins with a space.
+- **Prove a clock rule by slowing the clock, not by deleting the binding.** Raising the
+  store's tick to two minutes killed the one-minute countdown spec for the right reason.
+
+**How earlier lessons worked.**
+- The scheduled-run spec's `toPass({ intervals: [0] })` step loop carried over unchanged.
