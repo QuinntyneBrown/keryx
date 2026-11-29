@@ -18,6 +18,7 @@ public enum AuditAction
     RunRetried,
     SettingsSaved,
     DashboardCreated,
+    CardAdded,
 }
 
 /// <summary>

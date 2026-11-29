@@ -62,11 +62,31 @@ public sealed class AdminOpenApiDocumentTests
         { "/admin/v1/dashboards/{id}/cards/{cardId}/data", "403", ["not_staff"] },
     };
 
+    // The card changes of journey 28 (L2-103, L2-105, L2-108 AC4).
+    public static TheoryData<string, string, string, string[]> ChangeErrorCodes => new()
+    {
+        { "/admin/v1/dashboards/{id}/cards", "post", "400", ["card_config_invalid", "card_type_unknown", "validation_failed"] },
+        { "/admin/v1/dashboards/{id}/cards", "post", "404", ["dashboard_not_found"] },
+        { "/admin/v1/dashboards/{id}/cards", "post", "409", ["card_limit"] },
+        { "/admin/v1/dashboards/{id}/cards", "post", "412", ["dashboard_conflict"] },
+        { "/admin/v1/dashboards/{id}/cards", "post", "413", ["request_too_large"] },
+        { "/admin/v1/dashboards/{id}/cards", "post", "428", ["if_match_required"] },
+        { "/admin/v1/dashboards/{id}/cards", "post", "403", ["not_staff"] },
+    };
+
     [Theory]
     [MemberData(nameof(ErrorCodes))]
-    public async Task Given_a_dashboards_operation_When_its_error_responses_are_read_Then_each_status_lists_its_codes_as_a_problem(string path, string status, string[] codes)
+    public async Task Given_a_dashboards_operation_When_its_error_responses_are_read_Then_each_status_lists_its_codes_as_a_problem(string path, string status, string[] codes) =>
+        await AssertCodesAsync(path, "get", status, codes);
+
+    [Theory]
+    [MemberData(nameof(ChangeErrorCodes))]
+    public async Task Given_a_card_change_When_its_error_responses_are_read_Then_each_status_lists_its_codes_as_a_problem(string path, string method, string status, string[] codes) =>
+        await AssertCodesAsync(path, method, status, codes);
+
+    private static async Task AssertCodesAsync(string path, string method, string status, string[] codes)
     {
-        var operation = (await DocumentAsync()).GetProperty("paths").GetProperty(path).GetProperty("get");
+        var operation = (await DocumentAsync()).GetProperty("paths").GetProperty(path).GetProperty(method);
 
         var schema = operation.GetProperty("responses").GetProperty(status).GetProperty("content").GetProperty("application/problem+json").GetProperty("schema");
 

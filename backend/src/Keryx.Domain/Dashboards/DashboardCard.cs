@@ -31,12 +31,15 @@ public sealed class DashboardCard
     /// <summary>Its place in the dashboard's order, dense from 0.</summary>
     public int Position { get; private set; }
 
-    internal static DashboardCard Create(CardType type, CardSettings settings, CardSize size, int position) => new()
+    internal static DashboardCard Create(CardType type, CardSettings settings, CardSize size, int position, string? title = null) => new()
     {
         PublicId = PublicIds.New("crd"),
         Type = type,
+        Title = title,
         Settings = settings,
         Size = size,
         Position = position,
     };
+
+    internal void MoveTo(int position) => Position = position;
 }
