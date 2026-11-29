@@ -94,8 +94,8 @@ code are lazy chunks, and everything a card acquires is released with it.
   (`NewDashboardDialog`, `RenameDashboardDialog`, `DeleteDashboardDialog`, `AddCardDialog`,
   `ConfigureCardDialog`) is imported with `@angular/cdk/dialog` when first opened, as Sources
   does; each card type's view module is imported by `CardHost` when the card is first seen; and
-  `DashboardEditGrid`, which carries `@angular/cdk/drag-drop`, is imported when edit mode first
-  starts.
+  the edit-layout module (`startEditLayout`), which carries `@angular/cdk/drag-drop`, is imported
+  when edit mode first starts and attaches to the grid shown ([ADR 0024](../../../adr/0024-edit-layout-attaches-drag-and-drop-to-the-grid-shown.md)).
 - No `@defer`, no style binding and no `[class.name]` binding is used: each grew `main` when first
   used in this workspace ([ADR 0018](../../../adr/0018-dashboard-cards-load-on-view-without-defer.md),
   [ADR 0013](../../../adr/0013-the-row-menu-uses-the-cdk-overlay-without-the-cdk-menu.md)). Sizes
@@ -112,7 +112,7 @@ code are lazy chunks, and everything a card acquires is released with it.
 - Every acquisition is released by its owner through `DestroyRef.onDestroy`: each
   `AbortController` (store, pool, save queue), each timer (skeleton delay, polls, announcement),
   each `IntersectionObserver` (one per `CardHost`), the `visibilitychange` and Escape `keydown`
-  listeners, the `ResizeHandle` pointer listeners, the `CollectionWatcher` subscriptions (removed
+  listeners, the edit-layout module's drag refs and resize-corner pointer listeners, the `CollectionWatcher` subscriptions (removed
   through the `destroyRef` it takes), and each CDK Dialog ref, closed before navigating.
 - What grows is bounded: at most 20 dashboards in the switcher, 24 cards, 10 items per list, 50 in
   a live feed buffer, 6 data requests in flight and one save in flight per dashboard.

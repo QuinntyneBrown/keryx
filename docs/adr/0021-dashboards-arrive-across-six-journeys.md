@@ -5,6 +5,7 @@
 Accepted, 28 November 2026 (journey 26, staff opens their dashboard). Amended 28 November 2026
 (journey 27, staff sees events, articles and sources at a glance): see "Journey 27" below.
 Amended 28 November 2026 (journey 28, staff adds, configures and removes cards): see "Journey 28"
+below. Amended 29 November 2026 (journey 29, staff resizes and reorders cards): see "Journey 29"
 below.
 
 ## Context
@@ -85,3 +86,11 @@ that a control whose behaviour comes in a later slice should arrive with it, not
   removed shows "Configure card", which opens the Configure card dialog on that card.
 - **Still absent**: "Edit layout" (journey 29), and the switcher, "More" and the not-found
   state's sentence about the switcher (journey 30).
+
+## Journey 29
+
+- **"Edit layout", the sizes and the moves arrive.** The header shows "Edit layout" after "Add
+  card" while a dashboard is shown; pressed, it reads "Done" with `aria-pressed="true"`. Each
+  card's menu gains the five sizes, and in edit mode "Move earlier" and "Move later".
+- **Still absent**: the switcher, "More" and the not-found state's sentence about the switcher
+  (journey 30).

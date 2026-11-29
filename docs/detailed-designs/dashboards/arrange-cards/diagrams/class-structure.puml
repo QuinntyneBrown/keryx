@@ -34,19 +34,18 @@ package "frontend/projects/admin" {
     +enqueue(change: DashboardChange): void
     -sendNext(): Promise<void>
   }
-  class DashboardEditGrid <<component, lazy>> {
-    +dropped(event: CdkDragDrop): void
-  }
-  class ResizeHandle <<directive>> {
-    +resized: output<CardSize>
+  class "startEditLayout(injector, grid, actions)" as EditLayout <<lazy module>> {
+    DropListRef over .bento, a DragRef per card (DragDrop service)
+    resize corner: pointer capture, nearest size
+    +dispose(): void
   }
   class "DashboardChange" as Change <<union>> {
     add | configure | remove | layout | rename
   }
 }
 package "frontend/projects/domain" {
-  class "applyChange(dashboard, change)" as apply <<function>>
-  class "moveCard(order, id, delta)" as move <<function>>
+  class "arrangeCards(cards, change)" as apply <<function>>
+  class "sizeAnnouncement, moveAnnouncement" as words <<function>>
   class "nearestCardSize(columns, rows, gridColumns)" as nearest <<function>>
 }
 package "frontend/projects/api" {
@@ -97,10 +96,10 @@ package "Keryx.Domain" {
 }
 
 DashboardsPage ..> DashboardSaveQueue : enqueues
-DashboardEditGrid ..> DashboardSaveQueue : enqueues layout
-DashboardEditGrid *-- ResizeHandle
-ResizeHandle ..> nearest
-DashboardsPage ..> move
+DashboardsPage ..> EditLayout : imports on first Edit layout
+EditLayout ..> DashboardsPage : moved(card, index), resized(card, size)
+EditLayout ..> nearest
+DashboardsPage ..> words
 DashboardSaveQueue o-- "0..*" Change
 DashboardSaveQueue ..> apply
 DashboardSaveQueue ..> DashboardsApi : DASHBOARDS_API

@@ -678,9 +678,9 @@ a.table__title::after { content: ""; position: absolute; inset: 0; }
 
 /* ---------- Dashboard card ----------------------------------------------- */
 .dash-card { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-lg); background: var(--color-bg-surface); }
-.bento--editing .dash-card { border-style: dashed; border-color: var(--color-border-strong); }
+.bento--editing .dash-card, .dash-card[data-editing] { border-style: dashed; border-color: var(--color-border-strong); }
 .dash-card__head { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-2) var(--space-1) var(--space-4); }
-.bento--editing .dash-card__head { padding-left: var(--space-1); }
+.bento--editing .dash-card__head, .dash-card[data-editing] .dash-card__head { padding-left: var(--space-1); }
 .dash-card__title { flex: 1; min-width: 0; font: var(--text-label); line-height: var(--line-height-snug); }
 .dash-card__live { display: inline-flex; align-items: center; gap: var(--space-1); font: var(--text-caption); color: var(--color-info-fg); }
 .dash-card__live::before { content: ""; width: var(--size-dot); height: var(--size-dot); border-radius: var(--radius-full); background: var(--color-info-solid); }
@@ -694,6 +694,10 @@ a.table__title::after { content: ""; position: absolute; inset: 0; }
 .dash-card__foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-2); margin-top: auto; padding-top: var(--space-3); border-top: var(--border-width-hairline) solid var(--color-border-default); }
 .dash-card__event-title { display: -webkit-box; margin-top: var(--space-3); overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font: var(--text-h2); color: inherit; text-decoration: none; }
 .dash-card__event-title:hover { text-decoration: underline; }
+/* A latest event at one row (small, wide, full) keeps its category, region, title (two lines) and start; its place and foot need two rows (L2-104 AC7). */
+.dash-card:is([data-size="small"], [data-size="wide"], [data-size="full"]) .dash-card__event-title { margin-top: var(--space-2); -webkit-line-clamp: 2; font: var(--text-h3); }
+.dash-card:is([data-size="small"], [data-size="wide"], [data-size="full"]) .dash-card__facts { margin-top: var(--space-2); }
+.dash-card:is([data-size="small"], [data-size="wide"], [data-size="full"]) :is(.dash-card__fact + .dash-card__fact, .dash-card__foot) { display: none; }
 /* The card's link out (the event's source): small, strong, with the external icon. */
 .dash-card__link { display: inline-flex; align-items: center; gap: var(--space-1); font: var(--text-overline); color: var(--color-fg-default); text-decoration: none; }
 .dash-card__link:hover { text-decoration: underline; }

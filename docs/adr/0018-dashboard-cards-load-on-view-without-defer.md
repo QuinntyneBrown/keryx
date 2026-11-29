@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, 28 November 2026 (journey 26 built loading on view and the pool). Proposed in the Dashboards detailed designs (L2-106, L2-111).
+Accepted, 28 November 2026 (journey 26 built loading on view and the pool). Proposed in the Dashboards detailed designs (L2-106, L2-111). Amended 29 November 2026 by [ADR 0024](0024-edit-layout-attaches-drag-and-drop-to-the-grid-shown.md) (journey 29).
 
 ## Context
 
@@ -33,8 +33,8 @@ fetched only when it is first seen.
   `DestroyRef.onDestroy`.
 - Until it is seen, a card renders its frame (`dash-card` with its heading, menu and saved size)
   and an empty body, so the grid neither shifts nor changes its reading order.
-- The edit-mode grid, which carries the CDK drag-and-drop code, is imported the same way when
-  "Edit layout" is first pressed.
+- The edit-layout module, which carries the CDK drag-and-drop code, is imported the same way when
+  "Edit layout" is first pressed, and attaches to the grid already shown (ADR 0024).
 - The first slice that builds `CardHost` reads the initial total against the base with
   `--stats-json`. If the observer wrapper or the dynamic imports grow `main`, the growth is
   recorded and removed before the slice merges.

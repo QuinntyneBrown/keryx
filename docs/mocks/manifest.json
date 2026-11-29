@@ -55,6 +55,7 @@
       "states": [
         "default",
         "editing",
+        "editing-menu",
         "card-menu",
         "more-menu",
         "switcher",

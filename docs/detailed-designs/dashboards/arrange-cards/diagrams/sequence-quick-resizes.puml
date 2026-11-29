@@ -32,12 +32,12 @@ box "Backend — Keryx Infrastructure" #FFF4E5
 end box
 loop five size choices in quick succession (menu "Size" or resize corner)
   actor -> page : Choose a size for "Next event"
-  page -> queue : enqueue(layout with the new size)
-  queue -> queue : shown = applyChange(saved, pending...) — the grid changes at once
+  page -> queue : enqueue(layout: resize Next event)
+  queue -> queue : cards = arrangeCards over saved, pending... — the grid changes at once
   page --> actor : Polite announcement "Next event is now wide"; header "Saving…" (L2-104 AC2, L2-105 AC1)
 end
 loop while pending is not empty, one request at a time (L2-105 AC4)
-  queue -> client : saveLayout(dsh_…, first pending, version N)
+  queue -> client : saveLayout(dsh_…, arrangeCards(saved, first pending), version N)
   client -> controller : PUT /admin/v1/dashboards/dsh_…/layout, If-Match "N"
   controller -> handler : Send SaveLayout
   handler -> access : LoadForChangeAsync(dsh_…, "N")
