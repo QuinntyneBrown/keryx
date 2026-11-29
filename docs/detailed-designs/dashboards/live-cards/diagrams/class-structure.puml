@@ -96,6 +96,7 @@ package "Keryx.Application" {
     +string? Title
     +string SourceName
     +DateTimeOffset At
+    +string Url
   }
 }
 package "Keryx.Domain" {

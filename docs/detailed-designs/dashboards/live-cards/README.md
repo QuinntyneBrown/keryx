@@ -77,6 +77,11 @@ item.
   appear at the top with no animation, so reduced motion needs no exception (`L2-110` AC5). The card
   reads "run_2419 · storing as it collects" with a `dash-card__live` "Live" marker while a run is
   in progress, and "No collection running · last run today, 6:00 AM" otherwise.
+  Each item's title (`dash-card__item-title`) is a link to its `url` in a new tab with
+  `rel="noopener noreferrer"` and the visually hidden "(opens in a new tab)", named by its title
+  ("Untitled post" for an untitled item); an item whose `url` is not `http(s)` shows its title as
+  text (`L2-112` AC1, AC4). The link is the same element the list cards use, so the feed adds no
+  style of its own beyond its time column.
 - **Announcing new items** — a live feed's later read counts the items it did not show and its
   `CardHost` emits `arrived`; the `Dashboards` page hands the count, with the card's title, to
   its `FeedAnnouncer` (domain), which says the summary through the page's one polite
@@ -98,8 +103,9 @@ item.
   item in Live collection", "3 new items in Live collection"; at most one summary per
   `ANNOUNCE_MS`.
 - **`feedCaption`**, **`feedItemWords`**, **`emptyFeed`** (`dashboards/feed-words.ts`) — the
-  live feed's words: its caption, each item's time, title and "Article · <source>", and why it
-  is empty.
+  live feed's words: its caption, each item's time, title, "Article · <source>" and `href`, its
+  `url` through `safeHttpUrl` (a title links only to an `http(s)` address, `L2-112` AC1, AC4),
+  and why it is empty.
 - **`LIVE_POLL_MS`**, **`METRIC_POLL_MS`**, **`ANNOUNCE_MS`**, **`FEED_MAX`** (50) — the
   constants, read by the tests.
 
@@ -115,7 +121,16 @@ item.
     event), newest first, at most 50.
   - Answer of type `live_feed`, state `ready` or `empty`: `run` (`id`, `started_at`, `running`), `items` of `key` (the item's canonical link,
     hashed, so it is stable across the staged and published forms), `kind`
-    (`article` or `event`), `title`, `source_name` and `at`.
+    (`article` or `event`), `title`, `source_name`, `at` and `url` (`L2-112` AC3).
+  - **`url`** is the item's provenance: the absolute `http(s)` link the collection fetched it
+    from. A staged item carries the `StagedArticle.Url` the store stage wrote, so an item has its
+    link from the moment it is stored, before it is published (ADR 0026); once published, the
+    same item carries its `Article.Url`, the same canonical link, so its `key` and `url` do not
+    change across the run's end. A row whose stored link does not start `http://` or `https://`
+    is left out of the query, before the 50 are taken, so the feed never serves an item without
+    a link; ingestion already refuses such links (`L2-023` AC5), so with stored data nothing is
+    left out. Each item adds one link of at most 2,048 characters to the answer ADR 0026 sized at
+    about 12 KB; a typical link is under 100 characters, so a full answer stays near 17 KB.
   - Titles and source names are served as stored: already bounded and sanitized by ingestion,
     and rendered as text by the client.
 - **`StagedArticle.StagedAt`** — new column: the time the store stage staged the row, from
@@ -166,6 +181,7 @@ level-1 (L1) requirement, cited by identifier. Their acceptance criteria are in
 | L2 ID | Refines (L1) | Requirement |
 |-------|--------------|-------------|
 | `L2-107` | `L1-025` | Live cards — Cards that watch something changing (the live feed, the run status, metrics) update without a reload, can be paused, and cost nothing when no one is looking. |
+| `L2-112` | `L1-025` | Every card item links to its source — Every item a dashboard card lists links to the page its information came from, on every card type that lists items, always. |
 
 ## Diagrams
 
