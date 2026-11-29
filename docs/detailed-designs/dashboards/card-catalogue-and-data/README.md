@@ -152,6 +152,19 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
 - **`formatListStart(startsAt, timeZone, now)`** — an events-list item's start in the event's own
   zone, as the mock reads it: "Tomorrow · 7:00 AM", "Sat · 10:00 AM" within the next six days,
   then "Sat, Dec 12 · 10:00 AM".
+- **`collectionRun(status, now)`** and **`emptyCollection(nextRunAt, timeZone)`** — the
+  collection card's words, Overview's (`L2-043` AC1–AC4): the run in progress ("Current run",
+  "Started 9:43 AM · 38 of 64 sources checked", with its progress) over the last one ("Last
+  run", "Today, 6:00 AM · took 4m 12s" and its id), and "Next run" with its time and countdown,
+  in the zone the status names. The countdown is worked out when the card is read and does not
+  tick, unlike the sidebar's; a ticking card countdown, and Overview's own status card reading
+  this helper, are left for a later change.
+- **`failingSourceIssue(issue, now)`** — a failing source as its issue card reads it: the
+  severity in words ("Error:"), the issue's title by its kind (`issueTitle`, Overview's), its
+  when (`issueWhen`, in Toronto, as runs read), and `/runs?run=<id>` (`L2-045` AC2, AC3). A
+  source whose issue is muted reads "Issue muted" / "Still failing" as a warning, and is not a
+  link. **`emptySourceHealth()`**, **`emptySourceFeed(source)`** and **`sourceRemoved()`** give
+  the words above.
 - **`safeHttpUrl(url)`** — reused: a source link renders only for `http` or `https`
   (`L2-102` AC7).
 
