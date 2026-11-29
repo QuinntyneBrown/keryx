@@ -33,7 +33,7 @@ fetched only when it is first seen.
   `DestroyRef.onDestroy`.
 - Until it is seen, a card renders its frame (`dash-card` with its heading, menu and saved size)
   and an empty body, so the grid neither shifts nor changes its reading order.
-- The edit-layout module, which carries the CDK drag-and-drop code, is imported the same way when
+- The edit-layout module, which carries the drag-and-drop code, is imported the same way when
   "Edit layout" is first pressed, and attaches to the grid already shown (ADR 0024).
 - The first slice that builds `CardHost` reads the initial total against the base with
   `--stats-json`. If the observer wrapper or the dynamic imports grow `main`, the growth is

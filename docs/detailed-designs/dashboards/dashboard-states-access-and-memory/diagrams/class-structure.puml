@@ -52,8 +52,8 @@ package "frontend/projects/admin" {
     -controller: AbortController
   }
   class "startEditLayout" as EditLayout <<lazy module>> {
-    -DragRef per card, DropListRef
-    -resize-corner pointer listeners
+    -pointerdown listener on the page
+    -grip and resize-corner pointer capture
     +dispose()
   }
 }

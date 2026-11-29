@@ -1,5 +1,11 @@
 import type { CardSize } from '@kx/api';
-import { arrangeCards, cardSizeName, moveAnnouncement, sizeAnnouncement } from '../public-api';
+import {
+  arrangeCards,
+  cardSizeName,
+  moveAnnouncement,
+  nearestCardSize,
+  sizeAnnouncement,
+} from '../public-api';
 
 const CARDS = [
   { id: 'a', size: 'large' as CardSize },
@@ -28,6 +34,26 @@ describe('card sizes', () => {
 });
 
 // A move's announcement names the card's new place (L2-104 AC5).
+// The resize corner snaps to the nearest size (L2-104 AC4): one case per row, as columns and rows
+// dragged at a grid's columns, ties going to the earlier size.
+describe('nearestCardSize', () => {
+  it.each([
+    [1, 1, 4, 'small'],
+    [2, 1, 4, 'wide'],
+    [1, 2, 4, 'tall'],
+    [2, 2, 4, 'large'],
+    [4, 1, 4, 'full'],
+    [3, 1, 4, 'wide'],
+    [4, 2, 4, 'full'],
+    [3, 2, 4, 'large'],
+    [2, 1, 2, 'wide'],
+    [1, 1, 1, 'small'],
+    [1, 2, 1, 'tall'],
+  ] as const)('snaps %i × %i at %i columns to %s', (columns, rows, gridColumns, expected) => {
+    expect(nearestCardSize(columns, rows, gridColumns)).toBe(expected);
+  });
+});
+
 describe('moveAnnouncement', () => {
   it('reads "Next event moved to place 2 of 9"', () => {
     expect(moveAnnouncement('Next event', 2, 9)).toBe('Next event moved to place 2 of 9');

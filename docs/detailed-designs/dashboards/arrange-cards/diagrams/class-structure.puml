@@ -34,8 +34,8 @@ package "frontend/projects/admin" {
     +enqueue(change: DashboardChange): void
     -sendNext(): Promise<void>
   }
-  class "startEditLayout(injector, grid, actions)" as EditLayout <<lazy module>> {
-    DropListRef over .bento, a DragRef per card (DragDrop service)
+  class "startEditLayout(root, handlers)" as EditLayout <<lazy module>> {
+    grip: pointer capture, data-dragging, data-drop-target
     resize corner: pointer capture, nearest size
     +dispose(): void
   }
@@ -97,7 +97,7 @@ package "Keryx.Domain" {
 
 DashboardsPage ..> DashboardSaveQueue : enqueues
 DashboardsPage ..> EditLayout : imports on first Edit layout
-EditLayout ..> DashboardsPage : moved(card, index), resized(card, size)
+EditLayout ..> DashboardsPage : moved(from, to), resized(index, size)
 EditLayout ..> nearest
 DashboardsPage ..> words
 DashboardSaveQueue o-- "0..*" Change

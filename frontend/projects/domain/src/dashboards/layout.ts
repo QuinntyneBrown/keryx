@@ -11,6 +11,35 @@ export function sizeAnnouncement(title: string, size: CardSize): string {
   return `${title} is now ${cardSizeName(size).toLowerCase()}`;
 }
 
+/** The columns and rows each size spans at 4 columns (L2-104's table). */
+const SPANS: Readonly<Record<CardSize, readonly [number, number]>> = {
+  small: [1, 1],
+  wide: [2, 1],
+  tall: [1, 2],
+  large: [2, 2],
+  full: [4, 1],
+};
+
+/**
+ * The size a resize corner snaps to (L2-104 AC4): the one whose span at `gridColumns` is nearest
+ * the dragged `columns` × `rows` (the sum of the column and row differences), ties going to the
+ * earlier of small, wide, tall, large, full.
+ */
+export function nearestCardSize(columns: number, rows: number, gridColumns: number): CardSize {
+  let nearest: CardSize = 'small';
+  let best = Number.POSITIVE_INFINITY;
+  for (const { size } of CARD_SIZES) {
+    const [spanColumns, spanRows] = SPANS[size];
+    const distance =
+      Math.abs(Math.min(spanColumns, gridColumns) - columns) + Math.abs(spanRows - rows);
+    if (distance < best) {
+      best = distance;
+      nearest = size;
+    }
+  }
+  return nearest;
+}
+
 /** A card given another size. */
 export interface ResizeChange {
   kind: 'resize';

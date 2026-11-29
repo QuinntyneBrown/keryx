@@ -119,20 +119,24 @@ form both dialogs use.
   and removed on exit, also ends it (`L2-104` AC3). A notice reads "Drag a card by its grip to
   move it and by its corner to resize it, or use each card’s menu: Size, Move earlier, Move
   later. Changes save as you make them."
-- **`startEditLayout`** (`dashboards/edit-layout.ts`) — imported the first time edit mode
-  starts ([ADR 0018](../../../adr/0018-dashboard-cards-load-on-view-without-defer.md),
+- **`startEditLayout(root, handlers)`** (`dashboards/edit-layout.ts`) — imported the first time
+  edit mode starts ([ADR 0018](../../../adr/0018-dashboard-cards-load-on-view-without-defer.md),
   [ADR 0024](../../../adr/0024-edit-layout-attaches-drag-and-drop-to-the-grid-shown.md)), so the
-  CDK drag-and-drop code is its own chunk (`L2-111` AC1). It attaches to the grid already shown,
-  so no card is drawn again and none reads its data again: through the CDK's `DragDrop` service
-  it makes one `DropListRef` (orientation `mixed`) over the `.bento` and one `DragRef` per
-  `bento__item`, whose handle is the card's `dash-card__grip`. A capture-phase `pointerdown` on
-  the grid brings the items in step with the cards shown before the CDK reads the press. A drop
-  enqueues a `layout` change with the card at its dropped index (`L2-104` AC4). The same module
-  handles the resize corner: `pointerdown` on `dash-card__resize` captures the pointer, measures
-  the grid's columns, column width and row height, shows the nearest size on the card while it
-  moves (`nearestCardSize(columns, rows, gridColumns)`), and on `pointerup` puts the card back as
-  it was and enqueues a `layout` change when the size differs. Leaving edit mode or the screen
-  disposes every ref and listener. Reduced motion removes the drag animation.
+  drag-and-drop code is its own chunk (`L2-111` AC1). It attaches to the grid already shown, so
+  no card is drawn again and none reads its data again. It is Pointer Events, not the CDK's drag
+  and drop, which grew `main` by 2.04 kB of RxJS even when imported lazily (ADR 0024). One
+  `pointerdown` listener on the page's element handles both gestures, each capturing its
+  pointer: a grip moved 4 px lifts its card (`data-dragging`, following the pointer by
+  `--drag-x` and `--drag-y`), outlines the card under the pointer (`data-drop-target`) and,
+  released there, asks the page to move the card to that place (`moved(from, to)`), which
+  enqueues a `layout` change (`L2-104` AC4); a resize corner measures the grid's columns, column
+  width and row height, shows the nearest size on the card while it moves
+  (`nearestCardSize(columns, rows, gridColumns)`), and on release puts the card back as it was
+  and asks the page for the size when it differs (`resized(index, size)`). The cards draw their
+  grips and corners once it is attached, so a handle works from the moment it shows; if the
+  import fails, the menus still size and move every card. Leaving edit mode or the screen
+  disposes the listener and puts back a card in mid-gesture. The drag has no animation, so
+  reduced motion needs no case.
 
 **Frontend — `frontend/projects/domain`**
 
@@ -317,8 +321,13 @@ settings and size.
   and start; its place, organization and source link need two rows (`L2-104` AC7, decision 24).
   Every type keeps all five sizes, so the menu and the resize snap need no exceptions.
 - **One grid in both modes** ([ADR 0024](../../../adr/0024-edit-layout-attaches-drag-and-drop-to-the-grid-shown.md)):
-  the CDK's `DragDrop` service attaches to the cards already drawn, so entering and leaving edit
-  mode reads nothing again.
+  the drag attaches to the cards already drawn, so entering and leaving edit mode reads nothing
+  again.
+- **The drag is Pointer Events, not the CDK** (ADR 0024): the CDK's drag, imported only by the
+  lazy module, still grew `main` from 232,355 to 234,399 bytes with RxJS's `interval`, `merge`
+  and `animationFrame`; the Pointer Events module is a 2.4 kB chunk and `main` is unchanged.
+- **The grips and corners show once the drag is attached**, so a handle never shows before it
+  works; "Edit layout", the notice and the menu's moves show at once.
 - **A layout change is a move or a resize**, turned into the whole layout when it is sent, so the
   order the screen shows is always the saved dashboard with the pending changes laid on in order.
 - **Moves are announced** with the card's new place, as sizes are; focus returns to the card's

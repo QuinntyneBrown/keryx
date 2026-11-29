@@ -29,6 +29,7 @@ import {
   sizeAnnouncement,
 } from '@kx/domain';
 import { CardDataPool } from '../../dashboards/card-data-pool';
+import type { EditLayout } from '../../dashboards/edit-layout';
 import { DashboardsStore } from '../../dashboards/dashboards-store';
 import { HttpDashboardsApi } from '../../dashboards/http-dashboards-api';
 import { DashboardSaveQueue } from '../../dashboards/save-queue';
@@ -101,6 +102,10 @@ export default class Dashboards {
 
   /** Edit layout is on: "Done", the notice, and each card's grip and corner (L2-104 AC3). */
   protected readonly editing = signal(false);
+  /** Edit mode's drag and drop, attached while edit mode is on (ADR 0024). */
+  private layout: EditLayout | null = null;
+  /** The drag code is attached: the cards draw their grips and corners (ADR 0024). */
+  protected readonly dragging = signal(false);
   /** Ends edit mode on Escape; added on entry and removed on exit (Arrange cards design). */
   private readonly escape = (event: KeyboardEvent): void => {
     if (event.key === 'Escape' && !event.defaultPrevented) this.setEditing(false);
@@ -131,6 +136,7 @@ export default class Dashboards {
     inject(DestroyRef).onDestroy(() => {
       params.unsubscribe();
       document.removeEventListener('keydown', this.escape);
+      this.detachLayout();
     });
   }
 
@@ -142,8 +148,44 @@ export default class Dashboards {
   private setEditing(on: boolean): void {
     if (on === this.editing()) return;
     this.editing.set(on);
-    if (on) document.addEventListener('keydown', this.escape);
-    else document.removeEventListener('keydown', this.escape);
+    if (on) {
+      document.addEventListener('keydown', this.escape);
+      void this.attachLayout();
+    } else {
+      document.removeEventListener('keydown', this.escape);
+      this.detachLayout();
+    }
+  }
+
+  /**
+   * Imports edit mode's drag and drop on the first "Edit layout" and attaches it to the grid
+   * shown (ADR 0024); a mode ended before the import arrives attaches nothing.
+   */
+  private async attachLayout(): Promise<void> {
+    let startEditLayout: typeof import('../../dashboards/edit-layout').startEditLayout;
+    try {
+      ({ startEditLayout } = await import('../../dashboards/edit-layout'));
+    } catch {
+      return; // Without the drag code, each card's menu still sizes and moves it (WCAG 2.5.7).
+    }
+    if (!this.editing() || this.layout) return;
+    this.layout = startEditLayout(this.host.nativeElement, {
+      moved: (from, to) => {
+        const card = this.cells()[from]?.card;
+        if (card) void this.place(card, to, false);
+      },
+      resized: (index, size) => {
+        const card = this.cells()[index]?.card;
+        if (card) void this.resize(card, size);
+      },
+    });
+    this.dragging.set(true);
+  }
+
+  private detachLayout(): void {
+    this.layout?.dispose();
+    this.layout = null;
+    this.dragging.set(false);
   }
 
   /** Opens the dashboard the address names, or moves to the default's address. */
@@ -233,21 +275,30 @@ export default class Dashboards {
    * stays on its options button, its new place is announced and the layout is saved; a failed
    * save puts it back and offers "Try again" (L2-104 AC5, L2-105 AC3).
    */
-  protected async move(card: DashboardCard, delta: -1 | 1): Promise<void> {
-    const shown = this.cells();
-    const to = shown.findIndex((cell) => cell.card.id === card.id) + delta;
-    if (to < 0 || to >= shown.length) return;
+  protected move(card: DashboardCard, delta: -1 | 1): Promise<void> {
+    const to = this.cells().findIndex((cell) => cell.card.id === card.id) + delta;
+    return this.place(card, to, true);
+  }
+
+  /**
+   * A card at a place in the order, from its menu or dropped by its grip (L2-104 AC4, AC5): it
+   * shows there at once, the move is announced and the layout saved; `focus` keeps focus on its
+   * options button after the grid has moved it.
+   */
+  private async place(card: DashboardCard, to: number, focus: boolean): Promise<void> {
+    const count = this.cells().length;
+    if (to < 0 || to >= count) return;
     const title = cardTitle(card);
-    this.announcement.set(moveAnnouncement(title, to + 1, shown.length));
+    this.announcement.set(moveAnnouncement(title, to + 1, count));
     const moving = this.queue.arrange({ kind: 'move', cardId: card.id, to });
-    this.focusOptions(card.id);
+    if (focus) this.focusOptions(card.id);
     try {
       await moving;
     } catch (error) {
       this.failed(
         error,
         `Keryx couldn’t save the new place of ${title}. It is back as it was.`,
-        () => this.move(card, delta),
+        () => this.place(card, to, focus),
       );
     }
   }

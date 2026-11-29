@@ -215,6 +215,7 @@ export {
   type LayoutChange,
   moveAnnouncement,
   type MoveChange,
+  nearestCardSize,
   type ResizeChange,
   type PlacedCard,
   sizeAnnouncement,

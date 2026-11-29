@@ -24,11 +24,9 @@
       [pressed]="editing()"
       (activated)="toggleEditing()"
     >
-      @if (editing()) {
-        <kx-icon slot="icon" name="check" size="sm" />Done
-      } @else {
-        <kx-icon slot="icon" name="sliders" size="sm" />Edit layout
-      }
+      <kx-icon slot="icon" [name]="editing() ? 'check' : 'sliders'" size="sm" />{{
+        editing() ? 'Done' : 'Edit layout'
+      }}
     </kx-btn>
   }
   @if (full()) {
@@ -115,6 +113,7 @@
     [dashboardId]="store.dashboard()!.id"
     [card]="cell.card"
     [editing]="editing()"
+    [handles]="dragging()"
     [first]="cell.card.id === cells()[0].card.id"
     [last]="cell.card.id === cells()[cells().length - 1].card.id"
     (moved)="move(cell.card, $event)"

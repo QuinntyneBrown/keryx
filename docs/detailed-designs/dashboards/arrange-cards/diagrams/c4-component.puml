@@ -6,7 +6,7 @@ title Components — Arrange cards
 Person(staff, "Staff member", "Shapes their dashboards")
 Container_Boundary(spa, "Keryx Admin") {
   Component(page, "Dashboards", "Routed component", "Card menu actions, Undo, focus, announcements")
-  Component(edit, "startEditLayout", "Lazy module (ADR 0024)", "CDK DragDrop service on the grid shown; resize snaps to five sizes")
+  Component(edit, "startEditLayout", "Lazy module (ADR 0024)", "Pointer Events on the grid shown; drop on a card, resize snaps to five sizes")
   Component(queue, "DashboardSaveQueue", "Service on the routed component", "Saved dashboard and pending changes, one request at a time")
   Component(domain, "arrangeCards, nearestCardSize, sizeAnnouncement, moveAnnouncement", "Domain library", "Pure rules")
   Component(lib, "Bento, DashCard, Menu, Alert, Toast", "Components library", "Presentation only")

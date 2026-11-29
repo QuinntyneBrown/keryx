@@ -67,8 +67,13 @@ export class CardHost implements AfterViewInit {
 
   readonly dashboardId = input.required<string>();
   readonly card = input.required<DashboardCard>();
-  /** Edit layout: the card shows its grip and resize corner (L2-104 AC3). */
+  /** Edit layout: the card's menu adds "Move earlier" and "Move later" (L2-104 AC3). */
   readonly editing = input(false);
+  /**
+   * The drag code is attached: the card draws its grip and resize corner, which work from the
+   * moment they show (ADR 0024).
+   */
+  readonly handles = input(false);
   /** Whether the card is first or last in the order: its move that way is disabled (L2-104 AC5). */
   readonly first = input(false);
   readonly last = input(false);
