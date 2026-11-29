@@ -155,6 +155,22 @@ export class DashboardsPage {
     return this.page.getByRole('region', { name: title, exact: true });
   }
 
+  /** Turns the mouse wheel over the middle of the card named `title`, as far as `pixels` down. */
+  async wheelOver(title: string, pixels: number): Promise<void> {
+    const box = await this.card(title).boundingBox();
+    if (!box) throw new Error(`The card ${title} is not on screen.`);
+    await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await this.page.mouse.wheel(0, pixels);
+  }
+
+  /** Whether `part` lies wholly inside the visible body of the card named `title`. */
+  async shownWhole(title: string, part: Locator): Promise<boolean> {
+    const body = await this.card(title).locator('.dash-card__body').boundingBox();
+    const box = await part.boundingBox();
+    if (!body || !box) return false;
+    return box.y >= body.y - 0.5 && box.y + box.height <= body.y + body.height + 0.5;
+  }
+
   async open(path = '/dashboards'): Promise<void> {
     await this.page.goto(path);
   }

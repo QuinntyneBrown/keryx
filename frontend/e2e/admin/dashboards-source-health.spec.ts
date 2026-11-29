@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-102 AC2, AC7; L2-106 AC4; L2-045 AC2, AC3; L2-100 AC2 ("Failing sources")
+// Traces to: L2-102 AC2, AC7; L2-106 AC4; L2-110 AC7; L2-045 AC2, AC3; L2-100 AC2 ("Failing sources")
 // Description: The "Failing sources" card lists each failing source as Overview's issue card, its
 // worst open issue's severity in words, title, source and when, leading to the run it last
 // occurred in; a source whose issue is muted says so and leads nowhere. Source names are text;
@@ -102,5 +102,28 @@ test.describe('Dashboards failing sources card', () => {
 
     await expect(screen.cardState(TITLE)).toHaveText('No failing sources');
     await expect(screen.cardStateText(TITLE)).toHaveText('Every source responded in the last run.');
+  });
+
+  // L2-110 AC7: a list longer than its card scrolls inside it, so the last item can
+  // be reached by mouse and touch as well as by keyboard.
+  test('scrolls a list longer than the card to its last item', async ({ page, api }) => {
+    answerHealth(
+      api,
+      sourceHealthData(CARD, [
+        ...failingSources(),
+        failingSource({ source_id: 'src_h4rv3sth00p', source_name: 'Harvest Hoops League' }),
+      ]),
+    );
+    const screen = new DashboardsPage(page);
+
+    await screen.open(`/dashboards/${MY_DASHBOARD_ID}`);
+    await screen.reveal(TITLE);
+    const last = screen.issueCards(TITLE).sources.last();
+    await expect(last).toHaveText('Harvest Hoops League');
+    expect(await screen.shownWhole(TITLE, last)).toBe(false);
+
+    await screen.wheelOver(TITLE, 600);
+
+    await expect.poll(() => screen.shownWhole(TITLE, last)).toBe(true);
   });
 });

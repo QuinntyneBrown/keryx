@@ -88,7 +88,9 @@
   flex-direction: column;
   min-height: 0;
   padding: var(--space-1) var(--space-4) var(--space-4);
-  overflow: hidden;
+  // A list longer than its card scrolls inside it (L2-110 AC7): by wheel and touch here, and by
+  // keyboard as each link takes focus.
+  overflow-y: auto;
 }
 
 .dash-card__meta {
@@ -239,10 +241,11 @@ a.dash-card__item-title:hover {
   color: var(--color-fg-muted);
 }
 
+// The feed scrolls under its caption, which stays in view (L2-110 AC7).
 .dash-card__feed {
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 .dash-card__feed-item {
