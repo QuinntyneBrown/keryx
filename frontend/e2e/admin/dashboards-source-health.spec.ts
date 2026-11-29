@@ -1,9 +1,11 @@
 // Acceptance Test
-// Traces to: L2-102 AC2, AC7; L2-106 AC4; L2-110 AC7; L2-045 AC2, AC3; L2-100 AC2 ("Failing sources")
+// Traces to: L2-102 AC2, AC7; L2-106 AC4; L2-110 AC7; L2-045 AC2, AC3; L2-100 AC2 ("Failing sources");
+// L2-112 AC2, AC4; ADR 0027
 // Description: The "Failing sources" card lists each failing source as Overview's issue card, its
 // worst open issue's severity in words, title, source and when, leading to the run it last
-// occurred in; a source whose issue is muted says so and leads nowhere. Source names are text;
-// with none failing the card says so.
+// occurred in; a source whose issue is muted says so and leads to no run. Each also links to the
+// source itself: its site in a new tab, or, for a news query, Sources showing its kind. Source
+// names are text; with none failing the card says so.
 
 import { expect, test } from '../fixtures/test';
 import {
@@ -19,6 +21,7 @@ import {
 } from '../fixtures/dashboards';
 import { DashboardsPage } from '../page-objects/admin/dashboards.page';
 import { RunsPage } from '../page-objects/admin/runs.page';
+import { SourcesPage } from '../page-objects/admin/sources.page';
 
 const TITLE = 'Failing sources';
 const CARD = 'crd_fa1l1ngsrc07';
@@ -66,7 +69,103 @@ test.describe('Dashboards failing sources card', () => {
     await expect.poll(() => runs.search()).toBe('?run=run_2418');
   });
 
-  test('says a source’s issue is muted, and leads nowhere for it', async ({ page, api }) => {
+  test('links each failing source to its own site in a new tab, beside its run', async ({
+    page,
+    api,
+  }) => {
+    answerHealth(api, sourceHealthData(CARD));
+    const screen = new DashboardsPage(page);
+
+    await screen.open(`/dashboards/${MY_DASHBOARD_ID}`);
+    await screen.reveal(TITLE);
+    const issues = screen.issueCards(TITLE);
+
+    await expect(issues.links).toHaveCount(2);
+    await expect(issues.links.first()).toHaveAttribute('href', '/runs?run=run_2418');
+    await expect(issues.links.last()).toHaveAttribute('href', '/runs?run=run_2418');
+    await expect(issues.siteLinks).toHaveText([
+      'Open covenantcycling.ca (opens in a new tab)',
+      'Open redeemedrun.ca (opens in a new tab)',
+    ]);
+    for (const [index, url] of [
+      'https://www.covenantcycling.ca/spring',
+      'https://redeemedrun.ca/feed',
+    ].entries()) {
+      await expect(issues.siteLinks.nth(index)).toHaveAttribute('href', url);
+      await expect(issues.siteLinks.nth(index)).toHaveAttribute('target', '_blank');
+      await expect(issues.siteLinks.nth(index)).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+    // The two links are siblings, never one inside the other, and Tab reaches the run first.
+    await expect(issues.links.locator('a')).toHaveCount(0);
+    await issues.links.first().focus();
+    await page.keyboard.press('Tab');
+    await expect(issues.siteLinks.first()).toBeFocused();
+  });
+
+  test('leads a news query, which has no site, to Sources showing its kind', async ({
+    page,
+    api,
+  }) => {
+    answerHealth(
+      api,
+      sourceHealthData(CARD, [
+        failingSource({
+          source_id: 'src_t0r0nt0qu3r',
+          source_name: 'Toronto church fitness',
+          source_kind: 'news_query',
+          site_url: null,
+        }),
+      ]),
+    );
+    const queries: string[] = [];
+    api.on('GET', '/admin/v1/sources', (request) => {
+      queries.push(new URL(request.url()).search);
+      return {
+        json: {
+          items: [],
+          total: 0,
+          page: 1,
+          page_size: 12,
+          all_count: 0,
+          failing_count: 0,
+          needs_look_count: 0,
+        },
+      };
+    });
+    const screen = new DashboardsPage(page);
+    const sources = new SourcesPage(page);
+
+    await screen.open(`/dashboards/${MY_DASHBOARD_ID}`);
+    await screen.reveal(TITLE);
+    const issues = screen.issueCards(TITLE);
+
+    await expect(issues.siteLinks).toHaveText(['Find in Sources: Toronto church fitness']);
+    await expect(issues.siteLinks).toHaveAttribute('href', '/sources?kind=news_query');
+    await expect(issues.siteLinks).not.toHaveAttribute('target', '_blank');
+
+    await issues.siteLinks.click();
+
+    await expect.poll(() => sources.search()).toBe('?kind=news_query');
+    await expect.poll(() => queries).toEqual(['?page=1&page_size=12&kind=news_query']);
+  });
+
+  // L2-112 AC4: a site that is not http(s) never opens; the source is found in Sources instead.
+  test('finds a source in Sources when its site is not http(s)', async ({ page, api }) => {
+    answerHealth(api, sourceHealthData(CARD, [failingSource({ site_url: 'javascript:alert(1)' })]));
+    const screen = new DashboardsPage(page);
+
+    await screen.open(`/dashboards/${MY_DASHBOARD_ID}`);
+    await screen.reveal(TITLE);
+    const issues = screen.issueCards(TITLE);
+
+    await expect(issues.siteLinks).toHaveText(['Find in Sources: Redeemed Run Club Toronto']);
+    await expect(issues.siteLinks).toHaveAttribute('href', '/sources?kind=rss');
+  });
+
+  test('says a source’s issue is muted, and leads to no run but to its site', async ({
+    page,
+    api,
+  }) => {
     answerHealth(
       api,
       sourceHealthData(CARD, [
@@ -90,6 +189,8 @@ test.describe('Dashboards failing sources card', () => {
     await expect(issues.metas.last()).toHaveText('Still failing');
     await expect(issues.cards).toHaveCount(3);
     await expect(issues.links).toHaveCount(2);
+    await expect(issues.siteLinks).toHaveCount(3);
+    await expect(issues.siteLinks.last()).toHaveAttribute('href', 'https://redeemedrun.ca/feed');
     await expect(screen.card(TITLE).locator('b')).toHaveCount(0);
   });
 

@@ -197,7 +197,17 @@
               <li class="dash-card__item dash-card__feed-item">
                 <span class="dash-card__time">{{ item.time }}</span>
                 <div>
-                  <p class="dash-card__item-title">{{ item.title }}</p>
+                  @if (item.href; as href) {
+                    <a
+                      class="dash-card__item-title"
+                      [href]="href"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >{{ item.title }}<span class="visually-hidden">(opens in a new tab)</span></a
+                    >
+                  } @else {
+                    <p class="dash-card__item-title">{{ item.title }}</p>
+                  }
                   <p class="dash-card__item-meta">{{ item.meta }}</p>
                 </div>
               </li>
@@ -218,6 +228,7 @@
                   [source]="issue.source"
                   [meta]="issue.meta"
                   [href]="issue.href"
+                  [site]="issue.site"
                   (navigate)="navigate.emit($event)"
                 />
               </li>

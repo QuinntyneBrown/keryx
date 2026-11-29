@@ -196,6 +196,10 @@ export interface CardIssue {
 export interface CardFailingSource {
   source_id: string;
   source_name: string;
+  /** Its kind's word (`rss`, …, `news_query`), which Sources is shown by when it has no site. */
+  source_kind: string;
+  /** Its site, an absolute http(s) address; `null` for a news query, which has none (L2-112 AC3). */
+  site_url: string | null;
   issue: CardIssue | null;
 }
 
@@ -244,6 +248,8 @@ export interface LiveFeedItem {
   title: string | null;
   source_name: string;
   at: string;
+  /** The link it was fetched from, its provenance: absolute http(s) from the API (L2-112 AC3). */
+  url: string;
 }
 
 /** A live collection card's data: its run (`null` before any run) and its 50 newest items. */

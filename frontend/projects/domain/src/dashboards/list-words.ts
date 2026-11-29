@@ -9,6 +9,7 @@ import {
   runTone,
 } from '../overview/run-words';
 import { dayKey, dayName, timeOfDay } from './event-words';
+import { sourceSiteLink } from '../sources/source-words';
 
 /** The zone runs and their issues read in, Keryx's schedule's (as on Overview and Runs). */
 const RUN_ZONE = 'America/Toronto';
@@ -116,6 +117,28 @@ export function failingSourceIssue(
     title: issueTitle(issue.kind),
     meta: issueWhen(issue.since, issue.consecutive_runs, now, RUN_ZONE),
     href: issue.run_id ? `/runs?run=${encodeURIComponent(issue.run_id)}` : null,
+  };
+}
+
+/**
+ * A failing source's own link, beside its run (L2-112 AC2, AC4, decision 27): "Open
+ * redeemedrun.ca" to its site in a new tab, named by its host as the Sources row menu names it;
+ * a source with no site (a news query), or whose site is not http(s), is "Find in Sources", the
+ * Sources screen showing its kind, where failing sources come first. `detail` is what a screen
+ * reader hears after the words, so each such link names its source.
+ */
+export function failingSourceSite(source: {
+  readonly source_name: string;
+  readonly source_kind: string;
+  readonly site_url: string | null;
+}): { text: string; detail: string | null; href: string; external: boolean } {
+  const site = source.site_url === null ? null : sourceSiteLink(source.site_url);
+  if (site) return { text: `Open ${site.host}`, detail: null, href: site.url, external: true };
+  return {
+    text: 'Find in Sources',
+    detail: `: ${source.source_name}`,
+    href: `/sources?kind=${encodeURIComponent(source.source_kind)}`,
+    external: false,
   };
 }
 

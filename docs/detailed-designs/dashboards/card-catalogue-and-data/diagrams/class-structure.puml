@@ -58,10 +58,16 @@ package "frontend/projects/components" {
     +configure: output<void>
     +navigate: output<string>
   }
+  class IssueCard <<component>> {
+    +href: input<string | null>
+    +site: input<IssueCardSite | null>
+    +navigate: output<string>
+  }
 }
 package "frontend/projects/domain" {
   class CARD_CATALOGUE <<const>>
   class "cardSettingsValidation(type, values)" as clientRule <<function>>
+  class "failingSourceSite(source)" as siteRule <<function>>
 }
 package "frontend/projects/api" {
   class CardData <<union on type>> {
@@ -84,6 +90,18 @@ package "Keryx.Application" {
   class MetricReader
   class RunStatusReader
   class SourceHealthReader
+  class CardFailingSourceDto {
+    +string SourceId
+    +string SourceName
+    +string SourceKind
+    +string? SiteUrl
+    +CardIssueDto? Issue
+  }
+  class WebLinks <<static>> {
+    +Http = "http://"
+    +Https = "https://"
+    +IsWeb(url): bool
+  }
   class CardSettingsRules
   class CardDataDto {
     +string CardId
@@ -116,6 +134,8 @@ package "Keryx.Domain" {
 CardHost ..> CardDataPool : requests
 CardHost ..> viewModule : import()
 CardHost ..> DashCard : renders
+DashCard ..> IssueCard : source_health
+viewModule ..> siteRule
 DashCard --> CardState
 viewModule ..> CardData
 CardSettingsForm ..> CARD_CATALOGUE
@@ -127,6 +147,10 @@ EventsListReader ..|> ICardDataReader
 MetricReader ..|> ICardDataReader
 RunStatusReader ..|> ICardDataReader
 SourceHealthReader ..|> ICardDataReader
+SourceHealthReader ..> CardFailingSourceDto
+SourceHealthReader ..> WebLinks : site_url
+LatestEventReader ..> WebLinks : keeps http(s) links
+EventsListReader ..> WebLinks
 ICardDataReader ..> CardDataDto
 EventsListReader ..> EventsListSettings : parses
 CardSettingsRules ..> CardCatalogue

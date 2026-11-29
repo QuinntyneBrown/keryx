@@ -273,11 +273,16 @@ export function eventsListData(
   };
 }
 
-/** A failing source and its worst open issue (null when muted), as a failing-sources card reads it. */
+/**
+ * A failing source, its kind, its site (null for a news query) and its worst open issue (null
+ * when muted), as a failing-sources card reads it.
+ */
 export function failingSource(fields: Record<string, unknown> = {}) {
   return {
     source_id: 'src_r3d33m3dr0n',
     source_name: 'Redeemed Run Club Toronto',
+    source_kind: 'rss',
+    site_url: 'https://redeemedrun.ca/feed',
     issue: {
       id: 'iss_n0tf0und001',
       run_id: 'run_2418',
@@ -296,6 +301,7 @@ export function failingSources() {
     failingSource({
       source_id: 'src_c0v3n4ntcyc',
       source_name: 'Covenant Cycling Collective',
+      site_url: 'https://www.covenantcycling.ca/spring',
       issue: {
         id: 'iss_t1m30ut0002',
         run_id: 'run_2418',
@@ -342,6 +348,7 @@ export function feedItem(fields: Record<string, unknown> = {}) {
     title: 'Grace Barbell Club opens Saturday morning lifting for beginners',
     source_name: 'Grace Barbell Club',
     at: '2026-11-28T11:02:00Z',
+    url: 'https://gracebarbell.ca/news/saturday-lifting',
     ...fields,
   };
 }
@@ -354,6 +361,7 @@ export function lastRunFeed() {
       title: 'Toronto youth pastors challenge congregations to 100 km in March',
       source_name: 'Google News · “Toronto church fitness”',
       at: '2026-11-28T11:03:20Z',
+      url: 'https://news.example.org/toronto-100km',
     }),
     feedItem({
       key: '0a1b2c3d4e5f6072',
@@ -361,6 +369,7 @@ export function lastRunFeed() {
       title: 'Shepherd’s 5K Advent Run',
       source_name: 'Shepherd’s 5K',
       at: '2026-11-28T11:03:05Z',
+      url: 'https://shepherds5k.ca/advent',
     }),
     feedItem({ key: '0a1b2c3d4e5f6073', at: '2026-11-28T11:02:40Z' }),
     feedItem({
@@ -369,12 +378,14 @@ export function lastRunFeed() {
       title: 'Torch Athletics Youth Basketball Night',
       source_name: 'Torch Athletics Brampton',
       at: '2026-11-28T11:02:10Z',
+      url: 'https://torchathletics.ca/events/youth-basketball',
     }),
     feedItem({
       key: '0a1b2c3d4e5f6075',
       title: 'Faithful Fuel: a dietitian on fasting and training in Advent',
       source_name: 'Faithful Fuel Nutrition',
       at: '2026-11-28T11:01:30Z',
+      url: 'https://faithfulfuel.ca/blog/fasting-and-training',
     }),
   ];
 }
@@ -387,6 +398,7 @@ export function runningFeed() {
       title: 'LifePoint Fitness Ministry adds a Saturday run club in Scarborough',
       source_name: 'LifePoint Fitness Ministry',
       at: '2026-11-28T14:49:10Z',
+      url: 'https://lifepointfit.ca/news/saturday-run-club',
     }),
     feedItem({
       key: '1b2c3d4e5f607182',
@@ -394,12 +406,14 @@ export function runningFeed() {
       title: 'Grace Barbell Club Christmas Charity Deadlift',
       source_name: 'Grace Barbell Club',
       at: '2026-11-28T14:48:40Z',
+      url: 'https://gracebarbell.ca/events/charity-deadlift',
     }),
     feedItem({
       key: '1b2c3d4e5f607183',
       title: 'Temple Fit Markham adds prenatal strength classes',
       source_name: 'Temple Fit Markham',
       at: '2026-11-28T14:48:05Z',
+      url: 'https://templefit.ca/news/prenatal-strength',
     }),
     feedItem({
       key: '1b2c3d4e5f607184',
@@ -407,12 +421,14 @@ export function runningFeed() {
       title: 'Harbourfront Prayer Walk: Advent at the Lake',
       source_name: 'Harbourfront Prayer Walk',
       at: '2026-11-28T14:47:30Z',
+      url: 'https://harbourfrontprayerwalk.ca/advent',
     }),
     feedItem({
       key: '1b2c3d4e5f607185',
       title: 'Covenant Cycling Collective announces winter trainer nights',
       source_name: 'Covenant Cycling Collective',
       at: '2026-11-28T14:47:02Z',
+      url: 'https://covenantcycling.ca/news/winter-trainer-nights',
     }),
   ];
 }

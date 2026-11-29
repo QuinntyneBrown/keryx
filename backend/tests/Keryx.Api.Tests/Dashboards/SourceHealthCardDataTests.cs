@@ -12,17 +12,19 @@ using static Keryx.Api.Tests.Runs.CollectionRuns;
 namespace Keryx.Api.Tests.Dashboards;
 
 // Acceptance Test
-// Traces to: L2-102 AC2; L2-106 AC1, AC4, AC5; L2-045 AC2, AC3; L2-100 AC2 ("Failing sources")
+// Traces to: L2-102 AC2; L2-106 AC1, AC4, AC5; L2-045 AC2, AC3; L2-100 AC2 ("Failing sources");
+// L2-112 AC2, AC3; decision 27
 // Description: The default dashboard's "Failing sources" lists the sources the failing-sources
 // metric counts (not removed, failing), each with its most severe open issue and the run it last
 // occurred in, in Overview's order; a source whose issue is muted comes last with none. A healthy
 // source with an open warning and a removed failing source are left out; with none failing the
-// card is empty.
+// card is empty. Each failing source carries its kind and its site, the absolute http(s) address
+// it is read from, or null for a news query, which has no site.
 public sealed class SourceHealthCardDataTests
 {
     private const int HealthCard = 6;
     private static readonly string[] DataKeys = ["card_id", "read_at", "sources", "state", "type"];
-    private static readonly string[] SourceKeys = ["issue", "source_id", "source_name"];
+    private static readonly string[] SourceKeys = ["issue", "site_url", "source_id", "source_kind", "source_name"];
     private static readonly string[] IssueKeys = ["consecutive_runs", "id", "kind", "run_id", "severity", "since"];
 
     [Fact]
@@ -91,6 +93,40 @@ public sealed class SourceHealthCardDataTests
                 issue.GetProperty("kind").GetString(), issue.GetProperty("consecutive_runs").GetInt32(), issue.GetProperty("since").GetDateTimeOffset()));
         Assert.Equal(notFound.PublicId, sources[1].GetProperty("issue").GetProperty("id").GetString());
         Assert.Equal(JsonValueKind.Null, sources[2].GetProperty("issue").ValueKind);
+    }
+
+    [Fact]
+    public async Task Given_a_failing_feed_and_a_failing_news_query_When_Failing_sources_is_read_Then_the_feed_carries_its_address_and_the_query_no_site()
+    {
+        using var factory = new ApiFactory();
+        await StaffClient.SeedAsync(factory);
+        using var client = await StaffClient.OpenAsync(factory);
+        var now = factory.Time.GetUtcNow();
+        await SourceAsync(factory, "https://redeemedrun.ca/feed", "Redeemed Run Club Toronto");
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            // The seed data's news query, "Toronto church fitness", fails with the feed.
+            var db = scope.ServiceProvider.GetRequiredService<KeryxDbContext>();
+            foreach (var source in await db.Sources.ToListAsync(TestContext.Current.CancellationToken))
+            {
+                source.RecordFetchFailed(now.AddHours(-4), "failed");
+            }
+
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
+
+        var (id, cards) = await DashboardCards.DefaultAsync(client);
+
+        var data = await client.GetFromJsonAsync<JsonElement>(DashboardCards.Data(id, cards[HealthCard]), TestContext.Current.CancellationToken);
+
+        // Neither has an open issue, so both come by name (L2-045 order); every source keeps its link (L2-112 AC3).
+        Assert.Equal(
+            [
+                ("Redeemed Run Club Toronto", "rss", "https://redeemedrun.ca/feed"),
+                ("Toronto church fitness", "news_query", null),
+            ],
+            data.GetProperty("sources").EnumerateArray().Select(source => (
+                source.GetProperty("source_name").GetString(), source.GetProperty("source_kind").GetString(), source.GetProperty("site_url").GetString())));
     }
 
     [Fact]

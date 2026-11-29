@@ -47,11 +47,11 @@ loop while the run is in progress
   sched -> client : cardData(live_feed card), 3 s after its last answer
   client -> controller : GET …/cards/crd_06/data
   controller -> reader : LiveFeedReader
-  reader -> db : StagedArticles of run_2419, action New, newest StagedAt first, at most 10
-  controller --> client : feed.items
+  reader -> db : StagedArticles of run_2419, action Add, http(s) Url, newest StagedAt first, at most 50 (ADR 0026)
+  controller --> client : feed.items, each with key, title, source_name, at and its fetched url (L2-112 AC3)
   client --> sched : CardData
   sched -> sched : mergeFeed(held, items, 50): new at the top; older than 50 released (L2-107 AC1, AC2)
-  host --> actor : "9:49 AM LifePoint Fitness Ministry adds a Saturday run club…" within 5 s
+  host --> actor : "9:49 AM LifePoint Fitness Ministry adds a Saturday run club…" within 5 s, its title a link to its url in a new tab (L2-112 AC1)
   sched -> announcer : arrived("Live collection", 3)
   opt 30 s since the last summary (L2-107 AC7)
     announcer --> actor : Polite status "3 new items in Live collection"

@@ -6,7 +6,7 @@ using Keryx.Api.Tests.Session;
 namespace Keryx.Api.Tests.Dashboards;
 
 // Acceptance Test
-// Traces to: L2-108 AC1, AC6; ADR 0019
+// Traces to: L2-108 AC1, AC6; L2-112 AC3; ADR 0019
 // Description: /openapi/admin-v1.json, read by staff only, describes the Dashboards operations
 // journey 26 serves, each with its error codes as problems, and none of the /v1 contract; the
 // v1 document still lists only /v1.
@@ -147,6 +147,17 @@ public sealed class AdminOpenApiDocumentTests
 
         Assert.Equal(["default_id", "items", "page", "page_size", "total"], Fields("/admin/v1/dashboards"));
         Assert.Equal(["cards", "id", "is_default", "name", "version"], Fields("/admin/v1/dashboards/{id}"));
+    }
+
+    // L2-112 AC3: every item a card lists documents the link to its source.
+    [Theory]
+    [InlineData("LiveFeedItemDto", new[] { "at", "key", "kind", "source_name", "title", "url" })]
+    [InlineData("CardFailingSourceDto", new[] { "issue", "site_url", "source_id", "source_kind", "source_name" })]
+    public async Task Given_the_card_data_When_an_item_schema_is_read_Then_it_documents_its_link(string schema, string[] fields)
+    {
+        var schemas = (await DocumentAsync()).GetProperty("components").GetProperty("schemas");
+
+        Assert.Equal(fields, schemas.GetProperty(schema).GetProperty("properties").EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal));
     }
 
     [Fact]

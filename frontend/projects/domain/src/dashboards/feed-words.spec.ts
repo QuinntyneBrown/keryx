@@ -27,16 +27,46 @@ describe('feedCaption', () => {
 describe('feedItemWords', () => {
   it.each([
     [
-      { kind: 'article', title: 'Temple Fit adds classes', at: '2026-11-28T14:49:10Z' },
-      { time: '9:49 AM', title: 'Temple Fit adds classes', meta: 'Article · Temple Fit' },
+      {
+        kind: 'article',
+        title: 'Temple Fit adds classes',
+        at: '2026-11-28T14:49:10Z',
+        url: 'https://templefit.ca/n/1',
+      },
+      {
+        time: '9:49 AM',
+        title: 'Temple Fit adds classes',
+        meta: 'Article · Temple Fit',
+        href: 'https://templefit.ca/n/1',
+      },
     ],
     [
-      { kind: 'event', title: 'Advent walk', at: '2026-11-28T11:03:05Z' },
-      { time: '6:03 AM', title: 'Advent walk', meta: 'Event · Temple Fit' },
+      {
+        kind: 'event',
+        title: 'Advent walk',
+        at: '2026-11-28T11:03:05Z',
+        url: 'http://templefit.ca/e/2',
+      },
+      {
+        time: '6:03 AM',
+        title: 'Advent walk',
+        meta: 'Event · Temple Fit',
+        href: 'http://templefit.ca/e/2',
+      },
     ],
     [
-      { kind: 'article', title: null, at: '2026-11-28T11:01:00Z' },
-      { time: '6:01 AM', title: 'Untitled post', meta: 'Article · Temple Fit' },
+      { kind: 'article', title: null, at: '2026-11-28T11:01:00Z', url: 'https://templefit.ca/n/3' },
+      {
+        time: '6:01 AM',
+        title: 'Untitled post',
+        meta: 'Article · Temple Fit',
+        href: 'https://templefit.ca/n/3',
+      },
+    ],
+    // A link that is not http(s) leaves the title as text (L2-112 AC4).
+    [
+      { kind: 'article', title: 'Odd', at: '2026-11-28T11:01:00Z', url: 'javascript:alert(1)' },
+      { time: '6:01 AM', title: 'Odd', meta: 'Article · Temple Fit', href: null },
     ],
   ] as const)('%o reads %o', (fields, words) => {
     expect(feedItemWords({ key: 'k', source_name: 'Temple Fit', ...fields })).toEqual(words);

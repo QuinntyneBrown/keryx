@@ -2063,3 +2063,70 @@ fixture held only as many items as the mock's card shows, so no spec ever met a 
   items than its container shows.
 - **Hidden overflow is lost content.** A card's body and feed now scroll (L2-110 AC7); the two
   new specs turn the wheel over the card and failed on the old styles.
+
+## Feature: card items link to their source
+
+Five slices on `feature/card-items-link-to-source`, cut from `main` after PR #30 and #31. Phase 1
+added L2-112 and decision 27; phase 2 the two designs' links table and
+[ADR 0027](adr/0027-an-issue-card-can-carry-a-second-link.md); phase 3 the dashboards mocks
+(every dashboards page that draws the feed or the failing sources), the `issue-card--with-site`
+variant and the feed item as a link in the design system. The slices were the live feed item's
+`url` (API), the feed's title links (app), the failing source's `source_kind` and `site_url`
+(API), the issue card's source link (app), and the "always" guarantee: every reader keeps only
+records whose stored link starts `http://` or `https://`, with one acceptance test per card
+type, and the app's guard proved by a `javascript:` fixture. `main` stayed at 232,355 B and the
+initial total at 253.65 kB through every slice.
+
+What slowed it:
+- The session had no .NET 10.0.3xx SDK and the install script's host was refused; Ubuntu's
+  `dotnet-sdk-10.0` (10.0.1xx) built and tested the solution once `global.json` was pinned
+  locally (never committed). Playwright 1.65's headless shell was not the pre-installed 1.63's;
+  a link to the installed shell ran the suite unchanged.
+- Making the feed titles links added "(opens in a new tab)" to every title's text, so seven
+  assertions in two older live specs changed. The list cards had paid this already.
+- The accessible name of a link with a visually hidden span is "Title (opens in a new tab)",
+  with a space, while `toHaveText` reads "Title(opens in a new tab)". Assert names with
+  `toHaveAccessibleName`, text with `toHaveText`, and do not copy one into the other.
+- Prettier moved `{{ text }}@if (…) {<span>…</span>}` onto lines of its own, and the whitespace
+  became a space in the link's text ("Find in Sources : …"). Binding the hidden span always
+  (`{{ detail }}`, empty when there is none) kept it glued.
+- The failing-source test first added the news query "Toronto church fitness" itself; the seed
+  data already holds it, so the card listed it twice. Read what the seed provides first.
+- `SiteOf` first checked the kind (`NewsQuery`) and the scheme; the kind check was dead, since a
+  query's text is never an absolute URL, and a mutant on it survived. It was dropped, and the
+  scheme check's mutant fails.
+
+Decisions taken in the slices (recorded in the requirement, designs and ADR 0027):
+- A source with no site links to Sources showing its kind (`/sources?kind=news_query`), where
+  failing sources come first; the API sends `site_url: null` rather than an address it never had.
+- A failing source whose address is not `http(s)` gets the same fallback, so every failing
+  source always has a link and none opens a non-web address.
+- The run link stretches over the card (`::after`), so the card stays the run's target and the
+  source link is a sibling above it; Overview's issue cards keep their markup.
+
+Lessons:
+- **A guarantee the pipeline already keeps still needs data that breaks it.** Records written
+  past ingestion (a `javascript:` link) made the per-card tests fail before the filter existed;
+  tests on seeded data alone would have passed from the start.
+- **Test both branches of an either-or filter.** Each card's fixture holds an `http` and an
+  `https` item, so dropping either prefix fails a test (both constant mutants failed).
+- **Turning text into a link changes every assertion on that text.** Grep the page object's
+  locator for every spec that reads it before the slice, not after the run.
+- **Glue inline whitespace-sensitive markup by binding, not by control flow,** when a
+  formatter owns the template.
+
+**How earlier lessons worked.**
+- "Real data finds what fixtures were shaped to avoid" (list cards fix): the guarantee tests
+  write the bad data the fixtures never held.
+- "A surviving mutant may mean dead code" (journey 27): the kind check in `SiteOf` was dead and
+  went.
+- "After a mutant, prove the served bundle is the restored one" (journey 31): each mutant was
+  restored from a copy and every later Playwright run started its own `ng serve`; the full
+  suite ran after the last restore (466 passed).
+- "Reuse a query shape the real provider is known to run" (journey 27): the event filter reads
+  the first provenance URL with the same `OrderBy(...).Select(...).First()` the events list
+  already projects; `StartsWith` with a constant becomes `LIKE` on PostgreSQL.
+
+Deferred: none in scope. Links on the metric and collection cards (they list no items) and any
+change to `/v1` stay out of scope; the admin API grew by `url`, `source_kind` and `site_url`
+only, which Christian Fitness does not read (it calls `/v1`).

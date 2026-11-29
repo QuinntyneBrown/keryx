@@ -51,7 +51,9 @@ Three ways were weighed for the first gap:
 
 - One `live_feed` read is at most 50 short items (a title, a source name, a time and a key):
   about 12 KB every 3 seconds while a card is watched, and nothing while it is paused, hidden or
-  out of view.
+  out of view. L2-112 adds each item's `url`, the link it was fetched from, which a staged row
+  already carries (`StagedArticle.Url`), so a staged item links to its page before it is
+  published: about 17 KB a read.
 - A card that misses reads (paused, hidden, out of view) catches up with one read on return.
 - `CollectedAt`, `listed_at` (for an item without a published date) and provenance times move
   from the run's start to within the run's own minutes. The consumer API serves `collected_at`

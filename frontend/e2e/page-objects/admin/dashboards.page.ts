@@ -331,12 +331,16 @@ export class DashboardsPage {
     };
   }
 
-  /** A failing-sources card's issue cards: each link, severity word, title, source and when. */
+  /**
+   * A failing-sources card's issue cards: each link to its run, each link to its source (its site,
+   * or Sources for a source with none), severity word, title, source and when.
+   */
   issueCards(title: string) {
     const cards = this.card(title).locator('.issue-card');
     return {
       cards,
-      links: this.card(title).locator('a.issue-card'),
+      links: this.card(title).locator('a.issue-card, a.issue-card__main'),
+      siteLinks: cards.locator('a.issue-card__site'),
       severityWords: cards.locator('.issue-card__body > .visually-hidden'),
       titles: cards.locator('.issue-card__title'),
       sources: cards.locator('.issue-card__source'),
@@ -360,7 +364,7 @@ export class DashboardsPage {
 
   /**
    * A live collection card's parts: its "Live" mark, its caption (with the run's id while one
-   * runs), its list and each item's time, title and meta line.
+   * runs), its list and each item's time, title (a link when its source is http(s)) and meta line.
    */
   liveFeed(title: string) {
     const card = this.card(title);
@@ -373,6 +377,7 @@ export class DashboardsPage {
       items,
       times: items.locator('.dash-card__time'),
       titles: items.locator('.dash-card__item-title'),
+      links: items.locator('a.dash-card__item-title'),
       metas: items.locator('.dash-card__item-meta'),
     };
   }

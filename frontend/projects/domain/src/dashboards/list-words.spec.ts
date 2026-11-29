@@ -7,6 +7,7 @@ import {
   emptySourceFeed,
   sourceRemoved,
   failingSourceIssue,
+  failingSourceSite,
   formatListStart,
 } from '../public-api';
 
@@ -71,6 +72,57 @@ describe('emptySourceHealth', () => {
       title: 'No failing sources',
       text: 'Every source responded in the last run.',
     });
+  });
+});
+
+// A failing source's own link (L2-112 AC2, AC4, decision 27): its site, named by its host,
+// in a new tab; a source with no site, or one that is not http(s), is found in Sources by its kind.
+describe('failingSourceSite', () => {
+  it.each([
+    [
+      'rss',
+      'https://redeemedrun.ca/feed',
+      {
+        text: 'Open redeemedrun.ca',
+        detail: null,
+        href: 'https://redeemedrun.ca/feed',
+        external: true,
+      },
+    ],
+    [
+      'website',
+      'http://www.covenantcycling.ca/spring',
+      {
+        text: 'Open covenantcycling.ca',
+        detail: null,
+        href: 'http://www.covenantcycling.ca/spring',
+        external: true,
+      },
+    ],
+    [
+      'news_query',
+      null,
+      {
+        text: 'Find in Sources',
+        detail: ': Grace Barbell Club',
+        href: '/sources?kind=news_query',
+        external: false,
+      },
+    ],
+    [
+      'rss',
+      'javascript:alert(1)',
+      {
+        text: 'Find in Sources',
+        detail: ': Grace Barbell Club',
+        href: '/sources?kind=rss',
+        external: false,
+      },
+    ],
+  ] as const)('a %s source at %s links %o', (kind, site, link) => {
+    expect(
+      failingSourceSite({ source_name: 'Grace Barbell Club', source_kind: kind, site_url: site }),
+    ).toEqual(link);
   });
 });
 

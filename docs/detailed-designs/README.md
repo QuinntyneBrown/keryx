@@ -102,8 +102,8 @@ rules that Dashboards composes.
 |---|---|
 | [Keep named dashboards](dashboards/keep-named-dashboards/README.md) | `L2-100`, `L2-101`, `L2-108` |
 | [Arrange cards](dashboards/arrange-cards/README.md) | `L2-103`, `L2-104`, `L2-105`, `L2-108` |
-| [Card catalogue and data](dashboards/card-catalogue-and-data/README.md) | `L2-102`, `L2-106`, `L2-108` |
-| [Live cards](dashboards/live-cards/README.md) | `L2-107` |
+| [Card catalogue and data](dashboards/card-catalogue-and-data/README.md) | `L2-102`, `L2-106`, `L2-108`, `L2-112` |
+| [Live cards](dashboards/live-cards/README.md) | `L2-107`, `L2-112` |
 | [Dashboard states, access and memory](dashboards/dashboard-states-access-and-memory/README.md) | `L2-109`, `L2-110`, `L2-111` |
 
 ## Requirement coverage
@@ -222,3 +222,4 @@ Every L2 requirement is realized by at least one feature.
 | `L2-109` | [Dashboard states, access and memory](dashboards/dashboard-states-access-and-memory/README.md) |
 | `L2-110` | [Dashboard states, access and memory](dashboards/dashboard-states-access-and-memory/README.md) |
 | `L2-111` | [Dashboard states, access and memory](dashboards/dashboard-states-access-and-memory/README.md) |
+| `L2-112` | [Card catalogue and data](dashboards/card-catalogue-and-data/README.md), [Live cards](dashboards/live-cards/README.md) |

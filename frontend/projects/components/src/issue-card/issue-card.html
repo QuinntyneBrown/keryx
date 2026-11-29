@@ -5,6 +5,29 @@
       <kx-skeleton [width]="60" /><kx-skeleton [width]="80" /><kx-skeleton [width]="40" />
     </span>
   </div>
+} @else if (site(); as siteLink) {
+  <div class="issue-card issue-card--with-site">
+    @if (href(); as link) {
+      <a class="issue-card__main" [href]="link" (click)="follow($event, link)"
+        ><ng-container [ngTemplateOutlet]="content"
+      /></a>
+    } @else {
+      <span class="issue-card__main"><ng-container [ngTemplateOutlet]="content" /></span>
+    }
+    <div class="issue-card__foot">
+      @if (siteLink.external) {
+        <a class="issue-card__site" [href]="siteLink.href" target="_blank" rel="noopener noreferrer"
+          >{{ siteLink.text }} <kx-icon name="external" size="sm" /><span class="visually-hidden"
+            >(opens in a new tab)</span
+          ></a
+        >
+      } @else {
+        <a class="issue-card__site" [href]="siteLink.href" (click)="follow($event, siteLink.href)"
+          >{{ siteLink.text }}<span class="visually-hidden">{{ siteLink.detail }}</span></a
+        >
+      }
+    </div>
+  </div>
 } @else if (href(); as link) {
   <a class="issue-card" [href]="link" (click)="follow($event, link)"
     ><ng-container [ngTemplateOutlet]="content"

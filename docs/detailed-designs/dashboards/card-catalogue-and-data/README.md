@@ -185,7 +185,14 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   severity in words ("Error:"), the issue's title by its kind (`issueTitle`, Overview's), its
   when (`issueWhen`, in Toronto, as runs read), and `/runs?run=<id>` (`L2-045` AC2, AC3). A
   source whose issue is muted reads "Issue muted" / "Still failing" as a warning, and is not a
-  link. **`emptySourceHealth()`**, **`emptySourceFeed(source)`** and **`sourceRemoved()`** give
+  link to a run.
+- **`failingSourceSite(source)`** (`dashboards/list-words.ts`) — a failing source's own link
+  (`L2-112` AC2, AC4): for a `site_url` that `safeHttpUrl` accepts, "Open <host>" (the host
+  without `www.`, as the Sources row menu's `sourceSiteLink` reads it) opening that address in a
+  new tab; otherwise, for a news query or any other address, "Find in Sources" opening
+  `/sources?kind=<source_kind>` in the app, where failing sources are listed first (`L2-062`
+  AC1, AC4). It returns `{ text, detail, href, external }`; `detail` is what a screen reader hears
+  after "Find in Sources" (": Toronto church fitness"), so each such link names its source. **`emptySourceHealth()`**, **`emptySourceFeed(source)`** and **`sourceRemoved()`** give
   the words above.
 - **`safeHttpUrl(url)`** — reused: a source link renders only for `http` or `https`
   (`L2-102` AC7).
@@ -203,7 +210,19 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
   parts (`__run`, `__run-icon` with `data-tone`, `__eyebrow`, the headline, the meta with the
   run's id in mono, and `__run-next`; a run in progress adds `Progress`), since another block's
   classes are not the card's to style; and `source_health` composes `IssueCard`, whose link to
-  the issue's run is emitted as `navigate` for the app's router. A list item (`__items`,
+  the issue's run is emitted as `navigate` for the app's router, and gives each card its source's
+  own link as the issue card's `site` ([ADR 0027](../../../adr/0027-an-issue-card-can-carry-a-second-link.md)).
+  The live feed's item title is a link as a list item's is (`L2-112` AC1).
+- **`IssueCard`** (`issue-card`) — gains an optional `site` input (`IssueCardSite`: `{ text,
+  detail, href, external }`).
+  Without it the card is unchanged: one `<a class="issue-card">` to its run, or a `<div>`.
+  With it, the card is a `<div class="issue-card">` holding the run link `__main` and, after it,
+  the footer `__foot` with the source link `__site`; the two are siblings, never nested. The run
+  link stretches over the whole card through its `::after`, so a click anywhere but the source
+  link still opens the run, and `__site` sits above it. An external `site` opens in a new tab with
+  `rel="noopener noreferrer"` and the visually hidden "(opens in a new tab)"; an internal one is
+  emitted as `navigate`, as the run link is. Both targets are at least 44 × 44 px by a coarse
+  pointer (`L2-110` AC4). A list item (`__items`,
   `__item`, `__item-title` clamped to two lines, `__item-meta`) links its title to its http(s)
   URL in a new tab, and a latest article shows its status as a `Badge` in words. The event's source link is `__link`, the card's own link style (the mocks first
   borrowed `section-head__link`, another block's class).
@@ -250,7 +269,28 @@ setting matches one region's slug exactly; `L2-100` AC2 was corrected to "any re
 | `RunStatusReader` | Sends `GetOverviewStatus`, the read Overview uses (L2-043), so both screens agree | `run`: the `OverviewStatusDto`; state `empty` when it has no last and no current run |
 | `LiveFeedReader` | Live cards design | `feed` |
 | `SourceFeedReader` | The source's `Articles` by `ListedAt`, newest first, at most `count`; a removed or missing source gives `source_removed` (`L2-102` AC6) | `source`: `id`, `name` (`null` once missing); `items`: `id`, `title`, `listed_at`, `url` |
-| `SourceHealthReader` | `Sources` not removed whose health is `Failing` (those the `failing_sources` metric counts), each with its most severe open `RunIssue` (muted and closed ones are not open), ordered as `ListOpenIssues` orders, sources with no open issue last by name, at most `count` | `sources`: `source_id`, `source_name`, `issue` (`id`, `run_id`, `severity`, `kind`, `consecutive_runs`, `since`, or `null` when its issue is muted, shown as "Issue muted") |
+| `SourceHealthReader` | `Sources` not removed whose health is `Failing` (those the `failing_sources` metric counts), each with its most severe open `RunIssue` (muted and closed ones are not open), ordered as `ListOpenIssues` orders, sources with no open issue last by name, at most `count` | `sources`: `source_id`, `source_name`, `source_kind` (`rss`, `website`, …, `news_query`), `site_url` (the source's address when it is an absolute `http(s)` URL, `null` for a `news_query`, which has no site), `issue` (`id`, `run_id`, `severity`, `kind`, `consecutive_runs`, `since`, or `null` when its issue is muted, shown as "Issue muted") |
+
+- **Item links** (`L2-112`, decision 27 of L2.md) — every item a card lists carries the address
+  its information came from, so staff can open the original page. Nothing is invented: each link
+  is stored provenance (`L2-010`).
+
+| Card | Field | Where it comes from |
+|---|---|---|
+| `latest_event`, `events_list` | `source_url` | the event's first provenance entry (`EventProvenance.Url`), the page the collection first found it on |
+| `latest_articles`, `source_feed` | `url` | the article's canonical link (`Article.Url`), the page it was fetched from |
+| `live_feed` | `url` | during a run, the staged row's `StagedArticle.Url`; after it, the published article's `Article.Url`, the same canonical link (Live cards design, ADR 0026) |
+| `source_health` | `site_url` | the source's `Address` when it is an absolute `http(s)` URL; `null` for a `news_query`, whose address is query text |
+
+  Each reader keeps only records whose link starts `http://` or `https://` (`WebLinks.Http` and
+  `WebLinks.Https` in `Keryx.Application/Dashboards/Cards/`, tested with `StartsWith`, a `LIKE`
+  on PostgreSQL), in the query and before its count is taken, so a
+  card's data never carries an item without a link (`L2-112` AC3). Ingestion already refuses any
+  other link (`L2-023` AC5), and canonical links have a lower-case scheme, so with stored data
+  nothing is left out; the filter makes the guarantee hold for any data. A source whose address
+  is not an absolute `http(s)` URL (`WebLinks.IsWeb`) gets `site_url: null`, as a news query does. The fields are added to the admin
+  API only, documented in OpenAPI; nothing is renamed or removed, and the consumer API (`/v1`)
+  is unchanged (`L2-108` AC6).
 
 - **Metrics** — `new_articles`: articles first collected in the window. `api_requests`: the sum
   of `ApiUsageHours.Requests` in the window. `failed_runs`: collection runs that ended `failed` in
@@ -300,6 +340,7 @@ level-1 (L1) requirement, cited by identifier. Their acceptance criteria are in
 | `L2-102` | `L1-025` | Card types and their settings — A card shows one kind of data, chosen from a fixed catalogue, narrowed by settings from a fixed list of values. Staff configure; they never write a query. |
 | `L2-106` | `L1-025` | Card data and card states — Each card loads its own data, bounded, and shows its own loading, empty and error states, so one card failing leaves the rest of the dashboard working. |
 | `L2-108` | `L1-025` | Dashboards admin API — Dashboards are served by the admin API, under the staff policy, documented and bounded like every other admin endpoint. |
+| `L2-112` | `L1-025` | Every card item links to its source — Every item a dashboard card lists links to the page its information came from, on every card type that lists items, always. |
 
 ## Diagrams
 

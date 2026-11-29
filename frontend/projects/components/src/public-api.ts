@@ -45,7 +45,7 @@ export { Stats, type StatItem } from './stats/stats';
 export { StatusCard, type StatusTone } from './status-card/status-card';
 export { SummaryCard } from './summary-card/summary-card';
 export { RunChart, type RunChartBar } from './run-chart/run-chart';
-export { IssueCard } from './issue-card/issue-card';
+export { IssueCard, type IssueCardSite } from './issue-card/issue-card';
 export {
   List,
   type EndpointListItem,

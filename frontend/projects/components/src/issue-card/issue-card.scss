@@ -57,3 +57,66 @@ a.issue-card:hover {
   font: var(--text-caption);
   color: var(--color-fg-subtle);
 }
+
+// With its source's own link (ADR 0027): the run link (__main) stretches over the card through its
+// ::after, so the card stays the run's target; the source link (__site) sits above it.
+.issue-card--with-site {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+}
+
+.issue-card--with-site:has(a.issue-card__main:hover) {
+  border-color: var(--color-border-emphasis);
+}
+
+.issue-card--with-site:has(a.issue-card__main:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.issue-card__main {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  color: inherit;
+  text-decoration: none;
+}
+
+a.issue-card__main::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+a.issue-card__main:focus-visible {
+  outline: none;
+}
+
+.issue-card__foot {
+  padding-left: calc(var(--icon-size-md) + var(--space-3));
+}
+
+.issue-card__site {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: var(--text-overline);
+  color: var(--color-fg-default);
+  text-decoration: none;
+}
+
+.issue-card__site:hover {
+  text-decoration: underline;
+}
+
+@media (pointer: coarse) {
+  .issue-card__site {
+    min-width: var(--target-comfortable);
+    min-height: var(--target-comfortable);
+  }
+}
