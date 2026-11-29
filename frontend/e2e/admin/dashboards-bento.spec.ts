@@ -110,7 +110,7 @@ test.describe('Dashboards bento', () => {
     expect(after).toEqual(before);
   });
 
-  // L2-109 AC2, ADR 0021: no cards reads so, without "Add card" until journey 28.
+  // L2-109 AC2, L2-103 AC1: no cards reads so, and offers "Add card" (journey 28).
   test('says a dashboard with no cards has none yet', async ({ page, api }) => {
     answerDashboards(api);
     api.on('GET', '/admin/v1/dashboards', () => ({
@@ -141,7 +141,7 @@ test.describe('Dashboards bento', () => {
     await expect(screen.pageStateText).toHaveText(
       'Add cards for the events, numbers and feeds you watch.',
     );
-    await expect(screen.pageStateActions).toHaveCount(0);
+    await expect(screen.pageStateActions).toHaveText(['Add card']);
     await expect(screen.bento).toHaveCount(0);
   });
 });

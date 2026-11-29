@@ -1,18 +1,19 @@
-import { Component, computed, DestroyRef, inject } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, inject, Injector } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DASHBOARDS_API } from '@kx/api';
 import { Badge, Bento, Btn, DashCard, Empty, Icon, PageBody, PageHeader } from '@kx/components';
-import { DEFAULT_LAYOUT_SIZES } from '@kx/domain';
+import { DEFAULT_LAYOUT_SIZES, MAX_DASHBOARD_CARDS } from '@kx/domain';
 import { CardDataPool } from '../../dashboards/card-data-pool';
 import { DashboardsStore } from '../../dashboards/dashboards-store';
 import { HttpDashboardsApi } from '../../dashboards/http-dashboards-api';
+import { DashboardSaveQueue } from '../../dashboards/save-queue';
 import { CardHost } from './card-host/card-host';
 
 /**
  * Dashboards (docs/mocks/pages/dashboards/): the person's own dashboard of cards (L2-100). The
  * bare address opens the default and replaces itself with the default's (L2-100 AC4); another
- * person's dashboard, or none, is "not found" (AC5). The header's actions arrive with their
- * journeys (ADR 0021).
+ * person's dashboard, or none, is "not found" (AC5). "Add card" opens the Add card dialog
+ * (L2-103); the header's other actions arrive with their journeys (ADR 0021).
  */
 @Component({
   selector: 'kx-dashboards',
@@ -22,12 +23,14 @@ import { CardHost } from './card-host/card-host';
   providers: [
     { provide: DASHBOARDS_API, useClass: HttpDashboardsApi },
     DashboardsStore,
+    DashboardSaveQueue,
     CardDataPool,
   ],
 })
 export default class Dashboards {
   protected readonly store = inject(DashboardsStore);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
   /** The id the address names, or null on the bare address. */
   private id: string | null = null;
 
@@ -42,6 +45,16 @@ export default class Dashboards {
     () =>
       this.store.state() !== 'not_found' &&
       (this.store.dashboard()?.is_default ?? this.store.summary()?.is_default ?? false),
+  );
+
+  /** A dashboard is shown: its header offers "Add card". */
+  protected readonly shown = computed(
+    () => this.store.state() === 'ready' && this.store.dashboard() !== null,
+  );
+
+  /** The dashboard holds as many cards as it may: "Add card" is unavailable (L2-103 AC3). */
+  protected readonly full = computed(
+    () => this.shown() && (this.store.dashboard()?.cards.length ?? 0) >= MAX_DASHBOARD_CARDS,
   );
 
   /** The grid's name: "<dashboard name> cards". */
@@ -76,6 +89,21 @@ export default class Dashboards {
     if (id) {
       await this.router.navigate(['/dashboards', id], { replaceUrl: true });
     }
+  }
+
+  /**
+   * Opens "Add a card"; once the card is saved, focus moves to its heading and it loads its data
+   * as it comes into view (L2-103 AC2).
+   */
+  protected async addCard(): Promise<void> {
+    const dashboard = this.store.dashboard();
+    if (!dashboard || this.full()) return;
+    const { openAddCard } = await import('../../dashboards/card-dialogs');
+    const id = await openAddCard(this.injector, dashboard.name);
+    if (!id) return;
+    afterNextRender(() => document.getElementById(`${id}-title`)?.focus(), {
+      injector: this.injector,
+    });
   }
 
   protected retry(): void {

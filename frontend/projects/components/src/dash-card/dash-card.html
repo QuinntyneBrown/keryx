@@ -13,7 +13,7 @@
     [attr.aria-busy]="shown.kind === 'loading' || shown.kind === 'waiting' || null"
   >
     <div class="dash-card__head">
-      <h2 class="dash-card__title" [attr.id]="headingId()">{{ heading() }}</h2>
+      <h2 class="dash-card__title" [attr.id]="headingId()" tabindex="-1">{{ heading() }}</h2>
     </div>
     @switch (shown.kind) {
       @case ('loading') {

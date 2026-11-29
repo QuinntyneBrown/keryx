@@ -29,6 +29,10 @@ export class DashboardsPage {
   readonly cardTitles: Locator;
   readonly cardSkeletons: Locator;
   readonly optionsButtons: Locator;
+  /** "Add card" in the header, the empty state's "Add card", and the full dashboard's reason. */
+  readonly addCard: Locator;
+  readonly emptyAddCard: Locator;
+  readonly addCardLimit: Locator;
 
   constructor(private readonly page: Page) {
     const navigation = page.getByRole('navigation', { name: 'Primary' });
@@ -51,6 +55,20 @@ export class DashboardsPage {
     this.cardTitles = this.cards.locator('.dash-card__title');
     this.cardSkeletons = this.cards.locator('.dash-card__skeleton');
     this.optionsButtons = this.cards.locator('.dash-card__head .icon-btn');
+    this.addCard = page.locator('main .page-header__actions .btn', { hasText: 'Add card' });
+    this.emptyAddCard = this.pageState.locator('.empty__actions .btn', { hasText: 'Add card' });
+    this.addCardLimit = page.locator('main #add-card-limit');
+  }
+
+  /** The text of the element that has focus, and whether it is a card's heading. */
+  focusedText(): Promise<string> {
+    return this.page.evaluate(() => document.activeElement?.textContent?.trim() ?? '');
+  }
+
+  focusedIsCardHeading(): Promise<boolean> {
+    return this.page.evaluate(
+      () => document.activeElement?.matches('section.dash-card h2.dash-card__title') ?? false,
+    );
   }
 
   /** The card named `title`, a region named by its heading. */

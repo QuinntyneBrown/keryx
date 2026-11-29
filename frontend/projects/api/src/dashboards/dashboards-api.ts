@@ -1,4 +1,5 @@
 import type { OverviewStatus } from '../overview/overview-api';
+import type { Region } from '../sources/sources-api';
 import { InjectionToken } from '@angular/core';
 
 /** A card's place in the bento: its span at 4, 2 and 1 columns (L2-104). */
@@ -25,6 +26,24 @@ export interface DashboardCard {
   size: CardSize;
   /** A source feed card's source's name, its made title; absent once the source no longer exists. */
   source_name?: string;
+}
+
+/**
+ * A card to add (L2-103 AC2): its type, its settings by wire name (a count as a number), a title
+ * of its own (none for the made title), its size, and its place (the end when none).
+ */
+export interface NewCard {
+  type: CardType;
+  settings: Readonly<Record<string, string | number>>;
+  title?: string;
+  size: CardSize;
+  position?: number;
+}
+
+/** A source a source feed card can follow. */
+export interface CardSource {
+  id: string;
+  name: string;
 }
 
 /** One dashboard with its cards in their saved order, at most 24 (L2-108 AC3). */
@@ -206,6 +225,16 @@ export interface DashboardsApi {
   get(id: string, signal: AbortSignal): Promise<Dashboard>;
   /** One card's data, read from its saved settings; the request carries none (L2-106 AC1). */
   cardData(id: string, cardId: string, signal: AbortSignal): Promise<CardData>;
+  /**
+   * Adds a card, made from the dashboard at `version` (sent as `If-Match`), and resolves to the
+   * dashboard as saved. It refuses `card_type_unknown`, `card_config_invalid` (naming its
+   * `setting`), `card_limit` and `dashboard_conflict` (L2-103, L2-105 AC2).
+   */
+  addCard(id: string, card: NewCard, version: number, signal: AbortSignal): Promise<Dashboard>;
+  /** The regions a card can be narrowed to, in rank order. */
+  regions(signal: AbortSignal): Promise<Region[]>;
+  /** The first 100 sources of the catalogue a source feed can follow: each id and name. */
+  sources(signal: AbortSignal): Promise<CardSource[]>;
 }
 
 export const DASHBOARDS_API = new InjectionToken<DashboardsApi>('Keryx dashboards');

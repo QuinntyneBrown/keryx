@@ -2,6 +2,21 @@
   @if (isDefault()) {
     <kx-badge slot="heading" tone="brand"><kx-icon name="star" size="sm" />Default</kx-badge>
   }
+  @if (shown()) {
+    <kx-btn
+      slot="actions"
+      variant="primary"
+      [unavailable]="full()"
+      [describedBy]="full() ? 'add-card-limit' : undefined"
+      (activated)="addCard()"
+      ><kx-icon slot="icon" name="plus" size="sm" />Add card</kx-btn
+    >
+  }
+  @if (full()) {
+    <p slot="actions" class="text-caption text-muted" id="add-card-limit">
+      A dashboard holds up to 24 cards
+    </p>
+  }
 </kx-page-header>
 <kx-page-body [busy]="store.slow()">
   @switch (store.state()) {
@@ -16,13 +31,15 @@
         @if (dashboard.cards.length) {
           <kx-bento [cells]="dashboard.cards" [cell]="card" [label]="label()" />
         } @else {
-          <!-- "Add card" arrives with the Add card dialog (ADR 0021). -->
           <kx-empty
             card
             title="This dashboard has no cards yet"
             text="Add cards for the events, numbers and feeds you watch."
           >
             <kx-icon slot="icon" name="dashboards" size="lg" />
+            <kx-btn slot="actions" variant="primary" (activated)="addCard()"
+              ><kx-icon slot="icon" name="plus" size="sm" />Add card</kx-btn
+            >
           </kx-empty>
         }
       }

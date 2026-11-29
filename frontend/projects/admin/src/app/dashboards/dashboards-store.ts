@@ -90,6 +90,11 @@ export class DashboardsStore {
     }
   }
 
+  /** A change was saved: the screen shows the dashboard as the API answered it (L2-105). */
+  saved(dashboard: Dashboard): void {
+    if (this.dashboard()?.id === dashboard.id) this.dashboard.set(dashboard);
+  }
+
   /** Starts a read: loading, unless the page error stays until the answers are in; busy after 300 ms. */
   private begin(): AbortSignal {
     if (this.state() !== 'error') this.state.set('loading');

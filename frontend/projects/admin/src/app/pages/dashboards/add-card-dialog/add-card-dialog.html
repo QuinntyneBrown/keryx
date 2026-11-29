@@ -1,0 +1,68 @@
+<kx-dialog
+  [title]="heading()"
+  [description]="lead()"
+  [titleId]="titleId"
+  [descriptionId]="descriptionId"
+  [closeDisabled]="busy()"
+  (dismiss)="close()"
+  (submitted)="submit()"
+>
+  @if (step() === 'type') {
+    <fieldset>
+      <legend>Card type</legend>
+      <kx-choice-grid>
+        @for (option of catalogue; track option.type) {
+          <kx-choice-card
+            name="card-type"
+            [value]="option.type"
+            [checked]="type() === option.type"
+            (chosen)="choose($event)"
+            ><span
+              ><strong>{{ option.name }}</strong
+              ><span class="text-caption text-muted add-card-dialog__line">{{
+                option.line
+              }}</span></span
+            ></kx-choice-card
+          >
+        }
+      </kx-choice-grid>
+    </fieldset>
+  } @else {
+    @if (summary().length) {
+      <kx-alert
+        tone="danger"
+        announcement="alert"
+        [title]="
+          summary().length === 1 ? 'Check one field' : 'Check ' + summary().length + ' fields'
+        "
+        [items]="summary()"
+        (follow)="focusField($event)"
+      />
+    } @else if (failure() === 'card_limit') {
+      <kx-alert tone="danger" announcement="alert" title="This dashboard is full"
+        >A dashboard holds up to 24 cards. Remove a card, or add this one to another
+        dashboard.</kx-alert
+      >
+    } @else if (failure() === 'other') {
+      <kx-alert tone="danger" announcement="alert" title="The card wasn’t saved"
+        >Keryx couldn’t save it just now. Your settings are still here; try again.</kx-alert
+      >
+    }
+    <kx-card-settings-form
+      [type]="type()"
+      [regions]="choices.regions()"
+      [sources]="choices.sources()"
+      [errors]="errors()"
+      [disabled]="busy()"
+      [(title)]="title"
+      [(settings)]="settings"
+      [(size)]="size"
+    />
+  }
+  @if (step() === 'type') {
+    <kx-btn slot="actions" variant="ghost" (activated)="close()">Cancel</kx-btn>
+  } @else {
+    <kx-btn slot="actions" variant="ghost" [disabled]="busy()" (activated)="back()">Back</kx-btn>
+  }
+  <kx-btn slot="actions" variant="primary" submit [busy]="busy()">{{ submitText() }}</kx-btn>
+</kx-dialog>

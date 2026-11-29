@@ -78,10 +78,12 @@ export {
   type CardMetric,
   type MetricCardData,
   type CardSize,
+  type CardSource,
   type CardType,
   type Dashboard,
   type DashboardCard,
   type DashboardPage,
   type DashboardsApi,
   type DashboardSummary,
+  type NewCard,
 } from './dashboards/dashboards-api';

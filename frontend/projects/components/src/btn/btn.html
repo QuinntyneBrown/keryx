@@ -10,7 +10,9 @@
     [disabled]="disabled() || busy()"
     [attr.aria-busy]="busy() || null"
     [attr.aria-label]="label() ?? name() ?? null"
-    (click)="activated.emit()"
+    [attr.aria-disabled]="unavailable() || null"
+    [attr.aria-describedby]="describedBy() ?? null"
+    (click)="press()"
   >
     <ng-container [ngTemplateOutlet]="content" />
   </button>
