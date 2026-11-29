@@ -1,0 +1,73 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:06.472
+Each staff member keeps dashboards of their own, each one with a name.
+
+00:00:10.324 --> 00:00:15.059
+The switcher lists their dashboards by name, oldest first, and marks the default in
+
+00:00:15.059 --> 00:00:15.701
+words.
+
+00:00:20.647 --> 00:00:25.385
+New dashboard asks for a name, and where to start: empty, or from the default
+
+00:00:25.385 --> 00:00:30.061
+layout. Create dashboard opens it at its own address, and says so: Dashboard
+
+00:00:30.061 --> 00:00:30.853
+created.
+
+00:00:36.133 --> 00:00:40.809
+Rename, in the More menu, saves a new name. The heading and the switcher follow.
+
+00:00:46.457 --> 00:00:51.186
+Set as default moves the mark to Events desk. From then on, the bare dashboards
+
+00:00:51.186 --> 00:00:52.504
+address opens it.
+
+00:00:59.361 --> 00:01:03.938
+Choose another dashboard, by keyboard here, and the browser's Back returns to the
+
+00:01:03.938 --> 00:01:04.859
+one before.
+
+00:01:09.685 --> 00:01:15.447
+Delete names the dashboard and its nine cards, with Cancel focused first. Confirmed,
+
+00:01:15.447 --> 00:01:21.141
+the default opens in its place. And their only dashboard can't be deleted: the menu
+
+00:01:21.141 --> 00:01:23.979
+says why, and the API refuses it too.
+
+00:01:27.751 --> 00:01:31.473
+On a phone the header stacks, and the switcher opens right under it.
+
+00:01:38.075 --> 00:01:42.840
+What the tests prove: twenty at most, a new default, and no one else's dashboard.
+
+00:01:48.399 --> 00:01:53.536
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:53.536 --> 00:01:59.146
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:59.146 --> 00:02:00.595
+around the world.
+
+00:02:00.940 --> 00:02:04.192
+It is an API first, with no public website:
+
+00:02:04.537 --> 00:02:09.584
+background workers search daily and add or update records, other products (such as
+
+00:02:09.584 --> 00:02:13.208
+Christian Fitness) call the API for what they publish,
+
+00:02:13.553 --> 00:02:18.973
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:18.973 --> 00:02:20.478
+run minor queries.

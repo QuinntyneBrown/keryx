@@ -1,0 +1,32 @@
+{
+  "voice": "af_heart",
+  "bpm": 92.99,
+  "beatsPerBar": 4,
+  "gapBeats": 1,
+  "outroSeconds": 3,
+  "music": {
+    "file": "../assets/music/beautiful-boom-bap.mp3",
+    "offset": 0.009,
+    "duckDb": 16,
+    "betweenDb": 5,
+    "fadeSeconds": 2
+  },
+  "scenes": [
+    { "id": "hook", "bars": 4, "lines": ["Staff shape their dashboard card by card: add one, change it, remove it."] },
+    { "id": "types", "bars": 6, "lines": ["Add card opens a dialog with eight card types, each with one line of what it shows. Choose one, and its settings appear with their defaults; the size starts small."] },
+    { "id": "added", "bars": 5, "lines": ["Add card sends the dashboard's version, one; the answer is version two. The card lands last, focus on its heading."] },
+    { "id": "configure", "bars": 6, "lines": ["Configure, in the card's menu, opens the same settings. Seven days had no events; ninety days has three. Only that card's data is read again."] },
+    { "id": "removed", "bars": 6, "lines": ["Remove takes the card off at once, with Undo. The header reads Saving, then Saved; there is no save button. Undo puts it back at place two."] },
+    { "id": "conflict", "bars": 7, "lines": ["Another tab saved first. This tab still holds version five, so the API answers four twelve, and nothing is overwritten. The screen says so, with Reload dashboard. Each saved change is one audit entry."] },
+    { "id": "widths", "bars": 4, "lines": ["On a phone the dialog is a sheet, its actions in reach."] },
+    { "id": "proof", "bars": 4, "lines": ["What the tests prove: every change carries its version, a stale one changes nothing, and one card is read again."] },
+    { "id": "close", "bars": 14, "lines": [
+      { "text": "Keryx is a news aggregator for everything Christian and fitness: events, new organizations, churches and their news, primarily in Toronto and the G T A, and also around the world.",
+        "caption": "Keryx is a news aggregator for everything Christian and fitness (events, new organizations, churches and their news), primarily in Toronto and the GTA, and also around the world." },
+      "It is an API first, with no public website:",
+      { "text": "background workers search daily and add or update records, other products, such as Christian Fitness, call the API for what they publish,",
+        "caption": "background workers search daily and add or update records, other products (such as Christian Fitness) call the API for what they publish," },
+      "and staff use a small admin web app, strictly an admin UI, to see worker runs and run minor queries."
+    ] }
+  ]
+}

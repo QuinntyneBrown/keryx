@@ -148,3 +148,9 @@ another bar or fewer words rather than a faster voice. Numbers the voice says ar
 | 23 | Worker applies retention | [`23-worker-applies-retention`](23-worker-applies-retention/README.md) | 2:06 |
 | 24 | Staff actions are audited | [`24-staff-actions-are-audited`](24-staff-actions-are-audited/README.md) | 2:24 |
 | 25 | Operator observes the system | [`25-operator-observes-the-system`](25-operator-observes-the-system/README.md) | 2:24 |
+| 26 | Staff opens their dashboard | [`26-staff-opens-their-dashboard`](26-staff-opens-their-dashboard/README.md) | 2:25 |
+| 27 | Staff sees events, articles and sources at a glance | [`27-staff-sees-events-articles-and-sources-at-a-glance`](27-staff-sees-events-articles-and-sources-at-a-glance/README.md) | 2:06 |
+| 28 | Staff adds, configures and removes cards | [`28-staff-adds-configures-and-removes-cards`](28-staff-adds-configures-and-removes-cards/README.md) | 2:25 |
+| 29 | Staff resizes and reorders cards | [`29-staff-resizes-and-reorders-cards`](29-staff-resizes-and-reorders-cards/README.md) | 2:22 |
+| 30 | Staff keeps named dashboards | [`30-staff-keeps-named-dashboards`](30-staff-keeps-named-dashboards/README.md) | 2:25 |
+| 31 | Staff watches live cards | [`31-staff-watches-live-cards`](31-staff-watches-live-cards/README.md) | 2:17 |

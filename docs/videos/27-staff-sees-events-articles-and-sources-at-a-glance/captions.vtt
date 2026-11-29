@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00:02.581 --> 00:00:05.784
+At a glance: what's coming up, what's new, and what's failing.
+
+00:00:10.324 --> 00:00:15.649
+Before a run, Upcoming events finds nothing in the next seven days. After it: a hill
+
+00:00:15.649 --> 00:00:18.548
+run in Toronto, Thursday at eight thirty.
+
+00:00:23.228 --> 00:00:28.482
+Latest articles shows the five newest, each with its status, organization, region
+
+00:00:28.482 --> 00:00:33.127
+and age, of twenty stored. The wheel scrolls the card to the fifth.
+
+00:00:38.714 --> 00:00:44.011
+Failing sources names each one with its open issue: a feed that's gone, and two that
+
+00:00:44.011 --> 00:00:49.182
+turned Keryx away; the wheel brings the third into view. Collection reads the last
+
+00:00:49.182 --> 00:00:51.059
+run, and the next at six.
+
+00:00:54.199 --> 00:00:59.483
+A source feed card shows one source's newest items. Each title is plain text, and
+
+00:00:59.483 --> 00:01:01.610
+links only to a web address.
+
+00:01:07.104 --> 00:01:12.284
+Remove that source, and only its card changes: it says the source was removed, and
+
+00:01:12.284 --> 00:01:13.974
+offers Configure card.
+
+00:01:20.009 --> 00:01:25.121
+What the tests prove: each card reads its own data, bounded, and says why when it is
+
+00:01:25.121 --> 00:01:25.786
+empty.
+
+00:01:30.332 --> 00:01:35.469
+Keryx is a news aggregator for everything Christian and fitness (events, new
+
+00:01:35.469 --> 00:01:41.079
+organizations, churches and their news), primarily in Toronto and the GTA, and also
+
+00:01:41.079 --> 00:01:42.528
+around the world.
+
+00:01:42.874 --> 00:01:46.125
+It is an API first, with no public website:
+
+00:01:46.471 --> 00:01:51.518
+background workers search daily and add or update records, other products (such as
+
+00:01:51.518 --> 00:01:55.141
+Christian Fitness) call the API for what they publish,
+
+00:01:55.487 --> 00:02:00.907
+and staff use a small admin web app, strictly an admin UI, to see worker runs and
+
+00:02:00.907 --> 00:02:02.411
+run minor queries.
