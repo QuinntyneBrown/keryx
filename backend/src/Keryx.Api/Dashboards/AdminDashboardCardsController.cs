@@ -90,7 +90,6 @@ public sealed class AdminDashboardCardsController(ISender sender) : ControllerBa
     [HttpGet("{cardId}/data")]
     [ProducesErrorCode(StatusCodes.Status404NotFound, "dashboard_not_found")]
     [ProducesErrorCode(StatusCodes.Status404NotFound, "card_not_found")]
-    [ProducesErrorCode(StatusCodes.Status501NotImplemented, "card_type_unavailable")]
     public Task<CardDataDto> Data(string id, string cardId, CancellationToken cancellationToken) =>
         sender.Send(new GetCardData(id, cardId), cancellationToken);
 }

@@ -14,6 +14,7 @@ namespace Keryx.Application.Dashboards.Cards;
 [JsonDerivedType(typeof(SourceHealthCardDataDto))]
 [JsonDerivedType(typeof(RunStatusCardDataDto))]
 [JsonDerivedType(typeof(SourceFeedCardDataDto))]
+[JsonDerivedType(typeof(LiveFeedCardDataDto))]
 public abstract record CardDataDto(string CardId, string Type, string State, DateTimeOffset ReadAt);
 
 /// <summary>A metric's name and count, the count of the window before and the window, both null for a count now.</summary>
@@ -47,7 +48,11 @@ public sealed record RunStatusCardDataDto(string CardId, string State, DateTimeO
 public sealed record SourceFeedCardDataDto(string CardId, string State, DateTimeOffset ReadAt, CardSourceDto Source, IReadOnlyList<CardFeedItemDto> Items)
     : CardDataDto(CardId, "source_feed", State, ReadAt);
 
-/// <summary>Reads the data of one card type. A type with no reader yet answers card_type_unavailable (ADR 0021).</summary>
+/// <summary>A live collection card's data: the run it follows (null before any run) and its items newest first, at most 50 (ADR 0026).</summary>
+public sealed record LiveFeedCardDataDto(string CardId, string State, DateTimeOffset ReadAt, LiveFeedRunDto? Run, IReadOnlyList<LiveFeedItemDto> Items)
+    : CardDataDto(CardId, "live_feed", State, ReadAt);
+
+/// <summary>Reads the data of one card type; every type has one (ADR 0021, Journey 31).</summary>
 internal interface ICardDataReader
 {
     CardType Type { get; }

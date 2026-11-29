@@ -58,7 +58,6 @@ public sealed class AdminOpenApiDocumentTests
         { "/admin/v1/dashboards/{id}", "401", ["session_expired"] },
         { "/admin/v1/dashboards/{id}", "403", ["not_staff"] },
         { "/admin/v1/dashboards/{id}/cards/{cardId}/data", "404", ["card_not_found", "dashboard_not_found"] },
-        { "/admin/v1/dashboards/{id}/cards/{cardId}/data", "501", ["card_type_unavailable"] },
         { "/admin/v1/dashboards/{id}/cards/{cardId}/data", "403", ["not_staff"] },
     };
 
@@ -121,6 +120,16 @@ public sealed class AdminOpenApiDocumentTests
         var schema = operation.GetProperty("responses").GetProperty(status).GetProperty("content").GetProperty("application/problem+json").GetProperty("schema");
 
         Assert.Equal(codes, schema.GetProperty("properties").GetProperty("code").GetProperty("enum").EnumerateArray().Select(code => code.GetString()).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task Given_every_card_type_has_data_When_the_card_data_operation_is_read_Then_it_documents_no_501()
+    {
+        var responses = (await DocumentAsync()).GetProperty("paths").GetProperty("/admin/v1/dashboards/{id}/cards/{cardId}/data")
+            .GetProperty("get").GetProperty("responses");
+
+        // card_type_unavailable went with the last type's reader (ADR 0021, Journey 31).
+        Assert.False(responses.TryGetProperty("501", out _));
     }
 
     [Fact]

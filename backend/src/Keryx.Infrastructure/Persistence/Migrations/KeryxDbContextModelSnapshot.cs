@@ -405,6 +405,9 @@ namespace Keryx.Infrastructure.Persistence.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
 
+                    b.Property<DateTimeOffset>("StagedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -440,6 +443,8 @@ namespace Keryx.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("RunId", "OrganizationKey");
+
+                    b.HasIndex("RunId", "StagedAt");
 
                     b.HasIndex("RunId", "Url");
 

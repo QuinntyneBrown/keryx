@@ -75,6 +75,9 @@ public sealed class StagedArticle
 
     public PublicationStatus Status { get; private set; }
 
+    /// <summary>When the store stage staged the row, in UTC: the item's own time on the live feed and after publish (ADR 0026).</summary>
+    public DateTimeOffset StagedAt { get; private set; }
+
     public ArticleFacts Facts => new(Url, Title, Summary, Category, RegionSlug, Tags, PublishedAt, Score, Status) { EventSignature = EventSignature, Threshold = Threshold };
 
     /// <summary>The item's event, when it is one.</summary>
@@ -93,7 +96,7 @@ public sealed class StagedArticle
         return this;
     }
 
-    public static StagedArticle Of(long runId, StagedAction action, string? targetUrl, long sourceId, string sourceName, ArticleFacts facts)
+    public static StagedArticle Of(long runId, StagedAction action, string? targetUrl, long sourceId, string sourceName, ArticleFacts facts, DateTimeOffset stagedAt)
     {
         ArgumentNullException.ThrowIfNull(facts);
         return new StagedArticle
@@ -115,6 +118,7 @@ public sealed class StagedArticle
             Status = facts.Status,
             EventSignature = facts.EventSignature,
             Threshold = facts.Threshold,
+            StagedAt = stagedAt,
         };
     }
 }

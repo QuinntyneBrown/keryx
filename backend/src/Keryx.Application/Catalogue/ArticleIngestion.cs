@@ -33,7 +33,7 @@ public sealed class ArticleIngestion(IAppDbContext db)
 
     public async Task StageAsync(
         Run run, Source source, IReadOnlyList<(FeedItem Item, decimal Score, PublicationStatus Status)> items, bool merge, decimal threshold, IngestionCounts counts,
-        CancellationToken cancellationToken)
+        DateTimeOffset stagedAt, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(run);
         ArgumentNullException.ThrowIfNull(source);
@@ -75,7 +75,7 @@ public sealed class ArticleIngestion(IAppDbContext db)
                 EventSignature = itemEvent is { } known ? $"{known.Start.StartsAtUtc:O}|{known.End?.StartsAtUtc:O}|{known.Place}" : string.Empty,
             };
             var (action, target) = await MatchAsync(run, source, facts, merge, counts, cancellationToken).ConfigureAwait(false);
-            var row = StagedArticle.Of(run.Id, action, target, source.Id, source.OrganizationName, facts);
+            var row = StagedArticle.Of(run.Id, action, target, source.Id, source.OrganizationName, facts, stagedAt);
             if (itemEvent is { } found)
             {
                 row.WithEvent(found.Start, found.End, found.Place);
